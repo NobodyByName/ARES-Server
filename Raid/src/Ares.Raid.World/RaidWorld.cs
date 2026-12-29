@@ -66,7 +66,7 @@ public sealed partial class RaidWorld
         Ceasefire = round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]);
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
-        Frigate = RoundFrigate.Of(round, map.FrigatePoses, map.CellLevels, seed);
+        Frigate = RoundFrigate.Of(round, map.FrigatePoses, map.CellLevels, seed, map.LightingScenarios.Single(row => row.Tag == lighting).CloudBottom);
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells, .. Frigate is null ? Array.Empty<string>() : [Frigate.LevelPackage]], StringComparer.Ordinal);
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay };
@@ -261,7 +261,9 @@ public sealed partial class RaidWorld
             HarvesterCore?.Boxes ?? 0, HarvesterCore?.WeakPoints ?? 0, BeaconPanels?.Count ?? 0, TowerBoxes?.Count ?? 0, Husks?.Count ?? 0,
             FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0,
             Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0, BirdFlocks?.Count ?? 0,
-            CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0, Lifts?.Lifts.Length ?? 0);
+            CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0, Lifts?.Lifts.Length ?? 0,
+            Frigate?.CloudHole is null ? 0 : 1);
+        CloudHoleBunches = Frigate?.CloudHole is { } hole ? new CloudHoleBunches(replication, hole) : null;
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
         DebrisBunches = new DebrisBunches(replication, beaconExports, Debris);

@@ -25,13 +25,14 @@ public sealed class RoundFrigate
     private readonly ShipWind? _wind;
     private bool _stands;
 
-    private RoundFrigate(FrigateArrival arrival, string level, ImmutableArray<PlacedLevel> placed, FrigatePose pose)
+    private RoundFrigate(FrigateArrival arrival, string level, ImmutableArray<PlacedLevel> placed, FrigatePose pose, double? cloudBottom)
     {
         _arrival = arrival;
         Level = level;
         LevelPackage = LevelPackageOf(arrival, level, placed);
         Pose = pose;
         _wind = arrival.Winds is { } winds ? new ShipWind(winds, pose) : null;
+        CloudHole = arrival.CloudHole is { } hole ? CloudHole.Of(hole, pose, cloudBottom) : null;
     }
 
     /// <summary>The place the ship stays over.</summary>
@@ -61,6 +62,12 @@ public sealed class RoundFrigate
     /// <summary>World time the ship has come down, in seconds; null until the raid has started.</summary>
     public double? LandsAt => EntersAt + DescentSeconds;
 
+    /// <summary>When the hole in the clouds opens, in seconds of world time; null until the ship's coming is set, and without a hole.</summary>
+    public double? CloudOpensAt => EntersAt + CloudHole?.OpensAfter;
+
+    /// <summary>The hole the ship leaves in the clouds; null under a sky without any, and with game data that does not hold it.</summary>
+    public CloudHole? CloudHole { get; }
+
     /// <summary>The ship at its place, in the way once it has come down, not while it does.</summary>
     public Arrival Arrival => new(LevelFile, Pose.Location, new Rotator(0, Pose.Yaw, 0), () => _stands);
 
@@ -84,12 +91,13 @@ public sealed class RoundFrigate
     /// <param name="poses">The places of the map it can stay over.</param>
     /// <param name="placed">The levels the cells of the map place.</param>
     /// <param name="seed">The raid's seed.</param>
+    /// <param name="cloudBottom">World altitude of the underside of the raid's clouds, or null for a sky without any.</param>
     /// <returns>The ship, or null when the round brings none or the map has no place for it.</returns>
-    public static RoundFrigate? Of(RoundConfiguration round, ImmutableArray<FrigatePose> poses, ImmutableArray<PlacedLevel> placed, int seed)
+    public static RoundFrigate? Of(RoundConfiguration round, ImmutableArray<FrigatePose> poses, ImmutableArray<PlacedLevel> placed, int seed, double? cloudBottom = null)
     {
         ArgumentNullException.ThrowIfNull(round);
         return LevelOf(round) is { } level && !poses.IsDefaultOrEmpty
-            ? new RoundFrigate(round.Frigate!, level, placed, poses[new Random(seed ^ PoseSalt).Next(poses.Length)])
+            ? new RoundFrigate(round.Frigate!, level, placed, poses[new Random(seed ^ PoseSalt).Next(poses.Length)], cloudBottom)
             : null;
     }
 
@@ -128,6 +136,12 @@ public sealed class RoundFrigate
     /// <param name="world">World time, in seconds.</param>
     /// <returns>Whether it has.</returns>
     public bool Landed(double world) => world >= LandsAt;
+
+    /// <summary>The hole the ship leaves in the clouds while it is open.</summary>
+    /// <param name="world">World time, in seconds.</param>
+    /// <returns>The hole, or null before it opens, once it has closed, and when there is none.</returns>
+    internal OpenCloudHole? HoleAt(double world) =>
+        CloudOpensAt is { } opens && world >= opens && world < opens + CloudHole!.Seconds ? new OpenCloudHole(opens) : null;
 
     /// <summary>
     /// The wind on a character behind the ship's exhausts, which blow in turns on their own: nothing has to turn them on, and
