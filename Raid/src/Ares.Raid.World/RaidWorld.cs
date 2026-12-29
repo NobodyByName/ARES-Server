@@ -354,6 +354,7 @@ public sealed partial class RaidWorld
         Debris.ReleaseAll(player);
         Extractors?.ReleaseAll(player, WorldSeconds(Clock()));
         Frigate?.Devices?.Release(player);
+        Barricades.Release(player);
         Carryables.LetGo(player, WorldSeconds(Clock()));
 
         // A capsule that is leaving takes its players along, whose pods stay theirs.
@@ -734,7 +735,7 @@ public sealed partial class RaidWorld
         Arcs.Advance(now);
         Rounds.Advance(now);
         Mines.Advance(world);
-        Barricades.Advance(world);
+        AdvanceBarricades(world);
         PlacedZiplines.Advance(world);
         Grenades.Tick(world);
         Gas.Advance(world);
