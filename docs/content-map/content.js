@@ -302,7 +302,7 @@ globalThis.AresContent = {
               "name": "Damaging ARCs",
               "id": "arc-damage",
               "status": "working",
-              "note": "Shown live on Wasp, Hornet, Firefly, Snitch, Rocketeer, Pop, Turret, Sentinel, Fireball, Tick, Comet, Shredder, Skulker, Leaper, Bully and Matriarch; the other ARCs take damage too, not yet shown in a live run. Launcher rounds hurt the legs and every other part of walking ARCs, but their explosion can stay invisible. How far bullets push the flying ones still needs tuning."
+              "note": "Shown live on Wasp, Hornet, Firefly, Snitch, Rocketeer, Pop, Turret, Sentinel, Fireball, Tick, Comet, Shredder, Skulker, Leaper, Bully and Matriarch; the other ARCs take damage too, not yet shown in a live run. Launcher rounds hurt the legs and every other part of walking ARCs; that their explosions show is fixed, but not yet shown in a live run. How far bullets push the flying ones still needs tuning."
             },
             {
               "name": "ARC attacks on players",
@@ -2288,7 +2288,7 @@ globalThis.AresContent = {
                   "name": "Hullcracker",
                   "technical": "DA_Item_Launcher_AntiArc_Medium_01",
                   "status": "working",
-                  "note": "Draws, aims, fires rounds that explode and reloads. It destroys turrets. Its rounds hurt the legs and every other part of walking ARCs such as the Matriarch. Not right yet: when they hit such an ARC, the explosion can stay invisible."
+                  "note": "Draws, aims, fires rounds that explode and reloads. It destroys turrets. Its rounds hurt the legs and every other part of walking ARCs such as the Matriarch. That their explosions show is fixed for hits up to 50 meters away, not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hullcracker",
@@ -2318,7 +2318,7 @@ globalThis.AresContent = {
                   "name": "Rascal",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01",
                   "status": "working",
-                  "note": "Draws, aims, fires rounds that explode and reloads. It destroys turrets."
+                  "note": "Draws, aims, fires rounds that explode and reloads. It destroys turrets. That its explosions did not show where they hit is fixed for hits up to 50 meters away, not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rascal",
