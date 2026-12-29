@@ -1554,6 +1554,7 @@ public static class FunctionNames
     public const string MulticastNextLandingImpact = "Multicast_NextLandingImpact";
     public const string MulticastOnCraftingSuccess = "Multicast_OnCraftingSuccess";
     public const string MulticastOnDeflect = "Multicast_OnDeflect";
+    public const string MulticastOnFullyDestroyed = "Multicast_OnFullyDestroyed";
     public const string MulticastOnHealthChanged = "Multicast_OnHealthChanged";
     public const string MulticastOnImpulse = "Multicast_OnImpulse";
     public const string MulticastOnSimpleAction = "Multicast_OnSimpleAction";

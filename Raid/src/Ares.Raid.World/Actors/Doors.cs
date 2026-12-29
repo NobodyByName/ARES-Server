@@ -919,10 +919,6 @@ public sealed class DoorStates
     private bool IsBarrier(int index) => _placements[index].MetroTag is not null;
 
     // What the door script applies at BeginPlay from the placed door's start flags.
-    private static DoorState StartState(DoorPlacement placement) => new(
-        placement.StartAsOpened ? DoorOpenState.Open : DoorOpenState.Closed,
-        placement.StartAsSealed ? DoorSealState.Sealed : DoorSealState.Unsealed,
-        placement.StartAsLocked ? DoorLockState.Locked : DoorLockState.Unlocked,
-        placement.StartAsPowered ? DoorPowerState.Powered : DoorPowerState.Unpowered,
-        DoorSwingDirection.Forward);
+    private static DoorState StartState(DoorPlacement placement) =>
+        DoorState.Start(placement.StartAsOpened, placement.StartAsSealed, placement.StartAsLocked, placement.StartAsPowered);
 }

@@ -242,6 +242,18 @@ internal sealed class DoorReader
             : throw new InvalidDataException($"The exploit prevention area {area.Path} is not an actor of a level");
     }
 
+    /// <summary>The state a door starts in.</summary>
+    /// <param name="sources">What the level refers to.</param>
+    /// <param name="door">The placed door.</param>
+    /// <returns>The state.</returns>
+    /// <exception cref="InvalidDataException">The door does not decode.</exception>
+    public static DoorState StartState(MapRuleSources sources, ExportRef door)
+    {
+        IReadOnlyDictionary<string, bool> flags = sources.Flags(door, s_flags);
+        return DoorState.Start(Flag(flags, DoorStartFlagMembers.StartAsOpened), Flag(flags, DoorStartFlagMembers.StartAsSealed), Flag(flags, DoorStartFlagMembers.StartAsLocked),
+            Flag(flags, DoorStartFlagMembers.StartAsPowered));
+    }
+
     private static bool Flag(IReadOnlyDictionary<string, bool> flags, string name) => flags.GetValueOrDefault(name, s_defaults[name]);
 
     /// <summary>The name a metro station finds its barrier <paramref name="door"/> by: its only actor tag.</summary>
