@@ -16,6 +16,20 @@ public sealed partial class RaidWorld
     /// <summary>Alarm pulses emitted by sound traps in this raid, in order.</summary>
     public IReadOnlyList<RaidSoundTrap> SoundTrapAlarms => _soundTrapAlarms;
 
+    /// <summary>Returns and clears all pending sound trap alarm pulses.</summary>
+    /// <returns>The drained alarm pulses, in order.</returns>
+    public IReadOnlyList<RaidSoundTrap> TakeSoundTrapAlarms()
+    {
+        if (_soundTrapAlarms.Count == 0)
+        {
+            return [];
+        }
+
+        RaidSoundTrap[] taken = [.. _soundTrapAlarms];
+        _soundTrapAlarms.Clear();
+        return taken;
+    }
+
     /// <summary>Places a sound trap in the raid on behalf of a raider.</summary>
     /// <param name="player">The raider placing it.</param>
     /// <param name="definition">The extracted trap definition.</param>

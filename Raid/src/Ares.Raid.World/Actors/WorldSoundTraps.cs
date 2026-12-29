@@ -62,10 +62,12 @@ public sealed record RaidSoundTrap(
 /// <param name="visitors">Raiders and ARCs currently alive in the raid.</param>
 /// <param name="friends">Whether a raider is on the same side as a trap's owner (owner or squadmate).</param>
 /// <param name="alarm">Called when a sound trap triggers or emits a periodic alarm pulse.</param>
+/// <param name="sees">Optional line-of-sight check between the trap and a visitor so walls block detection; null allows all.</param>
 public sealed class WorldSoundTraps(
     Func<IReadOnlyList<MineVisitor>> visitors,
     Func<long, long, bool> friends,
-    Action<RaidSoundTrap> alarm)
+    Action<RaidSoundTrap> alarm,
+    Func<Vector3D, Vector3D, bool>? sees = null)
 {
     /// <summary>Default <c>ActorHealthComponent.MaxHealth</c> from <c>BP_WItem_Deployable_SoundTrap_Base</c>.</summary>
     public const double DefaultMaxHealth = 30;
@@ -247,7 +249,8 @@ public sealed class WorldSoundTraps(
 
     private bool Detects(RaidSoundTrap trap, MineVisitor visitor) =>
         !(trap.IgnoreSameTeam && visitor.Player is { } player && friends(trap.Owner.Id, player))
-        && Distance(trap.Location, visitor) <= trap.WatchRadius;
+        && Distance(trap.Location, visitor) <= trap.WatchRadius
+        && (sees is null || sees(trap.Location, visitor.Centre));
 
     private static double Distance(Vector3D from, MineVisitor visitor)
     {

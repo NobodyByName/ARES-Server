@@ -50,4 +50,34 @@ public sealed class RaidWorldSoundTrapsTests
         Assert.Equal(SoundTrapPhase.Removed, raid.SoundTraps.All[placed.Index].Phase);
         Assert.Empty(raid.SoundTraps.Live);
     }
+
+    [Fact]
+    public void TakeSoundTrapAlarms_returns_and_clears_pending_pulses()
+    {
+        (ScriptedPlayer session, _, double at) = PlayerShellTests.Ready();
+        RaidWorld raid = session.Raid;
+
+        Assert.Empty(raid.TakeSoundTrapAlarms());
+        Assert.Empty(raid.SoundTrapAlarms);
+
+        Vector3D location = session.Member.Motion?.Motion.Position ?? default;
+        RaidSoundTrap placed = raid.PutDownSoundTrap(session.Member, SoundTrap(), location, new Rotator(0, 0, 0), at);
+        Assert.NotNull(placed);
+        raid.Tick(at + 1.0);
+        Assert.Empty(raid.TakeSoundTrapAlarms());
+    }
+
+    [Fact]
+    public void Sight_callback_blocks_detection_through_walls()
+    {
+        List<RaidSoundTrap> alarms = [];
+        Vector3D trapAt = new(0, 0, 0);
+        MineVisitor enemy = new(Player: 99, Centre: new Vector3D(100, 0, 0), Radius: 34, HalfHeight: 88, Speed: 0);
+        WorldSoundTraps traps = new(() => [enemy], (a, b) => a == b, alarms.Add, (_, _) => false);
+
+        RaidSoundTrap placed = traps.Place(SoundTrap(), new RoundShooter(1, 0, 0, trapAt, false), trapAt, new Rotator(0, 0, 0), 0);
+        traps.Advance(1.0);
+        Assert.Equal(SoundTrapPhase.Idle, traps.All[placed.Index].Phase);
+        Assert.Empty(alarms);
+    }
 }
