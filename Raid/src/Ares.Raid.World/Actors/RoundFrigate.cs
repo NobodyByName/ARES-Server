@@ -23,7 +23,6 @@ public sealed class RoundFrigate
 
     private readonly FrigateArrival _arrival;
     private readonly ShipWind? _wind;
-    private bool _stands;
 
     private RoundFrigate(FrigateArrival arrival, string level, ImmutableArray<PlacedLevel> placed, FrigatePose pose, double? cloudBottom)
     {
@@ -62,6 +61,9 @@ public sealed class RoundFrigate
     /// <summary>World time the ship has come down, in seconds; null until the raid has started.</summary>
     public double? LandsAt => EntersAt + DescentSeconds;
 
+    /// <summary>Whether the ship has come down, as of the last <see cref="Advance"/>.</summary>
+    public bool Down { get; private set; }
+
     /// <summary>When the hole in the clouds opens, in seconds of world time; null until the ship's coming is set, and without a hole.</summary>
     public double? CloudOpensAt => EntersAt + CloudHole?.OpensAfter;
 
@@ -69,7 +71,7 @@ public sealed class RoundFrigate
     public CloudHole? CloudHole { get; }
 
     /// <summary>The ship at its place, in the way once it has come down, not while it does.</summary>
-    public Arrival Arrival => new(LevelFile, Pose.Location, new Rotator(0, Pose.Yaw, 0), () => _stands);
+    public Arrival Arrival => new(LevelFile, Pose.Location, new Rotator(0, Pose.Yaw, 0), () => Down);
 
     /// <summary>Where the ship's cannon hangs once it has come down, in world centimetres, and how it is turned; null for a ship without one.</summary>
     public (Vector3D Location, Rotator Rotation)? Cannon
@@ -81,10 +83,19 @@ public sealed class RoundFrigate
                 return null;
             }
 
-            Quaternion ship = ArcHoverMath.FromRotator(Arrival.Rotation);
-            return ((Double3.From(Pose.Location) + ArcHoverMath.Rotate(ship, Double3.From(mount.Translation))).ToVector3D(), ArcHoverMath.ToRotator(ArcHoverMath.Multiply(ship, mount.Rotation)));
+            return (InWorld(mount.Translation), ArcHoverMath.ToRotator(ArcHoverMath.Multiply(ArcHoverMath.FromRotator(Arrival.Rotation), mount.Rotation)));
         }
     }
+
+    /// <summary>Where a place aboard is in the world once the ship has come down.</summary>
+    /// <param name="aboard">The place, from the ship.</param>
+    /// <returns>The place in world centimetres.</returns>
+    public Vector3D InWorld(Vector3D aboard) => (Double3.From(Pose.Location) + ArcHoverMath.Rotate(ArcHoverMath.FromRotator(Arrival.Rotation), Double3.From(aboard))).ToVector3D();
+
+    /// <summary>How something aboard is turned in the world: the ship itself only turns about the vertical.</summary>
+    /// <param name="aboard">Its rotation, from the ship.</param>
+    /// <returns>Its rotation in the world, in degrees.</returns>
+    public Rotator InWorld(Rotator aboard) => aboard with { Yaw = aboard.Yaw + Pose.Yaw };
 
     /// <summary>The Frigate of a raid.</summary>
     /// <param name="round">The raid's round configuration.</param>
@@ -106,8 +117,34 @@ public sealed class RoundFrigate
     /// <returns>The name, or null for a round without a ship.</returns>
     public static string? LevelOf(RoundConfiguration? round) =>
         round is { Frigate: { } arrival } && (round.Actors ?? []).FirstOrDefault(actor => actor.ScriptClass == ClassPaths.FrigateRoundManager) is { } manager
-            ? $"{Last(manager.Class, '.')}_0_{Last(arrival.Level, '/')}"
+            ? $"{Last(manager.Class, '.')}_0_{WorldOf(arrival)}"
             : null;
+
+    /// <summary>The name of the world in the ship's level, which it keeps under whatever name the level is loaded.</summary>
+    /// <param name="arrival">The ship.</param>
+    /// <returns>The name.</returns>
+    public static string WorldOf(FrigateArrival arrival)
+    {
+        ArgumentNullException.ThrowIfNull(arrival);
+        return Last(arrival.Level, '/');
+    }
+
+    /// <summary>
+    /// The id of the ship's level, which everything aboard is named in (<see cref="MapPaths.MapObject"/>). A client finds those
+    /// objects once the level is visible to it (<see cref="LevelPackage"/>).
+    /// </summary>
+    /// <param name="paths">Map path ids.</param>
+    /// <param name="round">The raid's round configuration, one that brings a ship.</param>
+    /// <param name="placed">The levels the cells of the map place.</param>
+    /// <returns>The level id.</returns>
+    public static ulong LevelIn(MapPaths paths, RoundConfiguration round, ImmutableArray<PlacedLevel> placed)
+    {
+        ArgumentNullException.ThrowIfNull(paths);
+        ArgumentNullException.ThrowIfNull(round);
+        return LevelOf(round) is { } level
+            ? paths.Level(LevelPackageOf(round.Frigate!, level, placed), WorldOf(round.Frigate!))
+            : throw new ArgumentException("The round brings no Frigate", nameof(round));
+    }
 
     /// <summary>
     /// The raid's name of the ship's level (<see cref="LevelPackage"/>). A client that is told to load it names it after the
@@ -129,7 +166,7 @@ public sealed class RoundFrigate
     public void Advance(double world, double elapsed)
     {
         EntersAt ??= world - elapsed + _arrival.ArrivesAfterSeconds;
-        _stands = Landed(world);
+        Down = Landed(world);
     }
 
     /// <summary>Whether the ship has come down.</summary>
