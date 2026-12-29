@@ -192,11 +192,7 @@ internal sealed class PlayerBarricades : IPlayerFamily
                 return Close(sender, link, Bunches.Relevancy);
             }
 
-            if (!link.OwnerNamed && OwnerMapped(index))
-            {
-                sender.Queue(Bunch.OwnerBunch(barricade, link.Channel));
-                link = link with { OwnerNamed = true };
-            }
+            link = WithOwner(sender, index, link);
 
             // The client has to know the full health before it can notice a loss.
             return (waiting, link.Health) switch
@@ -213,6 +209,18 @@ internal sealed class PlayerBarricades : IPlayerFamily
 
         public void Closed(int index, BarricadeLink link)
         {
+        }
+
+        // Names the raider who put it up as soon as the client knows their pawn.
+        private BarricadeLink WithOwner(ReliableSender sender, int index, BarricadeLink link)
+        {
+            if (link.OwnerNamed || !OwnerMapped(index))
+            {
+                return link;
+            }
+
+            sender.Queue(Bunch.OwnerBunch(Barricade(index), link.Channel));
+            return link with { OwnerNamed = true };
         }
 
         private RaidBarricade Barricade(int index) => player.Raid.Barricades.All[index];

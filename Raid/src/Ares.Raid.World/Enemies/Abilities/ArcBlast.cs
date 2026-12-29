@@ -207,6 +207,29 @@ public sealed class ArcBlast(CollisionWorld? collision, PlayerStartCapsule stand
         ]);
     }
 
+    /// <summary>Whether the world leaves a line open from a point to a player's body, as for a blast.</summary>
+    /// <param name="from">The point, in world centimetres.</param>
+    /// <param name="player">The player.</param>
+    /// <returns>Whether it does; true without collision.</returns>
+    internal bool Sees(Double3 from, ArcSensedPlayer player)
+    {
+        double half = HalfHeight(player);
+        return Reaches(from, Double3.From(player.Location) + new Double3(0, 0, half), standing.Radius, half, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex);
+    }
+
+    /// <summary>Whether the world leaves a line open from a point to an ARC, taken as the ball around it.</summary>
+    /// <param name="from">The point, in world centimetres.</param>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>Whether it does; true without collision.</returns>
+    internal bool Sees(Double3 from, ArcBlastBody arc) =>
+        Reaches(from, Double3.From(arc.Centre), arc.Radius, arc.Radius, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex);
+
+    /// <summary>Whether the world leaves the line between two points open.</summary>
+    /// <param name="from">The one, in world centimetres.</param>
+    /// <param name="to">The other.</param>
+    /// <returns>Whether it does; true without collision.</returns>
+    internal bool Sees(Double3 from, Double3 to) => collision is null || Clear(from, to, ArcExplosionDefaults.OcclusionTraceChannel, CollisionComplexity.Complex);
+
     /// <summary>The player a ball is inside of, if any; it passes through the dead.</summary>
     /// <param name="centre">The ball's middle, in world centimetres.</param>
     /// <param name="radius">Its radius, in centimetres.</param>

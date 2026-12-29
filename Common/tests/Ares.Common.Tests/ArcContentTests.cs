@@ -596,17 +596,19 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
-    [InlineData("[[1, 2]]")]
-    [InlineData("[[10, 10, 10], [-10, -10, 10]]")]
-    public void Corners_that_are_no_body_are_refused(string corners)
+    [InlineData("corners", "[[1, 2]]")]
+    [InlineData("corners", "[[10, 10, 10], [-10, -10, 10]]")]
+    [InlineData("wreckCorners", "[[1, 2]]")]
+    [InlineData("wreckCorners", "[[10, 10, 10], [-10, -10, 10]]")]
+    public void Corners_that_are_no_body_are_refused(string field, string corners)
     {
         ShippedContent.CopyTo(_directory);
         string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Wasp));
         JsonNode document = JsonNode.Parse(File.ReadAllText(path))!;
-        document["movement"]!["physics"]!["corners"] = JsonNode.Parse(corners);
+        document["movement"]!["physics"]![field] = JsonNode.Parse(corners);
         File.WriteAllText(path, document.ToJsonString());
 
-        Assert.Contains("corners", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+        Assert.Contains($"{field} must be points", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
     }
 
     [Fact]

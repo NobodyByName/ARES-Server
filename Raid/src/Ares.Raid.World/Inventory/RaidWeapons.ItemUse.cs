@@ -29,6 +29,9 @@ public sealed record ThrownGrenade(ThrowableDefinition Definition, Guid ItemId, 
 /// <param name="EndReason">Why the use ended; null while it runs.</param>
 public readonly record struct ItemUseState(Guid Item, bool BeingUsed, ItemEndUseReason? EndReason)
 {
+    /// <summary>Whether the item's secondary use runs (<c>SecondaryBeingUsedData</c>); null before it ran.</summary>
+    public bool? SecondaryBeingUsed { get; init; }
+
     /// <summary>Whether the item puts something down (<c>UDeployableItem</c>), whose object has members of its own.</summary>
     public bool PutsDown { get; init; }
 
@@ -115,8 +118,8 @@ public sealed partial class RaidWeapons
     /// </summary>
     public Func<HealingItemDefinition, RaiderVitals>? DefibTargetVitals { get; set; }
 
-    /// <summary>The latest item use as the used item's object shares it, or null before any.</summary>
-    public ItemUseState? UseState => _latestUse is { } latest
+    // The latest primary use as the used item's object shares it, or null before any.
+    private ItemUseState? PrimaryUseState => _latestUse is { } latest
         ? new ItemUseState(latest.Item, latest.Use.End is null, latest.Use.End is null ? null : latest.Use.Reason)
         {
             PutsDown = latest.Use.Item.PutsDown,
@@ -283,6 +286,7 @@ public sealed partial class RaidWeapons
     }
 
     private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Detector is { } detector ? MayDetect(detector, id)
+        : item.SprayPace is not null ? Belt(id) is { Durability: > 0 }
         : item.Descender is { } descender ? MayDescend(descender, id)
         : item.Healing is { } healing ? HealingRules.CanUse(healing,
             healing.Kind == HealingEffectKind.Revive && DefibTargetVitals is { } target ? target(healing) : _healingVitals(),
@@ -419,6 +423,7 @@ public sealed partial class RaidWeapons
             StopDescending(descender, node.Item, use, frame);
         }
 
+        StopSpraying(node, frame);
         Version++;
     }
 
@@ -443,7 +448,12 @@ public sealed partial class RaidWeapons
     /// </summary>
     private HeldItemMovementParameters ItemMovement(HeldItemMovementParameters parameters, HandState hand) =>
         UseInHand(hand) is { } item
-            ? parameters with { WalkOnPrimaryUse = item.WalkOnPrimaryUse, BlockSprintDuringPrimaryUse = item.BlockSprintDuringPrimaryUse }
+            ? parameters with
+            {
+                WalkOnPrimaryUse = item.WalkOnPrimaryUse,
+                WalkOnSecondaryUse = item.WalkOnSecondaryUse,
+                BlockSprintDuringPrimaryUse = item.BlockSprintDuringPrimaryUse,
+            }
             : ToolInHand(hand) ? parameters with { BlockSprintDuringPrimaryUse = false }
             : hand.Current.Node is null && Active(Equipped(), hand.Current.Item) is { } gun ? parameters with { BlockSprintDuringPrimaryUse = Stats(gun).BlocksSprint }
             : parameters;
@@ -499,7 +509,7 @@ public sealed partial class RaidWeapons
             Add(layout.LastEndUseReasonField, (ulong)last.Reason);
         }
 
-        return values;
+        return WithSecondaryUse(node, frame, values);
 
         void Add(int? field, ulong value)
         {

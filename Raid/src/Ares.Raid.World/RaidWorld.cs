@@ -234,6 +234,7 @@ public sealed partial class RaidWorld
         FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
         Rounds = new LaunchedRounds(Arcs, Collision, PlayerStartCapsule.Group, GameData.PlayerHitZones, SensedPlayers, ApplyRound);
         MeleeHits = new MeleeHits(this);
+        Sprays = new HealingSprays(this);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit)) { OtherHit = HitDevice };
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, lootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
             GameData.Items.PickupBodies);
@@ -551,6 +552,9 @@ public sealed partial class RaidWorld
     /// <summary>The hits of the players' melee attacks. Called on the game loop only.</summary>
     public MeleeHits MeleeHits { get; }
 
+    /// <summary>The healing of the players' sprays. Called on the game loop only.</summary>
+    public HealingSprays Sprays { get; }
+
     /// <summary>The bullet hits the raid's players reported.</summary>
     public BulletHits BulletHits { get; } = new();
 
@@ -867,6 +871,7 @@ public sealed partial class RaidWorld
                     ExploitAreaFire.Advance(player, world);
                     CoreFire?.Advance(player, world);
                     player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));
+                    FlameSprays.Advance(player, now);
                     player.Regeneration?.Advance(world);
                     player.AugmentRegeneration?.Advance(world);
                     player.DownedRegeneration?.Advance(world);

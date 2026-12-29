@@ -230,6 +230,33 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_vita_spray_heals_ten_times_a_second_as_far_as_its_shape_reaches()
+    {
+        Assert.SkipWhen(Data.Items.HealthSprays.IsEmpty, "The game data was extracted before it held the sprays that heal.");
+        HealthSprayDefinition spray = Assert.Single(Data.Items.HealthSprays);
+        Assert.Equal(("DA_Item_HealthSpray", Data.Items.ByTechnicalName["DA_Item_HealthSpray"].ItemClass), (spray.TechnicalName, spray.ItemClass));
+        Assert.Equal((1.0, 0.1, 0.066, 0.066), (spray.HealthPerApplication, spray.ApplicationPeriod, spray.WearPerSecond, spray.SecondaryWearPerSecond));
+        Assert.Equal((110.0, 60.0, 2.5), (spray.Reach.ForwardsOffset, spray.Reach.UpwardsOffset, spray.Reach.Scale));
+
+        // Upright, with its narrow end on top.
+        Assert.Equal([new SprayBall(new Vector3D(0, 0, -25), 35.86), new SprayBall(new Vector3D(0, 0, 25), 13.76)], spray.Reach.Balls);
+    }
+
+    [RealDataFact]
+    public void The_flame_spray_burns_ten_times_a_second_until_it_is_removed()
+    {
+        Assert.SkipWhen(Data.Items.FlameSprays.IsEmpty, "The game data was extracted before it held the sprays that burn.");
+        FlameSprayDefinition spray = Assert.Single(Data.Items.FlameSprays);
+        Assert.Equal(("DA_Item_SprayCan_Fire", Data.Items.ByTechnicalName["DA_Item_SprayCan_Fire"].ItemClass), (spray.TechnicalName, spray.ItemClass));
+        GameplayEffectDefinition burn = spray.Burn.Definition;
+        Assert.Equal((1.3, GameplayEffectDurationPolicy.Infinite, true), (spray.Burn.Damage, burn.DurationPolicy, burn.ExecutePeriodicOnApplication));
+        Assert.Equal(0.1, burn.Period, 1e-6);
+        Assert.Equal([GameNames.BurningTags.Burning], burn.GrantedTags);
+        Assert.Equal((0.05, 110.0, 60.0, 4.5), (spray.WearPerSecond, spray.Reach.ForwardsOffset, spray.Reach.UpwardsOffset, spray.Reach.Scale));
+        Assert.Equal([new SprayBall(new Vector3D(0, 0, 22), 26), new SprayBall(new Vector3D(0, 0, -33), 50)], spray.PartBalls);
+    }
+
+    [RealDataFact]
     public void Every_gun_has_one_bash()
     {
         string[] guns = [.. Data.Items.All.Where(item => Data.Items.FirearmsByClass.ContainsKey(item.ItemClass)).Select(item => item.ItemClass).Distinct()];

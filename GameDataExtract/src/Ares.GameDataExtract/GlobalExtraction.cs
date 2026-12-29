@@ -269,6 +269,8 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.Barricades, items.Barricades, json.BarricadeDefinition);
         writer.WriteTable(GameTables.DeployableZiplines, items.DeployableZiplines, json.DeployableZiplineDefinition);
         writer.WriteTable(GameTables.Throwables, items.Throwables, json.ThrowableDefinition);
+        writer.WriteTable(GameTables.HealthSprays, items.HealthSprays, json.HealthSprayDefinition);
+        writer.WriteTable(GameTables.FlameSprays, items.FlameSprays, json.FlameSprayDefinition);
         writer.WriteTable(GameTables.EmperorBeacons, items.EmperorBeacons, json.EmperorBeaconDefinition);
         writer.WriteTable(GameTables.BuriedLoot, [items.BuriedLoot], json.BuriedLoot);
         writer.WriteTable(GameTables.MeleeAttacks, items.MeleeAttacks, json.MeleeAttackDefinition);

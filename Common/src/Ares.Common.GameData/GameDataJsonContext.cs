@@ -60,6 +60,8 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(BarricadeDefinition))]
 [JsonSerializable(typeof(DeployableZiplineDefinition))]
 [JsonSerializable(typeof(ThrowableDefinition))]
+[JsonSerializable(typeof(HealthSprayDefinition))]
+[JsonSerializable(typeof(FlameSprayDefinition))]
 [JsonSerializable(typeof(EmperorBeaconDefinition))]
 [JsonSerializable(typeof(MeleeAttackDefinition))]
 [JsonSerializable(typeof(PickupBody))]

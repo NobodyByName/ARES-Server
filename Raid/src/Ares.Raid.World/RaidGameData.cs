@@ -195,6 +195,9 @@ public sealed class RaidGameData
     /// <summary>Whether the map is the one with flash freezes and the operator wants them, but the game data is older than those.</summary>
     public bool LacksFlashFreezes => FlashFreezes.Enabled && Map is { WorldName: GameNames.Maps.PendolaPass, FlashFreezes: null };
 
+    /// <summary>Whether no spawner puts wrecks of Rocketeers and Wasps on the map, because the game data is older than those.</summary>
+    public bool LacksSpawnedHusks => !Data.CrashedArcs.Keys.Any(type => type.StartsWith($"{HuskClasses.Wasp}.", StringComparison.Ordinal));
+
     /// <summary>Whether Powered Descenders can only be carried, because the game data is older than their thrust.</summary>
     public bool LacksDescenderThrust => Data.Items.GadgetItems.All(gadget => gadget.Descender is null);
 

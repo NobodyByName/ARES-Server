@@ -44,6 +44,26 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
     /// <summary>The Powered Descender it is; null for other items.</summary>
     public GadgetItemDefinition? Descender { get; private init; }
 
+    /// <summary>The spray that heals it is; null for other items.</summary>
+    public HealthSprayDefinition? Spray { get; private init; }
+
+    /// <summary>The spray that burns it is; null for other items.</summary>
+    public FlameSprayDefinition? Flame { get; private init; }
+
+    /// <summary>
+    /// How a spray works off: the seconds between two applications and the share of its durability a second of each use takes; null for
+    /// other items.
+    /// </summary>
+    public (double Period, double Wear, double SecondaryWear)? SprayPace => Spray is { } heals ? (heals.ApplicationPeriod, heals.WearPerSecond, heals.SecondaryWearPerSecond)
+        : Flame is { } burns ? (burns.Burn.Definition.Period, burns.WearPerSecond, 0)
+        : null;
+
+    /// <summary>Whether it has a secondary use, which runs for as long as the secondary control is held.</summary>
+    public bool HasSecondary => Spray is not null;
+
+    /// <summary>Whether the raider can only walk during its secondary use.</summary>
+    public bool WalkOnSecondaryUse => Spray is { WalkOnSecondaryUse: true };
+
     /// <summary>Whether it puts something down.</summary>
     public bool PutsDown => Mine is not null || Beacon is not null || Barricade is not null;
 
@@ -96,6 +116,14 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
         { Descender: { } descender } => new HandItemUse(double.PositiveInfinity, false, false, false)
         {
             Descender = descender,
+        },
+        { Spray: { } spray } => new HandItemUse(double.PositiveInfinity, false, spray.WalkOnPrimaryUse, spray.BlockSprintDuringUse)
+        {
+            Spray = spray,
+        },
+        { Flame: { } flame } => new HandItemUse(double.PositiveInfinity, false, flame.WalkOnPrimaryUse, flame.BlockSprintDuringUse)
+        {
+            Flame = flame,
         },
         _ => null,
     };

@@ -82,6 +82,18 @@ public sealed class BarricadeSiteTests
     }
 
     [Fact]
+    public void Of_two_raiders_who_hold_for_the_same_place_only_the_first_gets_it()
+    {
+        Site site = new(World(Ground()));
+        DeployPlacement place = Assert.NotNull(site.Find(default, s_down));
+        Assert.True(site.StillAllowed(place, default));
+
+        site.Put(place);
+
+        Assert.False(site.StillAllowed(place, default));
+    }
+
+    [Fact]
     public void It_does_not_go_into_an_arc()
     {
         CollisionWorld world = World(Ground());

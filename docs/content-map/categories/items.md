@@ -22,7 +22,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-0-7"></a>Sterilized Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-8"></a>Bandage | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Crafting in raids](core-mechanics.md#content-root-0-5-4), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
 | <a id="content-root-4-0-9"></a>Vita Shot | Almost complete | Waiting on: [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
-| <a id="content-root-4-0-10"></a>Vita Spray | Present | Can be carried, but not used in a raid yet. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |
+| <a id="content-root-4-0-10"></a>Vita Spray | Present | Heals who holds it, and with its secondary use the raiders in front of them, also those of other squads. It wears until it is empty. Not yet shown in a live run. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |
 | <a id="content-root-4-0-11"></a>Integrated Defibrillator | Present | Part of an augment. Revives the nearest downed raider within reach. Not yet shown in a live run. Waiting on: [Downed state and revives](core-mechanics.md#content-root-0-1-8), [Augment skills](core-mechanics.md#content-root-0-3-14). |
 | <a id="content-root-4-0-12"></a>Integrated Shield Recharger | Almost complete | Waiting on: [Augment skills](core-mechanics.md#content-root-0-3-14). |
 
@@ -111,7 +111,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-4-13"></a>Mountaineer’s Detector | Present | Finds buried loot like the Dockmaster's, and also shows the way; how it does is a guess. Not yet shown in a live run. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-14"></a>Powered Descender | Present | While its control is held in the air it keeps a fall from getting faster, for gadget power, and it wears. Shots at it do not take power from it yet. Not yet shown in a live run. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-15"></a>Snap Hook | Almost complete | Raid leaves out the hook's own spread, so a frame sent with the hook in hand makes the client settle its spread at rest again. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-13), [Crafting](core-mechanics.md#content-root-0-5-5), [Recycling](core-mechanics.md#content-root-0-5-2), [Recycling in raids](core-mechanics.md#content-root-0-5-3). |
-| <a id="content-root-4-4-16"></a>Flame Spray | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
+| <a id="content-root-4-4-16"></a>Flame Spray | Present | Burns the raiders and ARCs in front of who sprays it, unless a wall stands between them. It wears until it is empty. Not yet shown in a live run. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-17"></a>Tether Launcher | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 
 <a id="content-root-4-5"></a>
