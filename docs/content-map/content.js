@@ -142,7 +142,7 @@ globalThis.AresContent = {
               "name": "Death",
               "id": "death",
               "status": "working",
-              "note": "The round ends as lost (the Safe Pocket is kept), the body stays for other players to loot, and the defeat call sends the start-of-round and post-defeat loadouts."
+              "note": "The round ends as lost (the Safe Pocket is kept), and the body stays for other players to loot. The loadout page afterwards should show what the player brought and what they keep, but that has not yet been seen in a live run."
             },
             {
               "name": "End-of-raid results",
