@@ -87,6 +87,9 @@ public static class GameTables
     /// <summary>Every spray that heals (<see cref="HealthSprayDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string HealthSprays = "health-sprays.json";
 
+    /// <summary>Every spray that burns (<see cref="FlameSprayDefinition"/>), ordered by technical name (ordinal).</summary>
+    public const string FlameSprays = "flame-sprays.json";
+
     /// <summary>
     /// Every item that calls a drop out of the sky (<see cref="Ares.Structs.Game.World.EmperorBeaconDefinition"/>), ordered by
     /// technical name (ordinal).

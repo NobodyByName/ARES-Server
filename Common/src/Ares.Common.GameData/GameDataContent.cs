@@ -76,6 +76,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.HealthSprays"/>, empty when the table is missing: such sprays can only be carried then.</summary>
     public ImmutableArray<HealthSprayDefinition> HealthSprays { get; init; } = [];
 
+    /// <summary><see cref="GameTables.FlameSprays"/>, empty when the table is missing: such sprays can only be carried then.</summary>
+    public ImmutableArray<FlameSprayDefinition> FlameSprays { get; init; } = [];
+
     /// <summary><see cref="GameTables.EmperorBeacons"/>, empty when the table is missing: no drop can be called then.</summary>
     public ImmutableArray<EmperorBeaconDefinition> EmperorBeacons { get; init; } = [];
 

@@ -266,7 +266,7 @@ public sealed partial class RaidWeapons
     }
 
     private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Detector is { } detector ? MayDetect(detector, id)
-        : item.Spray is not null ? Belt(id) is { Durability: > 0 }
+        : item.SprayPace is not null ? Belt(id) is { Durability: > 0 }
         : item.Descender is { } descender ? MayDescend(descender, id)
         : item.Healing is { } healing ? HealingRules.CanUse(healing,
             healing.Kind == HealingEffectKind.Revive && DefibTargetVitals is { } target ? target(healing) : _healingVitals(),

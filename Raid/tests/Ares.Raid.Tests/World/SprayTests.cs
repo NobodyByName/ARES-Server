@@ -140,19 +140,40 @@ public sealed class SprayTests
         Assert.Equal((false, false), (weapons.HeldItem.BeingUsed, weapons.HeldItem.SecondaryBeingUsed));
     }
 
+    [RealDataFact]
+    public void One_that_burns_has_a_primary_use_only()
+    {
+        (RaidInventory inventory, RaidWeapons weapons, Dictionary<Guid, ulong> objects) = Prepare(item: FlameSpraysTests.Spray.TechnicalName);
+        Run(weapons, objects, Start, Start, AheadPressed);
+        Run(weapons, objects, Start + 1, Start + 5, Ahead);
+        Run(weapons, objects, Start + 6, Start + 6, AheadReleased);
+        Assert.Equal((false, false), (weapons.HeldItem.SecondaryBeingUsed, weapons.SpraysFlames));
+        Assert.Empty(weapons.TakeFlames());
+
+        Run(weapons, objects, Start + 10, Start + 10, SelfPressed);
+        Assert.True(weapons.SpraysFlames);
+        Run(weapons, objects, Start + 11, Start + 10 + Second - 1, Self);
+        Assert.Equal(Enumerable.Repeat(FlameSpraysTests.Spray, 10), weapons.TakeFlames());
+        Assert.Empty(weapons.TakeSprays());
+
+        Run(weapons, objects, Start + 10 + Second, Start + 10 + Second, Released);
+        Assert.False(weapons.SpraysFlames);
+        Assert.Equal(0.5 - FlameSpraysTests.Spray.WearPerSecond, Durability(inventory), 1e-6);
+    }
+
     // The game data with the spray in it, whichever version of the extraction wrote it.
     private static (GameDataSet Data, RaidItems Items) Game()
     {
         MethodInfo read = typeof(GameDataSet).Assembly.GetType("Ares.Common.GameData.GameDataReader", throwOnError: true)!.GetMethod("Read", BindingFlags.Public | BindingFlags.Static)!;
         GameDataContent content = (GameDataContent)read.Invoke(null, [GameDataDirectory.Open(TestGameData.Data.Source!), MapSelection.Only(GameNames.Maps.Dam)])!;
-        GameDataSet data = GameDataSet.Create(content with { HealthSprays = [Spray] });
+        GameDataSet data = GameDataSet.Create(content with { HealthSprays = [Spray], FlameSprays = [FlameSpraysTests.Spray] });
         return (data, new RaidItems(data, ShippedContent.Value));
     }
 
     // A raider who drew the spray and holds it, half full unless said otherwise.
-    private static (RaidInventory Inventory, RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) Prepare(long durability = 50)
+    private static (RaidInventory Inventory, RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) Prepare(long durability = 50, string item = TechnicalName)
     {
-        RaidInventory inventory = new(s_game.Value.Items, GadgetTests.AddGadget(WeaponTests.WithWeapons(), s_game.Value.Data.Items.ByTechnicalName[TechnicalName].AssetId, 0, durability));
+        RaidInventory inventory = new(s_game.Value.Items, GadgetTests.AddGadget(WeaponTests.WithWeapons(), s_game.Value.Data.Items.ByTechnicalName[item].AssetId, 0, durability));
         Dictionary<Guid, ulong> objects = new() { [inventory.Containers[inventory.Belt].Items[0]!.Id] = Object };
         RaidWeapons weapons = new(inventory, s_game.Value.Data);
         for (uint frame = 30; frame < 40; frame++)

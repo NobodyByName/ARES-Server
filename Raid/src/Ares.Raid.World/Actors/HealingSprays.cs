@@ -1,12 +1,8 @@
-using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
-using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
-using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Inventory;
-using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Actors;
 
@@ -41,8 +37,8 @@ public sealed class HealingSprays(RaidWorld raid)
             return;
         }
 
-        (Double3 Centre, double Radius)[] balls = Balls(application.Spray.Reach, held);
-        foreach (ArcSensedPlayer target in raid.SensedPlayers().Where(target => target.Status == PlayerStateStatus.Alive && balls.Any(ball => Touches(ball, target))))
+        WorldBall[] balls = SprayShape.Balls(application.Spray.Reach, application.Spray.Reach.Balls, held);
+        foreach (ArcSensedPlayer target in raid.SensedPlayers().Where(target => target.Status == PlayerStateStatus.Alive && SprayShape.Touches(balls, target)))
         {
             if (raid.PlayerOf(target.Target) is { } healed && healed != player)
             {
@@ -63,26 +59,6 @@ public sealed class HealingSprays(RaidWorld raid)
                 raid.NoteHeal(player, key.by, key.item, amount);
             }
         }
-    }
-
-    // The shape lies in front of the raider along their aim. The game's files have it upright and do not say how it is turned: its
-    // narrow end is taken to be the one at the raider, where the spray comes from.
-    private static (Double3 Centre, double Radius)[] Balls(SprayReach reach, MeleePose pose)
-    {
-        Rotator aim = new(double.RadiansToDegrees(pose.Pitch), double.RadiansToDegrees(pose.Yaw), 0);
-        Double3 origin = Double3.From(pose.Middle) + new Double3(0, 0, reach.UpwardsOffset) + Double3.From(aim.Rotate(new Vector3D(reach.ForwardsOffset, 0, 0)));
-        return [.. reach.Balls.Select(ball => (origin + (Double3.From(aim.Rotate(new Vector3D(-ball.Centre.Z, ball.Centre.Y, ball.Centre.X))) * reach.Scale), ball.Radius * reach.Scale))];
-    }
-
-    // Whether a ball reaches into a raider's upright capsule.
-    private static bool Touches((Double3 Centre, double Radius) ball, ArcSensedPlayer target)
-    {
-        PlayerStartCapsule standing = PlayerStartCapsule.Group;
-        double halfHeight = ArcBlast.HalfHeight(standing, target);
-        double half = Math.Max(halfHeight - standing.Radius, 0);
-        double middle = target.Location.Z + halfHeight;
-        Double3 nearest = Double3.From(target.Location) with { Z = Math.Clamp(ball.Centre.Z, middle - half, middle + half) };
-        return (ball.Centre - nearest).Length() < ball.Radius + standing.Radius;
     }
 
     private void Heal(RaidPlayer healed, RaidPlayer by, HealthSprayDefinition spray, double now)
