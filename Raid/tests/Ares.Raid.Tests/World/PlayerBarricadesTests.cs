@@ -236,9 +236,11 @@ public sealed class PlayerBarricadesTests
         MapCollision shapes = MapCollisionLoader.LoadArrivals(RealGameData.Directory!, out string? problem) ?? throw new InvalidOperationException(problem);
         CollisionWorld world = new(new CollisionTrees(ArrivalCollisionTests.Ground(), shapes));
         Vector3D foot = new(1000, 0, 0);
+        Assert.True(Free());
         IReadOnlyList<int> bodies = world.Raise(kit.ActorPackage, foot, default);
 
         Assert.Equal(4, bodies.Count);
+        Assert.False(Free());
         CollisionChannel[] channels =
         [
             CollisionChannel.Visibility, GameCollisionChannels.PlayerPawn, GameCollisionChannels.PlayerTraceProjectile, GameCollisionChannels.AiTraceProjectile,
@@ -250,6 +252,11 @@ public sealed class PlayerBarricadesTests
 
         world.Remove(bodies);
         Assert.All(channels, channel => Assert.False(Stopped(world, channel, foot with { Z = 100 })));
+        Assert.True(Free());
+        return;
+
+        // Whether a raider who held the button all the while may still put one up at the same place.
+        bool Free() => new DeployPlacement(foot, default).Free(world, new Vector3D(800, 0, 160), kit.Placement.Range, kit.Fit.Height, []);
     }
 
     private static bool Stopped(CollisionWorld world, CollisionChannel channel, Vector3D through) =>
