@@ -202,13 +202,15 @@ internal sealed class PlayerWreckLoot
     private static double DistanceTo(IPlayerChannelsContext player, Target wreck) =>
         player.InputPosition is { } position ? ArcRoutes.Distance(position, player.Raid.Arcs.WreckLocation(wreck.Arc, wreck.Index)) : 0;
 
-    // The interaction as the character's interactor shows it, started where the player stands from the wreck's prompt.
+    // The interaction as the character's interactor shows it: at the searched part, in that part's own axes, or for a giant that
+    // walked, where the player is from the part.
     private static PawnInteraction Interaction(IPlayerChannelsContext player, Target wreck, LastInteractionEvent @event, double requestedAt, ArcWreckLoot loot, uint sequence = 0)
     {
-        Vector3D at = player.Raid.Arcs.WreckLocation(wreck.Arc, wreck.Index);
+        WorldArcs arcs = player.Raid.Arcs;
+        Vector3D at = arcs.WreckLocation(wreck.Arc, wreck.Index);
         Vector3D from = player.InputPosition ?? at;
         return new PawnInteraction(wreck.InteractionId, @event, requestedAt, requestedAt, requestedAt + loot.Settings.OpenSeconds, sequence,
-            new Vector3D(from.X - at.X, from.Y - at.Y, from.Z - at.Z));
+            arcs.WreckSearchPoint(wreck.Arc, wreck.Index) ?? new Vector3D(from.X - at.X, from.Y - at.Y, from.Z - at.Z));
     }
 
     // Opens the wreck, its unseen items hidden, and the client's loot screen on it.
@@ -224,9 +226,11 @@ internal sealed class PlayerWreckLoot
         loot.Open(wreck.Part, raid.WorldSeconds(now));
         loot.SetSound(wreck.Part, _reveal.Sound(now));
         _open = wreck;
+        double distance = DistanceTo(player, wreck);
+        raid.Arcs.LogWreckOpened(wreck.Arc, wreck.Index, player.Member.Id, distance);
 
         // The prompt of a small wreck is at its middle; a large one is searched from its edge.
-        _closeDistance = Math.Max(InteractionMovementParameters.StandardPromptDistance, DistanceTo(player, wreck)) + LootInteractions.ServerPromptLeeway;
+        _closeDistance = Math.Max(InteractionMovementParameters.StandardPromptDistance, distance) + LootInteractions.ServerPromptLeeway;
         show(wreck.Arc);
         sender.Queue(Bunches.Actor(ChannelLayout.Pawn,
             raid.State.InteractorCall(player.Player, FunctionNames.ClientOpenUiInteractionScreen, wreck.InteractionId, Arcs.PartInteractionClass).Write));

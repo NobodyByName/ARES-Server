@@ -12,7 +12,7 @@ namespace Ares.GameDataExtract.Tests;
 public sealed class DeployableTrapReaderTests
 {
     [Fact]
-    public void Target_technical_names_cover_all_eleven_remaining_deployable_traps()
+    public void Target_technical_names_cover_all_ten_remaining_deployable_traps()
     {
         string[] expected =
         [
@@ -22,14 +22,13 @@ public sealed class DeployableTrapReaderTests
             "DA_Item_LaserTrap_ThrowableDecoy",
             "DA_Item_TimedMine_Explosive",
             "DA_Item_Deployable_RemoteFlareTrap",
-            "DA_Item_DoorBlocker",
             "DA_Item_EmitterTrap_TeslaCoil",
             "DA_Item_RemoteTrap_FireworkBox",
             "DA_Item_WhiteFlag",
             "DA_Item_Deployable_SoundTrap",
         ];
 
-        Assert.Equal(11, DeployableTrapReader.TargetTechnicalNames.Count);
+        Assert.Equal(10, DeployableTrapReader.TargetTechnicalNames.Count);
         Assert.All(expected, name => Assert.Contains(name, (IReadOnlySet<string>)DeployableTrapReader.TargetTechnicalNames));
     }
 

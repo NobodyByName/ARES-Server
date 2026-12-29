@@ -40,10 +40,11 @@ namespace Ares.Raid;
 /// <param name="Quantity">The amount of the stack <c>spawn-item</c> spawns.</param>
 /// <param name="Seconds">The time left <c>time-left</c> sets.</param>
 /// <param name="Lift">How far and how fast <c>arc-lift</c> carries the ARC.</param>
+/// <param name="HoldsControls">Whether <c>frigate-controls</c> holds the controls no raider is at, or stops doing so.</param>
 public sealed record AdminRequest(string Name, string? Player = null, Vector3D? Position = null, double? YawDegrees = null,
     int? Container = null, int? FreeStanding = null, LootContainerClass? Class = null, ArcClass? Arc = null, double? DistanceMetres = null, string? Spawner = null,
     int? ArcIndex = null, string? Part = null, ArcAlertWord? Alertness = null, bool? Vanished = null, bool? GodMode = null, double? Amount = null,
-    ArcDamageType? DamageType = null, string? Item = null, int? Quantity = null, double? Seconds = null, ArcLiftOrder? Lift = null);
+    ArcDamageType? DamageType = null, string? Item = null, int? Quantity = null, double? Seconds = null, ArcLiftOrder? Lift = null, bool? HoldsControls = null);
 
 /// <summary>What <c>arc-alert</c> holds an ARC at: an alertness, or released to its own.</summary>
 public enum ArcAlertWord
@@ -201,6 +202,10 @@ public sealed class RaidAdmin : IAdminService
                     : (null, [$"No supported ARC is named {words[0]}; supported: {string.Join(", ", Arcs.All.Select(item => item.Name))}."]);
             case (AdminApi.DespawnArcs, 0):
                 return (new AdminRequest(AdminApi.DespawnArcs), []);
+            case (AdminApi.FrigateControls, 0):
+                return (new AdminRequest(AdminApi.FrigateControls, HoldsControls: true), []);
+            case (AdminApi.FrigateControls, 1) when OnOff(words[0]) is { } holds:
+                return (new AdminRequest(AdminApi.FrigateControls, HoldsControls: holds), []);
             case (AdminApi.ArcBreak, 2) when Count(words[0]) is { } broken:
                 return (new AdminRequest(AdminApi.ArcBreak, ArcIndex: broken, Part: words[1]), []);
             case (AdminApi.ArcKill, 1) when Count(words[0]) is { } killed:
@@ -353,6 +358,7 @@ public sealed class RaidAdmin : IAdminService
 
     // Whether a command acts on the raid instead of a named player.
     private static bool ForRaid(AdminRequest request) => request.Name is AdminApi.DespawnArcs or AdminApi.TimeLeft or AdminApi.SpawnArcAt or AdminApi.ArcBreak or AdminApi.ArcKill or AdminApi.ArcLift
+            or AdminApi.FrigateControls
         || (request.Name is AdminApi.ArcAlert or AdminApi.ArcShoot && request.Player is null);
 
     // An ARC told to shoot without a target shoots the first player.
@@ -360,6 +366,7 @@ public sealed class RaidAdmin : IAdminService
     {
         AdminApi.DespawnArcs => AdminResult.Success([$"Despawned {raid.DespawnArcs()} ARCs."]),
         AdminApi.TimeLeft => SetTimeLeft(raid, request.Seconds!.Value),
+        AdminApi.FrigateControls => HoldFrigateControls(raid, request.HoldsControls!.Value),
         AdminApi.SpawnArcAt => SpawnArcAt(raid, request.Arc!, request.Spawner!),
         AdminApi.ArcAlert => AlertArc(raid, request, null),
         AdminApi.ArcShoot => ShootArc(first, request.ArcIndex!.Value),
@@ -371,6 +378,10 @@ public sealed class RaidAdmin : IAdminService
         ? AdminResult.Success([string.Create(CultureInfo.InvariantCulture, $"The raid has {seconds:0.#} s left.")])
         : AdminResult.Failure(StatusCodes.Status400BadRequest, "invalid_time_left",
             [string.Create(CultureInfo.InvariantCulture, $"The time left must be 0 to {raid.LongestTimeLeft:0.#} seconds.")]);
+
+    private static AdminResult HoldFrigateControls(RaidOperator raid, bool holds) => raid.HoldFrigateControls(holds)
+        ? AdminResult.Success([holds ? "One raider can raise the central core of the Frigate alone now." : "The central core of the Frigate takes a raider at each of its controls again."])
+        : AdminResult.Failure(StatusCodes.Status409Conflict, "no_frigate_core", ["This raid has no Frigate whose central core raiders raise."]);
 
     private static AdminResult Teleport(PlayerChannels player, Vector3D position, double? yawDegrees)
     {
@@ -588,6 +599,7 @@ public sealed class RaidAdmin : IAdminService
         AdminRefusal.Busy => AdminResult.Failure(StatusCodes.Status409Conflict, "player_busy", ["The player is breaching, searching, looting or holding an elevator switch."]),
         AdminRefusal.OutOfRange => AdminResult.Failure(StatusCodes.Status400BadRequest, "position_out_of_range", ["The position is outside the map's range."]),
         AdminRefusal.NoArcIds => AdminResult.Failure(StatusCodes.Status409Conflict, "no_arc_ids", ["The raid has spawned as many ARCs as it can."]),
+        AdminRefusal.NoArcData => AdminResult.Failure(StatusCodes.Status409Conflict, "no_arc_data", ["The game data does not hold that ARC; extract the game data again."]),
         AdminRefusal.NoSuchSpawner => AdminResult.Failure(StatusCodes.Status404NotFound, "no_such_spawner", ["The map has no ARC spawner with that id."]),
         AdminRefusal.SpawnerLacksArc => AdminResult.Failure(StatusCodes.Status409Conflict, "spawner_lacks_arc", ["That spawner's enemy table has no such ARC."]),
         AdminRefusal.NoSuchArc => AdminResult.Failure(StatusCodes.Status404NotFound, "no_such_arc", ["The raid has no ARC with that number, or it was despawned."]),

@@ -31,6 +31,10 @@ public sealed partial class WorldArcs
     /// <param name="arc">The ARC.</param>
     public bool WreckAtRest(WorldArc arc) => IsWreck(arc) && _motions[arc.Index] is { Hit: not { AtRest: false }, Ground: not { AtRest: false } };
 
+    /// <summary>Whether an ARC is a wreck at rest whose loose parts lie still too.</summary>
+    /// <param name="arc">The ARC.</param>
+    public bool WreckAndPartsAtRest(WorldArc arc) => WreckAtRest(arc) && _motions[arc.Index].Pieces is not { Moving: true };
+
     /// <summary>Lets the wrecks, the parts that came off ARCs, the sleeping balls and the crawling ARCs fall that were on placed bodies that are gone.</summary>
     /// <param name="gone">The bodies (<see cref="Collision.DoorCollision.TakeGone"/>).</param>
     /// <param name="now">Raid clock, in seconds.</param>
@@ -88,14 +92,41 @@ public sealed partial class WorldArcs
     /// <param name="arc">The ARC.</param>
     /// <param name="index">Which of its searched parts.</param>
     /// <returns>
-    /// The middle of the part, or the wreck's location for the only part of one. A client puts the prompt of a large part where
-    /// that is nearest to the player, so they may stand at either end of it.
+    /// The middle of the part, wherever it fell when it came off the wreck, or the wreck's location for the only part of one that
+    /// stays on it. A client puts the prompt of a large part where that is nearest to the player, so they may stand at either end
+    /// of it.
     /// </returns>
     public Vector3D WreckLocation(WorldArc arc, int index)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return (arc.Class.OtherSearchedParts.Count > 0 ? _motions[arc.Index].Ground?.PartMiddle(SearchedPartId(arc, index)) : null) ?? WreckLocation(arc);
+        ArcMotion motion = _motions[arc.Index];
+        int part = SearchedPartId(arc, index);
+        return GiantPartMiddle(arc, motion, part) ?? motion.Pieces?.Middle(part) ?? WreckLocation(arc);
     }
+
+    /// <summary>
+    /// Where a searched part of an ARC's wreck is searched, in the part's own axes: while a character searches it, its client
+    /// walks it to there.
+    /// </summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="index">Which of its searched parts.</param>
+    /// <returns>The middle of the part; null for the parts of a giant that walked, those that came off included.</returns>
+    public Vector3D? WreckSearchPoint(WorldArc arc, int index)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        ArcMotion motion = _motions[arc.Index];
+        int part = SearchedPartId(arc, index);
+        if (GiantPartMiddle(arc, motion, part) is not null)
+        {
+            return null;
+        }
+
+        ArcPieceBody? body = motion.Pieces?.Middle(part) is null ? arc.Class.WreckBody : arc.Class.Pieces.First(piece => piece.PartId == part).Body;
+        return body?.Center ?? default(Vector3D);
+    }
+
+    // The middle of one of the several searched parts of a giant that walks, on it or fallen off; null for any other ARC.
+    private static Vector3D? GiantPartMiddle(WorldArc arc, ArcMotion motion, int part) => arc.Class.OtherSearchedParts.Count > 0 ? motion.Ground?.PartMiddle(part) : null;
 
     /// <summary>Where a part of an ARC is.</summary>
     /// <param name="arc">The ARC.</param>

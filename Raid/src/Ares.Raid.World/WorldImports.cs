@@ -146,7 +146,7 @@ public sealed class WorldImports
         // A level loaded under another name keeps the name of its world.
         if (RoundFrigate.LevelOf(condition) is { } shipLevel && condition?.Frigate is { } frigate)
         {
-            FrigateShip = Add(Level(RoundFrigate.LevelPackageOf(frigate, shipLevel, map.CellLevels), frigate.Level[(frigate.Level.LastIndexOf('/') + 1)..]), frigate.Ship, MapObjectChecksum, noLoad: true);
+            FrigateShip = Add(Level(RoundFrigate.LevelPackageOf(frigate, shipLevel, map.CellLevels), RoundFrigate.WorldOf(frigate)), frigate.Ship, MapObjectChecksum, noLoad: true);
             (string descentPackage, string descentName) = Split(frigate.Descent);
             FrigateDescent = Add(Add(0, descentPackage, package), $"Default__{descentName}", UncheckedChecksum);
             foreach (IGrouping<string, FrigatePose> cell in map.FrigatePoses.GroupBy(pose => pose.Cell, StringComparer.Ordinal))
@@ -200,9 +200,11 @@ public sealed class WorldImports
             .Select(path => new ReferenceClass(path, ItemUseProtocol.EffectDataAssetNativeClass));
         IEnumerable<ReferenceClass> putDown = Unknown(gameData.Items.Mines.Values.Select(mine => mine.ItemClass)
                 .Concat(gameData.Items.Traits.All.Where(item => item.Trap is not null).Select(item => item.Trap!.ItemClass))
+                .Concat(gameData.Items.Barricades.Values.Select(barricade => barricade.ItemClass))
                 .Concat(gameData.Data.Items.EmperorBeacons.Select(beacon => beacon.ItemClass)))
             .Select(path => new ReferenceClass(path, ClassPaths.DeployableItem, catalog.Class(ClassPaths.DeployableItem).Checksum));
-        IEnumerable<ReferenceClass> gadgets = Unknown(gameData.Items.Traits.All.Where(item => item.Detector is not null || item.Camera is not null || item.Throwable is not null || item.UsableIndex == gameData.Items.GrapplingHookIndex)
+        IEnumerable<ReferenceClass> gadgets = Unknown(gameData.Items.Traits.All.Where(item => item.Detector is not null || item.Camera is not null || item.Throwable is not null || item.Descender is not null
+                    || item.Spray is not null || item.Flame is not null || item.Zipline is not null || item.UsableIndex == gameData.Items.GrapplingHookIndex)
                 .Select(item => item.HeldClass!))
             .Select(path => new ReferenceClass(path, ClassPaths.ItemBase, catalog.Class(ClassPaths.ItemBase).Checksum));
         IEnumerable<ReferenceClass> gadgetItems = Unknown(gameData.Items.HeldItemClasses.Where(held => gameData.Items.Gadgets.ContainsKey(held.Key))
