@@ -7,6 +7,7 @@ using Ares.Common.CommandLine;
 using Ares.Common.Control;
 using Ares.Common.Control.Server;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Plugins;
 using Ares.Common.GameData;
 using Ares.Common.Logging;
 using Ares.Common.Maps;
@@ -16,6 +17,7 @@ using Ares.Raid.World;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Plugins;
 using Ares.Structs.Core;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
@@ -60,10 +62,10 @@ catch (Exception error) when (error is GameDataException or AresContentException
 }
 
 // The lightings a raid can use come from the map's data, so the option is checked once the data is loaded.
-if (configuration.Lighting is { } lighting && !raidData.Map.RaidLightings.Any(row => row.Tag == lighting))
+if (configuration.Lighting is { } lighting && !raidData.Map.SelectableLightings.Any(row => row.Tag == lighting))
 {
     Console.Error.WriteLine(RaidConfiguration.Usage);
-    Console.Error.WriteLine($"ARES-Raid: error: --lighting must be one of: {string.Join(", ", raidData.Map.RaidLightings.Select(row => row.Tag))}");
+    Console.Error.WriteLine($"ARES-Raid: error: --lighting must be one of: {string.Join(", ", raidData.Map.SelectableLightings.Select(row => row.Tag))}");
     return 2;
 }
 
@@ -78,6 +80,30 @@ if (configuration.MapCondition is { } conditionKey && !gameData.MapConditions.Tr
 using RaidConsole console = new(configuration.ConsoleMode, logFile: configuration.LogFile);
 JsonEventLog log = console.Log;
 long started = Stopwatch.GetTimestamp();
+
+RaidPlugins? plugins = null;
+if (configuration.PluginsDirectory is { } pluginsDirectory)
+{
+    try
+    {
+        plugins = RaidPlugins.Load(InstalledPlugins.Load(pluginsDirectory, []), log);
+        plugins.Start(raidData);
+        log.Write(new JsonObject { ["plugins"] = string.Join(", ", plugins.Ids) });
+    }
+    catch (PluginException error)
+    {
+        // Host keeps the last error line where shared logs show it, so what a plugin wrote goes into the log only.
+        log.Write(new JsonObject { ["level"] = "ERROR", ["plugin_exception"] = error.Message });
+        Console.Error.WriteLine("ARES-Raid: cannot start: a plugin failed, plugin_exception in the log says which one and why");
+        return 2;
+    }
+}
+
+if (configuration.CheckPlugins)
+{
+    // Returning would wait for the threads the plugins started.
+    Environment.Exit(0);
+}
 
 using Socket socket = new(AddressFamily.InterNetwork, SocketType.Dgram, ProtocolType.Udp);
 socket.Bind(new IPEndPoint(configuration.Bind, configuration.Port));
@@ -122,7 +148,8 @@ if (arrivals is not null && MapCollisionLoader.MissingShip(arrivals, raidData.Ma
 }
 
 LoopProfile profile = new();
-RaidWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile, condition: condition, arrivals: arrivals);
+RaidWorlds worlds = new(raidData, Clock, configuration.Lighting, collision: collision, profile: profile, condition: condition, arrivals: arrivals,
+    plugins: plugins);
 double lateJoinSeconds = condition?.LateJoinSeconds ?? RoundSessionDefaults.LateJoinSeconds;
 double fillSeconds = Math.Min(configuration.FillSeconds ?? lateJoinSeconds, lateJoinSeconds);
 RaidAllocations allocations = new(new GameServerEndpoint("", configuration.AdvertiseHost, port, "", false, "LOCAL"), configuration.Scenario, worlds, Clock,
@@ -197,6 +224,51 @@ if (raidData.Data.Movement.KnockbackLevels.IsEmpty)
     log.Write(new JsonObject { ["warning"] = "nothing pushes players: the game data holds no knockback levels", ["file"] = GameTables.KnockbackLevels });
 }
 
+if (raidData.LacksDescenderThrust)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "Powered Descenders can be carried but not used: the game data does not hold their thrust; extract the game data again",
+        ["file"] = GameTables.GadgetItems,
+    });
+}
+
+if (raidData.Data.Items.DeployableZiplines.IsEmpty)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "Ziplines can be carried but not put up: the game data does not hold them; extract the game data again",
+        ["file"] = GameTables.DeployableZiplines,
+    });
+}
+
+if (raidData.LacksFrigateWind(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "no wind blows on the Frigate: the game data does not hold it; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
+if (raidData.LacksFrigateContainers(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "nobody can search the containers aboard the Frigate: the game data does not hold them; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
+if (raidData.LacksFrigateCloudHole(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "the Frigate leaves no hole in the clouds: the game data does not hold it; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
 if (raidData.LacksTowerBoxes(condition))
 {
     log.Write(new JsonObject
@@ -206,12 +278,48 @@ if (raidData.LacksTowerBoxes(condition))
     });
 }
 
+if (raidData.LacksFrigateCannon(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "the Frigate has no cannon: the game data does not hold it; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
+if (raidData.LacksFrigateDevices(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "nothing reacts aboard the Frigate: the game data does not hold its power cores; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
+if (raidData.LacksFruitPlaces)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "the fruit trees bear nothing: the game data does not hold where their fruit falls from; extract the game data again",
+        ["file"] = GameTables.LootContainerClasses,
+    });
+}
+
 if (raidData.LacksFlashFreezes)
 {
     log.Write(new JsonObject
     {
         ["warning"] = "the map has no flash freezes: the game data does not hold them; extract the game data again",
         ["file"] = MapTables.FlashFreezes(raidData.Map.WorldName),
+    });
+}
+
+if (raidData.LacksSpawnedHusks)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "raids have only the wrecks of Rocketeers and Wasps the map itself places: the game data does not hold those of the spawners; extract the game data again",
+        ["file"] = GameTables.CrashedArcs,
     });
 }
 
