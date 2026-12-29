@@ -78,7 +78,7 @@ public sealed record RaidMine(int Index, JumpMineDefinition Mine, RoundShooter O
     public bool FriendlyFire => Trap?.FriendlyFire ?? Mine.Trigger.FriendlyFire;
 
     /// <summary>What the device does when it bursts.</summary>
-    public JumpMineBurst BurstEffect => Trap is { } trap ? new JumpMineBurst(trap.Blast, trap.Push, trap.Leaves) : Mine.Burst;
+    public JumpMineBurst BurstEffect => Trap is not null ? new JumpMineBurst(Trap.Blast, Trap.Push, Trap.Leaves) : Mine.Burst;
 }
 
 /// <summary>Somebody a mine may notice: a raider or an ARC.</summary>
@@ -265,7 +265,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
     // Whether it matters to a mine who is near it: it watches, or flies, maybe from this tick on.
     private static bool Looks(RaidMine mine, double world) => !mine.IsStationary && (Armed(mine, world) || mine.Phase is MinePhase.Triggered or MinePhase.Flying);
 
-    private static bool Armed(RaidMine mine, double world) => !mine.IsStationary && mine.Phase == MinePhase.Standing && world >= mine.PlacedAt + mine.Mine.Trigger.ArmDelay;
+    private static bool Armed(RaidMine mine, double world) => mine is { IsStationary: false, Phase: MinePhase.Standing } && world >= mine.PlacedAt + mine.Mine.Trigger.ArmDelay;
 
     private void Watch(RaidMine mine, IReadOnlyList<MineVisitor> near, double world)
     {

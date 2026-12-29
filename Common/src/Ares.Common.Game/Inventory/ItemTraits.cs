@@ -207,7 +207,6 @@ public sealed class ItemTraitsTable
     public static bool IsEmitterTrap(DeployableTrapDefinition trap)
     {
         ArgumentNullException.ThrowIfNull(trap);
-        return trap is { ArmingTime: >= 0, EffectApplicationInterval: > 0 }
-            && trap.Blast is { Damage: not null } or { Effects.Count: > 0 };
+        return trap is { ArmingTime: >= 0, EffectApplicationInterval: > 0, Blast: { Damage: not null } or { Effects.Count: > 0 } };
     }
 }
