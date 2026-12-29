@@ -36,7 +36,7 @@ internal sealed class TurretStateMachineReader
     public const string WindDownTimeMin = "WindDownTimeMin";
 
     /// <summary>Maximum time a flat turret state machine stays on after firing, in seconds.</summary>
-    public const string WindDownTimeMax = "WindDownTimeMax";
+    private const string WindDownTimeMax = "WindDownTimeMax";
 
     /// <summary>Whether the turret locks its aim before it fires.</summary>
     public const string LockBeforeActivation = "LockBeforeActivation";
