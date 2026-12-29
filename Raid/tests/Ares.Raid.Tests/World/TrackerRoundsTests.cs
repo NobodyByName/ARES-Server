@@ -1,15 +1,18 @@
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
-using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
+using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.Tests.World;
 
@@ -116,29 +119,141 @@ public sealed class TrackerRoundsTests
         (_, at) = watcher.Settle(30, at);
         watcher.Service(at += 0.1);
 
-        if (player.Raid.GameData.Data.GameplayTags.Find(GameNames.TaggedTags.Tagged) is not { } tagged)
-        {
-            return;
-        }
-
-        byte[] added = Delta([], [tagged]);
-        byte[] removed = Delta([tagged], []);
-
-        player.Member.MarkTagged(TaggingSeconds, at);
+        NetGameplayTag tagged = Assert.IsType<NetGameplayTag>(player.Raid.GameData.Data.GameplayTags.Find(GameNames.TaggedTags.Tagged));
+        player.Member.MarkTagged(TaggingSeconds, player.Raid.WorldSeconds(at));
         watcher.Service(at += 0.1);
-        Assert.Contains(watcher.Sent, bunch => !bunch.PackageExports && Contains(bunch.Payload, added));
+        Assert.Equal((1, 0), (TagChanges(watcher, player, [], [tagged]), TagChanges(watcher, player, [tagged], [])));
 
         watcher.Service(at + TaggingSeconds);
-        Assert.Contains(watcher.Sent, bunch => !bunch.PackageExports && Contains(bunch.Payload, removed));
+        Assert.Equal((1, 1), (TagChanges(watcher, player, [], [tagged]), TagChanges(watcher, player, [tagged], [])));
     }
 
-    private static byte[] Delta(NetGameplayTag[] removed, NetGameplayTag[] added)
+    [Fact]
+    public void The_shooter_is_told_where_on_a_raider_the_mark_is()
+    {
+        ScriptedPlayer shooter = new(loadout: WeaponTests.WithWeapons());
+        ScriptedPlayer victim = new(shooter, 43);
+        shooter.Possess();
+        victim.Possess();
+        (_, double at) = victim.Settle(30, 101);
+        (_, at) = shooter.Settle(30, at);
+        shooter.AcknowledgeSent();
+        shooter.Service(at += 0.1);
+        shooter.Sent.Clear();
+
+        (Vector3D place, double yaw) = (victim.Member.Motion!.Motion.Position, victim.Member.Motion.Motion.Yaw ?? 0);
+        Vector3D offset = new(12, -7, 40);
+        Vector3D turned = new Rotator(0, double.RadiansToDegrees(yaw), 0).Rotate(offset);
+        Vector3D struck = new(place.X + turned.X, place.Y + turned.Y, place.Z + turned.Z);
+        BulletHit hit = TrackerHit(shooter, BulletHitTarget.Player, victim.Player.Pawn, struck, "spine_03", at) with { Victim = victim.Member.Id };
+        Assert.NotNull(shooter.Raid.ApplyPlayerBullet(hit));
+
+        ShowComponent(shooter, ref at);
+        Dictionary<string, object?> told = Assert.Single(Told(shooter, victim.Player.Pawn, ref at));
+        Assert.Equal(victim.Player.Pawn, told[PropertyNames.NetGuid]);
+        Assert.Equal(victim.Player.Pawn, told[PropertyNames.Actor]);
+        AssertNear(offset, told[PropertyNames.Offset]);
+        AssertNear(place, told[PropertyNames.InLocation]);
+        Assert.DoesNotContain(victim.Sent, bunch => Calls(victim, bunch, victim.Player.Pawn).Count > 0);
+    }
+
+    [Fact]
+    public void The_shooter_is_told_the_place_of_an_arc_its_client_does_not_have()
+    {
+        ScriptedPlayer shooter = new(loadout: WeaponTests.WithWeapons());
+        shooter.Possess();
+        (_, double at) = shooter.Settle(30, 101);
+        shooter.AcknowledgeSent();
+        shooter.Service(at += 0.1);
+        shooter.Sent.Clear();
+
+        WorldArcs arcs = shooter.Raid.Arcs;
+        WorldArc arc = arcs.Spawn(Arcs.Rocketeer, new Vector3D(0, 0, 900000), default)!;
+        ArcHealth health = arcs.Health(arc)!;
+        Vector3D place = arcs.Pose(arc).Location;
+        shooter.Raid.BulletHits.Sink!.Hit(TrackerHit(shooter, BulletHitTarget.Arc, arc.Guid, place, health.Model.Parts[health.Model.FramePartId].Bone, at) with { Arc = arc });
+
+        // It flies on after the hit.
+        ShowComponent(shooter, ref at);
+        Vector3D now = arcs.Pose(arc).Location;
+        Assert.NotEqual(place, now);
+        Dictionary<string, object?> told = Assert.Single(Told(shooter, 0, ref at));
+        Assert.Equal(arc.Guid, told[PropertyNames.NetGuid]);
+        Assert.Equal(0UL, told[PropertyNames.Actor]);
+        AssertNear(now, told[PropertyNames.InLocation]);
+    }
+
+    // A hit with Tracker Rounds, from the rifle in the shooter's hands.
+    private static BulletHit TrackerHit(ScriptedPlayer shooter, BulletHitTarget target, ulong actor, Vector3D at, string bone, double now)
+    {
+        HitResult result = new()
+        {
+            BlockingHit = true,
+            Location = at,
+            ImpactPoint = at,
+            TraceStart = at with { X = at.X - 1000 },
+            TraceEnd = at with { X = at.X + 1000 },
+            BoneName = new NetworkName(bone, 0),
+        };
+        FirearmDefinition gun = TestGameData.Items.Firearms[checked((ushort)TestGameData.Items.FerroI.UsableIndex)];
+        WeaponModifiers tracker = new(
+            new Dictionary<WeaponStat, WeaponStatModifier> { [WeaponStat.TaggingTime] = new(Add: TaggingSeconds, AddMultiply: 1, Multiply: 1) },
+            FiringMode: null,
+            BlocksSprint: null,
+            AiNoise: 0);
+        FirearmStats stats = FirearmStats.Of(gun with { Upgrades = [.. gun.Upgrades, tracker] }, 0, []);
+        BulletHit hit = new BulletHit(shooter.Member.Id, FunctionNames.ServerHandleClientHitOnPawn, 1, target, actor, null, result, 19000, at, now).FromHand(shooter.Raid);
+        return hit with { Shot = new FiredShot(1, hit.Shot!.Firearm, stats, stats.Damage, hit.Shot.Gun) };
+    }
+
+    // The marks the shooter's client is told of; it has to know the component they are on first.
+    private static void ShowComponent(ScriptedPlayer shooter, ref double at)
+    {
+        shooter.Service(at += 0.1);
+        shooter.AcknowledgeSent();
+    }
+
+    private static List<Dictionary<string, object?>> Told(ScriptedPlayer shooter, ulong actor, ref double at)
+    {
+        shooter.Service(at += 0.1);
+        return [.. shooter.Sent.Where(bunch => bunch.Sequence is not null).SelectMany(bunch => Calls(shooter, bunch, actor))];
+    }
+
+    private static List<Dictionary<string, object?>> Calls(ScriptedPlayer player, ChannelBunch bunch, ulong actor)
+    {
+        if (bunch is not { Channel: ChannelLayout.Pawn, Opened: false, PackageExports: false })
+        {
+            return [];
+        }
+
+        BitReader start = new(bunch.Payload, bunch.PayloadBits);
+        _ = start.ReadBit();
+        if (start.ReadBit() || NetGuid.Read(start) != player.Player.Tagging)
+        {
+            return [];
+        }
+
+        Dictionary<ulong, string> known = actor == 0 ? [] : new Dictionary<ulong, string> { [actor] = ClassPaths.Actor };
+        RpcCodec codec = new(new ValueCodec(GameReplication.Catalog, [], known));
+        ActorContentBlock content = StableSubobjectContent.Read(new BitReader(bunch.Payload, bunch.PayloadBits)).Content;
+        (string function, Dictionary<string, object?> parameters) = codec.ReadCall(ClassPaths.TaggingComponent, content, RpcDirection.Client);
+        return function == FunctionNames.ClientAddTag ? [parameters] : [];
+    }
+
+    private static void AssertNear(Vector3D expected, object? told)
+    {
+        Vector3D place = Assert.IsType<Vector3D>(told);
+        Assert.Equal(expected.X, place.X, 0.1);
+        Assert.Equal(expected.Y, place.Y, 0.1);
+        Assert.Equal(expected.Z, place.Z, 0.1);
+    }
+
+    // How often a watcher was told that these tags of a raider changed, and nothing else.
+    private static int TagChanges(ScriptedPlayer watcher, ScriptedPlayer raider, NetGameplayTag[] removed, NetGameplayTag[] added)
     {
         BitWriter writer = new();
-        new GameplayTagCountDelta(removed, added).Write(writer);
-        return writer.ToArray();
+        raider.Raid.State.TagCountChange(raider.Player, removed, added).Write(writer);
+        byte[] expected = writer.ToArray();
+        return watcher.Sent.Count(bunch => !bunch.PackageExports && bunch.PayloadBits == writer.Length && bunch.Payload.AsSpan(0, expected.Length).SequenceEqual(expected));
     }
-
-    private static bool Contains(byte[] haystack, byte[] needle) =>
-        haystack.AsSpan().IndexOf(needle) >= 0;
 }

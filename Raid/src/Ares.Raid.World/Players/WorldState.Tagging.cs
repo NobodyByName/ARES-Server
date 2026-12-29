@@ -7,8 +7,8 @@ namespace Ares.Raid.World.Players;
 /// <summary>The character's <c>TaggingComponent</c>: exports and client RPCs for Tracker Rounds marks.</summary>
 public sealed partial class WorldState
 {
-    /// <summary>Subobject name of the character's tagging component.</summary>
-    public const string TaggingComponentName = "TaggingComponent";
+    // Subobject name of the character's tagging component.
+    private const string TaggingComponentName = "TaggingComponent";
 
     /// <summary>Exports naming the character's tagging component on its owning client.</summary>
     /// <param name="player">The shooter's world player.</param>

@@ -522,7 +522,6 @@ public sealed class RaidPlayer
         }
     }
 
-    // The skills of the skill tree, and those the worn augment brings.
     /// <summary>When the player's Tracker Rounds mark ends, in world seconds; negative infinity while unmarked.</summary>
     private double TaggedUntil
     {
@@ -595,31 +594,16 @@ public sealed class RaidPlayer
                 return [];
             }
 
-            List<ulong>? expired = null;
-            List<ShooterTag> active = [];
-            foreach ((ulong id, ShooterTag tag) in _shooterTags)
+            foreach (ulong expired in _shooterTags.Where(tag => now >= tag.Value.ExpiresAt).Select(tag => tag.Key).ToList())
             {
-                if (now >= tag.ExpiresAt)
-                {
-                    (expired ??= []).Add(id);
-                    continue;
-                }
-
-                active.Add(tag);
+                _shooterTags.Remove(expired);
             }
 
-            if (expired is not null)
-            {
-                foreach (ulong id in expired)
-                {
-                    _shooterTags.Remove(id);
-                }
-            }
-
-            return active;
+            return [.. _shooterTags.Values];
         }
     }
 
+    // The skills of the skill tree, and those the worn augment brings.
     internal static IReadOnlyList<SkillRank> CombineSkills(PlayerLoadout loadout, LoadoutDefinitions definitions,
         IReadOnlyDictionary<long, AugmentDefinition> augments)
     {

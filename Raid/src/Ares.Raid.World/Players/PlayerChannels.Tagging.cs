@@ -73,12 +73,9 @@ public sealed partial class PlayerChannels
             }
         }
 
-        if (_tagsSent.Count > seen.Count)
+        foreach (ulong stale in _tagsSent.Keys.Where(id => !seen.Contains(id)).ToList())
         {
-            foreach (ulong stale in _tagsSent.Keys.Where(id => !seen.Contains(id)).ToList())
-            {
-                _tagsSent.Remove(stale);
-            }
+            _tagsSent.Remove(stale);
         }
     }
 }

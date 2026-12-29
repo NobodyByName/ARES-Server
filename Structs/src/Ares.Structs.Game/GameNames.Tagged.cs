@@ -8,8 +8,5 @@ public static partial class GameNames
     {
         /// <summary>A target marked by Tracker Rounds has it (<c>TaggingTime</c>).</summary>
         public const string Tagged = "Status.Tagged";
-
-        /// <summary>The gameplay cue of a marked target.</summary>
-        public const string Cue = "GameplayCue.StatusEffect.Tagged";
     }
 }

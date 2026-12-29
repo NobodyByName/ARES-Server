@@ -139,14 +139,14 @@ public sealed partial class RaidWorld
 
         double worldNow = WorldSeconds(hit.At);
         _ = victim.MarkTagged(shot.Stats.TaggingSeconds, worldNow);
-        if (Player(shooterId) is { } shooter && State.FindPlayer(victim.Id) is { } victimWorld)
+        if (Player(shooterId) is not { } shooter || State.FindPlayer(victim.Id) is not { } victimWorld)
         {
-            Vector3D location = victim.Motion?.Motion.Position ?? hit.ImpactPoint;
-            Vector3D worldOffset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
-            Rotator facing = new(0, double.RadiansToDegrees(victim.Motion?.Motion.Yaw ?? 0), 0);
-            Vector3D offset = facing.Unrotate(worldOffset);
-            shooter.MarkTargetTagged(victimWorld.Pawn, victim.Id, arc: null, offset, location, shot.Stats.TaggingSeconds, worldNow);
+            return;
         }
+
+        Vector3D location = victim.Motion?.Motion.Position ?? hit.ImpactPoint;
+        Rotator facing = new(0, double.RadiansToDegrees(victim.Motion?.Motion.Yaw ?? 0), 0);
+        shooter.MarkTargetTagged(victimWorld.Pawn, victim.Id, arc: null, OffsetOn(location, facing, hit), location, shot.Stats.TaggingSeconds, worldNow);
     }
 
     // Queues Client_AddTag on the shooter's TaggingComponent when an ARC is hit by Tracker Rounds (TaggingTime > 0).
@@ -158,12 +158,13 @@ public sealed partial class RaidWorld
         }
 
         ArcPose pose = Arcs.Pose(arc);
-        Vector3D location = pose.Location;
-        Vector3D worldOffset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
         Rotator facing = new(double.RadiansToDegrees(pose.Pitch), double.RadiansToDegrees(pose.Yaw), double.RadiansToDegrees(pose.Roll));
-        Vector3D offset = facing.Unrotate(worldOffset);
-        shooter.MarkTargetTagged(arc.Guid, victimPlayerId: 0, arc, offset, location, shot.Stats.TaggingSeconds, WorldSeconds(hit.At));
+        shooter.MarkTargetTagged(arc.Guid, victimPlayerId: 0, arc, OffsetOn(pose.Location, facing, hit), pose.Location, shot.Stats.TaggingSeconds, WorldSeconds(hit.At));
     }
+
+    // Where a bullet hit a target, seen from the target's place and the way it faces.
+    private static Vector3D OffsetOn(Vector3D place, Rotator facing, BulletHit hit) =>
+        facing.Unrotate((Double3.From(hit.ImpactPoint) - Double3.From(place)).ToVector3D());
 
     // The pellets of a player's energy shotgun hit ARCs, players, weak points, walls of ice and shields: a bullet hit for each of them. The client says how
     // far the pellets went, not their directions, so a hit lies on the shot's middle line. The parts of one body it names
