@@ -3,10 +3,13 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
-/// <summary>The Uncovered Caches condition tag and the self-destruct lifecycle of unstable loot caches.</summary>
+/// <summary>The Uncovered Caches condition tag and the timer-based lifecycle of <c>AExplodingSimpleLootActivity</c> caches.</summary>
 public sealed class UnstableLootCacheStatesTests
 {
-    private static readonly UnstableLootCacheTiming s_defaultTiming = new(TickingDurationMin: 10, TickingDurationMax: 20, FusingDuration: 3);
+    private static readonly ExplodingSimpleLootActivityDefaults s_defaults = new(
+        ExplosionTimeMin: 780,
+        ExplosionTimeMax: 1500,
+        ExplosionSafezoneRadius: 200);
 
     [Fact]
     public void Condition_tag_matches_round_configuration_family()
@@ -15,64 +18,65 @@ public sealed class UnstableLootCacheStatesTests
     }
 
     [Fact]
-    public void Armed_cache_starts_ticking_deterministically_and_detonates_even_after_release()
+    public void Caches_start_with_deterministic_timers_and_explode_without_being_searched()
     {
-        UnstableLootCacheStates first = new(s_defaultTiming, seed: 42, [[null], [null]]);
-        UnstableLootCacheStates second = new(s_defaultTiming, seed: 42, [[null], [null]]);
+        UnstableLootCacheStates first = new(s_defaults, seed: 42, startServerTime: 100, [[null], [null]]);
+        UnstableLootCacheStates second = new(s_defaults, seed: 42, startServerTime: 100, [[null], [null]]);
 
-        Assert.Equal(UnstableLootContainerState.Armed, first.Get(0).State);
-        Assert.Equal(0, first.Get(0).TickingEndServerTime);
-        Assert.True(first.Get(0).Searchable);
+        UnstableLootCacheView view0 = first.Get(0);
+        UnstableLootCacheView view1 = first.Get(1);
 
-        Assert.True(first.TrySearch(0, player: 1, holdStartsAt: 100, volume: 1));
-        Assert.True(second.TrySearch(0, player: 1, holdStartsAt: 100, volume: 1));
+        Assert.False(view0.Exploded);
+        Assert.True(view0.Searchable);
+        Assert.InRange(view0.ServerExplosionTime, 880, 1600);
+        Assert.Equal(second.Get(0).ServerExplosionTime, view0.ServerExplosionTime);
+        Assert.InRange(view1.ServerExplosionTime, 880, 1600);
 
-        UnstableLootCacheView view = first.Get(0);
-        Assert.Equal(UnstableLootContainerState.Ticking, view.State);
-        Assert.InRange(view.TickingEndServerTime, 110, 120);
-        Assert.Equal(second.Get(0).TickingEndServerTime, view.TickingEndServerTime);
-
-        // Leaving the cache does not stop or reset its countdown.
-        first.Release(0, player: 1);
-        Assert.Equal(UnstableLootContainerState.Ticking, first.Get(0).State);
-        Assert.Equal(view.TickingEndServerTime, first.Get(0).TickingEndServerTime);
-
-        // Before ticking ends, it stays ticking; at ticking end, it fuses.
-        first.Tick(view.TickingEndServerTime - 0.1);
-        Assert.Equal(UnstableLootContainerState.Ticking, first.Get(0).State);
-        first.Tick(view.TickingEndServerTime);
-        Assert.Equal(UnstableLootContainerState.Fusing, first.Get(0).State);
-        Assert.Equal(view.TickingEndServerTime + s_defaultTiming.FusingDuration, first.Get(0).FusingEndServerTime);
+        // Before the timer expires, nothing explodes.
+        first.Tick(view0.ServerExplosionTime - 0.1);
+        Assert.False(first.Get(0).Exploded);
         Assert.Empty(first.TakeDetonations());
 
-        // At fusing end, it detonates once and refuses further searches.
-        first.Tick(view.TickingEndServerTime + s_defaultTiming.FusingDuration);
-        Assert.Equal(UnstableLootContainerState.Detonated, first.Get(0).State);
+        // At the timer, the cache explodes once and refuses further searches.
+        first.Tick(view0.ServerExplosionTime);
+        Assert.True(first.Get(0).Exploded);
         Assert.False(first.Get(0).Searchable);
         Assert.Equal([0], first.TakeDetonations());
         Assert.Empty(first.TakeDetonations());
-        Assert.False(first.TrySearch(0, player: 2, holdStartsAt: 200, volume: 1));
-
-        // The untouched cache remains armed.
-        Assert.Equal(UnstableLootContainerState.Armed, first.Get(1).State);
+        Assert.False(first.TrySearch(0, player: 2, holdStartsAt: view0.ServerExplosionTime + 1, volume: 1));
     }
 
     [Fact]
-    public void Detonation_releases_a_searching_raider_and_trigger_is_one_shot()
+    public void Searching_does_not_alter_timer_and_explosion_releases_raider()
     {
-        UnstableLootCacheStates caches = new(new UnstableLootCacheTiming(5, 5, 2), seed: 7, [[null]]);
+        ExplodingSimpleLootActivityDefaults fixedTiming = new(ExplosionTimeMin: 60, ExplosionTimeMax: 60, ExplosionSafezoneRadius: 200);
+        UnstableLootCacheStates caches = new(fixedTiming, seed: 7, startServerTime: 10, [[null]]);
 
-        Assert.True(caches.TryTrigger(0, world: 10));
-        Assert.False(caches.TryTrigger(0, world: 11));
-        Assert.Equal(15, caches.Get(0).TickingEndServerTime);
+        double scheduled = caches.Get(0).ServerExplosionTime;
+        Assert.Equal(70, scheduled);
 
-        Assert.True(caches.TrySearch(0, player: 99, holdStartsAt: 12, volume: 1));
+        Assert.True(caches.TrySearch(0, player: 99, holdStartsAt: 20, volume: 1));
         Assert.True(caches.Searches(0, 99));
+        Assert.Equal(scheduled, caches.Get(0).ServerExplosionTime);
 
-        // Jumping past both ticking and fusing transitions straight through to detonated.
-        caches.Tick(17);
-        Assert.Equal(UnstableLootContainerState.Detonated, caches.Get(0).State);
+        caches.Release(0, player: 99);
+        Assert.False(caches.Searches(0, 99));
+        Assert.Equal(scheduled, caches.Get(0).ServerExplosionTime);
+
+        Assert.True(caches.TrySearch(0, player: 99, holdStartsAt: 65, volume: 1));
+        caches.Tick(70);
+        Assert.True(caches.Get(0).Exploded);
         Assert.False(caches.Searches(0, 99));
         Assert.Equal([0], caches.TakeDetonations());
+    }
+
+    [Theory]
+    [InlineData(0, true)]
+    [InlineData(200, true)]
+    [InlineData(200.1, false)]
+    public void Safezone_uses_configured_radius(double distanceCm, bool expected)
+    {
+        UnstableLootCacheStates caches = new(s_defaults, seed: 1, startServerTime: 0, [[null]]);
+        Assert.Equal(expected, caches.IsInSafezone(distanceCm));
     }
 }
