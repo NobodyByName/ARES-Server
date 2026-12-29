@@ -159,6 +159,7 @@ internal sealed class PlayerObserved : IPlayerFamily
                 observed = ShowHits(player, sender, other, member.Hits, pawnChannel, observed);
                 observed = ShowEmote(raid, sender, other, member.Emote, pawnChannel, observed);
                 observed = ShowFieldWork(raid, sender, other, member.FieldWork, pawnChannel, observed);
+                observed = ShowHealingCloud(raid, sender, member.RevivalCloud, pawnChannel, observed);
                 observed = ShowGadgetAbility(raid, sender, other, member.Weapons.ActiveGadget?.GrantedAbility, pawnChannel, observed);
                 observed = observed with { Life = ObservedLife.Show(raid, sender, other, member, pawnChannel, observed.Life, raid.WorldSeconds(now)) };
                 observed = observed with { Hands = observed.Hands.Show(raid, sender, other, member.Id, pawnChannel) };
@@ -235,8 +236,8 @@ internal sealed class PlayerObserved : IPlayerFamily
         };
     }
 
-    // The linked character gets its appearance and its attribute set, created with its health, weight and stamina values as every
-    // client has them.
+    // The linked character gets its appearance, its attribute set, created with its health, weight and stamina values as every
+    // client has them, and how long its revive is held: without that a squadmate's client takes the revive for a press.
     private static ObservedPlayer ShowObservedPawn(RaidWorld raid, ReliableSender sender, WorldPlayer other, RaidPlayer member, int channel, ObservedPlayer observed,
         PlayerMotion motion, PlayerAppearance? look)
     {
@@ -250,6 +251,7 @@ internal sealed class PlayerObserved : IPlayerFamily
             HitCursor = member.Hits.End,
             // What the character crafted, salvaged and repaired before it showed up is not played again.
             FieldWork = member.FieldWork with { Crafting = false },
+            HealingCloudSequence = member.RevivalCloud?.EffectSequence ?? 0,
             Life = ObservedLife.Opened(health, weight),
             Hands = ShownHands.Opened(raid.Carryables.Hands(member.Id)),
             Stamina = new ShownStamina(stamina),
@@ -258,6 +260,8 @@ internal sealed class PlayerObserved : IPlayerFamily
                 sender.Queue(Bunches.Actor(channel, raid.State.AppearanceContent(other, look).Write)),
                 sender.Queue(Bunches.Actor(channel, raid.State.ObservedAttributeSetCreation(other, health, weight, stamina).Write)),
                 .. raid.State.RoundComponentCreation(other).Select(component => sender.Queue(Bunches.Actor(channel, component.Write))),
+                sender.Queue(Bunches.Actor(channel, raid.State.DownedInteractionContent(raid.State.DownedInteractionsOf(other).Revive, false,
+                    DownedInteractionStates.Disabled.Revive, member.Vitals.ReviveSeconds).Write)),
             ],
         };
     }
@@ -399,6 +403,18 @@ internal sealed class PlayerObserved : IPlayerFamily
         return observed with { FieldWork = state };
     }
 
+    // Plays Cloud of Renewal's healing cloud effect on this observed pawn whenever its owner triggers a new cloud.
+    private static ObservedPlayer ShowHealingCloud(RaidWorld raid, ReliableSender sender, RevivalHealingCloud? cloud, int channel, ObservedPlayer observed)
+    {
+        if (cloud is null || cloud.EffectSequence == observed.HealingCloudSequence)
+        {
+            return observed;
+        }
+
+        sender.Queue(Bunches.Actor(channel, raid.State.HealingCloudEffectCall(cloud.LastEffectDuration).Write));
+        return observed with { HealingCloudSequence = cloud.EffectSequence };
+    }
+
     // Grants or clears an active gadget's GrantedAbility on the observed character's ability system so other players see
     // when a gadget such as the Photoelectric Cloak is turned on or off.
     private static ObservedPlayer ShowGadgetAbility(RaidWorld raid, ReliableSender sender, WorldPlayer other, string? abilityPath, int channel, ObservedPlayer observed)
@@ -408,10 +424,16 @@ internal sealed class PlayerObserved : IPlayerFamily
             return observed;
         }
 
+        if (observed.GadgetAbility is not null && observed.GadgetAbilityId is { } activeId)
+        {
+            int nextKey = observed.GadgetAbilityKey + 1;
+            sender.Queue(Bunches.Actor(channel, raid.State.AbilityGrantsRemoved(other, nextKey, observed.GadgetAbilityKey, [activeId]).Write));
+            return observed with { GadgetAbility = null, GadgetAbilityId = null, GadgetAbilityKey = nextKey };
+        }
+
         if (abilityPath is null)
         {
-            sender.Queue(Bunches.Actor(channel, raid.State.AbilityGrants(other, []).Write));
-            return observed with { GadgetAbility = null };
+            return observed;
         }
 
         if (observed.NamedGadgetAbility != abilityPath)
@@ -447,9 +469,18 @@ internal sealed class PlayerObserved : IPlayerFamily
             return observed;
         }
 
-        GrantedAbility[] abilities = [new(1, 1, observed.NamedGadgetAbilityGuid)];
-        sender.Queue(Bunches.Actor(channel, raid.State.AbilityGrants(other, abilities).Write));
-        return observed with { GadgetAbility = abilityPath };
+        int baseKey = observed.GadgetAbilityKey == 0 ? -1 : observed.GadgetAbilityKey;
+        int arrayKey = observed.GadgetAbilityKey + 1;
+        int id = observed.NextGadgetAbilityId;
+        GrantedAbility[] abilities = [new(id, id, observed.NamedGadgetAbilityGuid)];
+        sender.Queue(Bunches.Actor(channel, raid.State.AbilityGrantsAdded(other, arrayKey, baseKey, abilities).Write));
+        return observed with
+        {
+            GadgetAbility = abilityPath,
+            GadgetAbilityId = id,
+            GadgetAbilityKey = arrayKey,
+            NextGadgetAbilityId = id + 1,
+        };
     }
 
     // A look Host replaced after the character opened goes out as a new skin selection. The character's channel delivers
@@ -576,7 +607,15 @@ internal sealed class PlayerObserved : IPlayerFamily
 
         public FieldWorkState FieldWork { get; init; } = FieldWorkState.None;
 
+        public int HealingCloudSequence { get; init; }
+
         public string? GadgetAbility { get; init; }
+
+        public int? GadgetAbilityId { get; init; }
+
+        public int GadgetAbilityKey { get; init; }
+
+        public int NextGadgetAbilityId { get; init; } = 1;
 
         public ReliableKey? GadgetAbilityNaming { get; init; }
 
