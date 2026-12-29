@@ -33,7 +33,7 @@ public sealed class RaidSessionTests
     // the quest objects in the first levels, which are not for everyone, the zipline launcher in the first door's level, the bridges with their levers there, the lift with its two buttons there, the supply depot there,
     // and the classes of the Couriers, Probes, Rocketeers and Wasps that spawners put on the map, with the one near the start. The channels and object ids leave room for the flooded powerhouse's
     // two doors, their exploit prevention area and their power station, whose level the player doesn't see.
-    internal const string ReferenceTrace = "0269059bffc03adabcbcd7e4234b33f6dca6c61b58a0007428312ae16f84ff63";
+    internal const string ReferenceTrace = "7dbf59be0b574f3f52d61947fb1c958d673851505151d8c6a13938e59122b0d5";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()

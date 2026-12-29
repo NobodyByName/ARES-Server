@@ -47,6 +47,7 @@ internal sealed class MapRuleSources
             SplineComponentMembers.ClassPath => SplineComponentMembers.Schema,
             ClassPaths.Actor => ActorMembers.Schema(ClassPaths.Actor, 0),
             FrigateMembers.SpawnComponentClass => FrigateMembers.SpawnComponent,
+            SkyMembers.CloudsClass => SkyMembers.CloudsSchema,
             _ => schemas.ForPath(path),
         });
         _defaults = new ObjectDefaults(packages, _classes.ForObject);
