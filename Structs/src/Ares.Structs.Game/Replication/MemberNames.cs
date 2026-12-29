@@ -292,6 +292,7 @@ public static class PropertyNames
     public const string DistanceOffsetServer = "DistanceOffset_Server";
     public const string DistantLightsData = "DistantLightsData";
     public const string DodgeRollStack = "DodgeRollStack";
+    public const string DontSpawnDestroyedVfx = "DontSpawnDestroyedVFX";
     public const string DoorAnimation01 = "DoorAnimation_01";
     public const string DoorAnimation02 = "DoorAnimation_02";
     public const string DoorAnimation03 = "DoorAnimation_03";
@@ -438,6 +439,7 @@ public static class PropertyNames
     public const string GraphKind = "GraphKind";
     public const string GravityMod = "GravityMod";
     public const string GravityScaleModifier = "GravityScaleModifier";
+    public const string GrowthFrame = "GrowthFrame";
     public const string Guid = "Guid";
     public const string HackedFactor = "HackedFactor";
     public const string Handle = "Handle";
@@ -1063,6 +1065,7 @@ public static class PropertyNames
     public const string StartStageTimer = "StartStageTimer";
     public const string StartTime = "StartTime";
     public const string StartTimeStamp = "StartTimeStamp";
+    public const string StartTimestamp = "StartTimestamp";
     public const string StartTransform = "StartTransform";
     public const string StartWorldTime = "StartWorldTime";
     public const string Started = "Started";
@@ -1245,6 +1248,7 @@ public static class PropertyNames
     public const string FinishedRound = "bFinishedRound";
     public const string First = "bFirst";
     public const string Flag = "bFlag";
+    public const string FriendlyFire = "bFriendlyFire";
     public const string FromPreviousLevel = "bFromPreviousLevel";
     public const string HadRecording = "bHadRecording";
     public const string HasAdditiveSources = "bHasAdditiveSources";

@@ -21,7 +21,8 @@ internal sealed record TurretTiming(double WindUpSeconds, double WindDownSeconds
 /// <summary>
 /// Reads the turret settings of a capability's state machine. The capability's Blueprint state machine is a graph of
 /// referenced state machines (Blueprints deriving from the capability state machine script), each with a template that
-/// holds its own values. The turret runs the one the graph starts in; a graph may hold others that nothing leads to.
+/// holds its own values. The turret runs the one the graph starts in; a graph may hold others that nothing leads to. A
+/// class whose graph refers to none and that says itself how long it winds down is the turret.
 /// </summary>
 internal sealed class TurretStateMachineReader
 {
@@ -118,19 +119,9 @@ internal sealed class TurretStateMachineReader
     // The state machine a class starts in, which must declare all of some members.
     private TimedStateMachine Start(ExportRef machineClass, string[] required)
     {
-        if (TryStartingTemplate(machineClass) is not { } template)
-        {
-            ExportRef defaults = ArcBlueprints.ClassDefault(machineClass);
-            StructSchema flatSchema = _sources.ChainOf(defaults);
-            HashSet<string?> flatDeclared = [.. Enumerable.Range(0, flatSchema.ChainLength).Select(i => flatSchema.At(i).Field?.Name)];
-            bool isFlatTurret = flatDeclared.Contains(WindUpTime) && flatDeclared.Contains(ActivationPatternData)
-                && (flatDeclared.Contains(WindDownTime) || (flatDeclared.Contains(WindDownTimeMin) && flatDeclared.Contains(WindDownTimeMax)));
-            return isFlatTurret
-                ? new TimedStateMachine(_blueprints.ScriptMembers(defaults), true)
-                : throw new UnsupportedCapabilityException($"{machineClass.Path} starts in 0 referenced state machines, expected one");
-        }
-
-        if (_sources.Packages.Resolve(template.Package, template.Export.Class) is not { } type
+        ExportRef? starting = StartingTemplate(machineClass);
+        ExportRef template = starting ?? ArcBlueprints.ClassDefault(machineClass);
+        if ((starting is null ? machineClass : _sources.Packages.Resolve(template.Package, template.Export.Class)) is not { } type
             || _sources.Layouts.NameOf(_blueprints.ScriptClass(type), "U") is not { } script || !_sources.Derives(script, CapabilityStateMachine))
         {
             throw new UnsupportedCapabilityException($"{machineClass.Path} starts in {template.Export.Name}, which is no capability state machine");
@@ -138,6 +129,13 @@ internal sealed class TurretStateMachineReader
 
         StructSchema schema = _sources.ChainOf(template);
         HashSet<string?> declared = [.. Enumerable.Range(0, schema.ChainLength).Select(i => schema.At(i).Field?.Name)];
+        if (starting is null
+            && declared.Contains(WindUpTime) && declared.Contains(ActivationPatternData)
+            && (declared.Contains(WindDownTime) || (declared.Contains(WindDownTimeMin) && declared.Contains(WindDownTimeMax))))
+        {
+            return new TimedStateMachine(_blueprints.ScriptMembers(template), true);
+        }
+
         return required.FirstOrDefault(member => !declared.Contains(member)) is { } missing
             ? throw new UnsupportedCapabilityException($"{type.Path}, which {machineClass.Path} starts in, has no {missing}")
             : new TimedStateMachine(_blueprints.ScriptMembers(template), s_members.All(declared.Contains));
@@ -173,17 +171,22 @@ internal sealed class TurretStateMachineReader
             : null;
     }
 
-    /// <summary>The template of the one referenced state machine the graph of <paramref name="machineClass"/> starts in, or null for a flat state machine.</summary>
-    private ExportRef? TryStartingTemplate(ExportRef machineClass)
+    /// <summary>
+    /// The template of the one referenced state machine the graph of <paramref name="machineClass"/> starts in; null for a
+    /// class that refers to none, whose graph has the states of a turret itself.
+    /// </summary>
+    private ExportRef? StartingTemplate(ExportRef machineClass)
     {
         PropertyBag graph = _blueprints.OwnScriptMembers(ArcBlueprints.ClassDefault(machineClass));
+        PropertyBag[] machines =
+        [
+            .. graph.Names.Select(name => graph.Get<object>(name)).OfType<PropertyBag>().Where(node => node.Contains(StateMachineStructs.ReferencedTemplateName)),
+        ];
         string[] starting =
         [
-            .. graph.Names.Select(name => graph.Get<object>(name)).OfType<PropertyBag>()
-                .Where(node => node.Contains(StateMachineStructs.ReferencedTemplateName) && node.Get(StateMachineStructs.IsRootNode, false))
-                .Select(node => node.Get<string>(StateMachineStructs.ReferencedTemplateName)),
+            .. machines.Where(node => node.Get(StateMachineStructs.IsRootNode, false)).Select(node => node.Get<string>(StateMachineStructs.ReferencedTemplateName)),
         ];
-        if (starting.Length == 0 && (graph.Contains(WindUpTime) || graph.Contains(ActivationPatternData)))
+        if (machines.Length == 0 && (graph.Names.Contains(WindDownTime) || graph.Names.Contains(WindUpTime) || graph.Names.Contains(ActivationPatternData)))
         {
             return null;
         }

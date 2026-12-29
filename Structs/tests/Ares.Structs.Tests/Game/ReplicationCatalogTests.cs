@@ -1,6 +1,7 @@
 using System.Reflection;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.Scripts;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Tests.Game;
@@ -12,9 +13,9 @@ public sealed class ReplicationCatalogTests
     [Fact]
     public void Catalog_holds_every_class_and_property()
     {
-        // 253 classes with replication data plus the package, world and level classes.
-        Assert.Equal(256, Catalog.Classes.Count);
-        Assert.Equal(1987, Catalog.Properties.Count);
+        // 259 classes with replication data plus the package, world and level classes.
+        Assert.Equal(263, Catalog.Classes.Count);
+        Assert.Equal(1991, Catalog.Properties.Count);
         Assert.Equal(30, Catalog.ReferenceClasses.Count);
     }
 
@@ -57,6 +58,16 @@ public sealed class ReplicationCatalogTests
             (PropertyNames.LastStateChangeTime, 7),
         ];
         Assert.All(handles, expected => Assert.Equal(expected.Handle, signal.Command(expected.Path).Handle));
+    }
+
+    [Fact]
+    public void The_actor_that_opens_the_clouds_replicates_when_it_opened_them_and_which_way_after_its_parents_members()
+    {
+        PropertyLayout opening = new(Catalog, ClassPaths.ReplicatedCloudDispersionActor);
+        int last = opening.Command(PropertyNames.StartTimestamp).Handle;
+        Assert.Equal(last + 1, opening.Command(PropertyNames.GrowthFrame).Handle);
+        Assert.Equal(Catalog.Records(ClassPaths.EmbarkActor).Count + 2, Catalog.Records(ClassPaths.ReplicatedCloudDispersionActor).Count);
+        Assert.Equal("float", Catalog.Properties[$"{ClassPaths.ReplicatedCloudDispersionActor}.{PropertyNames.StartTimestamp}"].CppType);
     }
 
     [Fact]
@@ -163,6 +174,22 @@ public sealed class ReplicationCatalogTests
                 : types.Contains(path);
             Assert.True(known, $"{constants.Name}.{field.Name} is not in the catalog");
         }
+    }
+
+    [Fact]
+    public void Script_structs_hold_the_members_the_scripts_declare()
+    {
+        PropertyDefinition[] structs =
+        [
+            .. Catalog.Properties.Values.Where(property => property is { Kind: PropertyKind.StructProperty, Children.Count: > 0, TypePath: { } path } && path.StartsWith(ScriptTypeSchemas.ScriptPackage, StringComparison.Ordinal))
+                .DistinctBy(property => property.TypePath),
+        ];
+
+        Assert.NotEmpty(structs);
+        Assert.All(structs, property => Assert.Equal(
+            ScriptTypes.ByName["F" + property.TypePath![ScriptTypeSchemas.ScriptPackage.Length..]].Members.Select(member => member.Name),
+            property.Children.Select(Catalog.Property).OrderBy(member => member.LayoutIndex).Select(member => member.Name),
+            StringComparer.OrdinalIgnoreCase));
     }
 
     [Fact]
