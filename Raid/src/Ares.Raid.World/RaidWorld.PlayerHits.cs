@@ -6,6 +6,7 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Plugins;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Net.Replication;
@@ -38,13 +39,13 @@ public sealed partial class RaidWorld
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
         double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance);
         PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
-        PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag);
+        PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag) { Item = shot.Firearm };
         Ignite(victim, hit.Shooter, shot, shown);
         return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
 
-    // Lands a bullet that hit neither an ARC nor a player on the mine, the weak point, the missile or the wall of ice it hit, if it did.
+    // Lands a bullet that hit neither an ARC nor a player on the mine, the barricade, the weak point, the missile or the wall of ice it hit, if it did.
     private void HitDevice(BulletHit hit)
     {
         // A missile has a single point of health, so any shot that hurts will do.
@@ -54,6 +55,7 @@ public sealed partial class RaidWorld
         }
 
         HitMine(hit);
+        HurtBarricade(hit);
         HitBuriedMine(hit);
         HurtWeakPoint(hit);
         HurtWall(hit);
@@ -85,10 +87,30 @@ public sealed partial class RaidWorld
         };
     }
 
+    /// <summary>
+    /// Whether a player may hurt another one, with whatever: hits, fire and knockouts all ask here. A plugin has the say
+    /// (<see cref="RaidPlugin.CanHurt"/>), and else nobody may in a ceasefire. Everybody can hurt themselves.
+    /// </summary>
+    /// <param name="attacker">The user id of the player who would hurt.</param>
+    /// <param name="victim">The player who would be hurt.</param>
+    /// <returns>Whether they may.</returns>
+    internal bool CanHurt(long attacker, RaidPlayer victim) =>
+        attacker == victim.Id || ((Player(attacker) is { } by ? Plugins.CanHurt(this, by, victim) : null) ?? !Ceasefire);
+
+    /// <summary>
+    /// Whether what a player does may push or stun another one, which does not hurt by itself: only a plugin that does not let
+    /// them hurt the other one (<see cref="RaidPlugin.CanHurt"/>) stops it, and a ceasefire does not.
+    /// </summary>
+    /// <param name="attacker">The user id of the player who would push or stun; 0 for nobody.</param>
+    /// <param name="victim">The player who would be pushed or stunned.</param>
+    /// <returns>Whether they may.</returns>
+    internal bool CanHinder(long attacker, RaidPlayer victim) =>
+        attacker == victim.Id || Player(attacker) is not { } by || Plugins.CanHurt(this, by, victim) != false;
+
     // Sets a player on fire when the shot that hit them does.
     private void Ignite(RaidPlayer victim, long shooter, FiredShot shot, PlayerHitSource shown)
     {
-        if (Ceasefire || shot.Burn is not { } burn)
+        if (shot.Burn is not { } burn || !CanHurt(shooter, victim))
         {
             return;
         }
@@ -113,7 +135,7 @@ public sealed partial class RaidWorld
             int before = landed.GetValueOrDefault(target.Actor);
             BulletHitTarget? body = arc is not null ? BulletHitTarget.Arc
                 : victim != 0 ? BulletHitTarget.Player
-                : IsWeakPoint(target.Actor) || IsIceWall(target.Actor) || Arcs.ShootableMissile(target.Actor) is not null ? BulletHitTarget.World
+                : IsWeakPoint(target.Actor) || IsIceWall(target.Actor) || BarricadeOf(target.Actor) is not null || Arcs.ShootableMissile(target.Actor) is not null ? BulletHitTarget.World
                 : null;
             if (body is not { } struck || strike.Shot.Together(target.Pellets, before) is not { } shot)
             {
@@ -173,7 +195,10 @@ public sealed partial class RaidWorld
         }
 
         PlayerHitSource shown = new(hit.Shooter.Pawn, null, null, hit.Origin, hit.Impact, hit.Normal,
-            hit.Exploded ? GameData.Data.Names.ExplosiveDamageTag : GameData.Data.Names.BulletDamageTag);
+            hit.Exploded ? GameData.Data.Names.ExplosiveDamageTag : GameData.Data.Names.BulletDamageTag)
+        {
+            Item = hit.Shot.Firearm,
+        };
         PlayerDamage.Apply(player, hit.Hit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter.Id} ({hit.Shot.Firearm}{(hit.Exploded ? " explosion" : "")})"), shown,
             attacker: hit.Shooter.Id == player.Id ? null : hit.Shooter.Id);
     }

@@ -210,6 +210,8 @@ internal static class PropertyReader
                 return new Vector3D(ReadFloat(ref reader), ReadFloat(ref reader), ReadFloat(ref reader));
             case NativeLayout.Vector2D:
                 return new[] { ReadDouble(ref reader), ReadDouble(ref reader) };
+            case NativeLayout.IntVector2:
+                return new[] { reader.ReadInt32(), reader.ReadInt32() };
             case NativeLayout.Rotator:
                 return new Rotator(ReadDouble(ref reader), ReadDouble(ref reader), ReadDouble(ref reader));
             case NativeLayout.Quat:
@@ -236,6 +238,8 @@ internal static class PropertyReader
                 return tags;
             case NativeLayout.RichCurveKey:
                 return ReadCurveKey(ref reader);
+            case NativeLayout.Delegate:
+                return ReadDelegate(package, ref reader);
             case NativeLayout.MulticastDelegate:
                 return ReadMulticastDelegate(package, ref reader);
             case NativeLayout.Nothing:
@@ -287,6 +291,7 @@ internal static class PropertyReader
             NativeLayout.None => new PropertyBag(schema, new Dictionary<string, object>(StringComparer.Ordinal), isZero: true),
             NativeLayout.Vector or NativeLayout.Vector3F => default(Vector3D),
             NativeLayout.Vector2D => new double[2],
+            NativeLayout.IntVector2 => new int[2],
             NativeLayout.Rotator => default(Rotator),
             NativeLayout.Quat => default(Quaternion),
             NativeLayout.LinearColor => new float[4],
@@ -294,6 +299,7 @@ internal static class PropertyReader
             NativeLayout.SoftObjectPath => SoftObjectPath.Null,
             NativeLayout.GameplayTagContainer => Array.Empty<string>(),
             NativeLayout.RichCurveKey => new FloatCurveKey(0, 0, CurveInterpolation.Linear, 0, 0),
+            NativeLayout.Delegate => new DelegateValue(new ObjectReference(0), CookedPackage.NoneName),
             NativeLayout.MulticastDelegate => Array.Empty<object>(),
             NativeLayout.Nothing => Array.Empty<byte>(),
             _ => throw new InvalidDataException($"Struct {schema.Name} has no known layout"),

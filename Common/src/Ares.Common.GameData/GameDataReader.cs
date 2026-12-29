@@ -53,6 +53,7 @@ internal static class GameDataReader
         GadgetItems = directory.Contains(GameTables.GadgetItems) ? directory.ReadTable(GameTables.GadgetItems, s_json.GadgetItemDefinition) : [],
         Cameras = directory.Contains(GameTables.Cameras) ? directory.ReadTable(GameTables.Cameras, s_json.CameraItemDefinition) : [],
         JumpMines = directory.Contains(GameTables.JumpMines) ? directory.ReadTable(GameTables.JumpMines, s_json.JumpMineDefinition) : [],
+        Barricades = directory.Contains(GameTables.Barricades) ? directory.ReadTable(GameTables.Barricades, s_json.BarricadeDefinition) : [],
         Throwables = directory.Contains(GameTables.Throwables) ? directory.ReadTable(GameTables.Throwables, s_json.ThrowableDefinition) : [],
 
         // Data with map conditions has to have them, since one of the conditions is about nothing else.
@@ -145,6 +146,7 @@ internal static class GameDataReader
             GameMode = Single(directory, MapTables.GameMode(map), s_json.MapGameMode),
             StreamingCells = directory.ReadTable(MapTables.StreamingCells(map), s_json.String),
             PlacedLevels = directory.Contains(MapTables.PlacedLevels(map)) ? directory.ReadTable(MapTables.PlacedLevels(map), s_json.PlacedLevel) : [],
+            CellLevels = directory.Contains(MapTables.CellLevels(map)) ? directory.ReadTable(MapTables.CellLevels(map), s_json.PlacedLevel) : [],
             DataLayers = directory.ReadTable(MapTables.DataLayers(map), s_json.DataLayer),
             LootSocketMeshes = directory.ReadTable(MapTables.LootSocketMeshes(map), s_json.LootSocketMesh),
             LootSockets = directory.ReadTable(MapTables.LootSockets(map), s_json.LootSocket),
@@ -233,6 +235,7 @@ internal static class GameDataReader
                 ? directory.ReadTable(MapTables.QuestPhotoTargets(map), s_json.QuestPhotoTarget)
                 : [],
             Bridges = directory.Contains(MapTables.Bridges(map)) ? directory.ReadTable(MapTables.Bridges(map), s_json.BridgeGroup) : [],
+            Lifts = directory.Contains(MapTables.Lifts(map)) ? directory.ReadTable(MapTables.Lifts(map), s_json.MovableLift) : [],
             BirdFlocks = directory.Contains(MapTables.BirdFlocks(map)) ? directory.ReadTable(MapTables.BirdFlocks(map), s_json.BirdFlock) : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)

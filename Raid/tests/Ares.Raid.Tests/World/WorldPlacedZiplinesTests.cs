@@ -179,6 +179,6 @@ public sealed class WorldPlacedZiplinesTests
     {
         ChannelLayout layout = new(4, 10, 5, 3, 12, 2, 4, 2);
         Assert.Equal(16, layout.PlacedZiplines.Count);
-        Assert.Equal(layout.SignalDevices.End, layout.PlacedZiplines.First);
+        Assert.Equal(layout.Lifts.End, layout.PlacedZiplines.First);
     }
 }

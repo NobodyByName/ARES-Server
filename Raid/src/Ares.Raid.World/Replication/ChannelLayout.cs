@@ -77,6 +77,9 @@ public sealed class ChannelLayout
     // Channels the mines raiders put down share; a mine holds one while the client has it, and the nearest get them.
     private const int MineChannels = 48;
 
+    // Channels the barricades raiders put down share; a barricade holds one while the client has it, and the nearest get them.
+    internal const int BarricadeChannels = 32;
+
     // Channels the mines from buried loot share; few come up near each other.
     private const int BuriedMineChannels = 16;
 
@@ -126,12 +129,13 @@ public sealed class ChannelLayout
     /// <param name="landedProbes">Number of ARC Probes that land during the raid.</param>
     /// <param name="iceBlockers">Number of walls of ice.</param>
     /// <param name="powerStations">Number of power stations.</param>
-    /// <param name="signalDevices">Number of signal drop zones and relays.</param>
+    /// <param name="signalDevices">Number of signal drop zones, relays and buttons.</param>
+    /// <param name="lifts">Number of lifts.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
         int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0, int husks = 0,
         int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0, int ziplineLaunchers = 0, int bridges = 0, int bridgeLevers = 0, int supplyDepots = 0,
-        int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int iceBlockers = 0, int powerStations = 0, int signalDevices = 0)
+        int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int iceBlockers = 0, int powerStations = 0, int signalDevices = 0, int lifts = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -157,7 +161,8 @@ public sealed class ChannelLayout
         Extractors = new ChannelRange(Carryables.End, extractors);
         Generators = new ChannelRange(Extractors.End, generators);
         Mines = new ChannelRange(Generators.End, MineChannels);
-        Lockers = new ChannelRange(Mines.End, lockers);
+        Barricades = new ChannelRange(Mines.End, BarricadeChannels);
+        Lockers = new ChannelRange(Barricades.End, lockers);
         HarvesterCore = new ChannelRange(Lockers.End, harvesterBoxes > 0 ? 1 : 0);
         HarvesterBoxes = new ChannelRange(HarvesterCore.End, harvesterBoxes);
         HarvesterWeakPoints = new ChannelRange(HarvesterBoxes.End, harvesterWeakPoints);
@@ -186,7 +191,8 @@ public sealed class ChannelLayout
         IceBlockers = new ChannelRange(Grenades.End, iceBlockers);
         PowerStations = new ChannelRange(IceBlockers.End, powerStations);
         SignalDevices = new ChannelRange(PowerStations.End, signalDevices);
-        PlacedZiplines = new ChannelRange(SignalDevices.End, PlacedZiplineChannels);
+        Lifts = new ChannelRange(SignalDevices.End, lifts);
+        PlacedZiplines = new ChannelRange(Lifts.End, PlacedZiplineChannels);
     }
 
     private const int GrenadeChannels = 16;
@@ -262,6 +268,9 @@ public sealed class ChannelLayout
 
     /// <summary>The channels the mines raiders put down share.</summary>
     public ChannelRange Mines { get; }
+
+    /// <summary>The channels the barricades raiders put down share.</summary>
+    public ChannelRange Barricades { get; }
 
     /// <summary>The channels the clouds of gas share.</summary>
     public ChannelRange GasClouds { get; }
@@ -359,8 +368,11 @@ public sealed class ChannelLayout
     /// <summary>The map's power stations, one channel each.</summary>
     public ChannelRange PowerStations { get; }
 
-    /// <summary>The drop zones and relays of the map's signal circuits, one channel each.</summary>
+    /// <summary>The drop zones, relays and buttons of the map's signal circuits, one channel each.</summary>
     public ChannelRange SignalDevices { get; }
+
+    /// <summary>The map's lifts, one channel each with their buttons; none on a map without any.</summary>
+    public ChannelRange Lifts { get; }
 
     /// <summary>The channels the player-placed ziplines share.</summary>
     public ChannelRange PlacedZiplines { get; }

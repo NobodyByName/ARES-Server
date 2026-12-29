@@ -51,6 +51,7 @@ public sealed partial class RaidWeapons
     private readonly List<CompletedUse> _completedUses = [];
     private readonly List<PlacedMine> _placedMines = [];
     private readonly List<PlacedBeacon> _placedBeacons = [];
+    private readonly List<PlacedBarricade> _placedBarricades = [];
     private readonly List<ThrownGrenade> _thrownGrenades = [];
     private readonly Dictionary<Guid, uint> _lastCompletion = [];
     private readonly Dictionary<int, HandItemUse?> _itemUses = [];
@@ -83,6 +84,9 @@ public sealed partial class RaidWeapons
 
         /// <summary>The frame the node shows that one item left the stack for the use, or null when none did.</summary>
         internal uint? TakenAt { get; set; }
+
+        /// <summary>The frame a Powered Descender's use paid its switch-on cost on, which its node shows until the end; null before.</summary>
+        internal uint? CostPaidAt { get; set; }
 
         internal bool Running(uint frame) => frame >= Start && (NodeEnd is not { } end || frame < end);
 
@@ -164,6 +168,15 @@ public sealed partial class RaidWeapons
         return placed;
     }
 
+    /// <summary>The barricades put down since the last call, oldest first.</summary>
+    /// <returns>The barricades.</returns>
+    public IReadOnlyList<PlacedBarricade> TakePlacedBarricades()
+    {
+        PlacedBarricade[] placed = [.. _placedBarricades];
+        _placedBarricades.Clear();
+        return placed;
+    }
+
     /// <summary>The standard timed grenades thrown since the last call, oldest first.</summary>
     /// <returns>The thrown grenades.</returns>
     public IReadOnlyList<ThrownGrenade> TakeThrownGrenades()
@@ -223,6 +236,7 @@ public sealed partial class RaidWeapons
         {
             { Mine: { } mine } => placing?.Begin(mine, Height(held)),
             { Beacon: { } beacon } => placing?.Begin(beacon, Height(held)),
+            { Barricade: { } barricade } => placing?.Begin(barricade),
             _ => null,
         });
         held.Uses.Add(started);
@@ -242,9 +256,14 @@ public sealed partial class RaidWeapons
         {
             StartDetecting(switchedOn, held.Item, frame);
         }
+        else if (item.Descender is not null)
+        {
+            _wornUntil = frame;
+        }
     }
 
     private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Detector is { } detector ? MayDetect(detector, id)
+        : item.Descender is { } descender ? MayDescend(descender, id)
         : item.Healing is { } healing ? HealingRules.CanUse(healing,
             healing.Kind == HealingEffectKind.Revive && DefibTargetVitals is { } target ? target(healing) : _healingVitals(),
             SecondsSinceLastUse(id, frame)) == HealingRefusal.None
@@ -255,6 +274,7 @@ public sealed partial class RaidWeapons
     {
         ({ Mine: { } mine }, { Place: var place }, { } now) => now.StillAllowed(mine, Height(node), place),
         ({ Beacon: { } beacon }, { Place: var place }, { } now) => now.StillAllowed(beacon, Height(node), place),
+        ({ Barricade: { } barricade }, { Place: var place }, { } now) => now.StillAllowed(barricade, place),
         _ => !use.Item.PutsDown,
     };
 
@@ -290,6 +310,11 @@ public sealed partial class RaidWeapons
         if (item.Beacon is { } beacon && use.Placing is { Place: var site })
         {
             _placedBeacons.Add(new PlacedBeacon(beacon, site, frame));
+        }
+
+        if (item.Barricade is { } barricade && use.Placing is { Place: var spot })
+        {
+            _placedBarricades.Add(new PlacedBarricade(barricade, spot, frame));
         }
 
         CompletedItemUses++;
@@ -334,6 +359,27 @@ public sealed partial class RaidWeapons
         use.TakenAt = use.NodeEnd;
     }
 
+    /// <summary>
+    /// A press of the secondary control cancels the throw of a throwable that is held ready, which stays in hand
+    /// (<c>UThrowableItem.BeginUseSecondary</c>). It comes after the primary control: a release on the same frame has thrown it already,
+    /// and a press on the same frame is cancelled at once. A new primary press readies it again without a wait. With nothing held ready
+    /// the press is taken as well, but does nothing.
+    /// </summary>
+    private void CancelThrow(WeaponInput input, uint frame, HandState hand, MoodInput mood)
+    {
+        if (!_buffer.Secondary || UseInHand(hand) is not { Throwable: not null } || !ItemUpdates(frame, hand) || !input.AllowSecondary
+            || mood.AimBlocked || mood.ItemUseBlocked)
+        {
+            return;
+        }
+
+        _buffer = _buffer with { Secondary = false };
+        if (_using is { } node && node.Uses[^1] is { End: null } running)
+        {
+            End(node, running, frame, ItemEndUseReason.Cancelled, timed: false);
+        }
+    }
+
     private void End(ItemNode node, NodeUse use, uint frame, ItemEndUseReason reason, bool timed)
     {
         use.Finish(frame, reason, timed);
@@ -341,6 +387,11 @@ public sealed partial class RaidWeapons
         if (use.Item.Detector is not null)
         {
             StopDetecting(node.Item, frame);
+        }
+
+        if (use.Item.Descender is { } descender)
+        {
+            StopDescending(descender, node.Item, use, frame);
         }
 
         Version++;
@@ -413,7 +464,9 @@ public sealed partial class RaidWeapons
         {
             Add(layout.UseStartTimeField, Time(latest.Start));
             Add(layout.LastUseStateField, (ulong)LastItemUseState.PrimaryUse);
-            Add(layout.UseBitsField, latest.Running(frame) ? 1UL << QuickItemNodes.ItemBeingUsedBit : 0);
+            Add(layout.UseBitsField, latest.Running(frame)
+                ? (1UL << QuickItemNodes.ItemBeingUsedBit) | (latest.CostPaidAt <= frame ? 1UL << QuickItemNodes.SwitchOnCostPaidBit : 0)
+                : 0);
         }
 
         if (node.Uses.LastOrDefault(use => use.NodeEnd <= frame) is { } last)
