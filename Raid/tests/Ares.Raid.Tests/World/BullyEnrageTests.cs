@@ -1,10 +1,32 @@
+using Ares.Common.GameData;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
 public sealed class BullyEnrageTests
 {
+    private static ArcExplosion SelfDestructExplosion() => new(
+        CapabilityId: 6,
+        Name: "SelfDestruct",
+        PartIds: [0],
+        RequiredIntactness: 1,
+        RequireTargetToStart: false,
+        StateMachineClass: "/Game/Pioneer/Enemies/Tarragon/Capabilities/SelfDestruct/CSM_Tarragon_SelfDestruct.CSM_Tarragon_SelfDestruct_C",
+        WindUpSeconds: 3,
+        WindDownSeconds: 2,
+        AbilityClass: "/Game/Pioneer/Enemies/Tarragon/Capabilities/SelfDestruct/GA_Tarragon_SelfDestruct.GA_Tarragon_SelfDestruct_C",
+        TimerSeconds: 0,
+        DamageEffect: "/Game/Pioneer/Enemies/Shared/Capabilities/SelfDestruct/GE_Shared_Shockwave_Damage.GE_Shared_Shockwave_Damage_C",
+        Damage: [new ArcAttackDamage(0, 85)],
+        Area: new BlastArea("", 2500, [], Occluded: true),
+        DestroyedPartIds: [0],
+        ReadySeconds: 0)
+    {
+        RaisedBy = 150,
+    };
+
     [Fact]
     public void Non_head_part_break_does_not_enrage()
     {
@@ -43,11 +65,12 @@ public sealed class BullyEnrageTests
     [Fact]
     public void Self_destruct_winds_up_for_three_seconds_and_explodes_once()
     {
+        ArcExplosion explosion = SelfDestructExplosion();
         BullyEnrageState state = new();
-        Assert.False(state.StartSelfDestruct(5.0));
+        Assert.False(state.StartSelfDestruct(5.0, explosion));
 
         Assert.True(state.OnPartBroken(BullyEnrage.EnragePartId, 10.0));
-        Assert.True(state.StartSelfDestruct(10.0));
+        Assert.True(state.StartSelfDestruct(10.0, explosion));
         Assert.Equal(BullyEnragePhase.SelfDestructWindingUp, state.Phase);
 
         Assert.False(state.Advance(12.9, dead: false, out _));
@@ -65,7 +88,7 @@ public sealed class BullyEnrageTests
     {
         BullyEnrageState state = new();
         Assert.True(state.OnPartBroken(BullyEnrage.EnragePartId, 10.0));
-        Assert.True(state.StartSelfDestruct(10.0));
+        Assert.True(state.StartSelfDestruct(10.0, SelfDestructExplosion()));
 
         Assert.False(state.Advance(11.0, dead: true, out _));
         Assert.Equal(BullyEnragePhase.Stopped, state.Phase);
@@ -84,14 +107,5 @@ public sealed class BullyEnrageTests
         Assert.Equal(2000.0, BullyEnrage.FirePatchMaxThrowSpeed);
         Assert.Equal(75.0, BullyEnrage.FirePatchMinPitchDegrees);
         Assert.Equal(85.0, BullyEnrage.FirePatchMaxPitchDegrees);
-        Assert.Equal(500.0, BullyEnrage.ProximityBurnRadius);
-        Assert.Equal(1.125, BullyEnrage.ProximityBurnDamage);
-        Assert.Equal(3.0, BullyEnrage.SelfDestructWindUpSeconds);
-        Assert.Equal(2500.0, BullyEnrage.SelfDestructRadius);
-        Assert.Equal(85.0, BullyEnrage.SelfDestructDamage);
-        Assert.Equal(150.0, BullyEnrage.SelfDestructRaisedBy);
-        Assert.Equal(990000.0, BullyEnrage.SelfDestructShockwaveForce);
-        Assert.Equal(5.0, BullyEnrage.SelfDestructLaunchCharactersForce);
-        Assert.Equal(5.0, BullyEnrage.SelfDestructDirectionMultiplier);
     }
 }

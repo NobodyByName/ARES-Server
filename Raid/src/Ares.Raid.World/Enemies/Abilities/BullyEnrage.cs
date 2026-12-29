@@ -1,3 +1,4 @@
+using Ares.Common.GameData;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Enemies.Abilities;
@@ -11,7 +12,7 @@ public enum BullyEnragePhase
     /// <summary>Head broken; <c>EAIEmotionalState::Enraged</c> is active and fire patches can emit.</summary>
     Enraged,
 
-    /// <summary>Self-destruct wind-up warning is running (<see cref="BullyEnrage.SelfDestructWindUpSeconds"/>).</summary>
+    /// <summary>Self-destruct wind-up warning is running (timed from the shared <c>arc-explosions.json</c> entry).</summary>
     SelfDestructWindingUp,
 
     /// <summary>Self-destruct detonated; terminal phase.</summary>
@@ -39,6 +40,7 @@ public sealed class BullyEnrageState
     private double _lastUpdate = double.NegativeInfinity;
     private double _lastPatchAt = double.NegativeInfinity;
     private double _windUpStartedAt;
+    private double _selfDestructDelaySeconds;
 
     /// <summary>Current phase.</summary>
     public BullyEnragePhase Phase { get; private set; }
@@ -73,12 +75,14 @@ public sealed class BullyEnrageState
     }
 
     /// <summary>
-    /// Starts the <see cref="BullyEnrage.SelfDestructWindUpSeconds"/> self-destruct warning while enraged.
+    /// Starts the self-destruct warning while enraged using timings from the shared <c>arc-explosions.json</c> entry.
     /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
+    /// <param name="explosion">The extracted self-destruct <see cref="ArcExplosion"/> entry for the Bully.</param>
     /// <returns>True if the wind-up started.</returns>
-    public bool StartSelfDestruct(double now)
+    public bool StartSelfDestruct(double now, ArcExplosion explosion)
     {
+        ArgumentNullException.ThrowIfNull(explosion);
         if (Phase != BullyEnragePhase.Enraged)
         {
             return false;
@@ -86,6 +90,7 @@ public sealed class BullyEnrageState
 
         Phase = BullyEnragePhase.SelfDestructWindingUp;
         _windUpStartedAt = now;
+        _selfDestructDelaySeconds = explosion.WindUpSeconds + explosion.ReadySeconds + explosion.TimerSeconds;
         return true;
     }
 
@@ -119,7 +124,7 @@ public sealed class BullyEnrageState
         }
 
         if (Phase != BullyEnragePhase.SelfDestructWindingUp
-            || now - _windUpStartedAt + TimeTolerance < BullyEnrage.SelfDestructWindUpSeconds + BullyEnrage.SelfDestructReadySeconds + BullyEnrage.SelfDestructTimerSeconds)
+            || now - _windUpStartedAt + TimeTolerance < _selfDestructDelaySeconds)
         {
             return false;
         }
