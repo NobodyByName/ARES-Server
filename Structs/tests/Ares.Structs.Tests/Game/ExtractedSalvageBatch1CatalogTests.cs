@@ -14,7 +14,7 @@ public sealed class ExtractedSalvageBatch1CatalogTests
         Assert.Equal(10, ExtractedSalvageBatch1Catalog.All.Select(item => item.ItemClass).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(10, ExtractedSalvageBatch1Catalog.All.Select(item => item.DefaultPickupMesh).Distinct(StringComparer.Ordinal).Count());
 
-        Assert.All(ExtractedSalvageBatch1Catalog.All, item =>
+        foreach (ExtractedSalvageItemDefinition item in ExtractedSalvageBatch1Catalog.All)
         {
             Assert.Equal(14, item.ItemCategory);
             Assert.Equal(12, item.Purpose);
@@ -26,7 +26,7 @@ public sealed class ExtractedSalvageBatch1CatalogTests
             Assert.Null(item.DropEffectsPath);
             Assert.Null(item.PersistenceDataAssetPath);
             Assert.Null(item.TrailingUnverifiedPayload);
-        });
+        }
     }
 
     [Fact]
