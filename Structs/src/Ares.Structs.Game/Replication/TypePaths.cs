@@ -86,6 +86,8 @@ public static class ClassPaths
     public const string FlashFreezeArea = "/Script/Angelscript.FlashFreezeArea";
     public const string Frigate = "/Script/Angelscript.Frigate";
     public const string FrigatePose = "/Script/Angelscript.FrigatePose";
+    public const string FrigatePowerCore = "/Script/Angelscript.FrigatePowerCore";
+    public const string FrigateRelay = "/Script/Angelscript.FrigateRelay";
     public const string FrigateRoundManager = "/Script/Angelscript.FrigateRoundManager";
     public const string GadgetItem = "/Script/Angelscript.GadgetItem";
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";

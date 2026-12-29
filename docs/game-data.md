@@ -128,4 +128,4 @@ Game data extracted by an older ARES can lack something a newer one uses. The ra
 (`health-sprays.json`), the fire of the Flame Spray (`flame-sprays.json`) or the anchors of the Zipline
 (`deployable-ziplines.json`) they can only be carried, and without the wind of the
 Frigate (`map-conditions.json`) none blows on the ship. Without the hole the Frigate leaves in the clouds (same file) the
-ship comes down through closed clouds. Extract again to have all of them.
+ship comes down through closed clouds, and without the containers aboard (same file) nobody can search them. Extract again to have all of them.

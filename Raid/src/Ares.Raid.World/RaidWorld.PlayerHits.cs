@@ -47,7 +47,7 @@ public sealed partial class RaidWorld
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
 
-    // Lands a bullet that hit neither an ARC nor a player on the mine, the barricade, the weak point, the missile or the wall of ice it hit, if it did.
+    // Lands a bullet that hit neither an ARC nor a player on the mine, the barricade, the weak point, the missile, the wall of ice or the shield it hit, if it did.
     private void HitDevice(BulletHit hit)
     {
         // A missile has a single point of health, so any shot that hurts will do.
@@ -61,6 +61,7 @@ public sealed partial class RaidWorld
         HitBuriedMine(hit);
         HurtWeakPoint(hit);
         HurtWall(hit);
+        HurtShield(hit);
     }
 
     /// <summary>What a client's hit on an object landed on.</summary>
@@ -164,7 +165,7 @@ public sealed partial class RaidWorld
         shooter.MarkTargetTagged(arc.Guid, victimPlayerId: 0, arc, offset, location, shot.Stats.TaggingSeconds, WorldSeconds(hit.At));
     }
 
-    // The pellets of a player's energy shotgun hit ARCs, players, weak points and walls of ice: a bullet hit for each of them. The client says how
+    // The pellets of a player's energy shotgun hit ARCs, players, weak points, walls of ice and shields: a bullet hit for each of them. The client says how
     // far the pellets went, not their directions, so a hit lies on the shot's middle line. The parts of one body it names
     // share the full damage of the shot.
     private void Strike(RaidPlayer player, PelletStrike strike)
@@ -176,7 +177,7 @@ public sealed partial class RaidWorld
             int before = landed.GetValueOrDefault(target.Actor);
             BulletHitTarget? body = arc is not null ? BulletHitTarget.Arc
                 : victim != 0 ? BulletHitTarget.Player
-                : IsWeakPoint(target.Actor) || IsIceWall(target.Actor) || BarricadeOf(target.Actor) is not null || Arcs.ShootableMissile(target.Actor) is not null ? BulletHitTarget.World
+                : IsWeakPoint(target.Actor) || IsIceWall(target.Actor) || IsShipShield(target.Actor) || BarricadeOf(target.Actor) is not null || Arcs.ShootableMissile(target.Actor) is not null ? BulletHitTarget.World
                 : null;
             if (body is not { } struck || strike.Shot.Together(target.Pellets, before) is not { } shot)
             {
