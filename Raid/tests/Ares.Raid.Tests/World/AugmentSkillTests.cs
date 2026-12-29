@@ -11,6 +11,7 @@ using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Skills;
+using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
 
@@ -479,7 +480,7 @@ public sealed class AugmentSkillTests
 
         session.Raid.Tick(at + 0.05);
         Ares.Raid.World.Actors.RaidGasCloud cloud = Assert.Single(session.Raid.Gas.Live);
-        Assert.Equal(Ares.Structs.Game.World.GasClouds.EmergencySmoke, cloud.Kind);
+        Assert.Equal(GasClouds.EmergencySmoke, cloud.Kind);
         Assert.Equal(6, cloud.Kind.Seconds);
         Assert.Null(cloud.Kind.Effect);
     }
