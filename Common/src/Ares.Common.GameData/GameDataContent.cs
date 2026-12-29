@@ -73,6 +73,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.Throwables"/>, empty when the table is missing: no extracted throwable definitions are loaded then.</summary>
     public ImmutableArray<ThrowableDefinition> Throwables { get; init; } = [];
 
+    /// <summary><see cref="GameTables.HealthSprays"/>, empty when the table is missing: such sprays can only be carried then.</summary>
+    public ImmutableArray<HealthSprayDefinition> HealthSprays { get; init; } = [];
+
     /// <summary><see cref="GameTables.EmperorBeacons"/>, empty when the table is missing: no drop can be called then.</summary>
     public ImmutableArray<EmperorBeaconDefinition> EmperorBeacons { get; init; } = [];
 

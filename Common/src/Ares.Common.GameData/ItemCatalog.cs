@@ -47,6 +47,7 @@ public sealed class ItemCatalog
         Barricades = content.Barricades;
         Throwables = content.Throwables;
         ThrowablesByTechnicalName = GameDataIndex.Unique(Throwables.Select(item => (item.TechnicalName, item)), "throwable", StringComparer.Ordinal);
+        HealthSprays = content.HealthSprays;
         EmperorBeacons = content.EmperorBeacons;
         MeleeAttacksByClass = content.MeleeAttacks.GroupBy(attack => attack.ItemClass, StringComparer.Ordinal)
             .ToDictionary(attacks => attacks.Key, attacks => attacks.ToImmutableArray(), StringComparer.Ordinal);
@@ -122,6 +123,9 @@ public sealed class ItemCatalog
 
     /// <summary>The cameras raiders take photos with, ordered by technical name; empty for data without them.</summary>
     public ImmutableArray<CameraItemDefinition> Cameras { get; }
+
+    /// <summary>The sprays that heal, ordered by technical name; empty for data without them.</summary>
+    public ImmutableArray<HealthSprayDefinition> HealthSprays { get; }
 
     /// <summary>The mines that jump at who comes near, ordered by technical name.</summary>
     public ImmutableArray<JumpMineDefinition> JumpMines { get; }

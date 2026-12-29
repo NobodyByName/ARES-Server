@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
@@ -285,6 +286,34 @@ public sealed class ItemReaderTests
         });
         Assert.Equal(new PoweredDescender(1400, 1900, 200, -60, 0.2, 100, 0.005),
             GadgetItemReader.Descender(Sources(), values, UntypedBag.Of(new Dictionary<string, object> { ["DurabilityConsumedPerSecondWhileUsed"] = 0.005 })));
+    }
+
+    [Fact]
+    public void A_spray_takes_its_healing_from_its_class_and_its_wear_from_its_asset()
+    {
+        ImmutableArray<SprayBall> balls = [new SprayBall(new Vector3D(25, 0, 0), 36)];
+        Assert.Equal(new HealthSprayDefinition("DA_Spray", "BP_Spray_C", 1, 0.1, 0, 0, false, false, true, new SprayReach(110, 60, 2.5, balls)),
+            HealthSprayReader.Definition(Sources(), "DA_Spray", "BP_Spray_C", UntypedBag.Of([]), UntypedBag.Of([]), balls));
+
+        PropertyBag values = UntypedBag.Of(new Dictionary<string, object>
+        {
+            ["DamagePerApplication"] = -2.0,
+            ["HealingEffectPeriod"] = 0.5,
+            ["bWalkOnPrimaryUse"] = true,
+            ["bBlockSprintDuringPrimaryUse"] = false,
+            ["SprayCollisionForwardsOffset"] = 90.0,
+            ["SprayCollisionScale"] = 3.0,
+        });
+        PropertyBag asset = UntypedBag.Of(new Dictionary<string, object>
+        {
+            ["DurabilityConsumedPerSecondWhileUsed"] = 0.066,
+            ["DurabilityConsumedPerSecondWhileSecondaryUsed"] = 0.05,
+        });
+        Assert.Equal(new HealthSprayDefinition("DA_Spray", "BP_Spray_C", 2, 0.5, 0.066, 0.05, true, false, false, new SprayReach(90, 60, 3, balls)),
+            HealthSprayReader.Definition(Sources(), "DA_Spray", "BP_Spray_C", values, asset, balls));
+
+        PropertyBag walled = UntypedBag.Of(new Dictionary<string, object> { ["bLimitFromCollision"] = true });
+        Assert.Throws<InvalidDataException>(() => HealthSprayReader.Definition(Sources(), "DA_Spray", "BP_Spray_C", walled, asset, balls));
     }
 
     [Fact]

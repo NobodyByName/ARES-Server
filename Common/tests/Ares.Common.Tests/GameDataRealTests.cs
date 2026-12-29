@@ -215,6 +215,19 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_vita_spray_heals_ten_times_a_second_as_far_as_its_shape_reaches()
+    {
+        Assert.SkipWhen(Data.Items.HealthSprays.IsEmpty, "The game data was extracted before it held the sprays that heal.");
+        HealthSprayDefinition spray = Assert.Single(Data.Items.HealthSprays);
+        Assert.Equal(("DA_Item_HealthSpray", Data.Items.ByTechnicalName["DA_Item_HealthSpray"].ItemClass), (spray.TechnicalName, spray.ItemClass));
+        Assert.Equal((1.0, 0.1, 0.066, 0.066), (spray.HealthPerApplication, spray.ApplicationPeriod, spray.WearPerSecond, spray.SecondaryWearPerSecond));
+        Assert.Equal((110.0, 60.0, 2.5), (spray.Reach.ForwardsOffset, spray.Reach.UpwardsOffset, spray.Reach.Scale));
+
+        // Upright, with its narrow end on top.
+        Assert.Equal([new SprayBall(new Vector3D(0, 0, -25), 35.86), new SprayBall(new Vector3D(0, 0, 25), 13.76)], spray.Reach.Balls);
+    }
+
+    [RealDataFact]
     public void Every_gun_has_one_bash()
     {
         string[] guns = [.. Data.Items.All.Where(item => Data.Items.FirearmsByClass.ContainsKey(item.ItemClass)).Select(item => item.ItemClass).Distinct()];
