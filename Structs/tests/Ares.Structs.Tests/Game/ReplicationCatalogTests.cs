@@ -1,6 +1,7 @@
 using System.Reflection;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.Scripts;
 using Ares.Structs.Net.Replication;
 
 namespace Ares.Structs.Tests.Game;
@@ -14,7 +15,7 @@ public sealed class ReplicationCatalogTests
     {
         // 259 classes with replication data plus the package, world and level classes.
         Assert.Equal(263, Catalog.Classes.Count);
-        Assert.Equal(1990, Catalog.Properties.Count);
+        Assert.Equal(1991, Catalog.Properties.Count);
         Assert.Equal(30, Catalog.ReferenceClasses.Count);
     }
 
@@ -173,6 +174,22 @@ public sealed class ReplicationCatalogTests
                 : types.Contains(path);
             Assert.True(known, $"{constants.Name}.{field.Name} is not in the catalog");
         }
+    }
+
+    [Fact]
+    public void Script_structs_hold_the_members_the_scripts_declare()
+    {
+        PropertyDefinition[] structs =
+        [
+            .. Catalog.Properties.Values.Where(property => property is { Kind: PropertyKind.StructProperty, Children.Count: > 0, TypePath: { } path } && path.StartsWith(ScriptTypeSchemas.ScriptPackage, StringComparison.Ordinal))
+                .DistinctBy(property => property.TypePath),
+        ];
+
+        Assert.NotEmpty(structs);
+        Assert.All(structs, property => Assert.Equal(
+            ScriptTypes.ByName["F" + property.TypePath![ScriptTypeSchemas.ScriptPackage.Length..]].Members.Select(member => member.Name),
+            property.Children.Select(Catalog.Property).OrderBy(member => member.LayoutIndex).Select(member => member.Name),
+            StringComparer.OrdinalIgnoreCase));
     }
 
     [Fact]

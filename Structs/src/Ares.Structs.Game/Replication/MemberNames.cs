@@ -1248,6 +1248,7 @@ public static class PropertyNames
     public const string FinishedRound = "bFinishedRound";
     public const string First = "bFirst";
     public const string Flag = "bFlag";
+    public const string FriendlyFire = "bFriendlyFire";
     public const string FromPreviousLevel = "bFromPreviousLevel";
     public const string HadRecording = "bHadRecording";
     public const string HasAdditiveSources = "bHasAdditiveSources";
