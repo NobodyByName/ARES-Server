@@ -207,7 +207,7 @@ internal sealed partial class CollisionExtractor
 
             _builder.MakeDoorPart(part.Door, part.Kind);
             _summary.CountDoorPart(part.Kind);
-            if (part.Kind is DoorPartKind.Barricade or DoorPartKind.WholeIceWall or DoorPartKind.HalfIceWall)
+            if (part.Moved == part.Placed)
             {
                 return;
             }

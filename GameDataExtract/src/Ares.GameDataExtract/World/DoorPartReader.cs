@@ -26,7 +26,8 @@ internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, T
 /// shuts it. A bridge that moves (<see cref="MovableBridgeClasses.Bridges"/>) lies flat where its animation starts and stands
 /// upright where that ends; levels place bridges either way. A lift (<see cref="MovableLiftClasses.Lifts"/>) is down and up
 /// there in the same way. Of an ice wall (<see cref="IceBlockerClasses.Blueprints"/>) other
-/// boxes are in the way while it is whole than once it is damaged.
+/// boxes are in the way while it is whole than once it is damaged. Aboard the Frigate the lids of its hatches and the shells
+/// of its shields are leaves, each pair of lids of its relay with a name of its own (<see cref="FrigateDeviceMembers.RelayPart"/>).
 /// </summary>
 internal sealed class DoorPartReader
 {
@@ -36,7 +37,7 @@ internal sealed class DoorPartReader
 
     private readonly MapRuleSources _sources;
     private readonly SceneResolver _scenes;
-    private readonly Dictionary<(CookedPackage Package, int Actor, bool AtEnd), IReadOnlyDictionary<int, RelativePlace>> _movedPlaces = [];
+    private readonly Dictionary<(CookedPackage Package, int Actor, string Animation, bool AtEnd), IReadOnlyDictionary<int, RelativePlace>> _movedPlaces = [];
 
     /// <summary>A reader over <paramref name="sources"/> that finds places in the world with <paramref name="scenes"/>.</summary>
     public DoorPartReader(MapRuleSources sources, SceneResolver scenes)
@@ -78,6 +79,32 @@ internal sealed class DoorPartReader
             };
         }
 
+        if (PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.ShieldBlueprints))
+        {
+            return export.Name switch
+            {
+                FrigateDeviceMembers.Cylinder => new PlacedDoorPart(actor.Name, DoorPartKind.Breakable, world, world),
+                FrigateDeviceMembers.Shell => Breachable(new ExportRef(package, actor)) && Moving(FrigateDeviceMembers.ShellAnimation, DoorPartKind.ClosedLeaf, world) is { } shell
+                    ? shell
+                    : new PlacedDoorPart(actor.Name, DoorPartKind.ClosedLeaf, world, world),
+                _ => null,
+            };
+        }
+
+        if (PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.HatchBlueprints))
+        {
+            return Moving(FrigateDeviceMembers.HatchAnimation, DoorPartKind.ClosedLeaf, world);
+        }
+
+        if (PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.RelayBlueprints))
+        {
+            return Enumerable.Range(0, FrigateDeviceMembers.RelayPairs)
+                .Select(pair => Moving(FrigateDeviceMembers.RelayPairAnimation(pair), DoorPartKind.ClosedLeaf, world) is { } lid
+                    ? lid with { Door = FrigateDeviceMembers.RelayPart(actor.Name, pair) }
+                    : (PlacedDoorPart?)null)
+                .FirstOrDefault(lid => lid is not null);
+        }
+
         if (DoorClasses.InteractionComponents.Any(button => package.Child(actor.Index, button) is null))
         {
             return null;
@@ -98,6 +125,9 @@ internal sealed class DoorPartReader
         }
     }
 
+    private bool Breachable(ExportRef shield) =>
+        _sources.Flags(shield, [FrigateDeviceMembers.Breachable]).GetValueOrDefault(FrigateDeviceMembers.Breachable, FrigateDeviceMembers.DefaultBreachable);
+
     /// <summary>Where a component of a placed actor is in the world while an animation of that actor is at its start and at its end, rounded.</summary>
     /// <param name="component">The component.</param>
     /// <param name="animation">Name of the component that moves the actor's parts.</param>
@@ -114,7 +144,7 @@ internal sealed class DoorPartReader
     // Where an animation of the actor has a component at its start or its end; null when it moves nothing.
     private Transform? Animated(CookedPackage package, ZenExport actor, ZenExport component, string animation, bool atEnd)
     {
-        (CookedPackage, int, bool) key = (package, actor.Index, atEnd);
+        (CookedPackage, int, string, bool) key = (package, actor.Index, animation, atEnd);
         IReadOnlyDictionary<int, RelativePlace> places = _movedPlaces.TryGetValue(key, out IReadOnlyDictionary<int, RelativePlace>? known)
             ? known
             : (_movedPlaces[key] = MovedPlaces(package, actor, package.Child(actor.Index, animation), atEnd));
@@ -161,12 +191,13 @@ internal sealed class DoorPartReader
 
         foreach (PropertyBag track in stored.Values.Get<object[]>(M.Tracks).Cast<PropertyBag>())
         {
-            if (track.Get(M.IdentifiedBy, (byte)0) != M.ByPicker || track.Get(M.ScalesTranslation, false) || track.Get(M.ScalesRotation, false))
+            byte identifiedBy = track.Get(M.IdentifiedBy, M.ByName);
+            if (identifiedBy is not (M.ByName or M.ByPicker) || track.Get(M.ScalesTranslation, false) || track.Get(M.ScalesRotation, false))
             {
-                throw new InvalidDataException("A track of a door's animation names its component otherwise than by a picker, or scales its curves");
+                throw new InvalidDataException("A track of a door's animation names its component neither by its name nor by a picker, or scales its curves");
             }
 
-            string name = track.Get(M.Picker, s_noPicker).Get(M.PickedName, "");
+            string name = identifiedBy == M.ByName ? track.Get(M.NamedComponent, "") : track.Get(M.Picker, s_noPicker).Get(M.PickedName, "");
             ZenExport component = package.Child(actor.Index, name) ?? throw new InvalidDataException($"A door's animation moves {name}, which the door does not have");
             double[] values = CurveValues(track.Get(M.Curve, default(ObjectReference)), stored.Package, M.CurveAxes, atEnd);
             Vector3D way = Mirrored(new Vector3D(values[0], values[1], values[2]), track.Get(M.MirroredTranslation, (byte)0));
