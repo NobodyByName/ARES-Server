@@ -1,12 +1,18 @@
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Abilities;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Raid.World;
 
-/// <content>The ziplines raiders ride: those the map places, those its launchers shoot out, and those raiders deploy.</content>
+/// <content>The ziplines raiders ride: those the map places, those its launchers shoot out, and those raiders put up.</content>
 public sealed partial class RaidWorld
 {
+    // How thick the way is that has to be free of ARCs, in centimetres.
+    private const double CableThickness = 1;
+
     /// <summary>The map's rideable ziplines.</summary>
     public ZiplineCatalog Ziplines { get; }
 
@@ -16,37 +22,33 @@ public sealed partial class RaidWorld
     /// <summary>How clients get the launchers and their lines, or null on a map without any.</summary>
     public ZiplineLauncherCatalog? LauncherCatalog { get; }
 
-    /// <summary>The player-placed ziplines deployed during the raid. Used on the game loop only.</summary>
+    /// <summary>The ziplines raiders put up. Used on the game loop only.</summary>
     public WorldPlacedZiplines PlacedZiplines { get; }
 
-    /// <summary>How clients receive player-placed ziplines.</summary>
+    /// <summary>What clients are sent about the ziplines raiders put up.</summary>
     public PlacedZiplineBunches PlacedZiplineBunches { get; }
 
-    /// <summary>Finds a player-placed zipline named by its actor GUID or attach-interaction GUID.</summary>
-    /// <param name="guid">GUID named by the client.</param>
-    /// <param name="interaction">True to match attach-interaction GUIDs; false to match actor GUIDs.</param>
-    /// <returns>The placed zipline, or null if not found.</returns>
-    internal RaidPlacedZipline? PlacedZiplineOf(ulong guid, bool interaction) =>
-        PlacedZiplineBunches.IndexOf(guid, interaction) is { } index && index < PlacedZiplines.All.Count
-            ? PlacedZiplines.All[index]
-            : null;
+    // Sets up a zipline a raider put up.
+    internal void PutDown(RaidPlayer player, PutUpZipline placed, double now) =>
+        _ = PlacedZiplines.Place(PlacedBy(player.Id, placed.Place.Span.Start.Location), placed.Zipline, placed.Place, WorldSeconds(now));
 
-    /// <summary>Validates player range and span, then deploys a player-placed zipline in the raid.</summary>
-    /// <param name="player">The raider deploying the zipline.</param>
-    /// <param name="start">Start anchor world position, in centimetres.</param>
-    /// <param name="end">End anchor world position, in centimetres.</param>
-    /// <param name="now">Current raid clock time, in seconds.</param>
-    /// <param name="placed">The deployed zipline, or null if validation failed.</param>
-    /// <returns>True when deployed; false when out of deploy range or span limits.</returns>
-    internal bool TryPlaceZipline(RaidPlayer player, Vector3D start, Vector3D end, double now, out RaidPlacedZipline? placed)
+    // The zipline a raider put up that a client names by the interaction that attaches to it.
+    internal RaidPlacedZipline? PlacedZiplineOf(ulong interaction) =>
+        PlacedZiplineBunches.IndexOf(interaction) is { } index && index < PlacedZiplines.All.Count ? PlacedZiplines.All[index] : null;
+
+    // Whether an ARC is between two places.
+    private bool ArcBetween(Vector3D from, Vector3D to)
     {
-        Vector3D playerLocation = player.Motion?.Motion.Position ?? start;
-        if (WorldPlacedZiplines.CanPlace(playerLocation, start, end))
-        {
-            return PlacedZiplines.TryPlace(PlacedBy(player.Id, start), start, end, WorldSeconds(now), out placed);
-        }
+        return Arcs.Bodies.Any(body => body.Hull is { } hull ? hull.Meet(from, to, CableThickness) is not null : Away(body) < body.Radius);
 
-        placed = null;
-        return false;
+        // How far the middle of an ARC is from the nearest point between the places.
+        double Away(ArcBlastBody body)
+        {
+            Double3 start = Double3.From(from);
+            Double3 way = Double3.From(to) - start;
+            Double3 middle = Double3.From(body.Centre) - start;
+            double along = way.LengthSquared() > 0 ? Math.Clamp(Double3.Dot(middle, way) / way.LengthSquared(), 0, 1) : 0;
+            return (middle - (way * along)).Length();
+        }
     }
 }

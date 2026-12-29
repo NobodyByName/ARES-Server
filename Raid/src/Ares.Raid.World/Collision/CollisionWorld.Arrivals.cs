@@ -108,6 +108,17 @@ public sealed partial class CollisionWorld
     /// <returns>Whether it is.</returns>
     public bool IsRaised(CollisionHit hit) => hit.Kind == CollisionHitKind.Placement && hit.Index >= FirstRaised;
 
+    /// <summary>What was hit when that can go away again: something that came down during the raid, or that a raider put up.</summary>
+    /// <param name="hit">The hit.</param>
+    /// <returns>Its placement, as <see cref="TakeGone"/> tells of it; null for anything else.</returns>
+    public int? Passing(CollisionHit hit) => hit.Kind == CollisionHitKind.Placement && hit.Index >= Map.Placements.Length ? hit.Index : null;
+
+    /// <summary>Which thing that came down during the raid was hit.</summary>
+    /// <param name="hit">The hit.</param>
+    /// <returns>Its package (<see cref="Arrival.Package"/>), or null for anything else.</returns>
+    public string? ArrivalPackage(CollisionHit hit) =>
+        Passing(hit) is { } index && index < FirstRaised ? _arrivals!.Placed.Cells[PlacementAt(index).CellIndex].PackageName : null;
+
     // Index of the first placement of what raiders put up.
     private int FirstRaised => Map.Placements.Length + (_arrivals?.Placed.Placements.Length ?? 0);
 
