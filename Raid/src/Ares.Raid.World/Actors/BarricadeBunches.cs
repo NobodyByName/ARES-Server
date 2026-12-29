@@ -7,43 +7,55 @@ using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.World.Actors;
 
-/// <summary>What clients are sent about the barricades raiders put down (<see cref="WorldBarricades"/>).</summary>
+/// <summary>
+/// What clients are sent about the barricades raiders put up (<see cref="WorldBarricades"/>). A client knows the health of one
+/// from an attribute set and the ability system that holds it. A barricade nothing hurt yet does without them.
+/// </summary>
 public sealed class BarricadeBunches
 {
-    // Static ids of the classes' defaults: clear of GrenadeBunches (0x3E1801).
+    // Static ids of the classes' defaults: clear of those of the throwables.
     private const ulong FirstExportGuid = 0x3E2001;
 
-    // Dynamic ids, clear of MineBunches (0x3F000000) and LaunchedZiplines (0x372000).
+    // Dynamic ids, clear of every other family's. Each barricade takes its actor id and those of what is on it after it.
     private const ulong FirstGuid = 0x41000000;
     private const ulong GuidStride = 8;
-    private const ulong MeshOffset = 2;
+    private const ulong AttributeSetOffset = 2;
+    private const ulong AbilitySystemOffset = 4;
 
     private readonly ReplicationContext _replication;
     private readonly WorldState _state;
-    private readonly Dictionary<string, ulong> _archetypes = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, ulong> _classes = new(StringComparer.Ordinal);
     private readonly ObjectExports _exports;
 
-    /// <summary>Names the classes of the barricades.</summary>
+    /// <summary>Names the classes of the game's barricades.</summary>
     /// <param name="replication">Replication context.</param>
-    /// <param name="state">The raid's actors: the characters that put barricades down.</param>
-    /// <param name="barricades">The barricade definitions.</param>
+    /// <param name="state">The raid's actors: the characters that put barricades up.</param>
+    /// <param name="barricades">The game's barricades.</param>
     public BarricadeBunches(ReplicationContext replication, WorldState state, IEnumerable<BarricadeDefinition> barricades)
     {
         _replication = replication ?? throw new ArgumentNullException(nameof(replication));
         _state = state ?? throw new ArgumentNullException(nameof(state));
         ArgumentNullException.ThrowIfNull(barricades);
         List<StaticObjectExport> records = [];
-        foreach (string path in barricades.Select(b => b.ActorClass).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        foreach (string path in barricades.Select(barricade => barricade.ActorClass).Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal))
+        {
+            Export(path, "Default__");
+        }
+
+        Export(Barricades.AttributeSetClass, "");
+        Export(Barricades.AbilitySystemClass, "");
+        _exports = new ObjectExports(records);
+        return;
+
+        void Export(string path, string prefix)
         {
             int dot = path.LastIndexOf('.');
             ulong package = FirstExportGuid + (2 * (ulong)records.Count);
             records.Add(new StaticObjectExport(package, 0, path[..dot], 0, false));
-            ulong archetype = FirstExportGuid + (2 * (ulong)records.Count);
-            records.Add(new StaticObjectExport(archetype, package, $"Default__{path[(dot + 1)..]}", 0, false));
-            _archetypes[path] = archetype;
+            ulong named = package + 2;
+            records.Add(new StaticObjectExport(named, package, prefix + path[(dot + 1)..], 0, false));
+            _classes[path] = named;
         }
-
-        _exports = new ObjectExports(records);
     }
 
     /// <summary>The actor of a barricade.</summary>
@@ -59,25 +71,26 @@ public sealed class BarricadeBunches
             ? (int)index
             : null;
 
-    /// <summary>The class default of a barricade, which a client needs before the actor.</summary>
+    /// <summary>The class default of a barricade, which a client needs before the barricade.</summary>
     /// <param name="barricade">The barricade.</param>
     /// <returns>Its static id.</returns>
     public ulong Archetype(RaidBarricade barricade)
     {
         ArgumentNullException.ThrowIfNull(barricade);
-        return _archetypes[barricade.Barricade.ActorClass];
+        return _classes[barricade.Barricade.ActorClass];
     }
 
-    /// <summary>Exports class defaults by name; the client loads them.</summary>
+    /// <summary>Exports a barricade's class default and the classes that hold its health by name; the client loads them.</summary>
     /// <param name="archetype">The class default (<see cref="Archetype"/>).</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch ExportBunch(ulong archetype) => Bunches.Exports(_exports, [archetype]);
+    public ChannelBunch ExportBunch(ulong archetype) =>
+        Bunches.Exports(_exports, [archetype, _classes[Barricades.AttributeSetClass], _classes[Barricades.AbilitySystemClass]]);
 
-    /// <summary>Opens a barricade's channel: spawns it where it stands with collision enabled.</summary>
+    /// <summary>Opens a barricade's channel: spawns it where it stands. The client unfolds it by itself.</summary>
     /// <param name="barricade">The barricade.</param>
     /// <param name="channel">Channel index.</param>
     /// <param name="sequence">Reliable sequence number.</param>
-    /// <param name="named">Whether the client has the character of who put it down.</param>
+    /// <param name="named">Whether the client has the character of who put it up.</param>
     /// <returns>The bunch.</returns>
     public ChannelBunch OpenBunch(RaidBarricade barricade, int channel, int sequence, bool named)
     {
@@ -94,22 +107,9 @@ public sealed class BarricadeBunches
             values[PropertyNames.Instigator] = (ulong)barricade.Owner.Pawn;
         }
 
-        ActorContentBlock actor = _replication.Encode(JumpMines.ActorClass, values, named ? _state.Objects([barricade.Owner.Pawn]) : null);
+        ActorContentBlock actor = _replication.Encode(Barricades.ActorClass, values, named ? _state.Objects([barricade.Owner.Pawn]) : null);
         return new ActorInitialization(new ActorSpawn(Guid(barricade.Index), Archetype(barricade), 0, barricade.Location, barricade.Rotation), null, [actor])
             .ToBunch(channel, sequence, []);
-    }
-
-    /// <summary>Names a barricade's mesh component.</summary>
-    /// <param name="index">Index of the barricade.</param>
-    /// <returns>The bunch.</returns>
-    public static ChannelBunch ComponentExportBunch(int index)
-    {
-        ulong actor = Guid(index);
-        ObjectExports exports = new([
-            new DynamicActorExport(actor),
-            new StableSubobjectExport(actor + MeshOffset, actor, JumpMines.Mesh, 0),
-        ]);
-        return Bunches.Exports(exports, [actor + MeshOffset]);
     }
 
     /// <summary>Names the owner's character on a barricade whose owner the client got later.</summary>
@@ -119,8 +119,45 @@ public sealed class BarricadeBunches
     public ChannelBunch OwnerBunch(RaidBarricade barricade, int channel)
     {
         ArgumentNullException.ThrowIfNull(barricade);
-        return Bunches.Actor(channel, _replication.Encode(JumpMines.ActorClass, new Dictionary<string, object?> { [PropertyNames.Instigator] = (ulong)barricade.Owner.Pawn },
+        return Bunches.Actor(channel, _replication.Encode(Barricades.ActorClass, new Dictionary<string, object?> { [PropertyNames.Instigator] = (ulong)barricade.Owner.Pawn },
             _state.Objects([barricade.Owner.Pawn])).Write);
+    }
+
+    /// <summary>
+    /// Gives a barricade its full health on the client, so that the next change (<see cref="HealthBunch"/>) is a loss: the client
+    /// shows damage by what changes.
+    /// </summary>
+    /// <param name="barricade">The barricade.</param>
+    /// <param name="channel">Channel index.</param>
+    /// <returns>The bunch.</returns>
+    public ChannelBunch FullHealthBunch(RaidBarricade barricade, int channel)
+    {
+        ArgumentNullException.ThrowIfNull(barricade);
+        ulong actor = Guid(barricade.Index);
+        ulong attributes = actor + AttributeSetOffset;
+        DynamicSubobjectContent set = new(attributes, _classes[Barricades.AttributeSetClass],
+            Attributes(barricade.Barricade.Health, PropertyNames.MaxHealth, PropertyNames.Health), null);
+        DynamicSubobjectContent system = new(actor + AbilitySystemOffset, _classes[Barricades.AbilitySystemClass], _replication.Encode(Barricades.AbilitySystemClass, new Dictionary<string, object?>
+        {
+            [PropertyNames.OwnerActor] = actor,
+            [PropertyNames.AvatarActor] = actor,
+            [PropertyNames.SpawnedAttributes] = (object?[])[attributes],
+        }, new Dictionary<ulong, string> { [actor] = Barricades.ActorClass, [attributes] = Barricades.AttributeSetClass }), null);
+        return Bunches.Actor(channel, writer =>
+        {
+            set.Write(writer);
+            system.Write(writer);
+        });
+    }
+
+    /// <summary>Tells a client what health a barricade has left.</summary>
+    /// <param name="barricade">The barricade, of which the client has the full health (<see cref="FullHealthBunch"/>).</param>
+    /// <param name="channel">Channel index.</param>
+    /// <returns>The bunch.</returns>
+    public ChannelBunch HealthBunch(RaidBarricade barricade, int channel)
+    {
+        ArgumentNullException.ThrowIfNull(barricade);
+        return Bunches.Actor(channel, new StableSubobjectContent(Guid(barricade.Index) + AttributeSetOffset, Attributes(barricade.Health, PropertyNames.Health)).Write);
     }
 
     /// <summary>Tells a client why a barricade is destroyed.</summary>
@@ -130,11 +167,13 @@ public sealed class BarricadeBunches
     public ChannelBunch EndBunch(RaidBarricade barricade, int channel)
     {
         ArgumentNullException.ThrowIfNull(barricade);
-        ulong reason = barricade.Phase == BarricadePhase.Broken ? 3UL : JumpMines.TakenAway;
         return Bunches.Actor(channel, _replication.Calls().Call(
-            JumpMines.ActorClass,
+            Barricades.ActorClass,
             JumpMines.Destroy,
-            new Dictionary<string, object?> { [PropertyNames.DestructionTriggerType] = reason },
+            new Dictionary<string, object?> { [PropertyNames.DestructionTriggerType] = barricade.Phase == BarricadePhase.Broken ? JumpMines.Burst : JumpMines.TakenAway },
             RpcDirection.Multicast));
     }
+
+    private ActorContentBlock Attributes(double value, params string[] names) => _replication.Encode(Barricades.AttributeSetClass,
+        names.SelectMany(name => (string[])[$"{name}.{PropertyNames.BaseValue}", $"{name}.{PropertyNames.CurrentValue}"]).ToDictionary(path => path, object? (_) => (float)value));
 }

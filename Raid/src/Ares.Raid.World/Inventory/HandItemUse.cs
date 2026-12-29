@@ -8,7 +8,7 @@ using Ares.Structs.Game.World;
 namespace Ares.Raid.World.Inventory;
 
 /// <summary>
-/// How the use of an item in hand runs, whatever it does at its end: it heals, or puts down a mine or an Emperor Beacon. A metal
+/// How the use of an item in hand runs, whatever it does at its end: it heals, or puts down a mine, a barricade or an Emperor Beacon. A metal
 /// detector's and a Powered Descender's never completes: it works for as long as it runs.
 /// </summary>
 /// <param name="HoldDuration">Seconds the control is held before the use completes; infinite for one that never does.</param>
@@ -91,7 +91,7 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
     };
 }
 
-/// <summary>Where a raider can put a mine or an Emperor Beacon down on one input frame.</summary>
+/// <summary>Where a raider can put a mine, a barricade or an Emperor Beacon down on one input frame.</summary>
 /// <param name="collision">The raid's collision.</param>
 /// <param name="view">Where the raider looks from and to.</param>
 /// <param name="characters">Middles of the characters near them that stand up.</param>
@@ -99,6 +99,12 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
 /// <param name="beacons">Where Emperor Beacons stand; null in a raid where none can be set down.</param>
 public sealed class MinePlacing(CollisionWorld collision, CameraView view, Func<IEnumerable<Vector3D>> characters, double world, IEnumerable<Vector3D>? beacons = null)
 {
+    /// <summary>The barricades that stand: another lines up with one it touches.</summary>
+    public IReadOnlyList<RaidBarricade> Barricades { get; init; } = [];
+
+    /// <summary>Whether an ARC is in a box on what stands at a place.</summary>
+    public Func<DeployPlacement, LocalBox, bool> Arcs { get; init; } = (_, _) => false;
+
     /// <summary>Begins to set an Emperor Beacon down at the place the raider aims at.</summary>
     /// <param name="beacon">The beacon.</param>
     /// <param name="height">Its height, in centimetres.</param>
@@ -147,24 +153,24 @@ public sealed class MinePlacing(CollisionWorld collision, CameraView view, Func<
 
     /// <summary>Begins to put a barricade down at the place the raider aims at.</summary>
     /// <param name="barricade">The barricade.</param>
-    /// <param name="height">Its height, in centimetres.</param>
     /// <returns>The place and the time, or null when the barricade cannot go there.</returns>
-    public MineBeingPlaced? Begin(BarricadeDefinition barricade, double height)
+    public MineBeingPlaced? Begin(BarricadeDefinition barricade)
     {
         ArgumentNullException.ThrowIfNull(barricade);
-        return DeployPlacement.Find(collision, view.From, view.Aim, barricade.Placement, height, characters()) is { } place ? new MineBeingPlaced(world, place) : null;
+        return Site(barricade).Find(view.From, view.Aim) is { } place ? new MineBeingPlaced(world, place) : null;
     }
 
     /// <summary>Whether the barricade can still go where the raider began to put it down.</summary>
     /// <param name="barricade">The barricade.</param>
-    /// <param name="height">Its height, in centimetres.</param>
     /// <param name="place">The place found when they began.</param>
     /// <returns>Whether it can.</returns>
-    public bool StillAllowed(BarricadeDefinition barricade, double height, DeployPlacement place)
+    public bool StillAllowed(BarricadeDefinition barricade, DeployPlacement place)
     {
         ArgumentNullException.ThrowIfNull(barricade);
-        return place.StillAllowed(collision, view.From, barricade.Placement, height, characters());
+        return Site(barricade).StillAllowed(place, view.From);
     }
+
+    private BarricadeSite Site(BarricadeDefinition barricade) => new(collision, barricade, Barricades, characters(), Arcs);
 }
 
 /// <summary>A mine a raider put down, which the raid has yet to set up.</summary>

@@ -211,16 +211,8 @@ public sealed partial class RaidWorld
             HearingScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Hearing : 1,
             GroundPaths = GameData.GroundPaths(worlds.BridgeDecks, Bridges is { } bridges ? bridges.IsFlat : null),
             BulletLanded = hit => ApplyArcBullet(hit),
-            WorldStruck = (weapon, impact) =>
-            {
-                HurtWall(weapon, impact);
-                HurtBarricade(weapon, impact);
-            },
-            Blasted = (explosion, origin) =>
-            {
-                BlastWalls(explosion, origin);
-                BlastBarricades(explosion, origin);
-            },
+            WorldStruck = HurtObjects,
+            Blasted = BlastObjects,
             FlameLanded = ApplyArcFlame,
             GroundFireLanded = ApplyGroundFire,
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
@@ -251,8 +243,8 @@ public sealed partial class RaidWorld
         CarryableBunches = new CarryableBunches(replication, State, Carryables);
         Mines = new WorldMines(Collision, GameData.Mines, MineVisitors, AreFriends, (from, to) => sight.Clearness(from, to, 0) > 0, Burst);
         MineBunches = new MineBunches(replication, State, GameData.Data.Items.JumpMines);
-        Barricades = new WorldBarricades(ChannelLayout.BarricadeChannels, AreFriends);
-        BarricadeBunches = new BarricadeBunches(replication, State, [BarricadeDefaults.Create()]);
+        Barricades = new WorldBarricades(Collision, ChannelLayout.BarricadeChannels, AreFriends);
+        BarricadeBunches = new BarricadeBunches(replication, State, GameData.Data.Items.Barricades);
         Grenades = new WorldGrenades(Collision, Detonate, HitBody);
         GrenadeBunches = new GrenadeBunches(replication, State, GameData.Data.Items.Throwables.Where(WorldGrenades.IsSupported));
         Gas = new WorldGasClouds(Dose);
@@ -729,6 +721,7 @@ public sealed partial class RaidWorld
         Arcs.Advance(now);
         Rounds.Advance(now);
         Mines.Advance(world);
+        Barricades.Advance(world);
         Grenades.Tick(world);
         Gas.Advance(world);
         AdvancePlayers(now);

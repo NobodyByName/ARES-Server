@@ -28,6 +28,7 @@ public static class ClassPaths
     public const string BpSignalRelayQuadC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalRelay_Quad.BP_SignalRelay_Quad_C";
     public const string BpSignalRelayTripleC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalRelay_Triple.BP_SignalRelay_Triple_C";
     public const string BpPickupBaseC = "/Game/Pioneer/Items/BP_PickupBase.BP_PickupBase_C";
+    public const string BpWItemDeployableBarricadeC = "/Game/Pioneer/Items/Deployables/DeployableBarricade/BP_WItem_DeployableBarricade.BP_WItem_DeployableBarricade_C";
     public const string BpItemBattleRifleBreachAction01C = "/Game/Pioneer/Items/Firearms/BattleRifle_BreachAction_01/BP_Item_BattleRifle_BreachAction_01.BP_Item_BattleRifle_BreachAction_01_C";
     public const string BpUnarmedItemC = "/Game/Pioneer/Items/Misc/Unarmed/BP_UnarmedItem.BP_UnarmedItem_C";
     public const string BpMobilityGadgetSnapHookC = "/Game/Pioneer/Items/MobilityGadgets/SnapHook/BP_MobilityGadget_SnapHook.BP_MobilityGadget_SnapHook_C";
@@ -39,6 +40,7 @@ public static class ClassPaths
     public const string AnnouncementHandlerComponent = "/Script/Angelscript.AnnouncementHandlerComponent";
     public const string AutobotModule = "/Script/Angelscript.AutobotModule";
     public const string AutobotModuleMovement = "/Script/Angelscript.AutobotModuleMovement";
+    public const string BarricadeWorldItem = "/Script/Angelscript.BarricadeWorldItem";
     public const string BaseInteractionComponent = "/Script/Angelscript.BaseInteractionComponent";
     public const string BlizzardWind = "/Script/Angelscript.BlizzardWind";
     public const string BlizzardWindCharacterComponent = "/Script/Angelscript.BlizzardWindCharacterComponent";
@@ -190,6 +192,7 @@ public static class ClassPaths
     public const string SignalRelay = "/Script/Angelscript.SignalRelay";
     public const string SimpleDoorActor = "/Script/Angelscript.SimpleDoorActor";
     public const string SimpleLootActivity = "/Script/Angelscript.SimpleLootActivity";
+    public const string SkeletalMeshStyleWorldItem = "/Script/Angelscript.SkeletalMeshStyleWorldItem";
     public const string SnaphookItem = "/Script/Angelscript.SnaphookItem";
     public const string SpawnOrchestrator = "/Script/Angelscript.SpawnOrchestrator";
     public const string StandardInteractionComponent = "/Script/Angelscript.StandardInteractionComponent";

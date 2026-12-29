@@ -79,7 +79,7 @@ internal sealed class PlayerBarricades : IPlayerFamily
     {
         RaidWorld raid = player.Raid;
         int closing = _links.Count(entry => entry.Value.Stage == ActorChannelStage.Closing);
-        foreach (RaidBarricade barricade in raid.Barricades.Live.Select(index => raid.Barricades.All[index]).Where(barricade => Relevant(player, barricade)).OrderBy(barricade => Away(player, barricade)))
+        foreach (RaidBarricade barricade in raid.Barricades.Live.Where(barricade => Relevant(player, barricade)).OrderBy(barricade => Away(player, barricade)))
         {
             if (_links.Contains(barricade.Index) || _failed.Contains(barricade.Index))
             {
@@ -137,6 +137,9 @@ internal sealed class PlayerBarricades : IPlayerFamily
     private readonly record struct BarricadeLink(ActorChannelStage Stage, int Channel, ReliableKey? Key) : IActorChannelLink
     {
         public bool OwnerNamed { get; init; }
+
+        // The health the client knows of; null while it knows of none, which is one that nothing hurt.
+        public double? Health { get; init; }
     }
 
     private readonly struct BarricadeSteps(PlayerBarricades barricades, IPlayerChannelsContext player) : IActorChannelSteps<BarricadeLink>
@@ -160,17 +163,26 @@ internal sealed class PlayerBarricades : IPlayerFamily
             };
         }
 
-        public BarricadeLink Name(ReliableSender sender, int index, BarricadeLink link) =>
-            link with { Stage = ActorChannelStage.Naming, Key = sender.Queue(BarricadeBunches.ComponentExportBunch(index)) };
+        // The client uses none of its components by name.
+        public BarricadeLink Name(ReliableSender sender, int index, BarricadeLink link) => link with { Stage = ActorChannelStage.Naming, Key = null };
 
-        public BarricadeLink Fill(ReliableSender sender, int index, BarricadeLink link) =>
-            link with { Stage = ActorChannelStage.Open, Key = null };
+        public BarricadeLink Fill(ReliableSender sender, int index, BarricadeLink link) => link with { Stage = ActorChannelStage.Open };
 
         public BarricadeLink Update(ReliableSender sender, int index, BarricadeLink link, bool waiting)
         {
             RaidBarricade barricade = Barricade(index);
             if (barricade.Gone)
             {
+                if (barricade.Phase == BarricadePhase.Broken && link.Health is null)
+                {
+                    sender.Queue(Bunch.FullHealthBunch(barricade, link.Channel));
+                }
+
+                if (barricade.Phase == BarricadePhase.Broken && link.Health is not 0)
+                {
+                    sender.Queue(Bunch.HealthBunch(barricade, link.Channel));
+                }
+
                 sender.Queue(Bunch.EndBunch(barricade, link.Channel));
                 return Close(sender, link, Bunches.Destroyed);
             }
@@ -182,10 +194,21 @@ internal sealed class PlayerBarricades : IPlayerFamily
 
             if (!link.OwnerNamed && OwnerMapped(index))
             {
-                link = link with { OwnerNamed = true, Key = sender.Queue(Bunch.OwnerBunch(barricade, link.Channel)) };
+                sender.Queue(Bunch.OwnerBunch(barricade, link.Channel));
+                link = link with { OwnerNamed = true };
             }
 
-            return link;
+            // The client has to know the full health before it can notice a loss.
+            return (waiting, link.Health) switch
+            {
+                (_, null) when barricade.Health < barricade.Barricade.Health => link with
+                {
+                    Health = barricade.Barricade.Health,
+                    Key = sender.Queue(Bunch.FullHealthBunch(barricade, link.Channel)),
+                },
+                (false, { } known) when !known.Equals(barricade.Health) => link with { Health = barricade.Health, Key = sender.Queue(Bunch.HealthBunch(barricade, link.Channel)) },
+                _ => link,
+            };
         }
 
         public void Closed(int index, BarricadeLink link)

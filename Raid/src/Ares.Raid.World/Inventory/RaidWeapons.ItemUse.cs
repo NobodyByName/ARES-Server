@@ -236,7 +236,7 @@ public sealed partial class RaidWeapons
         {
             { Mine: { } mine } => placing?.Begin(mine, Height(held)),
             { Beacon: { } beacon } => placing?.Begin(beacon, Height(held)),
-            { Barricade: { } barricade } => placing?.Begin(barricade, Height(held)),
+            { Barricade: { } barricade } => placing?.Begin(barricade),
             _ => null,
         });
         held.Uses.Add(started);
@@ -274,7 +274,7 @@ public sealed partial class RaidWeapons
     {
         ({ Mine: { } mine }, { Place: var place }, { } now) => now.StillAllowed(mine, Height(node), place),
         ({ Beacon: { } beacon }, { Place: var place }, { } now) => now.StillAllowed(beacon, Height(node), place),
-        ({ Barricade: { } barricade }, { Place: var place }, { } now) => now.StillAllowed(barricade, Height(node), place),
+        ({ Barricade: { } barricade }, { Place: var place }, { } now) => now.StillAllowed(barricade, place),
         _ => !use.Item.PutsDown,
     };
 
