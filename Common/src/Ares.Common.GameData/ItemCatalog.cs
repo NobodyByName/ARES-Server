@@ -44,6 +44,7 @@ public sealed class ItemCatalog
         Cameras = content.Cameras;
         JumpMines = content.JumpMines;
         JumpMinesByTechnicalName = GameDataIndex.Unique(JumpMines.Select(mine => (mine.TechnicalName, mine)), "mine", StringComparer.Ordinal);
+        Barricades = content.Barricades;
         Throwables = content.Throwables;
         ThrowablesByTechnicalName = GameDataIndex.Unique(Throwables.Select(item => (item.TechnicalName, item)), "throwable", StringComparer.Ordinal);
         EmperorBeacons = content.EmperorBeacons;
@@ -127,6 +128,9 @@ public sealed class ItemCatalog
 
     /// <summary>The mines that jump at who comes near, by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
     public IReadOnlyDictionary<string, JumpMineDefinition> JumpMinesByTechnicalName { get; }
+
+    /// <summary>The barricades raiders put up, ordered by technical name; empty for data extracted before they were read.</summary>
+    public ImmutableArray<BarricadeDefinition> Barricades { get; }
 
     /// <summary>The throwable items, ordered by technical name; empty for data extracted before they were read.</summary>
     public ImmutableArray<ThrowableDefinition> Throwables { get; }

@@ -81,7 +81,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-4-3-0"></a>Remote Raider Flare | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
-| <a id="content-root-4-3-1"></a>Barricade Kit | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
+| <a id="content-root-4-3-1"></a>Barricade Kit | Present | Raiders put it up, and one next to another lines up with it. It stands in the way of raiders, ARCs, their sight and their shots until bullets or explosions break it; none of this is shown in a live run yet. ARCs don't plan a way around it. That blows, flames and lasers leave it alone and that a raid has 32 at most are guesses. It can't be folded up again yet. |
 | <a id="content-root-4-3-2"></a>Door Blocker | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-3-3"></a>Surge Coil | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-3-4"></a>Fireworks Box | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |

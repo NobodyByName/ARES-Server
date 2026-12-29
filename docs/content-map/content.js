@@ -350,7 +350,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "working",
-              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which leaves the mine's item to pick up; this is not yet shown in a live run. Barricades, traps and placed ziplines are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades, also not yet shown in a live run. Traps and placed ziplines are missing."
             },
             {
               "name": "Gadgets",
@@ -3499,10 +3499,7 @@ globalThis.AresContent = {
               "name": "Barricade Kit",
               "technical": "DA_Item_DeployableBarricade",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it up, and one next to another lines up with it. It stands in the way of raiders, ARCs, their sight and their shots until bullets or explosions break it; none of this is shown in a live run yet. ARCs don't plan a way around it. That blows, flames and lasers leave it alone and that a raid has 32 at most are guesses. It can't be folded up again yet."
             },
             {
               "name": "Door Blocker",

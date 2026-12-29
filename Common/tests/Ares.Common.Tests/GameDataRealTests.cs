@@ -161,6 +161,23 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_barricade_holds_the_values_of_its_item_and_actor()
+    {
+        ItemCatalog items = Data.Items;
+        Assert.SkipWhen(items.Barricades.IsEmpty, "The game data was extracted before it held the barricades.");
+        BarricadeDefinition kit = Assert.Single(items.Barricades);
+
+        Assert.Equal(("DA_Item_DeployableBarricade", items.ByTechnicalName["DA_Item_DeployableBarricade"].ItemClass), (kit.TechnicalName, kit.ItemClass));
+        Assert.Equal((1.0, true, true), (kit.HoldDuration, kit.ConsumedOnUse, kit.WalkOnPrimaryUse));
+        Assert.Equal((500.0, true, 350.0, 45.6), (kit.Placement.Range, kit.Placement.AlignWithAim, kit.Placement.GroundTrace, Math.Round(kit.Placement.MostSlope, 1)));
+        Assert.Equal((500.0, true, 0.1), (kit.Health, kit.FriendlyFire, kit.BreakDelay));
+        Assert.InRange(kit.Fit.Height, 360, 380);
+        Assert.Equal((100.0, new LocalBox(new Vector3D(0, 0, 200), new Vector3D(80, 160, 200)), new LocalBox(new Vector3D(0, 0, -10), new Vector3D(40, 300, 200))),
+            (kit.Fit.LedgeDistance, kit.Fit.Room, kit.Fit.Reach));
+        Assert.Equal([-157, 156], kit.Fit.Sockets.Select(socket => Math.Round(socket.Y)));
+    }
+
+    [RealDataFact]
     public void Cameras_hold_what_their_controls_do()
     {
         ItemCatalog items = Data.Items;

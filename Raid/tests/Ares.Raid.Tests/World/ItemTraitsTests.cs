@@ -37,6 +37,11 @@ public sealed class ItemTraitsTests
             expected[index] = item.ItemClass;
         }
 
+        foreach ((ushort index, BarricadeDefinition barricade) in TestGameData.Items.Barricades)
+        {
+            expected[index] = barricade.ItemClass;
+        }
+
         foreach (ushort index in TestGameData.Items.Mines.Keys)
         {
             expected[index] = TestGameData.Items.Carried[index].ItemClass;
@@ -196,7 +201,7 @@ public sealed class ItemTraitsTests
 
         Assert.Equal([.. TestGameData.Items.Definitions.CarriedItems.Select(item => item.UsableIndex)
             .Where(index => index == TestGameData.Items.SnapHookIndex || index == TestGameData.Items.GrapplingHookIndex || TestGameData.Items.HealingItems.ContainsKey(checked((ushort)index))
-                || TestGameData.Items.Mines.ContainsKey(checked((ushort)index)) || TestGameData.Items.Gadgets.ContainsKey(checked((ushort)index)) || TestGameData.Items.Traits.Of(index) is { Beacon: not null } or { Detector: not null } or { Camera: not null } or { Throwable: not null } or { Descender: not null })], quick);
+                || TestGameData.Items.Mines.ContainsKey(checked((ushort)index)) || TestGameData.Items.Barricades.ContainsKey(checked((ushort)index)) || TestGameData.Items.Gadgets.ContainsKey(checked((ushort)index)) || TestGameData.Items.Traits.Of(index) is { Beacon: not null } or { Detector: not null } or { Camera: not null } or { Throwable: not null } or { Descender: not null })], quick);
     }
 
     // Moves the loot item into the first loadout, backpack or belt slot that takes it.

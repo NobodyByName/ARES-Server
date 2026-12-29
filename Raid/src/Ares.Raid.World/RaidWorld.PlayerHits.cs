@@ -45,7 +45,7 @@ public sealed partial class RaidWorld
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
 
-    // Lands a bullet that hit neither an ARC nor a player on the mine, the weak point, the missile or the wall of ice it hit, if it did.
+    // Lands a bullet that hit neither an ARC nor a player on the mine, the barricade, the weak point, the missile or the wall of ice it hit, if it did.
     private void HitDevice(BulletHit hit)
     {
         // A missile has a single point of health, so any shot that hurts will do.
@@ -55,6 +55,7 @@ public sealed partial class RaidWorld
         }
 
         HitMine(hit);
+        HurtBarricade(hit);
         HitBuriedMine(hit);
         HurtWeakPoint(hit);
         HurtWall(hit);
@@ -134,7 +135,7 @@ public sealed partial class RaidWorld
             int before = landed.GetValueOrDefault(target.Actor);
             BulletHitTarget? body = arc is not null ? BulletHitTarget.Arc
                 : victim != 0 ? BulletHitTarget.Player
-                : IsWeakPoint(target.Actor) || IsIceWall(target.Actor) || Arcs.ShootableMissile(target.Actor) is not null ? BulletHitTarget.World
+                : IsWeakPoint(target.Actor) || IsIceWall(target.Actor) || BarricadeOf(target.Actor) is not null || Arcs.ShootableMissile(target.Actor) is not null ? BulletHitTarget.World
                 : null;
             if (body is not { } struck || strike.Shot.Together(target.Pellets, before) is not { } shot)
             {

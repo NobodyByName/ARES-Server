@@ -30,11 +30,15 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the mines.</summary>
     public MineBunches MineBunches { get; }
 
-    // Where a raider who looks somewhere can put a mine or a beacon down; null while the client says no view, or in a raid without
-    // collision. A beacon goes nowhere in a raid that opens none of its panels, or that has as many as clients can be shown.
+    // Where a raider who looks somewhere can put a mine, a barricade or a beacon down; null while the client says no view, or in a raid
+    // without collision. A beacon goes nowhere in a raid that opens none of its panels, or that has as many as clients can be shown.
     internal MinePlacing? PlacingFor(CameraView? view, double now) => view is { } looks && Collision is not null
         ? new MinePlacing(Collision, looks, StandingRaiders, WorldSeconds(now),
             BeaconPanels is { Opens: true } && Beacons.All.Count < Channels.BeaconDrops.Count ? Beacons.Standing(WorldSeconds(now)) : null)
+        {
+            Barricades = [.. Barricades.Live],
+            Arcs = ArcIn,
+        }
         : null;
 
     // Sets up a mine a raider put down.
