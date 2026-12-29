@@ -1331,25 +1331,25 @@ globalThis.AresContent = {
                   "name": "River",
                   "technical": "DA_ExtractionPoint_FZT_River",
                   "status": "present",
-                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 },
                 {
                   "name": "Supermarket",
                   "technical": "DA_ExtractionPoint_FZT_Supermarket",
                   "status": "present",
-                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 },
                 {
                   "name": "Tracks",
                   "technical": "DA_ExtractionPoint_FZT_Tracks",
                   "status": "present",
-                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 },
                 {
                   "name": "Village",
                   "technical": "DA_ExtractionPoint_FZT_Village",
                   "status": "working",
-                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull."
+                  "note": "The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods. A landing capsule pushes players away and clears what they put up there, not yet shown in a live run. A player hooked to it with a Snap Hook only leaves with it when close to its hull."
                 }
               ]
             }

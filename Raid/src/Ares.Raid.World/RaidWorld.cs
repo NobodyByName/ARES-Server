@@ -818,7 +818,7 @@ public sealed partial class RaidWorld
     private void AdvancePlayers(double now)
     {
         double world = WorldSeconds(now);
-        MultiProbeStates.Advance(world);
+        AdvanceMultiProbes(world);
         Shutdowns.Advance(Timer.DisplayedTimeLeft(now), world);
         foreach ((int door, int station) in _barriers)
         {
@@ -913,7 +913,7 @@ public sealed partial class RaidWorld
         double world = WorldSeconds(now);
         ExtractionStates.Advance(world, PlayersInside);
         HatchStates.Advance(world);
-        MultiProbeStates.Advance(world);
+        AdvanceMultiProbes(world);
         return !player.Vitals.IsDead && Leaving(player.Id);
     }
 
