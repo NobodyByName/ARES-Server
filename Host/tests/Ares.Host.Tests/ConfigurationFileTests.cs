@@ -3,8 +3,10 @@ using System.Text.Json;
 using Ares.Common.CommandLine;
 using Ares.Common.Game;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Plugins;
 using Ares.Common.Testing;
 using Ares.Host.Services;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Bootstrap;
@@ -150,7 +152,7 @@ public sealed class ConfigurationFileTests : IDisposable
         Assert.Equal(new EnvoyRotation(new DateTimeOffset(2026, 12, 1, 13, 0, 0, TimeSpan.Zero), TimeSpan.FromDays(14)), configuration.Settings.EnvoyRotation);
         Assert.Equal(0, configuration.Settings.SkillResetCoins);
         Assert.Equal("json", configuration.ConsoleMode);
-        Assert.Equal(Path.Combine(_directory, "logs/host.log"), configuration.LogFile);
+        Assert.Equal(Path.Combine(_directory, "logs", "host.log"), configuration.LogFile);
     }
 
     [Fact]
@@ -232,6 +234,7 @@ public sealed class ConfigurationFileTests : IDisposable
     [InlineData("skill-reset-coins = 1000001", "--skill-reset-coins must be 0-1000000")]
     [InlineData("client-feature-flags = Periodic", "--client-feature-flags expects flag names")]
     [InlineData("client-feature-flags = !", "--client-feature-flags expects flag names")]
+    [InlineData("registration = enabled", "--registration must be off, invite or open")]
     [InlineData("config = another.conf", "unknown setting")]
     public void Bad_files_fail_explicitly(string content, string expected)
     {
@@ -247,6 +250,16 @@ public sealed class ConfigurationFileTests : IDisposable
             Parse().Settings.ClientFeatureFlags);
         Write("client-feature-flags =");
         Assert.Empty(Parse().Settings.ClientFeatureFlags);
+    }
+
+    [Theory]
+    [InlineData("off", RegistrationMode.Off)]
+    [InlineData("invite", RegistrationMode.Invite)]
+    [InlineData("open", RegistrationMode.Open)]
+    public void Registration_mode_accepts_off_invite_and_open(string value, RegistrationMode expected)
+    {
+        Write($"registration = {value}");
+        Assert.Equal(expected, Parse().Settings.Registration);
     }
 
     [Fact]
@@ -283,6 +296,71 @@ public sealed class ConfigurationFileTests : IDisposable
         File.Delete(Path.Combine(_directory, "content", AresContent.TraderOffersFile));
         Write("content-dir = content");
         Assert.Contains($"has no {AresContent.TraderOffersFile}", Assert.Throws<AresContentException>(() => Parse()).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Raids_get_the_content_with_the_operators_changes_merged_into_a_folder_of_its_own()
+    {
+        File.WriteAllText(Path.Combine(_directory, "operator-token"), new string('a', 64));
+        File.WriteAllText(Path.Combine(_directory, "ARES-Raid"), "");
+        string changes = Path.Combine(_directory, "my-changes");
+        string file = Path.Combine(changes, AresContent.PlayerDamageFile);
+        Write("raid-executable = ARES-Raid\nsession-control-token-file = operator-token");
+        Directory.CreateDirectory(changes);
+
+        Assert.Equal(Path.Combine(_directory, "content"), Parse().Raids!.ContentDirectory);
+
+        File.WriteAllText(file, """{"healthFloor": 5}""");
+        HostConfiguration configuration = Parse();
+        string merged = Path.Combine(_directory, "ares-host.run", "content");
+        Assert.Equal(merged, configuration.Raids!.ContentDirectory);
+        Assert.Equal(5, AresContent.Load(merged).PlayerDamage.HealthFloor);
+        Assert.Equal(1, ShippedContent.Value.PlayerDamage.HealthFloor);
+        Assert.Equal([file], Directory.GetFiles(changes));
+
+        File.Delete(file);
+        Assert.Equal(Path.Combine(_directory, "content"), Parse().Raids!.ContentDirectory);
+        Assert.False(Directory.Exists(merged));
+    }
+
+    [Fact]
+    public void Plugins_come_between_the_content_and_the_operators_changes()
+    {
+        Plugin("one", """{"healthFloor": 2}""");
+        Plugin("two", """{"healthFloor": 3}""");
+        Write("");
+        Assert.Equal(3, Parse().Content.PlayerDamage.HealthFloor);
+
+        Write("plugins-off = two");
+        HostConfiguration configuration = Parse();
+        Assert.Equal(2, configuration.Content.PlayerDamage.HealthFloor);
+        Assert.Equal(["two"], configuration.Plugins.Off);
+
+        Directory.CreateDirectory(Path.Combine(_directory, "my-changes"));
+        File.WriteAllText(Path.Combine(_directory, "my-changes", AresContent.PlayerDamageFile), """{"healthFloor": 5}""");
+        Assert.Equal(5, Parse().Content.PlayerDamage.HealthFloor);
+        return;
+
+        void Plugin(string id, string playerDamage)
+        {
+            string folder = Path.Combine(_directory, "plugins", id);
+            Directory.CreateDirectory(Path.Combine(folder, "content"));
+            File.WriteAllText(Path.Combine(folder, PluginManifest.FileName), $$"""{"id": "{{id}}", "name": "Plugin {{id}}", "version": "1"}""");
+            File.WriteAllText(Path.Combine(folder, "content", AresContent.PlayerDamageFile), playerDamage);
+        }
+    }
+
+    [Theory]
+    [InlineData("my-changes-dir")]
+    [InlineData("plugins-dir")]
+    public void A_folder_of_the_operators_that_somebody_named_must_be_there(string setting)
+    {
+        Write($"{setting} = mistyped");
+        string message = Assert.Throws<AresContentException>(() => Parse()).Message;
+        Assert.Contains(setting, message, StringComparison.Ordinal);
+        Assert.Contains("mistyped", message, StringComparison.Ordinal);
+        Write($"{setting} =");
+        Assert.Equal(Path.Combine(_directory, "content"), Parse().Content.Directory);
     }
 
     [Fact]
@@ -361,7 +439,89 @@ public sealed class ConfigurationFileTests : IDisposable
         Assert.Contains("1 to 65535", Assert.Throws<CommandLineException>(() => Parse()).Message, StringComparison.Ordinal);
     }
 
-    private HostConfiguration Parse(params string[] args) => HostConfiguration.Parse(args, ArchiveKeysTests.DummySha256, _directory);
+    [Fact]
+    public void A_plugin_with_code_runs_from_a_copy_with_the_operators_settings()
+    {
+        string folder = Path.Combine(_directory, "plugins", "coded");
+        string changes = Path.Combine(_directory, "my-changes", "plugins");
+        Directory.CreateDirectory(folder);
+        Directory.CreateDirectory(changes);
+        File.WriteAllText(Path.Combine(folder, "Coded.dll"), "");
+        File.WriteAllText(Path.Combine(folder, PluginManifest.FileName), """{"id": "coded", "name": "Coded", "version": "1", "hooks": 1, "host": "Coded.dll"}""");
+        File.WriteAllText(Path.Combine(folder, InstalledPlugin.SettingsFile), """{"speed": 1}""");
+        File.WriteAllText(Path.Combine(changes, "coded.json"), """{"speed": 2}""");
+        File.WriteAllText(Path.Combine(_directory, "operator-token"), new string('a', 64));
+        File.WriteAllText(Path.Combine(_directory, "ARES-Raid"), "");
+        const string Raids = "raid-executable = ARES-Raid\nsession-control-token-file = operator-token\n";
+        Write(Raids);
+
+        HostConfiguration configuration = Parse();
+        Assert.Null(configuration.Raids!.PluginsDirectory);
+
+        string copy = Path.Combine(_directory, "ares-host.run", "plugins", "coded");
+        Assert.Equal(copy, Assert.Single(configuration.Plugins.On).Directory);
+        Assert.Equal("""{"speed":2}""", File.ReadAllText(Path.Combine(copy, InstalledPlugin.SettingsFile)));
+        Assert.Equal(Path.Combine(_directory, "content"), configuration.Content.Directory);
+
+        File.WriteAllText(Path.Combine(folder, PluginManifest.FileName), """{"id": "coded", "name": "Coded", "version": "1", "hooks": 1, "raid": "Coded.dll"}""");
+        Assert.Equal(Path.GetDirectoryName(copy), Parse().Raids!.PluginsDirectory);
+
+        Write(Raids + "plugins-off = coded");
+        Assert.Empty(Parse().Plugins.On);
+        Assert.False(Directory.Exists(copy));
+    }
+
+    [Fact]
+    public void A_plugin_with_source_code_is_compiled_in_its_copy()
+    {
+        string folder = Path.Combine(_directory, "plugins", "source");
+        Directory.CreateDirectory(folder);
+        File.WriteAllText(Path.Combine(folder, "Source.cs"), "class Source : Ares.Host.Services.Plugins.HostPlugin;");
+        string manifest = Path.Combine(folder, PluginManifest.FileName);
+        File.WriteAllText(manifest, """{"id": "source", "name": "Source", "version": "1", "hooks": 1, "host": "Source.cs"}""");
+        Write("");
+
+        InstalledPlugin plugin = Assert.Single(Parse().Plugins.On);
+
+        Assert.Equal("AresHostPlugin.dll", plugin.Manifest.Host);
+        Assert.True(File.Exists(Path.Combine(plugin.Directory, "AresHostPlugin.dll")));
+        Assert.Equal(["Source.cs", PluginManifest.FileName], Directory.GetFiles(folder).Select(Path.GetFileName).Order(StringComparer.Ordinal));
+
+        // The half for raids needs an ARES-Raid.
+        File.WriteAllText(manifest, """{"id": "source", "name": "Source", "version": "1", "hooks": 1, "raid": "Source.cs"}""");
+        File.WriteAllText(Path.Combine(_directory, "operator-token"), new string('a', 64));
+        File.WriteAllText(Path.Combine(_directory, "ARES-Raid"), "");
+        Write("raid-executable = ARES-Raid\nsession-control-token-file = operator-token\n");
+        Assert.Contains("needs the DLLs of ARES-Raid", Assert.Throws<PluginException>(() => Parse()).Message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void A_second_Host_with_the_same_configuration_file_is_refused_when_they_would_share_a_run_folder()
+    {
+        Write("");
+        using (HostConfiguration.Parse([], ArchiveKeysTests.DummySha256, _directory).RunFolder)
+        {
+            Parse();
+            Assert.False(Directory.Exists(Path.Combine(_directory, "ares-host.run")));
+        }
+
+        Directory.CreateDirectory(Path.Combine(_directory, "my-changes"));
+        File.WriteAllText(Path.Combine(_directory, "my-changes", AresContent.PlayerDamageFile), """{"healthFloor": 5}""");
+        using (HostConfiguration.Parse([], ArchiveKeysTests.DummySha256, _directory).RunFolder)
+        {
+            Assert.Contains("another Host", Assert.Throws<AresContentException>(() => Parse()).Message, StringComparison.Ordinal);
+        }
+
+        Assert.Equal(5, Parse().Content.PlayerDamage.HealthFloor);
+    }
+
+    // Lets go of the run folder, as a Host does when it stops.
+    private HostConfiguration Parse(params string[] args)
+    {
+        HostConfiguration configuration = HostConfiguration.Parse(args, ArchiveKeysTests.DummySha256, _directory);
+        configuration.RunFolder?.Dispose();
+        return configuration;
+    }
 
     private void Write(string text) => File.WriteAllText(Path.Combine(_directory, HostConfigurationFile.DefaultName), text + MongoConfiguration);
 }

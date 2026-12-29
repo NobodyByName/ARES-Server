@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Common.Archives;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
 using SupportedGame = Ares.Structs.Core.GameBuild;
 
@@ -19,6 +20,9 @@ public sealed record HostSettings
 
     /// <summary>Default <see cref="PartyConfirmSeconds"/>.</summary>
     public const int DefaultPartyConfirmSeconds = 30;
+
+    /// <summary>Default <see cref="OfflineAfterSeconds"/>: three of the game's heartbeats.</summary>
+    public const int DefaultOfflineAfterSeconds = 30;
 
     /// <summary>Default <see cref="MaxBlockedPlayers"/>.</summary>
     public const int DefaultMaxBlockedPlayers = 100;
@@ -95,8 +99,14 @@ public sealed record HostSettings
     /// <summary>Seconds party members have to confirm the ticket their leader started before it is cancelled.</summary>
     public int PartyConfirmSeconds { get; init; } = DefaultPartyConfirmSeconds;
 
+    /// <summary>Seconds without any sign of a player's game after which they are offline and leave a party shared with others.</summary>
+    public int OfflineAfterSeconds { get; init; } = DefaultOfflineAfterSeconds;
+
     /// <summary>Most players one player can block.</summary>
     public int MaxBlockedPlayers { get; init; } = DefaultMaxBlockedPlayers;
+
+    /// <summary>Self-registration mode advertised in <c>/ares/v1/status</c> and enforced by <c>POST /ares/v1/register</c>.</summary>
+    public RegistrationMode Registration { get; init; } = RegistrationMode.Off;
 
     /// <summary>Scale factor applied to the bootstrap reply delays some routes need (tests use 0).</summary>
     public double RouteDelayScale { get; init; } = 1.0;
