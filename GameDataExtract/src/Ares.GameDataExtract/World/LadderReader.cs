@@ -195,14 +195,13 @@ internal sealed class LadderReader
             throw new InvalidDataException($"spline transform members {string.Join(", ", chain[0].Header.Members.Select(member => member.Index))}");
         }
 
-        Transform world = _scenes.WorldTransform(spline.Package, spline.Export);
-        if (!IsUnitScale(world.Scale3D))
+        (Quaternion rotation, Vector3D at, Vector3D scale) = _scenes.WorldTransform(spline.Package, spline.Export);
+        if (!IsUnitScale(scale))
         {
-            throw new InvalidDataException($"spline world scale {world.Scale3D}");
+            throw new InvalidDataException($"spline world scale {scale}");
         }
 
-        Vector3D at = world.Translation;
-        Rotator turn = TransformMath.ToRotator(world.Rotation);
+        Rotator turn = TransformMath.ToRotator(rotation);
         double pitch = Tilt(Math.Round(turn.Pitch, 12));
         double yaw = Math.Round(turn.Yaw, 12) + 0.0;
         double roll = Tilt(Math.Round(turn.Roll, 12));
