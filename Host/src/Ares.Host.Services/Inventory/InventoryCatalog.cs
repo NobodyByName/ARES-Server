@@ -168,6 +168,7 @@ public sealed class InventoryCatalog
                 Repair = Repair(definition.GameAssetId),
             }),
             .. CosmeticDescriptions.Of(data.Cosmetics),
+            .. EmoteDescriptions.Of(data.Emotes),
             .. content.UnlockItems,
             .. content.RecipeUnlocks,
             .. structures.Select(definition => definition.Upgrade is { } upgrade ? definition with { Upgrades = [upgrade] } : definition),
@@ -256,7 +257,8 @@ public sealed class InventoryCatalog
             _offers.Add(offer.OfferId, offer);
         }
 
-        if (Scrappy.Offers.FirstOrDefault(offer => offer.RewardPackage.RewardedItems.Any(reward => !Holds(reward.GameAssetId))) is { } unstorable)
+        if (Scrappy.Offers.FirstOrDefault(offer => offer.RewardPackage.RewardedItems.Select(reward => reward.GameAssetId).Concat(Scrappy.Extras(offer.OfferId)).Any(asset => !Holds(asset)))
+            is { } unstorable)
         {
             throw new AresContentException($"Offer {unstorable.OfferId} ({unstorable.Title}) of {AresContent.ScrappyFile} gives something that cannot go to the stash.");
         }
