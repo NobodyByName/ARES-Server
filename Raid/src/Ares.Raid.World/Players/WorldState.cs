@@ -82,6 +82,9 @@ public sealed record WorldPlayer(
     /// <summary>The character's repair component (<see cref="FieldWorkProtocol.RepairComponent"/>).</summary>
     public ulong FieldRepair { get; init; }
 
+    /// <summary>The character's tagging component (<c>TaggingComponent</c>) used for Tracker Rounds marks.</summary>
+    public ulong Tagging { get; init; }
+
     /// <summary>The character's component that says what it carries (<see cref="Carryables.Courier"/>).</summary>
     public ulong Courier { get; init; }
 
@@ -296,7 +299,7 @@ public sealed partial class WorldState
                     .ToDictionary(item => item.Id, _ => Next()) ?? [],
             };
             player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next(), Emote = Next(), PlayableAreaAgent = Next(), Announcements = Next() };
-            player = player with { FieldCrafting = Next(), FieldRepair = Next() };
+            player = player with { FieldCrafting = Next(), FieldRepair = Next(), Tagging = Next() };
             player = player with { RoundComponents = [.. _imports.RoundComponents.Select(_ => Next())] };
             player = player with { Courier = Next(), Quests = Next() };
             _players[principal.UserId] = player;

@@ -2070,7 +2070,7 @@ globalThis.AresContent = {
                   "name": "Amplified Hairpin (Tracker Rounds)",
                   "technical": "DA_Item_Pistol_Silenced_01_TrackerRounds",
                   "status": "present",
-                  "note": "Its rounds don't mark what they hit."
+                  "note": "Draws, aims, fires and reloads like the Hairpin, with its own changes, and its rounds mark raiders and ARCs they hit; not yet shown in a live run."
                 }
               ]
             },
@@ -2217,13 +2217,13 @@ globalThis.AresContent = {
                   "name": "Amplified Osprey (Tracker Rounds)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_TrackerRounds",
                   "status": "present",
-                  "note": "Its rounds don't mark what they hit."
+                  "note": "Marks hit ARCs and players with Status.Tagged and sends Client_AddTag / Client_UpdateLocation on TaggingComponent for TaggingTime (5 s from firearms.json); not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Osprey (Tracker Rounds, Straight Bolt)",
                   "technical": "DA_Item_SniperRifle_BoltAction_Medium_01_TrackerRounds_StraightBolt",
                   "status": "present",
-                  "note": "Its rounds don't mark what they hit."
+                  "note": "Marks hit ARCs and players with Status.Tagged and sends Client_AddTag / Client_UpdateLocation on TaggingComponent for TaggingTime (5 s from firearms.json); not yet shown in a live run."
                 },
                 {
                   "name": "Jupiter",
