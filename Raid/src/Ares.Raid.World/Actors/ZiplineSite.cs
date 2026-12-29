@@ -13,7 +13,7 @@ public readonly record struct ZiplineSpan(DeployPlacement Start, DeployPlacement
 
 /// <summary>A place for a zipline.</summary>
 /// <param name="Span">Where its anchors stand.</param>
-/// <param name="On">What they stand on that can go away, as <see cref="CollisionWorld.TakeGone"/> tells of it.</param>
+/// <param name="On">What they stand on, as <see cref="CollisionWorld.TakeGone"/> tells of it once it moves or goes away.</param>
 public sealed record ZiplinePlace(ZiplineSpan Span, ImmutableArray<int> On);
 
 /// <summary>
@@ -51,7 +51,7 @@ internal sealed class ZiplineSite(CollisionWorld collision, DeployableZiplineDef
             new DeployPlacement(near.Point, Facing(s_up, end - start)),
             new DeployPlacement(far.Point, Facing(UpOn(far), start - end)));
         return Hangs(span) && Fits(span.Start, zipline.Start.Height) && Fits(span.End, zipline.End.Height)
-            ? new ZiplinePlace(span, [.. new[] { near, far }.Select(collision.Passing).OfType<int>()])
+            ? new ZiplinePlace(span, [.. new[] { near, far }.Select(CollisionWorld.PlacementOf).OfType<int>().Distinct()])
             : null;
     }
 

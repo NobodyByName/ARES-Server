@@ -28,12 +28,6 @@ internal sealed class PlayerPlacedZiplines : IUsableFamily
         ChannelRange Part(int part) => new(channels.Channel(part * ChannelLayout.MostPlacedZiplines), ChannelLayout.MostPlacedZiplines);
     }
 
-    /// <summary>Lines this client has.</summary>
-    public int Ready => _lines.Ready;
-
-    /// <summary>Attach presses on lines this client has.</summary>
-    public int Attaches { get; private set; }
-
     /// <inheritdoc />
     public IPlayerFamily Copy()
     {
@@ -60,7 +54,6 @@ internal sealed class PlayerPlacedZiplines : IUsableFamily
             return true;
         }
 
-        Attaches++;
         player.RideZipline(request.Frame, zipline.Line);
         return true;
     }

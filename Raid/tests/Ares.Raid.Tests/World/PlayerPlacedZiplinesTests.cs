@@ -148,7 +148,7 @@ public sealed class PlayerPlacedZiplinesTests
         ScriptedRaiders raid = Field(Rope());
         RaidPlacedZipline placed = Put(raid);
         ScriptedPlayer other = raid.Join(Other, InventoryTests.StandardLoadout() with { UserId = Other });
-        raid.StandAt(other, new Vector3D(placed.Start.X, placed.Start.Y, 0));
+        raid.StandAt(other, placed.Start with { Z = 0 });
         raid.Run(1);
 
         raid.Press(other, PlacedZiplineBunches.AttachInteraction(placed.Index));

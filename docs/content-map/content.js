@@ -3547,7 +3547,7 @@ globalThis.AresContent = {
               "name": "Zipline",
               "technical": "DA_Item_Zipline",
               "status": "present",
-              "note": "Raiders put it up between a place in front of them and one up to 60 metres away, and everyone can ride it for the rest of the raid. Not yet shown in a live run. The free loadouts hand it out, but raids have none to find."
+              "note": "Raiders put it up between a place in front of them and one up to 60 metres away, and everyone can ride it for the rest of the raid, unless what an anchor stands on moves or breaks. Not yet shown in a live run. The free loadouts hand it out, but raids have none to find."
             }
           ]
         },

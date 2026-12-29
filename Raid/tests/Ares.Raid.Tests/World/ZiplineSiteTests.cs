@@ -27,7 +27,7 @@ public sealed class ZiplineSiteTests
         AssertNear(new Vector3D(Far, 0, 0), place.Span.End.Location, 1);
         AssertNear(new Vector3D(1, 0, 0), place.Span.Start.Rotation.Rotate(new Vector3D(1, 0, 0)), 0.01);
         AssertNear(new Vector3D(-1, 0, 0), place.Span.End.Rotation.Rotate(new Vector3D(1, 0, 0)), 0.01);
-        Assert.Empty(place.On);
+        Assert.Equal([0], place.On);
     }
 
     /// <summary>The cable is 500 to 6000 cm long, and the raider looks no farther than 6000 cm.</summary>
@@ -98,14 +98,14 @@ public sealed class ZiplineSiteTests
     }
 
     [Fact]
-    public void It_knows_the_barricade_it_stands_on()
+    public void It_knows_what_it_stands_on()
     {
         CollisionWorld world = World(Ground());
         IReadOnlyList<int> bodies = world.Raise(WorldBarricadesTests.Definition.ActorPackage, new Vector3D(Far, 0, 0), default);
 
-        // The near anchor stands on the floor, which stays.
+        // The near anchor stands on the floor.
         ZiplinePlace place = Assert.IsType<ZiplinePlace>(Find(world, At(Far, 100)));
-        Assert.Equal(bodies, place.On);
+        Assert.Equal([0, .. bodies], place.On);
     }
 
     // The rotation of a raider who looks at a place this far ahead and this high.
