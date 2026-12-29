@@ -175,6 +175,7 @@ internal sealed class ContentLists
             $.maps.*.offRotation    whole
             """),
         [AnyArc] = new("""
+            $.standing.turrets                                  partId
             $.awareness.sight.gains                             whole
             $.movement.probeAngles                              whole
             $.movement.engagement.probeAngles                   whole
