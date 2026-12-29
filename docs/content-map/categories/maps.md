@@ -274,7 +274,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-7-0"></a>Onboarding | Not implemented | The tutorial is skipped: new accounts start with it finished. |
+| <a id="content-root-1-7-0"></a>Onboarding | Present | New accounts still start with it finished, unless the operator sends one through it. The player then walks around on its map alone, with the outfit, pistol, ammunition and bandages of the start. Doors, containers, ARCs, the raider on the roof and the elevator do nothing yet. Not yet shown in a live run. |
 
 <a id="content-root-1-8"></a>
 

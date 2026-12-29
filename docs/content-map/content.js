@@ -1445,8 +1445,8 @@ globalThis.AresContent = {
             {
               "name": "Onboarding",
               "technical": "DA_Level_OnboardingArray",
-              "status": "missing",
-              "note": "The tutorial is skipped: new accounts start with it finished."
+              "status": "present",
+              "note": "New accounts still start with it finished, unless the operator sends one through it. The player then walks around on its map alone, with the outfit, pistol, ammunition and bandages of the start. Doors, containers, ARCs, the raider on the roof and the elevator do nothing yet. Not yet shown in a live run."
             }
           ]
         },

@@ -10,6 +10,7 @@ using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Journeys;
 using Ares.Raid.World.Movement;
+using Ares.Raid.World.Onboarding;
 using Ares.Raid.World.Quests;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
@@ -57,6 +58,11 @@ public sealed class RaidPlayer
         Skills = new CharacterSkills(gameData.Data, gameData.Skills, CombineSkills(loadout, gameData.Items.Definitions, gameData.Data.Items.AugmentsByAssetId));
         Observed = new ObservedStates(Skills.InFrames);
         Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance), gameData.Settings.GearWearRate);
+        if (gameData.Map.Onboarding is { } onboarding)
+        {
+            StartingKit.Give(Inventory, onboarding.StartingItems, gameData.Data.Items.All);
+        }
+
         Stamina = SkilledCharacter.Stamina(Skills);
         LootReveal = SkilledCharacter.Searches(Skills);
         Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime,
@@ -102,7 +108,7 @@ public sealed class RaidPlayer
             Struck = last.Struck,
             Launched = last.Launched,
         };
-        Experience = new PlayerExperience(gameData.Experience);
+        Experience = new PlayerExperience(gameData.Experience) { Earns = gameData.Map.Onboarding is null };
         Quests = PlayerQuests.Of(gameData.Quests, loadout.Quests, item => Owned(item).Total, gameData.QuestMap);
         Codex = new PlayerCodex(gameData.Codex, loadout.LockedCodexTexts);
         _map = gameData.QuestMap;

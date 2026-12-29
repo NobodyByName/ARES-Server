@@ -3,6 +3,7 @@ using Ares.Raid.Transport;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
+using Ares.Raid.World.Onboarding;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
@@ -127,6 +128,8 @@ public sealed partial class WorldState
     private readonly Lock _lock = new();
     private readonly WorldImports _imports;
     private readonly MapGameMode _gameMode;
+    private readonly string _gameModeTag;
+    private readonly bool _onboarding;
     private readonly Dictionary<ulong, WorldActor> _actors = [];
     private readonly Dictionary<long, WorldPlayer> _players = [];
 
@@ -150,6 +153,8 @@ public sealed partial class WorldState
         _imports = imports ?? throw new ArgumentNullException(nameof(imports));
         ArgumentNullException.ThrowIfNull(gameData);
         _gameMode = gameData.Map.GameMode;
+        _gameModeTag = OnboardingMap.GameModeTag(gameData.Map);
+        _onboarding = gameData.Map.Onboarding is not null;
         MatchId = matchId ?? throw new ArgumentNullException(nameof(matchId));
         ArgumentOutOfRangeException.ThrowIfNegative(sessionSeed);
         Dictionary<string, object?> properties = new(StageTimes(timer))
@@ -248,7 +253,7 @@ public sealed partial class WorldState
                 [PropertyNames.Pawn] = pawn,
                 [PropertyNames.PlayerState] = playerState,
                 [PropertyNames.SpawnLocation] = spawn,
-                [$"{PropertyNames.GameModeInfo}.{PropertyNames.Identifier}"] = new GameplayTag(RaidProtocol.GameModeTag),
+                [$"{PropertyNames.GameModeInfo}.{PropertyNames.Identifier}"] = new GameplayTag(_gameModeTag),
                 [$"{PropertyNames.GameModeInfo}.{PropertyNames.Location}"] = new GameplayTag(_gameMode.LocationTag),
                 [PropertyNames.IsServerReady] = true,
             };
