@@ -17,8 +17,8 @@ namespace Ares.Raid.World.Players;
 /// </summary>
 internal sealed class EndOfRoundInventory
 {
-    // Static ids of the mod slot assets, after those of the placed ziplines.
-    private const ulong FirstExportGuid = 0x3E3001;
+    // Static ids of the mod slot assets.
+    private const ulong FirstExportGuid = 0x3E4001;
 
     // An empty slot.
     private const int Nothing = -1;
