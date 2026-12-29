@@ -473,7 +473,7 @@ globalThis.AresContent = {
               "name": "Scrappy",
               "id": "scrappy",
               "status": "working",
-              "note": "He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Food doesn't bring its extra random item."
+              "note": "He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Each piece of food also brings an extra random item, which his screen doesn't show before it is in the stash; that is not yet shown in a live run."
             },
             {
               "name": "Stash upgrades",
@@ -8846,7 +8846,7 @@ globalThis.AresContent = {
               "name": "Scrappy I",
               "technical": "DA_Item_ResourceGenerator_01",
               "status": "working",
-              "note": "Every account has him from the start, and his finds can be collected. Food doesn't bring its extra random item yet."
+              "note": "Every account has him from the start, and his finds can be collected. The extra random item his food brings is not yet shown in a live run."
             },
             {
               "name": "Scrappy II",

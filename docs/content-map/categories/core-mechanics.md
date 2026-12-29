@@ -121,7 +121,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-5-4"></a>Crafting in raids | Present | Needs a skill, and more skills add recipes. The materials are taken when the craft is done, and an item without room in the inventory is dropped; not yet shown in a live run. |
 | <a id="content-root-0-5-5"></a>Crafting | Working | Players craft at their Workshop stations and learn blueprints, and missing materials can be recycled and bought from traders in the same step. Recipes of the Research Station can't be used without an Outpost. |
 | <a id="content-root-0-5-6"></a>Workshop upgrades | Working | Seven stations can be built and show up in the 3D workshop, and every one can be upgraded to its last level. The Gunsmith and other stations were upgraded in the game; a station changes its look once the workshop is opened again. |
-| <a id="content-root-0-5-7"></a>Scrappy | Working | He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Food doesn't bring its extra random item. |
+| <a id="content-root-0-5-7"></a>Scrappy | Working | He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Each piece of food also brings an extra random item, which his screen doesn't show before it is in the stash; that is not yet shown in a live run. |
 | <a id="content-root-0-5-8"></a>Stash upgrades | Working | The expedition and secret stashes are missing. |
 | <a id="content-root-0-5-9"></a>Upgrading weapons | Working | Weapons are upgraded in the menu for materials. Shown live from level I to II; the higher levels are not yet shown in a live run. |
 
