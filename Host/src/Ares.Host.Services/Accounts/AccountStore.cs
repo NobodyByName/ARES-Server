@@ -5,6 +5,7 @@ using System.Text.Json.Serialization;
 using Ares.Host.Services.Content;
 using Ares.Host.Services.Persistence;
 using Ares.Structs.Backend.Accounts;
+using Ares.Structs.Backend.Bootstrap;
 
 namespace Ares.Host.Services.Accounts;
 
@@ -49,13 +50,14 @@ public sealed class AccountStore
     {
         lock (_lock)
         {
+            AccountStateDocument state = Read();
             SortedDictionary<string, PersistentPlayerKey> keys = new(StringComparer.Ordinal);
-            foreach (string name in BackendContent.CompletedFirstStartKeys)
+            foreach (string name in state.FirstStart ? BackendContent.PresetKeys : BackendContent.PresetKeys.Concat(BackendContent.FirstStartKeys))
             {
                 keys[name] = new PersistentPlayerKey(name, "true", InitialETag);
             }
 
-            foreach ((string name, StoredKey stored) in Read().PersistentPlayerKeys ?? AccountStateDocument.NoKeys)
+            foreach ((string name, StoredKey stored) in state.PersistentPlayerKeys ?? AccountStateDocument.NoKeys)
             {
                 keys[name] = new PersistentPlayerKey(name, stored.Value, stored.ETag);
             }
@@ -121,7 +123,7 @@ public sealed class AccountStore
 
             if (durable)
             {
-                Save(new AccountStateDocument(stored, revision));
+                Save(state with { PersistentPlayerKeys = stored, Revision = revision });
             }
 
             _transientKeys = transient;
@@ -129,6 +131,57 @@ public sealed class AccountStore
             return (updated, null);
         }
     }
+
+    /// <summary>
+    /// Whether the account takes the first start of a new player: the client gets the onboarding (<see cref="ClientFeatureFlagNames.Onboarding"/>)
+    /// and only the steps it stored itself as done. It stays so after the last step, because the menu's introductions come later.
+    /// </summary>
+    public bool HasFirstStart
+    {
+        get
+        {
+            lock (_lock)
+            {
+                return Read().FirstStart;
+            }
+        }
+    }
+
+    /// <summary>
+    /// Has the account go through its first start from the beginning, again if it did before: the stored keys of its steps and of the menu's
+    /// introductions are removed. The client reads both when it signs in.
+    /// </summary>
+    public void BeginFirstStart()
+    {
+        lock (_lock)
+        {
+            AccountStateDocument state = Read();
+            Save(WithoutKeys(state, PersistentPlayerKeyNames.FirstStartupPrefix, PersistentPlayerKeyNames.MenuIntroductionPrefix) with { FirstStart = true });
+        }
+    }
+
+    /// <summary>Has every step of the first start count as done, however far the player got.</summary>
+    /// <returns>False when the account has no first start; nothing changes then.</returns>
+    public bool SkipFirstStart()
+    {
+        lock (_lock)
+        {
+            AccountStateDocument state = Read();
+            if (!state.FirstStart)
+            {
+                return false;
+            }
+
+            Save(WithoutKeys(state, PersistentPlayerKeyNames.FirstStartupPrefix) with { FirstStart = false });
+            return true;
+        }
+    }
+
+    private static AccountStateDocument WithoutKeys(AccountStateDocument state, params IReadOnlyList<string> prefixes) => state with
+    {
+        PersistentPlayerKeys = (state.PersistentPlayerKeys ?? AccountStateDocument.NoKeys)
+            .Where(key => !prefixes.Any(prefix => key.Key.StartsWith(prefix, StringComparison.Ordinal))).ToDictionary(StringComparer.Ordinal),
+    };
 
     private AccountStateDocument Read()
     {
@@ -191,9 +244,13 @@ public sealed record StoredKey(
     [property: JsonPropertyName("etag")] string ETag);
 
 /// <summary>The game-settings section of an account document.</summary>
+/// <param name="PersistentPlayerKeys">The stored keys, by name.</param>
+/// <param name="Revision">Counts the stored keys' changes.</param>
+/// <param name="FirstStart">Whether the account takes the first start of a new player (<see cref="AccountStore.HasFirstStart"/>); left out when not.</param>
 public sealed record AccountStateDocument(
     [property: JsonPropertyName("persistentPlayerKeys")] IReadOnlyDictionary<string, StoredKey>? PersistentPlayerKeys,
-    [property: JsonPropertyName("revision")] long Revision)
+    [property: JsonPropertyName("revision")] long Revision,
+    [property: JsonPropertyName("firstStart"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)] bool FirstStart = false)
 {
     /// <summary>The initial persistent-key collection.</summary>
     public static IReadOnlyDictionary<string, StoredKey> NoKeys { get; } = new Dictionary<string, StoredKey>();

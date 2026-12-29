@@ -42,8 +42,18 @@ public static class BackendContent
     /// <summary>Empty anti-cheat configuration: no data and no signature.</summary>
     public static AnticheatConfigResponse AnticheatConfig { get; } = new("", "");
 
-    /// <summary>Persistent player keys preset to "true" so the client skips first-start flows.</summary>
-    public static IReadOnlyList<string> CompletedFirstStartKeys { get; } =
+    /// <summary>Persistent player keys preset to "true" for every account.</summary>
+    public static IReadOnlyList<string> PresetKeys { get; } =
+    [
+        PersistentPlayerKeyNames.HasSeenUpdateEmailModal,
+        PersistentPlayerKeyNames.Graduated,
+    ];
+
+    /// <summary>
+    /// Persistent player keys of the steps of the first start, preset to "true" so the client skips them, except for an account that has its
+    /// first start before it (<see cref="Accounts.AccountStore.HasFirstStart"/>).
+    /// </summary>
+    public static IReadOnlyList<string> FirstStartKeys { get; } =
     [
         PersistentPlayerKeyNames.AccountCreatedSeen,
         PersistentPlayerKeyNames.FirstStartupDone,
@@ -53,8 +63,6 @@ public static class BackendContent
         PersistentPlayerKeyNames.Video1BSeen,
         PersistentPlayerKeyNames.OnboardingLevelFinished,
         PersistentPlayerKeyNames.FirstStartupExtracted,
-        PersistentPlayerKeyNames.HasSeenUpdateEmailModal,
-        PersistentPlayerKeyNames.Graduated,
     ];
 
     /// <summary>Synthetic fallback manifest id.</summary>

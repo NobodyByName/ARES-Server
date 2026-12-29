@@ -104,7 +104,8 @@ public sealed partial class BackendRoutes
         Player(Post, IdentityPaths.PlatformProfiles, (request, player) =>
             IdentityService.PlatformProfiles(player.Profiles.Create(), request.Read<PlatformProfilesRequest>()).Response);
         Player(Get, IdentityPaths.ThirdPartyAccessToken, (_, player) => identity.ThirdPartyAccessToken(player.Account));
-        Player(Post, BootstrapPaths.Manifest, (request, player) => identity.Manifest(request.Read<ManifestRequest>(), player.Inventory.DefinitionHash(time.GetUtcNow())));
+        Player(Post, BootstrapPaths.Manifest, (request, player) =>
+            identity.Manifest(request.Read<ManifestRequest>(), player.Inventory.DefinitionHash(time.GetUtcNow()), player.Settings.HasFirstStart));
         Add(Post, BootstrapPaths.LatestBuild, request => IdentityService.LatestBuild(request.Read<LatestBuildRequest>()));
         Add(Get, EosEndpoints.DefaultSdkConfigurationPath, EosSdkConfigurationDefaults.Configuration);
         Add(Get, EosEndpoints.GameProductSdkConfigurationPath, EosSdkConfigurationDefaults.Configuration);

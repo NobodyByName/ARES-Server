@@ -47,7 +47,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
     private const string ListRaids = "list";
     private const int MaxListedMatches = 20;
     private const string ModsFlag = "--mods";
-    private static readonly string[] s_accountCommands = ["list", "create", "password", "rename", "ban", "unban", "delete"];
+    private static readonly string[] s_accountCommands = ["list", "create", "password", "rename", "ban", "unban", "delete", OnboardingCommand];
     private static readonly string[] s_inventoryCommands = ["add", "cosmetics", SkinsCommand, StencilsCommand, "import"];
     private static readonly string[] s_cosmeticSets = ["starter", "all"];
 
@@ -68,8 +68,15 @@ internal sealed partial class HostCommands(JsonEventLog log)
             "account rename <name> <new-name>  Rename an account (also its in-game name)",
             "account ban <name> / account unban <name>  Block or allow sign-in",
             "account delete <name>  Delete an account and all its player data",
+            "account onboarding <name>  Send a player through the first start of a new account again: settings, videos, onboarding raid (which no server can host yet) and character creator; the inventory stays",
+            "account onboarding <name> off  Count the whole first start as done, as for every other account",
         ], (words, _, reply) => RunGuarded("Account command", reply, services => Account(services, words, reply)),
-            Complete: preceding => preceding.Length == 1 ? s_accountCommands : []),
+            Complete: preceding => preceding switch
+            {
+                [_] => s_accountCommands,
+                [_, string subcommand, _] when subcommand.Equals(OnboardingCommand, StringComparison.OrdinalIgnoreCase) => [OnboardingOff],
+                _ => [],
+            }),
         new("inventory",
         [
             "inventory <account>  Show stored items and the loadout reservation",
@@ -406,6 +413,12 @@ internal sealed partial class HostCommands(JsonEventLog log)
                     reply($"No account {words[2]}.");
                 }
 
+                break;
+            case OnboardingCommand when words.Length == 3:
+                Onboarding(services, words[2], begin: true, reply);
+                break;
+            case OnboardingCommand when words.Length == 4 && words[3].Equals(OnboardingOff, StringComparison.OrdinalIgnoreCase):
+                Onboarding(services, words[2], begin: false, reply);
                 break;
             default:
                 reply($"Use account {string.Join('|', s_accountCommands)}. Type help for details.");
