@@ -123,6 +123,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         QuestObjects = new QuestObjectCatalog(Replication, paths, gameData.Map, gameData.QuestTargets);
         BirdFlocks = BirdFlockCatalog.Of(Replication, paths, gameData.Map);
         IceBlockers = IceBlockerCatalog.Of(Replication, paths, gameData.Map);
+        FrigateDevices = FrigateDeviceCatalog.Of(Replication, paths, gameData.Map, round);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -221,6 +222,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>How clients get the map's walls of ice, or null on a map without any.</summary>
     internal IceBlockerCatalog? IceBlockers { get; }
+
+    /// <summary>How clients get the power cores aboard the Frigate, or null without the ship.</summary>
+    internal FrigateDeviceCatalog? FrigateDevices { get; }
 
     /// <summary>Where those bridges lie on the ground of each body size, or null without them or without the map's collision.</summary>
     internal IReadOnlyDictionary<string, GroundDecks>? BridgeDecks { get; }

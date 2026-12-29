@@ -178,6 +178,21 @@ public sealed partial class PlayerChannels
         }
     }
 
+    /// <summary>
+    /// The power cores aboard the raid's Frigate: those this client has, the breaches this player finished and broke off, the
+    /// winds that stopped, and the shields something happened to in the raid, by their actors; empty in a raid without the ship.
+    /// </summary>
+    public string FrigateCores
+    {
+        get
+        {
+            PlayerFrigateCores own = _families.Of<PlayerFrigateCores>();
+            return _raid.Frigate?.Devices is { } devices
+                ? string.Create(CultureInfo.InvariantCulture, $"ready={own.Ready} breached={own.Breached} cancelled={own.Cancelled} winds=0x{StoppedShipWinds:x} {devices.Describe()}")
+                : "";
+        }
+    }
+
     /// <summary>Loot containers whose actor and search interaction this client has.</summary>
     public int LootReady => _families.Of<PlayerLoot>().Ready;
 

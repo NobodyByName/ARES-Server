@@ -278,6 +278,15 @@ if (raidData.LacksFrigateCannon(condition))
     });
 }
 
+if (raidData.LacksFrigateDevices(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "nothing reacts aboard the Frigate: the game data does not hold its power cores; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
 if (raidData.LacksFruitPlaces)
 {
     log.Write(new JsonObject

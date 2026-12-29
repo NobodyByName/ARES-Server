@@ -73,6 +73,7 @@ internal sealed class PlayerFamilies
             new PlayerIceBlockers(raid.Channels.IceBlockers),
             new PlayerLightning(),
             new PlayerFrigate(),
+            new PlayerFrigateCores(raid.Channels.FrigateDevices),
             new PlayerCloudHole(raid.Channels.CloudHole),
             new PlayerQuestObjects(raid.Channels.QuestObjects),
             new PlayerQuestLog(),

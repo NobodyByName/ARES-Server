@@ -55,6 +55,7 @@ public sealed partial class RaidWorld
     private void AdvanceFrigate(double now, double world)
     {
         Frigate?.Advance(world, Timer.Elapsed(now));
+        HearCores(now, world);
         if (FrigateCannon is null && Frigate is { Cannon: { } mount } && Frigate.Landed(world) && GameData.ArcBuilds.ContainsKey(FrigateCannonArc.Class))
         {
             FrigateCannon = Arcs.SpawnMounted(FrigateCannonArc.Class, mount.Location, mount.Rotation);
