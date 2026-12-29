@@ -3582,7 +3582,7 @@ globalThis.AresContent = {
               "name": "Binoculars",
               "technical": "DA_Item_CommonBinoculars",
               "status": "present",
-              "note": "Can be carried, but not used yet.",
+              "note": "You walk while looking through them, and the second zoom step uses up gadget power while you hold it. Not tried in a raid yet.",
               "waitingOn": [
                 "gadgets"
               ]
@@ -3654,7 +3654,7 @@ globalThis.AresContent = {
               "name": "Integrated Binoculars",
               "technical": "DA_Item_IntegratedBinoculars",
               "status": "present",
-              "note": "Part of an augment; it cannot be used yet.",
+              "note": "Part of an augment. They work like the normal binoculars. Not tried in a raid yet.",
               "waitingOn": [
                 "gadgets",
                 "augment-skills"

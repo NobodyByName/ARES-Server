@@ -60,6 +60,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(DeployableTrapDefinition))]
 [JsonSerializable(typeof(BarricadeDefinition))]
 [JsonSerializable(typeof(DeployableZiplineDefinition))]
+[JsonSerializable(typeof(DeployableTrapDefinition))]
 [JsonSerializable(typeof(ThrowableDefinition))]
 [JsonSerializable(typeof(HealthSprayDefinition))]
 [JsonSerializable(typeof(FlameSprayDefinition))]

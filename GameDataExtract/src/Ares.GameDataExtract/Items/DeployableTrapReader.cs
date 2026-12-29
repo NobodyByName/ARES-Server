@@ -13,7 +13,7 @@ using Ares.Structs.Game.Physics;
 namespace Ares.GameDataExtract.Items;
 
 /// <summary>
-/// Reads the 11 remaining deployable traps of the catalogue (<see cref="DeployableTrapDefinition"/>), reusing
+/// Reads the 10 remaining deployable traps of the catalogue (<see cref="DeployableTrapDefinition"/>), reusing
 /// <see cref="DeployableItemReader"/> for placement/use properties and the <see cref="JumpMineReader"/> component
 /// reading pattern for triggers, health, blast, push, and spawned world items.
 /// Only real Unreal properties stored on the assets/archetypes are emitted; absent components or properties stay null.
@@ -31,7 +31,7 @@ internal sealed class DeployableTrapReader(ItemSources sources, ItemClasses clas
     private const string TriggersMember = "ServerTriggers";
     private const string NoTrigger = "None";
 
-    /// <summary>The 11 remaining deployable traps extracted by this reader.</summary>
+    /// <summary>The 10 remaining deployable traps extracted by this reader.</summary>
     internal static FrozenSet<string> TargetTechnicalNames { get; } = FrozenSet.ToFrozenSet(
     [
         "DA_Item_LaserTrap_DoTGrenade",
@@ -40,7 +40,6 @@ internal sealed class DeployableTrapReader(ItemSources sources, ItemClasses clas
         "DA_Item_LaserTrap_ThrowableDecoy",
         "DA_Item_TimedMine_Explosive",
         "DA_Item_Deployable_RemoteFlareTrap",
-        "DA_Item_DoorBlocker",
         "DA_Item_EmitterTrap_TeslaCoil",
         "DA_Item_RemoteTrap_FireworkBox",
         "DA_Item_WhiteFlag",
@@ -74,8 +73,8 @@ internal sealed class DeployableTrapReader(ItemSources sources, ItemClasses clas
 
         PropertyBag? health = Component(actor, "HealthWorldItemComponent");
         const string HealthScript = "UHealthWorldItemComponent";
-        double? maxHealth = health is not null && health.Contains("MaxHealth") ? sources.Number(health, HealthScript, "MaxHealth") : null;
-        bool? friendlyFire = health is not null && health.Contains("bFriendlyFire") ? sources.Flag(health, HealthScript, "bFriendlyFire", false) : null;
+        double? maxHealth = health is not null ? sources.Number(health, HealthScript, "MaxHealth") : null;
+        bool? friendlyFire = health is not null ? sources.Flag(health, HealthScript, "bFriendlyFire", false) : null;
 
         return new DeployableTrapDefinition(
             item.Row.TechnicalName,
@@ -133,7 +132,13 @@ internal sealed class DeployableTrapReader(ItemSources sources, ItemClasses clas
         }
 
         PropertyBag values = _blueprints.ScriptMembers(component);
-        if (values.Get<string>(ActivationMember) == NoTrigger || Class(component, TargetType) is not { } area)
+        string activation = values.Contains(ActivationMember) ? values.Get<string>(ActivationMember) : "OnDamage";
+        if (string.IsNullOrEmpty(activation))
+        {
+            activation = "OnDamage";
+        }
+
+        if (activation == NoTrigger || Class(component, TargetType) is not { } area)
         {
             return null;
         }
