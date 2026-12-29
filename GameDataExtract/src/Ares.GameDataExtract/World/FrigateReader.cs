@@ -44,6 +44,7 @@ internal sealed class FrigateReader(MapRuleSources sources, SceneResolver scenes
             CloudHole = FrigateCloudReader.Read(sources, descent, Parts(sources, descent)),
             Devices = new FrigateDeviceReader(sources, level).Read(places),
             Containers = FrigateContainerReader.Read(sources, level),
+            Doors = FrigateDoorReader.Read(sources, level),
         };
     }
 

@@ -41,6 +41,9 @@ public sealed record FrigateArrival(
     /// right away. Their places are from the ship. Null in game data that does not hold them.
     /// </summary>
     public Husks? Containers { get; init; }
+
+    /// <summary>The doors aboard that open for who comes near them. Null in game data that does not hold them.</summary>
+    public IReadOnlyList<FrigateDoor>? Doors { get; init; }
 }
 
 /// <summary>A place of a map the Frigate can stay over (<c>AFrigatePose</c>).</summary>

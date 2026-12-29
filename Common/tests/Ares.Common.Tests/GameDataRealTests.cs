@@ -1028,6 +1028,29 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Doors_aboard_the_Frigate_react_to_who_comes_from_one_side()
+    {
+        if (Data.MapConditions["Frigate"].Frigate!.Doors is not { } doors)
+        {
+            Assert.Skip("The game data was extracted before it had the doors aboard the Frigate");
+            return;
+        }
+
+        Assert.Equal(11, doors.Count);
+        Assert.Equal((3, 4), (doors.Count(door => door.Door.StartAsPowered), doors.Count(door => door.StaysOpen)));
+        Assert.Equal([0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4], doors.Select(door => door.WeakPoints.Count).Order());
+
+        // Nothing aboard gives any of them power, and all that stay open for good have none.
+        FrigateDevices devices = Data.MapConditions["Frigate"].Frigate!.Devices!;
+        HashSet<string> wired = [.. devices.Cores.SelectMany(core => core.GivesPower), .. devices.Relay!.GivesPower];
+        Assert.All(doors, door => Assert.DoesNotContain(door.Door.Actor, wired));
+        Assert.All(doors.Where(door => door.StaysOpen), door => Assert.False(door.Door.StartAsPowered));
+        Assert.All(doors.Select(door => (door.Sensors.Count, door.Door.StartAsOpened, door.Door.StartAsLocked, door.Door.StartAsSealed)), start => Assert.Equal((1, false, false, false), start));
+        Assert.All(doors.Select(door => door.Door.OpeningSeconds!.Value), seconds => Assert.InRange(seconds, 0.2, 10));
+        Assert.All(doors.Select(door => door.Door.StopsClosing), Assert.NotNull);
+    }
+
+    [RealDataFact]
     public void The_Frigate_leaves_a_hole_in_the_clouds_of_the_lighting_it_brings()
     {
         FrigateArrival frigate = Data.MapConditions["Frigate"].Frigate!;
