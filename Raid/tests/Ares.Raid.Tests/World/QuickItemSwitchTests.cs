@@ -131,10 +131,67 @@ public sealed class QuickItemSwitchTests
         Assert.Equal(cooldown - Elapsed(frame - 1 - 31), FirearmRig.Read(weapons, WeaponProtocol.WeaponFireCooldownField, frame - 1));
     }
 
+    [Fact]
+    public void Another_stack_takes_the_place_of_the_one_used_up_in_hand_at_once()
+    {
+        HealingItemDefinition bandage = HealingItemUseTests.Bandage();
+        (RaidWeapons weapons, RaidInventory inventory, Dictionary<Guid, ulong> objects) = Carry(Asset(bandage), Asset(bandage));
+        DrawFirst(weapons, objects);
+        int from = Slot(weapons, Pressed - 1, objects, bandage);
+        Assert.True(inventory.TakeFrom(inventory.Containers[inventory.Belt].Items[0]!.Id, 3));
+        weapons.Apply(new WeaponInput(Pressed, Allowed, First, 1), objects);
+        weapons.Apply(new WeaponInput(Pressed + 1, Allowed, First, 1), objects);
+
+        int to = Slot(weapons, Pressed + 1, objects, bandage);
+        Assert.NotEqual(from, to);
+        Assert.Equal((to, to, from, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Pressed, objects));
+        Assert.Equal((to, NoItem, to, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Pressed + 1, objects));
+        Assert.Single(Nodes(weapons, Pressed + 1, objects));
+    }
+
+    /// <summary>
+    /// A barricade takes both hands, which the client shows by itself: it hangs the gun on the raider's back. The inventory state
+    /// names the gun as the offhand all the same, and the gun comes back once the last barricade is gone.
+    /// </summary>
+    [Fact]
+    public void The_gun_stays_the_offhand_behind_a_barricade_and_comes_back_when_the_last_one_is_gone()
+    {
+        ItemDefinition barricade = TestGameData.Data.Items.ByTechnicalName[TestGameData.Data.Items.Barricades[0].TechnicalName];
+        (RaidWeapons weapons, RaidInventory inventory, Dictionary<Guid, ulong> objects) = Carry(barricade.AssetId, Asset(HealingItemUseTests.Bandage()));
+        DrawFirst(weapons, objects);
+        uint drawn = Drawn + Ticks(Units(TestGameData.Items.FerroI.UnequipToItemsSeconds));
+        int held = Fields(weapons, Pressed - 1, objects).Current;
+        Assert.Equal((FerroHandle, held, FerroHandle, FerroHandle, WeaponProtocol.EquipPhaseUnequipping, Units(TestGameData.Items.FerroI.UnequipToItemsSeconds),
+            FerroHandle), Fields(weapons, Drawn, objects));
+        Assert.Equal((held, NoItem, FerroHandle, FerroHandle, WeaponProtocol.EquipPhaseEquipping, Units(barricade.EquipSeconds), FerroHandle), Fields(weapons, drawn, objects));
+        Assert.Equal((held, NoItem, FerroHandle, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Pressed - 1, objects));
+
+        Assert.True(inventory.TakeFrom(inventory.Containers[inventory.Belt].Items[0]!.Id, 3));
+        for (uint frame = Pressed; frame <= Last; frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, Allowed, First, 1), objects);
+        }
+
+        uint back = Pressed + 1 + Ticks(Units(barricade.UnequipSeconds));
+        Assert.Equal((held, FerroHandle, FerroHandle, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Pressed, objects));
+        Assert.Equal((held, FerroHandle, held, FerroHandle, WeaponProtocol.EquipPhaseUnequipping, Units(barricade.UnequipSeconds), FerroHandle),
+            Fields(weapons, Pressed + 1, objects));
+        Assert.Equal((FerroHandle, NoItem, held, NoItem, WeaponProtocol.EquipPhaseEquipping, Units(TestGameData.Items.FerroI.ReEquipFromItemSeconds), FerroHandle),
+            Fields(weapons, back, objects));
+        Assert.Equal((FerroHandle, NoItem, FerroHandle, NoItem, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Last, objects));
+    }
+
     private static (RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) Prepare(HealingItemDefinition first, HealingItemDefinition second)
     {
+        (RaidWeapons weapons, _, Dictionary<Guid, ulong> objects) = Carry(Asset(first), Asset(second));
+        return (weapons, objects);
+    }
+
+    // The Ferro is carried, with three of each item in the belt.
+    private static (RaidWeapons Weapons, RaidInventory Inventory, Dictionary<Guid, ulong> Objects) Carry(long first, long second)
+    {
         RaidInventory inventory = new(TestGameData.Items,
-            HealingItemUseTests.AddBeltItem(HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, Asset(first), 3), 1, Asset(second), 3));
+            HealingItemUseTests.AddBeltItem(HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, first, 3), 1, second, 3));
         ContainerItem?[] slots = [.. inventory.Containers[inventory.Loadout].Items];
         ContainerItem?[] belt = [.. inventory.Containers[inventory.Belt].Items];
         Dictionary<Guid, ulong> objects = new()
@@ -144,7 +201,16 @@ public sealed class QuickItemSwitchTests
             [belt[0]!.Id] = First,
             [belt[1]!.Id] = Second,
         };
-        return (new RaidWeapons(inventory, TestGameData.Data), objects);
+        return (new RaidWeapons(inventory, TestGameData.Data), inventory, objects);
+    }
+
+    // The Ferro is put away for the first item, which is idle in hand on the last frame.
+    private static void DrawFirst(RaidWeapons weapons, Dictionary<Guid, ulong> objects)
+    {
+        for (uint frame = 30; frame < Pressed; frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, Allowed, frame < Drawn ? 0 : First, frame < Drawn ? (byte)0 : (byte)1), objects);
+        }
     }
 
     /// <summary>
