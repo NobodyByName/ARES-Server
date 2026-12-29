@@ -653,7 +653,10 @@ public sealed class AresContent
     public ArcLootSettings ArcLoot(GameDataSet data, LoadoutDefinitions items) =>
         ArcLootContent.Resolve(_arcLoot, data, items, problem => AresContentReader.Invalid(Directory, ArcLootFile, problem));
 
-    /// <summary>Reads the ARC spawners of each loaded map, checked against the game data. The files of the other maps are left alone.</summary>
+    /// <summary>
+    /// Reads the ARC spawners of each loaded map, checked against the game data. The files of the other maps are left alone. The
+    /// onboarding raid has no file: the map itself says which ARCs come when.
+    /// </summary>
     /// <param name="data">The game data: the maps, their spline paths and the enemy tables.</param>
     /// <returns>The spawners of each loaded map, by world name.</returns>
     /// <exception cref="AresContentException">
@@ -667,6 +670,11 @@ public sealed class AresContent
 
         IReadOnlyList<ArcSpawner> Spawners(MapData map)
         {
+            if (map.Onboarding is not null)
+            {
+                return [];
+            }
+
             string file = ArcSpawnersFile(map.WorldName);
             return ArcContent.Spawners(AresContentReader.Read<IReadOnlyList<ArcSpawnerDocument?>>(Directory, file), map, data.EnemyTables, ArcPopulation.Profiles,
                 problem => AresContentReader.Invalid(Directory, file, problem));

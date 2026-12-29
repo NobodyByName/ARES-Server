@@ -10,8 +10,11 @@ namespace Ares.Common.GameData;
 /// </summary>
 public sealed class MapData
 {
+    private readonly MapContent _content;
+
     internal MapData(MapContent content)
     {
+        _content = content;
         World = content.World;
         string levelScriptClass = World.LevelScriptClass;
         int dot = levelScriptClass.IndexOf('.', StringComparison.Ordinal);
@@ -136,6 +139,15 @@ public sealed class MapData
         AirNavigation = content.AirNavigation ?? new MapAirNavigation(GameBuild.GameDataBuildId, WorldName, []);
         GroundNavigation = content.GroundNavigation ?? new MapGroundNavigation(GameBuild.GameDataBuildId, WorldName, []);
         VisibilityBlockers = content.VisibilityBlockers ?? new MapVisibilityBlockers(GameBuild.GameDataBuildId, WorldName, [], [], []);
+    }
+
+    /// <summary>The map with some of its tables changed, for raids that use only part of what the map has.</summary>
+    /// <param name="change">Gives the changed content.</param>
+    /// <returns>The changed map; this one stays as it is.</returns>
+    public MapData With(Func<MapContent, MapContent> change)
+    {
+        ArgumentNullException.ThrowIfNull(change);
+        return new MapData(change(_content));
     }
 
     /// <summary>The map's world name, for example <c>TheDam_02_P</c>.</summary>
