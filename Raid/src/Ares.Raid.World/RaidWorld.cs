@@ -248,7 +248,8 @@ public sealed partial class RaidWorld
         PlacedZiplineBunches = new PlacedZiplineBunches(replication, PlacedZiplines, GameData.Data.Items.DeployableZiplines);
         Barricades = new WorldBarricades(Collision, ChannelLayout.BarricadeChannels, AreFriends);
         BarricadeBunches = new BarricadeBunches(replication, State, GameData.Data.Items.Barricades);
-        Grenades = new WorldGrenades(Collision, Detonate, HitBody);
+        Grenades = new WorldGrenades(Collision, Detonate, (from, to, radius, owner) => HitBody(from, to, radius, owner),
+            (from, to, radius, owner) => HitBody(from, to, radius, owner, foesOnly: true) is not null);
         GrenadeBunches = new GrenadeBunches(replication, State, GameData.Data.Items.Throwables.Where(WorldGrenades.IsSupported));
         Gas = new WorldGasClouds(Dose);
         EmperorBeaconExports beaconExports = new(GameData.Data.Items.EmperorBeacons);
