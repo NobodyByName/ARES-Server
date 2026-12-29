@@ -175,6 +175,7 @@ public static class ClassPaths
     public const string ProjectileDeflectService = "/Script/Angelscript.ProjectileDeflectService";
     public const string RemoteEffectPlayerProxy = "/Script/Angelscript.RemoteEffectPlayerProxy";
     public const string RepairInteractionComponent = "/Script/Angelscript.RepairInteractionComponent";
+    public const string ReplicatedCloudDispersionActor = "/Script/Angelscript.ReplicatedCloudDispersionActor";
     public const string ReplicatedMultiSphereDamageActor = "/Script/Angelscript.ReplicatedMultiSphereDamageActor";
     public const string SalvageExtractionMultiProbeContainer = "/Script/Angelscript.SalvageExtractionMultiProbeContainer";
     public const string SalvageExtractionPoint = "/Script/Angelscript.SalvageExtractionPoint";

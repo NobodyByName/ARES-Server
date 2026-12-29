@@ -999,6 +999,36 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_Frigate_leaves_a_hole_in_the_clouds_of_the_lighting_it_brings()
+    {
+        FrigateArrival frigate = Data.MapConditions["Frigate"].Frigate!;
+        if (frigate.CloudHole is not { } hole)
+        {
+            Assert.Skip("The game data was extracted before it had the hole the Frigate leaves in the clouds");
+            return;
+        }
+
+        Assert.EndsWith(".BP_FrigateCloudDispersion_C", hole.Actor, StringComparison.Ordinal);
+        Assert.Equal((1, 61.3), (hole.LeadSeconds, Math.Round(hole.Seconds, 1)));
+        Assert.Equal((0f, (float)frigate.DescentSeconds, 0f), (hole.Up[0].Time, hole.Up[^1].Time, hole.Up[^1].Value));
+        Assert.Equal((0f, 0f), (hole.Forward[^1].Value, hole.Right[^1].Value));
+
+        // From 11 km behind its place and almost 5 km above it.
+        Assert.Equal((-1125, 486), (Math.Round(hole.Forward[0].Value / 1000), Math.Round(hole.Up[0].Value / 1000)));
+
+        (string Map, double Kilometres)[] clouds =
+        [
+            (GameNames.Maps.Dam, 0.84), (GameNames.Maps.BuriedCity, 1.8), (GameNames.Maps.Spaceport, 1.68), (GameNames.Maps.BlueGate, 0.6),
+            (GameNames.Maps.PendolaPass, 1.2), (GameNames.Maps.RivenTides, 3),
+        ];
+        Assert.All(clouds, expected => Assert.Equal(expected.Kilometres * 100000,
+            Data.Map(expected.Map).LightingScenarios.Single(lighting => lighting.Tag.StartsWith("Lighting.frigate.", StringComparison.Ordinal)).CloudBottom!.Value, 1));
+
+        // Only lightings that no raid draws are without.
+        Assert.All(Data.Maps.SelectMany(map => map.LightingScenarios).Where(lighting => lighting.CloudBottom is null), lighting => Assert.Equal(0, lighting.Weight));
+    }
+
+    [RealDataFact]
     public void Every_map_the_Frigate_comes_to_places_it_but_Riven_Tides()
     {
         FrigateArrival frigate = Data.MapConditions["Frigate"].Frigate!;

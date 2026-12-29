@@ -131,11 +131,12 @@ public sealed class ChannelLayout
     /// <param name="powerStations">Number of power stations.</param>
     /// <param name="signalDevices">Number of signal drop zones, relays and buttons.</param>
     /// <param name="lifts">Number of lifts.</param>
+    /// <param name="cloudHoles">Number of holes the Frigate leaves in the clouds.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
         int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0, int husks = 0,
         int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0, int ziplineLaunchers = 0, int bridges = 0, int bridgeLevers = 0, int supplyDepots = 0,
-        int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int iceBlockers = 0, int powerStations = 0, int signalDevices = 0, int lifts = 0)
+        int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int iceBlockers = 0, int powerStations = 0, int signalDevices = 0, int lifts = 0, int cloudHoles = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -193,6 +194,7 @@ public sealed class ChannelLayout
         SignalDevices = new ChannelRange(PowerStations.End, signalDevices);
         Lifts = new ChannelRange(SignalDevices.End, lifts);
         PlacedZiplines = new ChannelRange(Lifts.End, 3 * MostPlacedZiplines);
+        CloudHole = new ChannelRange(PlacedZiplines.End, cloudHoles);
     }
 
     private const int GrenadeChannels = 16;
@@ -376,6 +378,9 @@ public sealed class ChannelLayout
 
     /// <summary>The channels of the ziplines raiders put up: as many for the near anchors as for the far ones, then for the lines.</summary>
     public ChannelRange PlacedZiplines { get; }
+
+    /// <summary>The hole the Frigate leaves in the clouds; none in a raid without it.</summary>
+    public ChannelRange CloudHole { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>
