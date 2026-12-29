@@ -12,9 +12,10 @@ namespace Ares.Raid.World.Actors;
 /// The Frigate a map condition brings to a raid (<see cref="RoundConfiguration.Frigate"/>): which of the map's places it
 /// stays over, and when it comes down there. The ship is a level of its own: most maps place it, far from where it stays,
 /// and clients have it with the map; on the others they are told to load it. They see it from its arrival on. Once
-/// it has come down it is solid (<see cref="Arrival"/>), with its doors as its level has them. From then on its cannon
-/// (<see cref="Cannon"/>) shells the ground below, wind blows behind its exhausts (<see cref="WindOn"/>), and raiders can put
-/// out its power cores (<see cref="Devices"/>) and search its containers (<see cref="RaidWorld.FrigateContainers"/>).
+/// it has come down it is solid (<see cref="Arrival"/>). From then on its cannon (<see cref="Cannon"/>) shells the ground
+/// below, wind blows behind its exhausts (<see cref="WindOn"/>), its inner doors open for raiders
+/// (<see cref="RaidWorld.FrigateDoors"/>), and those can put out its power cores (<see cref="Devices"/>) and search its
+/// containers (<see cref="RaidWorld.FrigateContainers"/>).
 /// </summary>
 public sealed class RoundFrigate
 {

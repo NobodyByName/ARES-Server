@@ -535,6 +535,17 @@ public sealed class DoorStates
         return true;
     }
 
+    /// <summary>Starts opening a closed door, or closing an open one, by its own sensor, which works without power as well; ignored while it moves.</summary>
+    /// <param name="index">Door index.</param>
+    /// <param name="now">Current time in seconds.</param>
+    public void Turn(int index, double now)
+    {
+        if (Get(index).Until is null)
+        {
+            Move(index, now);
+        }
+    }
+
     /// <summary>A player starts to hold a button of a door that is held open; ignored unless the door is closed and nobody else holds it.</summary>
     /// <param name="index">Door index.</param>
     /// <param name="player">User id of the player.</param>

@@ -103,6 +103,7 @@ public sealed partial class RaidWorld
         LiftCatalog = worlds.Lifts;
         Lifts = LiftStates.Of(map.Lifts, ActiveDataLayers);
         FrigateCatalog = Frigate is null ? null : worlds.FrigateDevices;
+        FrigateDoors = HangDoors(round.Frigate?.Doors);
         IceBlockerCatalog = worlds.IceBlockers;
         IceBlockers = IceBlockerCatalog is null ? null : new IceBlockerStates(map.IceBlockers, place => FlashFreezes?.Over(place) == true);
         Extraction = worlds.Extraction;
@@ -178,7 +179,7 @@ public sealed partial class RaidWorld
         CoreLoot = FillCore(map, seed, lootValues);
         Collision = worlds.Collision is { } trees
             ? new CollisionWorld(trees, ActiveDataLayers,
-                [.. MultiProbeStates.Arrivals, .. Extractors?.Arrivals ?? [], .. Frigate is null ? Array.Empty<Arrival>() : [Frigate.Arrival], .. CrashedArcs?.Arrivals ?? [],
+                [.. MultiProbeStates.Arrivals, .. Extractors?.Arrivals ?? [], .. Frigate is null ? Array.Empty<Arrival>() : [ArrivalOf(Frigate)], .. CrashedArcs?.Arrivals ?? [],
                     .. LandedProbes?.Arrivals ?? []])
             {
                 Air = GameData.AirNavigation,
@@ -496,9 +497,7 @@ public sealed partial class RaidWorld
         Players.Where(player => player is { Left: false, Departed: false, Motion: not null }).Select(player => player.Motion!.Motion.Position);
 
     // Whether a living player, or an ARC where those count, keeps a door from closing.
-    private bool InTheWay(DoorStop stop) =>
-        Players.Any(player => player is { Left: false, Departed: false, Vitals.IsDead: false, Motion: { } motion } && stop.Box.Touches(motion.Motion.Position, PlayerStartCapsule.Group))
-        || (stop.Arcs && Arcs.Bodies.Any(body => stop.Box.Touches(body.Centre, body.Radius)));
+    private bool InTheWay(DoorStop stop) => RaiderIn(stop.Box) || (stop.Arcs && Arcs.Bodies.Any(body => stop.Box.Touches(body.Centre, body.Radius)));
 
     /// <summary>Door state of this raid.</summary>
     public DoorStates DoorStates { get; }

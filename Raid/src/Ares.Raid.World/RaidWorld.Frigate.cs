@@ -1,4 +1,5 @@
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
 using Ares.Structs.Game.World;
 
@@ -38,4 +39,35 @@ public sealed partial class RaidWorld
         return HuskStates.Of(placed, ActiveDataLayers, seed ^ FrigateContainerSalt,
             (kind, container, place, random) => FillHatch(container.LootType, kind.Class, container.SlotCount, lootValues.At(place), random));
     }
+
+    /// <summary>The doors aboard the Frigate that open by themselves, or null in a raid without any. Used on the game loop only.</summary>
+    public FrigateDoors? FrigateDoors { get; }
+
+    // The doors aboard at their places in this raid's world. Clients get their states with those of everything else aboard, so
+    // without these the doors stay as the ship's level has them.
+    private FrigateDoors? HangDoors(IReadOnlyList<FrigateDoor>? doors)
+    {
+        if (Frigate is not { Devices: { } devices } frigate || doors is null)
+        {
+            return null;
+        }
+
+        return new FrigateDoors(doors.Select(InPlace), RaiderIn, InTheWay) { Show = devices.ShowDoor };
+
+        FrigateDoor InPlace(FrigateDoor door) => door with
+        {
+            Door = door.Door with { StopsClosing = door.Door.StopsClosing is { } stop ? stop with { Box = Placed(stop.Box) } : null },
+            Sensors = [.. door.Sensors.Select(Placed)],
+        };
+
+        TriggerBox Placed(TriggerBox box) => box with { Center = frigate.InWorld(box.Center), Rotation = frigate.InWorld(box.Rotation) };
+    }
+
+    // The ship at its place, with all that comes and goes aboard.
+    private Arrival ArrivalOf(RoundFrigate frigate) =>
+        FrigateDoors is null ? frigate.Arrival : frigate.Arrival with { Parts = [.. frigate.Arrival.Parts, FrigateDoors] };
+
+    // Whether a living player touches a box.
+    private bool RaiderIn(TriggerBox box) =>
+        Players.Any(player => player is { Left: false, Departed: false, Vitals.IsDead: false, Motion: { } motion } && box.Touches(motion.Motion.Position, PlayerStartCapsule.Group));
 }
