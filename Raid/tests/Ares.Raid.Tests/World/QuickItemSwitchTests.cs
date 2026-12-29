@@ -181,6 +181,41 @@ public sealed class QuickItemSwitchTests
         Assert.Equal((FerroHandle, NoItem, FerroHandle, NoItem, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Last, objects));
     }
 
+    [Theory]
+    [InlineData(InventoryBlackboard.UnarmedSlot, WeaponProtocol.UnarmedHandle)]
+    [InlineData(InventoryBlackboard.MeleeSlot, HandItemFields.RaiderToolHandle)]
+    public void Without_a_gun_what_was_in_hand_before_the_last_barricade_comes_back(int slot, int handle)
+    {
+        const ulong Before = 32;
+        ItemDefinition barricade = TestGameData.Data.Items.ByTechnicalName[TestGameData.Data.Items.Barricades[0].TechnicalName];
+        RaidInventory inventory = new(TestGameData.Items, HealingItemUseTests.AddBeltItem(InventoryTests.StandardLoadout(), 0, barricade.AssetId, 1));
+        RaidWeapons weapons = new(inventory, TestGameData.Data);
+        Guid placed = inventory.Containers[inventory.Belt].Items[0]!.Id;
+        Dictionary<Guid, ulong> objects = new()
+        {
+            [inventory.Containers[inventory.Loadout].Items[slot]!.Id] = Before,
+            [placed] = First,
+        };
+        for (uint frame = 30; frame <= Last + 60; frame++)
+        {
+            if (frame == Last)
+            {
+                Assert.True(inventory.TakeFrom(placed, 1));
+            }
+
+            // The client asks for nothing once the barricade is gone.
+            weapons.Apply(frame < Drawn ? new WeaponInput(frame, Allowed, 0, 0)
+                : frame < Pressed ? new WeaponInput(frame, Allowed, Before, 1)
+                : new WeaponInput(frame, Allowed, First, 2), objects);
+        }
+
+        int held = Fields(weapons, Last - 1, objects).Current;
+        Assert.Equal((held, NoItem, handle, handle, WeaponProtocol.EquipPhaseIdle, 0UL, handle), Fields(weapons, Last - 1, objects));
+        Assert.Equal((handle, NoItem, handle, NoItem, WeaponProtocol.EquipPhaseIdle, 0UL, handle), Fields(weapons, Last + 60, objects));
+        Assert.Empty(Nodes(weapons, Last + 60, objects));
+        Assert.Null(weapons.Firearm);
+    }
+
     private static (RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) Prepare(HealingItemDefinition first, HealingItemDefinition second)
     {
         (RaidWeapons weapons, _, Dictionary<Guid, ulong> objects) = Carry(Asset(first), Asset(second));
