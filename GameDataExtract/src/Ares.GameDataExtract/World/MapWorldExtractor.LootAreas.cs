@@ -41,7 +41,7 @@ internal static partial class MapWorldExtractor
     /// <exception cref="InvalidDataException">The map, a cell, an actor or a script class the tables need does not decode.</exception>
     public static MapLootAreaData ExtractLootAreas(PackageCache packages, ScriptLayouts layouts, MapLevels levels)
     {
-        SceneResolver scenes = new ComponentReader(packages).Scenes;
+        SceneResolver scenes = new ComponentReader(packages, levels.Places).Scenes;
         LootLimiterReader limiters = new(scenes, layouts, levels.MapPackage);
         DynamicLootSpawnerReader spawners = new(scenes, new CarryableClasses(packages, layouts), layouts, levels.MapPackage);
         BuriedSpawnerReader buried = new(new MapRuleSources(packages, layouts), scenes, levels.MapPackage, levels.DataLayers);

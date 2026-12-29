@@ -68,7 +68,8 @@ public sealed class WorldImports
         (string modePackage, string modeName) = Split(gameMode);
         _classes[gameMode] = Add(Add(0, modePackage, package), modeName, catalog.Class(gameMode).Checksum);
 
-        DataLayersGuid = Add(level, map.World.WorldDataLayersActorName, catalog.Class(MapWorldClasses.WorldDataLayers).Checksum, noLoad: true);
+        string dataLayers = map.World.WorldDataLayersActorName ?? throw new InvalidOperationException($"{map.WorldName} has no data layers");
+        DataLayersGuid = Add(level, dataLayers, catalog.Class(MapWorldClasses.WorldDataLayers).Checksum, noLoad: true);
         foreach (GlobalActor actor in RaidProtocol.GlobalActors)
         {
             _globalActors.Add((actor, Add(level, actor.Name, catalog.Class(actor.Class).Checksum, noLoad: true)));

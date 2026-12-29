@@ -49,7 +49,7 @@ internal static partial class MapWorldExtractor
     public static MapWorldData Extract(PackageCache packages, ScriptLayouts layouts, MapLevels levels)
     {
         MapWorldObjects world = MapWorldReader.Read(levels.Persistent);
-        ComponentReader components = new(packages);
+        ComponentReader components = new(packages, levels.Places);
         LootSocketReader sockets = new(components, packages, levels.MapPackage);
         MapRuleSources sources = new(packages, layouts);
         PlacedLootReader placed = new(sources, components.Scenes, levels.MapPackage);

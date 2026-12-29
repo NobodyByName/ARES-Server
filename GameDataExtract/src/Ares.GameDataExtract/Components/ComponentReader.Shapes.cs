@@ -1,6 +1,7 @@
 using Ares.GameDataExtract.Packages;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Components;
 
@@ -148,7 +149,7 @@ internal sealed partial class ComponentReader
             _ => (CapsuleComponentMembers.DefaultObject, radius is not null && halfHeight is not null,
                 new ComponentShape(default, radius ?? CapsuleComponentMembers.DefaultCapsuleRadius, halfHeight ?? CapsuleComponentMembers.DefaultCapsuleHalfHeight)),
         };
-        return complete || defaultObject == knownDefault
+        return complete || defaultObject == knownDefault || defaultObject == OnboardingClasses.CheckpointBoxDefault
             ? shape
             : throw new InvalidDataException($"The shape sizes of class default {defaultObject} are not known");
     }

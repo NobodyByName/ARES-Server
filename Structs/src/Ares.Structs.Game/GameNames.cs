@@ -41,6 +41,9 @@ public static partial class GameNames
 
         /// <summary>Every raid map.</summary>
         public static IReadOnlyList<string> All { get; } = [Dam, BuriedCity, Spaceport, BlueGate, StellaMontis, RivenTides, PendolaPass];
+
+        /// <summary>Every map the game data has: the raid maps, then <see cref="Onboarding"/>.</summary>
+        public static IReadOnlyList<string> Extracted { get; } = [.. All, Onboarding];
     }
 
     /// <summary>Items of the usable-item catalogue, by technical name (the item data asset's name).</summary>

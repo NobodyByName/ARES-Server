@@ -33,6 +33,8 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(string))]
 [JsonSerializable(typeof(MapWorldObjects))]
 [JsonSerializable(typeof(PlacedLevel))]
+[JsonSerializable(typeof(LevelCopy))]
+[JsonSerializable(typeof(OnboardingRaid))]
 [JsonSerializable(typeof(LootSocketMesh))]
 [JsonSerializable(typeof(LootSocket))]
 [JsonSerializable(typeof(LooseItemSocket))]

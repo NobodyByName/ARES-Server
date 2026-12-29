@@ -62,7 +62,7 @@ internal sealed partial class CollisionExtractor
     /// <exception cref="InvalidDataException">A level or its landscape cannot be read.</exception>
     public static (MapCollision Map, CollisionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, MapLevels levels)
     {
-        CollisionExtractor extractor = new(packages, profiles, layouts, levels.MapName, levels.Placed);
+        CollisionExtractor extractor = new(packages, profiles, layouts, levels.MapName, levels.Places);
         extractor.Run([.. levels.Cells, .. levels.Placed.Select(placed => placed.Cell)]);
         MapCollision map = extractor._builder.Build();
         extractor._summary.ComplexMeshBodies = map.Bodies.Count(body => !body.ComplexMeshes.IsEmpty);

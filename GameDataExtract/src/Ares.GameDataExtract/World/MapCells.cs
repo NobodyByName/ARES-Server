@@ -11,15 +11,15 @@ internal static class MapCells
 
     /// <summary>
     /// The cell's name in the tables: the last segment of a generated cell package of <paramref name="mapPackage"/>, empty
-    /// for the map package itself (the persistent level).
+    /// for the map package itself (the persistent level), and the whole package of a level the map gets a copy of
+    /// (<see cref="LevelCopy"/>) or such a level places.
     /// </summary>
-    /// <exception cref="InvalidDataException">The cell is neither the map package nor one of its generated cell packages.</exception>
     public static string Name(MapCell cell, string mapPackage)
     {
         string prefix = Prefix(mapPackage);
         return cell.PackageName == mapPackage ? string.Empty
             : cell.PackageName.StartsWith(prefix, StringComparison.Ordinal) ? cell.PackageName[prefix.Length..]
-            : throw new InvalidDataException($"{cell.PackageName} is not a cell of {mapPackage}");
+            : cell.PackageName;
     }
 
     /// <summary>Whether <paramref name="package"/> is a level of <paramref name="mapPackage"/>: the map package itself (its persistent level) or one of its generated cells.</summary>

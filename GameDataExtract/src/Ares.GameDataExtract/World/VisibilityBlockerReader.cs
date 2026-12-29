@@ -42,7 +42,7 @@ internal sealed class VisibilityBlockerReader
     /// <exception cref="InvalidDataException">A mesh's sockets or an instance transform does not decode.</exception>
     public static VisibilityBlockerData Read(PackageCache packages, int gameBuildId, MapLevels levels)
     {
-        ComponentReader components = new(packages);
+        ComponentReader components = new(packages, levels.Places);
         VisibilityBlockerReader reader = new(packages);
         int failures = 0;
         foreach (MapCell cell in levels.Cells)
