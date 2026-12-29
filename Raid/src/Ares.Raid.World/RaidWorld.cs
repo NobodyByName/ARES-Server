@@ -43,10 +43,6 @@ public sealed partial class RaidWorld
     // How far around a hatch's place, in centimetres, no item starts to fall: it would end up inside the hatch.
     private const double HatchRadius = 220;
 
-    // How hard a capsule that touches down pushes at a distance: in even steps (guess 17, docs/content-files/extraction-capsules.md).
-    private static readonly BlastPush s_landingPush =
-        BlastPush.Even(MultiProbeDefaults.LandingPushRadius, MultiProbeDefaults.HardestLandingPush, MultiProbeDefaults.WeakestLandingPush);
-
     private readonly Lock _lock = new();
     private readonly IReadOnlyList<PlayerStart> _starts;
     private readonly List<RaidPlayer> _players = [];
@@ -926,35 +922,6 @@ public sealed partial class RaidWorld
     private bool Leaving(long player) => HatchStates.Departure(player) is not null || MultiProbeStates.Leaving(player)
         || Extraction.Points.Any(point => ExtractionStates.Departure(point.Index)?.Players.Contains(player) == true
             || (ExtractionStates.Get(point.Index).State == ExtractionState.Closing && PlayersInside(point.Index).Contains(player)));
-
-    // Moves the MultiProbe consoles and capsules on. One that touches down pushes away whoever is near, hardest right below
-    // it, and clears away what raiders put down there.
-    private void AdvanceMultiProbes(double world)
-    {
-        MultiProbeStates.Advance(world);
-        while (MultiProbeStates.TryTakeTouchdown(out MultiProbeCapsule? capsule))
-        {
-            Vector3D spot = capsule.Spot.Location;
-            foreach (RaidPlayer player in Players)
-            {
-                if (player is not { Sheltered: false, Motion.Motion.Position: var feet } || !Touches(player, Double3.From(spot), MultiProbeDefaults.LandingPushRadius))
-                {
-                    continue;
-                }
-
-                double distance = Math.Min((Double3.From(feet) - Double3.From(spot)).Length(), MultiProbeDefaults.LandingPushRadius);
-                player.Shove(new Push(s_landingPush.At(distance), AwayFrom(spot, feet)));
-            }
-
-            Mines.Clear(place => Cleared(place, spot), world);
-            Barricades.Clear(place => Cleared(place, spot), world);
-            PlacedZiplines.Clear(place => Cleared(place, spot));
-        }
-    }
-
-    // Whether something that stands at a place is cleared away by the capsule that touches down at a spot. That this takes all
-    // that raiders put up is guess 18 (docs/content-files/extraction-capsules.md).
-    private static bool Cleared(Vector3D place, Vector3D spot) => (Double3.From(place) - Double3.From(spot)).Length() <= MultiProbeDefaults.LandingClearRadius;
 
     // The players still in the raid whose capsule touches the sphere around a leaving MultiProbe capsule: whoever rides on
     // its outside. The sphere is where the capsule's flight has taken it by the time it extracts them.
