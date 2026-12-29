@@ -297,5 +297,3 @@ public sealed record PutUpZipline(DeployableZiplineDefinition Zipline, ZiplinePl
 /// <param name="StartedAt">When the hold began, on the raid world's clock in seconds.</param>
 /// <param name="Place">Where it will stand.</param>
 public readonly record struct MineBeingPlaced(double StartedAt, DeployPlacement Place);
-stand.</param>
-public readonly record struct MineBeingPlaced(double StartedAt, DeployPlacement Place);
