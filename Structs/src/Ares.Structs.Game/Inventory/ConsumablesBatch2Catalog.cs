@@ -275,7 +275,7 @@ public static class ConsumablesBatch2Catalog
         BlockUseWhenBeingHealedOverTime: null,
         ArmorToRepair: 40.0,
         RepairOverTime: true,
-        RepairOverTimeConfig: new(
+        RepairOverTimeConfig: new ShieldOverTimeRepairConfig(
             ArmorPerSecond: 4.0,
             InitialExtraDelaySeconds: 0.0),
         StopWhenAtMax: false,

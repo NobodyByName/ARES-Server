@@ -10,7 +10,7 @@ public sealed class ConsumablesBatch2CatalogTests
         Assert.Equal(10, ConsumablesBatch2Catalog.All.Length);
         Assert.Equal(10, ConsumablesBatch2Catalog.All.Select(e => e.AssetKey).Distinct(StringComparer.Ordinal).Count());
         Assert.Equal(10, ConsumablesBatch2Catalog.All.Select(e => e.DataAssetPath).Distinct(StringComparer.Ordinal).Count());
-        Assert.All(ConsumablesBatch2Catalog.All, e =>
+        foreach (ConsumableBatch2Entry e in ConsumablesBatch2Catalog.All)
         {
             Assert.StartsWith("/Game/Pioneer/Items/", e.DataAssetPath, StringComparison.Ordinal);
             Assert.EndsWith("_C", e.ItemClass, StringComparison.Ordinal);
@@ -20,7 +20,7 @@ public sealed class ConsumablesBatch2CatalogTests
             Assert.True(e.ConsumedOnUseSecondary);
             Assert.Contains("Online.Release.Base", e.Tags);
             Assert.NotEmpty(e.DropTags);
-        });
+        }
     }
 
     [Fact]
