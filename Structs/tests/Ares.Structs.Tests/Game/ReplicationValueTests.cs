@@ -34,6 +34,25 @@ public sealed class ReplicationValueTests
     }
 
     [Fact]
+    public void A_soft_reference_is_a_set_bit_and_the_object_path()
+    {
+        const string Level = "/Game/Maps/Cave.Cave";
+        ValueCodec codec = Values();
+        PropertyDefinition property = Catalog.Property($"{ClassPaths.PioneerPlayerController}.{FunctionNames.LoadLevelInstanceBySoftObjectPtr}.{PropertyNames.InLevel}");
+        BitWriter expected = new();
+        expected.WriteBit(true);
+        expected.WriteString(Level);
+        BitWriter writer = new();
+        codec.Write(writer, property, Level);
+
+        Assert.Equal((expected.Length, Convert.ToHexString(expected.ToArray())), (writer.Length, Convert.ToHexString(writer.ToArray())));
+        Assert.Equal(Level, codec.Read(new BitReader(writer.ToArray(), writer.Length), property));
+
+        // One sent by its id instead cannot be read.
+        Assert.Throws<InvalidPacketException>(() => codec.Read(new BitReader(new byte[2], 16), property));
+    }
+
+    [Fact]
     public void Property_blocks_match_the_reference_for_every_class()
     {
         PropertyCodec codec = new(Values());

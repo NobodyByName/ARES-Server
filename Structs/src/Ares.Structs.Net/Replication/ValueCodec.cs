@@ -11,7 +11,7 @@ namespace Ares.Structs.Net.Replication;
 /// property kind: <see cref="bool"/>; <see cref="float"/>, <see cref="double"/>, <see cref="int"/>,
 /// <see cref="uint"/>, <see cref="long"/>, <see cref="ulong"/>, <see cref="sbyte"/>, <see cref="short"/>, <see cref="ushort"/>
 /// for numbers; <see cref="ulong"/> for bytes, enums, objects and classes (object and class ids must be
-/// mapped); <see cref="string"/>; <see cref="NetworkName"/>; <see cref="LocalizedText"/> for texts; <see cref="Vector3D"/>; <see cref="Rotator"/>;
+/// mapped); <see cref="string"/>, also for the object path of a soft reference; <see cref="NetworkName"/>; <see cref="LocalizedText"/> for texts; <see cref="Vector3D"/>; <see cref="Rotator"/>;
 /// <see cref="Quaternion"/>; <see cref="GameplayTag"/>; <see cref="PredictionKey"/>; <see cref="UniqueNetId"/>; <see cref="LevelVisibility"/>;
 /// <see cref="VisibilityTransaction"/>; <see cref="PackedMovementBits"/>; <see cref="TenancyUserId"/>;
 /// <see cref="CompactPlayerProfile"/>; <see cref="RepMovement"/>; <see cref="ReplicatedTransform"/>; <see cref="ComponentOrStyle"/>; <see cref="DateTime"/>; and lists of level visibilities, tenancy ids, profiles, 64-bit integers or objects.
@@ -215,6 +215,11 @@ public sealed partial class ValueCodec
             case PropertyKind.StrProperty:
                 writer.WriteString(value as string ?? throw Invalid());
                 return;
+            case PropertyKind.SoftObjectProperty:
+                // The clear bit would be for an object without a lasting name, sent by its id.
+                writer.WriteBit(true);
+                writer.WriteString(value as string ?? throw Invalid());
+                return;
             case PropertyKind.NameProperty:
                 (value as NetworkName ?? throw Invalid()).Write(writer);
                 return;
@@ -272,6 +277,8 @@ public sealed partial class ValueCodec
                 return number <= maximum ? number : throw new InvalidPacketException("Enum value out of range");
             case PropertyKind.StrProperty:
                 return reader.ReadString();
+            case PropertyKind.SoftObjectProperty:
+                return reader.ReadBit() ? reader.ReadString() : throw new InvalidPacketException("Unsupported form of a soft reference");
             case PropertyKind.NameProperty:
                 return NetworkName.Read(reader);
             case PropertyKind.TextProperty:

@@ -34,6 +34,7 @@ public sealed class RpcCodec(ValueCodec values)
         [PropertyKind.WeakObjectProperty] = 0UL,
         [PropertyKind.ClassProperty] = 0UL,
         [PropertyKind.StrProperty] = "",
+        [PropertyKind.SoftObjectProperty] = "",
         [PropertyKind.NameProperty] = NetworkName.None,
         [PropertyKind.TextProperty] = "",
         [PropertyKind.ArrayProperty] = Array.Empty<object>(),
