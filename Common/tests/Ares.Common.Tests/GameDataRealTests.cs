@@ -178,6 +178,15 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void A_dismantled_barricade_gives_its_kit_back()
+    {
+        BarricadeFold? fold = Data.Items.Barricades.FirstOrDefault()?.Fold;
+        Assert.SkipWhen(fold is null, "The game data was extracted before it held how barricades are dismantled.");
+
+        Assert.Equal(new BarricadeFold(new BunkerInteraction(StandardInteractionType.Hold, 5, 0.5, null), new Vector3D(0, 0, 200), 1, 1, "DA_Item_DeployableBarricade", 1), fold);
+    }
+
+    [RealDataFact]
     public void The_zipline_holds_the_values_of_its_item_and_anchors()
     {
         ItemCatalog items = Data.Items;
