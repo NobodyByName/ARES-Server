@@ -72,7 +72,7 @@ public sealed record RaidMine(int Index, JumpMineDefinition Mine, RoundShooter O
     public bool FriendlyFire => Trap?.FriendlyFire ?? Mine.Trigger.FriendlyFire;
 
     /// <summary>What the device does when it bursts.</summary>
-    public JumpMineBurst BurstEffect => Trap is { } trap ? new JumpMineBurst(trap.Blast, trap.Push, trap.Leaves) : Mine.Burst;
+    public JumpMineBurst BurstEffect => Trap is not null ? new JumpMineBurst(Trap.Blast, Trap.Push, Trap.Leaves) : Mine.Burst;
 }
 
 /// <summary>Somebody a mine may notice: a raider or an ARC.</summary>
@@ -232,7 +232,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
     // Whether it matters to a mine who is near it: it watches, or flies, maybe from this tick on.
     private static bool Looks(RaidMine mine, double world) => !mine.IsStationary && (Armed(mine, world) || mine.Phase is MinePhase.Triggered or MinePhase.Flying);
 
-    private static bool Armed(RaidMine mine, double world) => !mine.IsStationary && mine.Phase == MinePhase.Standing && world >= mine.PlacedAt + mine.Mine.Trigger.ArmDelay;
+    private static bool Armed(RaidMine mine, double world) => mine is { IsStationary: false, Phase: MinePhase.Standing } && world >= mine.PlacedAt + mine.Mine.Trigger.ArmDelay;
 
     private void Watch(RaidMine mine, IReadOnlyList<MineVisitor> near, double world)
     {
@@ -245,7 +245,7 @@ public sealed class WorldMines(CollisionWorld? collision, MineRules rules, Func<
     private bool Notices(RaidMine mine, MineVisitor visitor) =>
         visitor.Speed >= mine.Mine.Trigger.Speed
         && Distance(mine.Location, visitor) <= mine.Mine.Trigger.Radius
-        && !(visitor.Player is { } player && friends(mine.Owner.Id, player))
+        && (visitor.Player is not { } player || !friends(mine.Owner.Id, player))
         && sees(Off(mine.Location, Up(mine)), visitor.Centre);
 
     private void Trigger(RaidMine mine, double world) => _mines[mine.Index] = mine with { Phase = MinePhase.Triggered, Since = world };
