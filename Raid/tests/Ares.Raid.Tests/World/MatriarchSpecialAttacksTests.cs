@@ -10,7 +10,7 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.Tests.World;
 
-/// <summary>Tests for the Matriarch's extracted gas grenade, flashbang, and smoke attack helpers and state machine.</summary>
+/// <summary>Tests for the Matriarch gas grenade salvo helper and state machine.</summary>
 public sealed class MatriarchSpecialAttacksTests
 {
     [Theory]
@@ -18,7 +18,7 @@ public sealed class MatriarchSpecialAttacksTests
     [InlineData(3, 3, false)]
     [InlineData(4, 6, true)]
     [InlineData(7, 6, true)]
-    public void SelectSalvo_picks_rain1_or_rain2_for_gas_and_flashbang(int targetCount, int expectedShots, bool expectedCrowded)
+    public void SelectSalvo_picks_rain1_or_rain2_for_gas(int targetCount, int expectedShots, bool expectedCrowded)
     {
         (MatriarchSalvoProfile gas, bool gasCrowded) = MatriarchAttackMath.SelectSalvo(
             MatriarchGasGrenade.Rain1,
@@ -26,59 +26,16 @@ public sealed class MatriarchSpecialAttacksTests
             targetCount);
         Assert.Equal(expectedShots, gas.NumberOfActivations);
         Assert.Equal(expectedCrowded, gasCrowded);
-
-        (MatriarchSalvoProfile flash, bool flashCrowded) = MatriarchAttackMath.SelectSalvo(
-            MatriarchFlashbang.Rain1,
-            MatriarchFlashbang.Rain2,
-            targetCount);
-        Assert.Equal(expectedShots, flash.NumberOfActivations);
-        Assert.Equal(expectedCrowded, flashCrowded);
     }
 
     [Fact]
-    public void EvaluateLinearCurve_interpolates_and_clamps_to_endpoints()
-    {
-        IReadOnlyList<MatriarchCurveKey> curve = MatriarchFlashbang.DistanceFalloffCurve;
-        Assert.Equal(1f, MatriarchAttackMath.EvaluateLinearCurve(curve, -0.5f));
-        Assert.Equal(1f, MatriarchAttackMath.EvaluateLinearCurve(curve, 0f));
-        Assert.Equal(1f, MatriarchAttackMath.EvaluateLinearCurve(curve, 0.4f));
-        Assert.Equal(0.875f, MatriarchAttackMath.EvaluateLinearCurve(curve, 0.5f), precision: 4);
-        Assert.Equal(0.75f, MatriarchAttackMath.EvaluateLinearCurve(curve, 0.6f));
-        Assert.Equal(0.375f, MatriarchAttackMath.EvaluateLinearCurve(curve, 0.8f), precision: 4);
-        Assert.Equal(0f, MatriarchAttackMath.EvaluateLinearCurve(curve, 1f));
-        Assert.Equal(0f, MatriarchAttackMath.EvaluateLinearCurve(curve, 2f));
-    }
-
-    [Fact]
-    public void EvaluateFlashbang_applies_distance_and_view_angle_curves()
-    {
-        MatriarchFlashEvaluation directClose = MatriarchAttackMath.EvaluateFlashbang(0.2f, 1f);
-        Assert.Equal(1f, directClose.Intensity, precision: 4);
-        Assert.Equal(4f, directClose.DurationSeconds, precision: 4);
-        Assert.True(directClose.AppliesKnockback);
-
-        MatriarchFlashEvaluation awayClose = MatriarchAttackMath.EvaluateFlashbang(0.2f, -1f);
-        Assert.Equal(0.5f, awayClose.Intensity, precision: 4);
-        Assert.Equal(2f, awayClose.DurationSeconds, precision: 4);
-
-        MatriarchFlashEvaluation farDirect = MatriarchAttackMath.EvaluateFlashbang(1f, 0.5f);
-        Assert.Equal(0f, farDirect.Intensity, precision: 4);
-        Assert.Equal(0f, farDirect.DurationSeconds, precision: 4);
-    }
-
-    [Fact]
-    public void HasDecodedSmokeCloudParameters_is_false_while_smoke_fields_are_null()
-    {
-        Assert.False(MatriarchAttackMath.HasDecodedSmokeCloudParameters);
-    }
-
-    [Fact]
-    public void State_machine_rotates_gas_flashbang_and_smoke_with_extracted_timings()
+    public void Gas_salvo_locks_target_location_and_cycles_head_dispensers()
     {
         WorldArc arc = new(0, MatriarchArc.Class, 1, default, default);
         List<MatriarchAttackEvent> events = [];
         MatriarchSpecialAttacks ability = new(events.Add);
-        StubSurroundings world = new(targetCount: 2, targetId: 42, targetLocation: new Vector3D(1000, 0, 0));
+        Vector3D initialTarget = new(1000, 0, 0);
+        StubSurroundings world = new(targetCount: 2, targetId: 42, targetLocation: initialTarget);
         ArcSituation fighting = new(Dead: false, Health: [30000, 10000], InCombat: true, Location: default);
 
         // Start Gas Grenade salvo (Rain 1: wind-up 2s, 3 shots spaced 0.5s, wind-down 3s).
@@ -96,60 +53,23 @@ public sealed class MatriarchSpecialAttacksTests
         Assert.Equal("Head_Dispenser_1", firstEvent.MuzzleSocket);
         Assert.Equal(0, firstEvent.SalvoIndex);
         Assert.Equal(3, firstEvent.SalvoCount);
+        Assert.Equal(initialTarget, firstEvent.TargetLocation);
         Assert.False(firstEvent.IsCrowdedSalvo);
         Assert.True(firstEvent.HasBallisticData);
         Assert.False(firstEvent.HasCloudData);
 
         ability.Update(2.5, arc, fighting, world);
         Assert.Equal("Head_Dispenser_2", events[1].MuzzleSocket);
+        Assert.Equal(initialTarget, events[1].TargetLocation);
         ability.Update(3.0, arc, fighting, world);
         Assert.Equal("Head_Dispenser_3", events[2].MuzzleSocket);
+        Assert.Equal(initialTarget, events[2].TargetLocation);
         Assert.Equal("WindDown", ability.PhaseName);
 
         // Wind-down completes at 3.0 + 3.0 = 6.0.
         ability.Update(5.9, arc, fighting, world);
         Assert.Equal("WindDown", ability.PhaseName);
         ability.Update(6.0, arc, fighting, world);
-        Assert.Equal("Idle", ability.PhaseName);
-
-        // Start Flashbang salvo (Rain 1: wind-up 2s, 3 shots spaced 1.0s, wind-down 3s).
-        ability.Update(6.0, arc, fighting, world);
-        Assert.Equal("WindUp", ability.PhaseName);
-        ability.Update(8.0, arc, fighting, world);
-        ability.Update(8.0, arc, fighting, world);
-        ability.Update(9.0, arc, fighting, world);
-        ability.Update(10.0, arc, fighting, world);
-        Assert.Equal(6, events.Count);
-        Assert.Equal(MatriarchAttackKind.Flashbang, events[3].Attack);
-        Assert.Equal("Head_Dispenser_1", events[3].MuzzleSocket);
-        Assert.Equal("Head_Dispenser_2", events[4].MuzzleSocket);
-        Assert.Equal("Head_Dispenser_3", events[5].MuzzleSocket);
-        Assert.Equal("WindDown", ability.PhaseName);
-
-        // Wind-down completes at 10.0 + 3.0 = 13.0.
-        ability.Update(13.0, arc, fighting, world);
-        Assert.Equal("Idle", ability.PhaseName);
-
-        // Start Smoke state (wind-up 3s, wind-down 30s, no ballistic or cloud data).
-        ability.Update(13.0, arc, fighting, world);
-        Assert.Equal("WindUp", ability.PhaseName);
-        ability.Update(15.9, arc, fighting, world);
-        Assert.Equal(6, events.Count);
-
-        ability.Update(16.0, arc, fighting, world);
-        ability.Update(16.0, arc, fighting, world);
-        Assert.Equal(7, events.Count);
-        MatriarchAttackEvent smoke = events[6];
-        Assert.Equal(MatriarchAttackKind.Smoke, smoke.Attack);
-        Assert.Null(smoke.MuzzleSocket);
-        Assert.False(smoke.HasBallisticData);
-        Assert.False(smoke.HasCloudData);
-        Assert.Equal("WindDown", ability.PhaseName);
-
-        // Cooldown holds until 16.0 + 30.0 = 46.0.
-        ability.Update(45.9, arc, fighting, world);
-        Assert.Equal("WindDown", ability.PhaseName);
-        ability.Update(46.0, arc, fighting, world);
         Assert.Equal("Idle", ability.PhaseName);
     }
 
@@ -174,42 +94,6 @@ public sealed class MatriarchSpecialAttacksTests
         Assert.Equal(
             ["Head_Dispenser_1", "Head_Dispenser_2", "Head_Dispenser_3", "Head_Dispenser_4", "Head_Dispenser_1", "Head_Dispenser_2"],
             events.Select(e => e.MuzzleSocket));
-    }
-
-    [Fact]
-    public void Smoke_cancel_enters_cooldown_when_configured()
-    {
-        WorldArc arc = new(0, MatriarchArc.Class, 1, default, default);
-        List<MatriarchAttackEvent> events = [];
-        MatriarchSpecialAttacks ability = new(events.Add);
-        StubSurroundings world = new(targetCount: 1, targetId: 42, targetLocation: new Vector3D(1000, 0, 0));
-        ArcSituation fighting = new(Dead: false, Health: [30000, 10000], InCombat: true, Location: default);
-
-        // Run through Gas and Flashbang to reach Smoke.
-        ability.Update(0.0, arc, fighting, world);
-        ability.Update(2.0, arc, fighting, world);
-        ability.Update(2.0, arc, fighting, world);
-        ability.Update(2.5, arc, fighting, world);
-        ability.Update(3.0, arc, fighting, world);
-        ability.Update(6.0, arc, fighting, world);
-        ability.Update(6.0, arc, fighting, world);
-        ability.Update(8.0, arc, fighting, world);
-        ability.Update(8.0, arc, fighting, world);
-        ability.Update(9.0, arc, fighting, world);
-        ability.Update(10.0, arc, fighting, world);
-        ability.Update(13.0, arc, fighting, world);
-
-        // Start Smoke wind-up and cancel before firing.
-        ability.Update(13.0, arc, fighting, world);
-        Assert.Equal("WindUp", ability.PhaseName);
-        ability.Abandon(14.0, arc, world);
-        Assert.Equal("WindDown", ability.PhaseName);
-
-        // Must stay in cooldown for 30s from cancel (until 44.0).
-        ability.Update(43.9, arc, fighting, world);
-        Assert.Equal("WindDown", ability.PhaseName);
-        ability.Update(44.0, arc, fighting, world);
-        Assert.Equal("Idle", ability.PhaseName);
     }
 
     private sealed class StubSurroundings(int targetCount, ulong targetId, Vector3D targetLocation) : IArcSurroundings
