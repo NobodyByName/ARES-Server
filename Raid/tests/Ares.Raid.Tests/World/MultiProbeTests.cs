@@ -191,6 +191,7 @@ public sealed class MultiProbeTests
         Assert.False(far.Channels.SimulatedCharacter is { Knockback.Running: true });
         Assert.Equal([MinePhase.Removed, MinePhase.Standing], mines.Select(placed => world.Mines.All[placed.Index].Phase));
         Assert.Equal([BarricadePhase.Removed, BarricadePhase.Standing], barricades.Select(placed => world.Barricades.All[placed.Index].Phase));
+        return;
 
         Vector3D Away(double distance) => spot with { X = spot.X + distance };
     }

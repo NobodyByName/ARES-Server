@@ -937,20 +937,24 @@ public sealed partial class RaidWorld
             Vector3D spot = capsule.Spot.Location;
             foreach (RaidPlayer player in Players)
             {
-                if (player is { Sheltered: false, Motion.Motion.Position: var feet } && Touches(player, Double3.From(spot), MultiProbeDefaults.LandingPushRadius))
+                if (player is not { Sheltered: false, Motion.Motion.Position: var feet } || !Touches(player, Double3.From(spot), MultiProbeDefaults.LandingPushRadius))
                 {
-                    double distance = Math.Min((Double3.From(feet) - Double3.From(spot)).Length(), MultiProbeDefaults.LandingPushRadius);
-                    player.Shove(new Push(s_landingPush.At(distance), AwayFrom(spot, feet)));
+                    continue;
                 }
+
+                double distance = Math.Min((Double3.From(feet) - Double3.From(spot)).Length(), MultiProbeDefaults.LandingPushRadius);
+                player.Shove(new Push(s_landingPush.At(distance), AwayFrom(spot, feet)));
             }
 
-            Mines.Clear(Cleared, world);
-            Barricades.Clear(Cleared, world);
-            PlacedZiplines.Clear(Cleared);
-
-            bool Cleared(Vector3D place) => (Double3.From(place) - Double3.From(spot)).Length() <= MultiProbeDefaults.LandingClearRadius;
+            Mines.Clear(place => Cleared(place, spot), world);
+            Barricades.Clear(place => Cleared(place, spot), world);
+            PlacedZiplines.Clear(place => Cleared(place, spot));
         }
     }
+
+    // Whether something that stands at a place is cleared away by the capsule that touches down at a spot. That this takes all
+    // that raiders put up is guess 18 (docs/content-files/extraction-capsules.md).
+    private static bool Cleared(Vector3D place, Vector3D spot) => (Double3.From(place) - Double3.From(spot)).Length() <= MultiProbeDefaults.LandingClearRadius;
 
     // The players still in the raid whose capsule touches the sphere around a leaving MultiProbe capsule: whoever rides on
     // its outside. The sphere is where the capsule's flight has taken it by the time it extracts them.

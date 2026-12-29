@@ -48,6 +48,7 @@ its number.
 16. While the capsule flies off, the other players see a character in a pod lean over with it. The angle is that of the capsule's
     own animation.
 17. A capsule that touches down pushes players away in even steps: hardest right below it, weaker towards the edge at 4 m.
+18. It clears away everything raiders put up within 6 m: mines, barricades and ziplines.
 
 `extraction-capsules.json` changes 3, 4, 10 and 12. The others are fixed.
 
