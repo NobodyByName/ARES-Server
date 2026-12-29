@@ -125,5 +125,6 @@ the Raid exits with code 2 and `ARES-Raid: cannot start:` followed by the file a
 
 Game data extracted by an older ARES can lack something a newer one uses. The raid then runs without it, and its log has a
 `warning` that names the `file`: without the thrust of the Powered Descender (`gadget-items.json`), the healing of the Vita Spray
-(`health-sprays.json`) or the fire of the Flame Spray (`flame-sprays.json`) they can only be carried, and without the wind of the
+(`health-sprays.json`), the fire of the Flame Spray (`flame-sprays.json`) or the anchors of the Zipline
+(`deployable-ziplines.json`) they can only be carried, and without the wind of the
 Frigate (`map-conditions.json`) none blows on the ship. Extract again to have all of them.
