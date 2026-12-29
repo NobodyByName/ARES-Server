@@ -223,4 +223,17 @@ public sealed class DeployableTrapTests
         mines.Advance(10);
         Assert.Empty(pulses);
     }
+
+    [Fact]
+    public void Tesla_coil_is_accepted_by_item_traits_and_hand_item_use()
+    {
+        DeployableTrapDefinition coil = TeslaCoil();
+        Assert.True(ItemTraitsTable.IsEmitterTrap(coil));
+        Assert.True(ItemTraitsTable.IsHealthTriggeredTrap(coil with { ServerTriggers = [new DeployableTrapTriggerStep("OnHealthDepleted_Server", "GameplayTag", 0)] }));
+
+        HandItemUse? use = HandItemUse.Of(new ItemTraits(99) { Trap = coil });
+        Assert.NotNull(use);
+        Assert.True(use.PutsDown);
+        Assert.Equal(coil, use.Trap);
+    }
 }

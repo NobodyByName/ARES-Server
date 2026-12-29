@@ -194,7 +194,7 @@ public sealed class ItemTraitsTable
     {
         ArgumentNullException.ThrowIfNull(trap);
         return trap.MaxHealth is > 0
-            && trap.ServerTriggers.Any(step => string.Equals(step.OptionalName, "OnHealthDepleted", StringComparison.Ordinal))
+            && trap.ServerTriggers.Any(step => step.OptionalName is "OnHealthDepleted" or "OnHealthDepleted_Server")
             && (trap.Blast is { Damage: not null } or { Effects.Count: > 0 } || trap.Push is not null || trap.Leaves is not null);
     }
 

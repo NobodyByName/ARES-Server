@@ -106,7 +106,7 @@ public sealed partial class RaidWorld
         double speed = ArcRoutes.Distance(default, arc.Velocity);
         return arc.Hull is not { } hull
             ? [new MineVisitor(null, arc.Centre, arc.Radius, arc.Radius, speed)]
-            : Mines.All.Where(mine => !mine.Gone).SelectMany(mine => hull.Within(Double3.From(mine.Location), mine.Mine.Trigger.Radius))
+            : Mines.All.Where(mine => !mine.Gone && !mine.IsStationary).SelectMany(mine => hull.Within(Double3.From(mine.Location), mine.Mine.Trigger.Radius))
                 .Select(part => new MineVisitor(null, part.Point.ToVector3D(), 0, 0, speed));
     }
 

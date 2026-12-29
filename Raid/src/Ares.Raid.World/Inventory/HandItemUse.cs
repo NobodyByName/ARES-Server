@@ -98,7 +98,8 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
         {
             Mine = mine,
         },
-        { Trap: { } trap } when ItemTraitsTable.IsHealthTriggeredTrap(trap) && (trap.Blast is not null || trap.Push is not null || GasClouds.Of(trap.Leaves) is not null) =>
+        { Trap: { } trap } when (ItemTraitsTable.IsHealthTriggeredTrap(trap) || ItemTraitsTable.IsEmitterTrap(trap))
+            && (trap.Blast is not null || trap.Push is not null || GasClouds.Of(trap.Leaves) is not null) =>
             new HandItemUse(trap.HoldDuration, trap.ConsumedOnUse, trap.WalkOnPrimaryUse, trap.BlockSprintDuringPrimaryUse)
             {
                 Trap = trap,
