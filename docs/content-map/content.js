@@ -142,13 +142,13 @@ globalThis.AresContent = {
               "name": "Death",
               "id": "death",
               "status": "working",
-              "note": "The round ends as lost (the Safe Pocket is kept) and the body stays for other players to loot. The death screen doesn't show real loadouts yet."
+              "note": "The round ends as lost (the Safe Pocket is kept), and the body stays for other players to loot. The loadout page afterwards should show what the player brought and what they keep, but that has not yet been seen in a live run."
             },
             {
               "name": "End-of-raid results",
               "id": "raid-results",
               "status": "working",
-              "note": "Sent at the end of a raid, with the experience it gave. In an earlier live run the screen didn't appear after one of two raids. The experience page is right. The journey now comes with the map, the player's way and what happened on it, but nobody has seen it in the game yet. The quest progress and the loadout stay empty, after an extraction as well as after a death."
+              "note": "Sent at the end of a raid, with the experience it gave. In an earlier live run the screen didn't appear after one of two raids. The experience page is right, and so is the journey, with the map, the player's way, what happened on it and how the raid ended, after an extraction as well as after a death. The loadout page gets what the player brought and what came home, but that has not yet been seen in a live run. The quest progress stays empty."
             },
             {
               "name": "Raid timer",
