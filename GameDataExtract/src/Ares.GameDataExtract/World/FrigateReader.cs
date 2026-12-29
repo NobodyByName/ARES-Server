@@ -38,13 +38,14 @@ internal sealed class FrigateReader(MapRuleSources sources, SceneResolver scenes
         ExportRef descent = sources.Asset(actor, FrigateMembers.Descent);
         ZenExport ship = Ship(sources, level);
         ExportRef places = SpawnComponent(sources, level, ship);
+        FrigateDevices devices = new FrigateDeviceReader(sources, level).Read(places);
         return new FrigateArrival(level.Name, ship.Name, descent.Path, DescentSeconds(sources, descent), CannonMount: CannonMount(sources, places))
         {
             Winds = FrigateWindReader.Read(sources, level),
             CloudHole = FrigateCloudReader.Read(sources, descent, Parts(sources, descent)),
-            Devices = new FrigateDeviceReader(sources, level).Read(places),
+            Devices = devices,
             Containers = FrigateContainerReader.Read(sources, level),
-            Doors = FrigateDoorReader.Read(sources, level),
+            Doors = FrigateDoorReader.Read(sources, level, devices.Relay?.GivesPower ?? []),
         };
     }
 

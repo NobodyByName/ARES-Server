@@ -1039,13 +1039,14 @@ public sealed class GameDataRealTests
     [RealDataFact]
     public void Doors_aboard_the_Frigate_react_to_who_comes_from_one_side()
     {
-        if (Data.MapConditions["Frigate"].Frigate!.Doors is not { } doors)
+        if (Data.MapConditions["Frigate"].Frigate!.Doors is not { } all)
         {
             Assert.Skip("The game data was extracted before it had the doors aboard the Frigate");
             return;
         }
 
-        Assert.Equal(11, doors.Count);
+        FrigateDoor[] doors = [.. all.Where(door => !door.OpensWithPower)];
+        Assert.Equal(11, doors.Length);
         Assert.Equal((3, 4), (doors.Count(door => door.Door.StartAsPowered), doors.Count(door => door.StaysOpen)));
         Assert.Equal([0, 0, 0, 0, 0, 0, 0, 4, 4, 4, 4], doors.Select(door => door.WeakPoints.Count).Order());
 

@@ -16,7 +16,11 @@ namespace Ares.GameDataExtract.World;
 /// <param name="Kind">What it is of the door, bridge, lift or wall at its first place.</param>
 /// <param name="Placed">Its first place in the world: where the level has a part of a door, a bridge flat, and a lift down.</param>
 /// <param name="Moved">Where it is in the world once the door, bridge or lift has moved: a leaf open, or shut for one placed open, a bridge upright, and a lift up.</param>
-internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, Transform Placed, Transform Moved);
+internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, Transform Placed, Transform Moved)
+{
+    /// <summary>What it goes by once it has moved, and what it is then; null for what keeps its name and is the opposite there.</summary>
+    public (string Door, DoorPartKind Kind)? MovedAs { get; init; }
+}
 
 /// <summary>
 /// Tells the barricades (<see cref="DoorClasses.BarricadeTag"/>) and the leaves of doors from their fixed parts. A leaf is
@@ -28,6 +32,8 @@ internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, T
 /// there in the same way. Of an ice wall (<see cref="IceBlockerClasses.Blueprints"/>) other
 /// boxes are in the way while it is whole than once it is damaged. Aboard the Frigate the lids of its hatches and the shells
 /// of its shields are leaves, each pair of lids of its relay with a name of its own (<see cref="FrigateDeviceMembers.RelayPart"/>).
+/// The core that raiders raise is a lift. The shields on it go up with it, and have a name of their own there
+/// (<see cref="FrigateDeviceMembers.RaisedShield"/>).
 /// </summary>
 internal sealed class DoorPartReader
 {
@@ -38,6 +44,7 @@ internal sealed class DoorPartReader
     private readonly MapRuleSources _sources;
     private readonly SceneResolver _scenes;
     private readonly Dictionary<(CookedPackage Package, int Actor, string Animation, bool AtEnd), IReadOnlyDictionary<int, RelativePlace>> _movedPlaces = [];
+    private readonly Dictionary<CookedPackage, Dictionary<string, Vector3D>> _rises = [];
 
     /// <summary>A reader over <paramref name="sources"/> that finds places in the world with <paramref name="scenes"/>.</summary>
     public DoorPartReader(MapRuleSources sources, SceneResolver scenes)
@@ -83,12 +90,17 @@ internal sealed class DoorPartReader
         {
             return export.Name switch
             {
-                FrigateDeviceMembers.Cylinder => new PlacedDoorPart(actor.Name, DoorPartKind.Breakable, world, world),
+                FrigateDeviceMembers.Cylinder => Raised(new PlacedDoorPart(actor.Name, DoorPartKind.Breakable, world, world)),
                 FrigateDeviceMembers.Shell => Breachable(new ExportRef(package, actor)) && Moving(FrigateDeviceMembers.ShellAnimation, DoorPartKind.ClosedLeaf, world) is { } shell
                     ? shell
-                    : new PlacedDoorPart(actor.Name, DoorPartKind.ClosedLeaf, world, world),
+                    : Raised(new PlacedDoorPart(actor.Name, DoorPartKind.ClosedLeaf, world, world)),
                 _ => null,
             };
+        }
+
+        if (PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.RisingCoreBlueprints))
+        {
+            return Moving(FrigateDeviceMembers.RisingAnimation, DoorPartKind.LoweredLift, world);
         }
 
         if (PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.HatchBlueprints))
@@ -123,7 +135,41 @@ internal sealed class DoorPartReader
             Transform moved = Animated(package, actor, export, animation, atEnd: true) ?? world;
             return moved == placed ? null : new PlacedDoorPart(actor.Name, kind, placed, moved);
         }
+
+        // A part of a shield, with where the core it is on raises it to.
+        PlacedDoorPart Raised(PlacedDoorPart part) => Rises(package).TryGetValue(actor.Name, out Vector3D rise)
+            ? part with { Moved = world with { Translation = Sum(world.Translation, rise) }, MovedAs = (FrigateDeviceMembers.RaisedShield(actor.Name), part.Kind) }
+            : part;
     }
+
+    /// <summary>How far the shields of a level that are on a core go up with it, by the names of their actors.</summary>
+    /// <param name="package">The level.</param>
+    /// <exception cref="InvalidDataException">A core does not decode, or its animation works in a way no known door uses.</exception>
+    public IReadOnlyDictionary<string, Vector3D> Rises(CookedPackage package)
+    {
+        if (_rises.TryGetValue(package, out Dictionary<string, Vector3D>? known))
+        {
+            return known;
+        }
+
+        Dictionary<string, Vector3D> rises = new(StringComparer.Ordinal);
+        PoweredActors placed = new(_sources);
+        foreach (ZenExport actor in PlacedActors.Actors(package).Where(actor => PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.RisingCoreBlueprints)))
+        {
+            ExportRef core = new(package, actor);
+            (Vector3D start, Vector3D end) = Places(PoweredActors.Component(package, actor, FrigateDeviceMembers.RisingPart), FrigateDeviceMembers.RisingAnimation);
+            Vector3D rise = DecimalRounding.Round(new Vector3D(end.X - start.X, end.Y - start.Y, end.Z - start.Z), LocationDigits);
+            foreach (SoftObjectPath shield in _sources.Members(core, FrigateDeviceMembers.ShieldsOnRisingCore).Get<object[]>(FrigateDeviceMembers.ShieldsOnRisingCore, []).Cast<SoftObjectPath>())
+            {
+                rises.Add(placed.Placed(shield).Export.Name, rise);
+            }
+        }
+
+        _rises.Add(package, rises);
+        return rises;
+    }
+
+    private static Vector3D Sum(Vector3D one, Vector3D other) => new(one.X + other.X, one.Y + other.Y, one.Z + other.Z);
 
     private bool Breachable(ExportRef shield) =>
         _sources.Flags(shield, [FrigateDeviceMembers.Breachable]).GetValueOrDefault(FrigateDeviceMembers.Breachable, FrigateDeviceMembers.DefaultBreachable);

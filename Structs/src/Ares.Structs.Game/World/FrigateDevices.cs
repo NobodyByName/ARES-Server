@@ -21,7 +21,11 @@ public sealed record FrigateDevices(
     IReadOnlyList<FrigateShield> Shields,
     IReadOnlyList<FrigateCore> Cores,
     IReadOnlyList<FrigateHatch> Hatches,
-    FrigateRelay? Relay);
+    FrigateRelay? Relay)
+{
+    /// <summary>The core that raiders have to raise first; null for a ship without one, and in game data that does not hold it.</summary>
+    public FrigateRisingCore? RisingCore { get; init; }
+}
 
 /// <summary>A door aboard, as the ship arrives.</summary>
 /// <param name="Actor">Its actor's name.</param>
@@ -78,6 +82,36 @@ public sealed record FrigateHatch(string Actor, double DelaySeconds);
 /// <param name="GivesPower">The actors that get power from it then.</param>
 public sealed record FrigateRelay(string Actor, int ActivationsRequired, IReadOnlyList<string> GivesPower);
 
+/// <summary>
+/// The core that hangs under the floor until raiders raise it with all of its controls at once (<c>AFrigateBreachableCore</c>).
+/// Its shields are on it and rise with it, and it goes out with the last of them.
+/// </summary>
+/// <param name="Actor">Its actor's name.</param>
+/// <param name="Controls">Its controls. The state of the core has a bit for each, in this order.</param>
+/// <param name="CompletionSeconds">Seconds the controls take to be done, all of them held.</param>
+/// <param name="CancellationSeconds">Seconds until nothing is left of that once nobody holds any.</param>
+/// <param name="BufferSeconds">Seconds the controls stay done before the core rises.</param>
+/// <param name="Rise">How far it rises, from the ship.</param>
+/// <param name="RiseSeconds">Seconds it takes to.</param>
+/// <param name="Shields">Its shields, by the names of their actors.</param>
+/// <param name="GivesPower">The actors that get power once it is out.</param>
+public sealed record FrigateRisingCore(
+    string Actor,
+    IReadOnlyList<FrigateControl> Controls,
+    double CompletionSeconds,
+    double CancellationSeconds,
+    double BufferSeconds,
+    Vector3D Rise,
+    double RiseSeconds,
+    IReadOnlyList<string> Shields,
+    IReadOnlyList<string> GivesPower);
+
+/// <summary>A control that a raider holds.</summary>
+/// <param name="Component">Name of its interaction, a component of the actor it raises.</param>
+/// <param name="Interaction">The interaction.</param>
+/// <param name="Location">Where it is.</param>
+public sealed record FrigateControl(string Component, BunkerInteraction Interaction, Vector3D Location);
+
 /// <summary>What aboard the Frigate has a state: classes and their members, by script member name.</summary>
 public static class FrigateDeviceMembers
 {
@@ -98,6 +132,9 @@ public static class FrigateDeviceMembers
 
     /// <summary>Script path of the relay.</summary>
     public const string RelayClass = "/Script/Angelscript.FrigateRelay";
+
+    /// <summary>Script path of the core that raiders raise.</summary>
+    public const string RisingCoreClass = "/Script/Angelscript.FrigateBreachableCore";
 
     /// <summary>Name of the root component of a shield, of a core and of a hatch.</summary>
     public const string Root = "Root";
@@ -173,6 +210,41 @@ public static class FrigateDeviceMembers
     /// <returns>The name.</returns>
     public static string RelayPart(string relay, int pair) => $"{relay}.{RelayPairAnimation(pair)}";
 
+    /// <summary>Name of the part of the rising core that moves, with the shields on it.</summary>
+    public const string RisingPart = "Core";
+
+    /// <summary>Name of the component that raises it.</summary>
+    public const string RisingAnimation = "MoveUpAnimation";
+
+    /// <summary><c>AFrigateBreachableCore.AttahedPowerCoreShields</c>, as the game spells it.</summary>
+    public const string ShieldsOnRisingCore = "AttahedPowerCoreShields";
+
+    /// <summary>Script path of the interactions of its controls.</summary>
+    public const string ControlClass = "/Script/Angelscript.CoordinatedInteractionComponent";
+
+    /// <summary>The members that pick the interactions of its controls, in the order of the bits of its state.</summary>
+    public static IReadOnlyList<string> ControlPickers { get; } = ["InteractionAPicker", "InteractionBPicker", "InteractionCPicker"];
+
+    /// <summary>Name of its component that has the controls work together (<c>UInteractionCoordinatorComponent</c>).</summary>
+    public const string Coordinator = "InteractionCoordinatorComponent";
+
+    /// <summary><c>UInteractionCoordinatorComponent.InteractionCompletionTime</c> and its class default.</summary>
+    public static (string Member, double Default) CompletionTime => ("InteractionCompletionTime", 4);
+
+    /// <summary><c>UInteractionCoordinatorComponent.InteractionCancellationTime</c> and its class default.</summary>
+    public static (string Member, double Default) CancellationTime => ("InteractionCancellationTime", 2);
+
+    /// <summary><c>UInteractionCoordinatorComponent.CoordinatorCompletionBufferTime</c> and its class default.</summary>
+    public static (string Member, double Default) CompletionBufferTime => ("CoordinatorCompletionBufferTime", 1);
+
+    /// <summary>Name a shield on the rising core has among the parts of doors in the ship's collision, for its bodies once it is up.</summary>
+    /// <param name="shield">Name of the shield's actor.</param>
+    /// <returns>The name.</returns>
+    public static string RaisedShield(string shield) => $"{shield}.{RisingAnimation}";
+
+    /// <summary>Packages of the Blueprints of the rising core.</summary>
+    public static IReadOnlyList<string> RisingCoreBlueprints { get; } = ["/Game/Pioneer/Interactables/FlyingPlatforms/BP_Frigate_BreachableCore"];
+
     /// <summary>Packages of the Blueprints of the shields.</summary>
     public static IReadOnlyList<string> ShieldBlueprints { get; } = ["/Game/Pioneer/Interactables/Frigate/BP_FrigatePowerCoreShield"];
 
@@ -200,6 +272,11 @@ public static class FrigateDeviceState
     /// <summary>Set in the state of a destroyed shield.</summary>
     public const byte Destroyed = 1 << 1;
 
+    private const byte Raised = 1 << 0;
+    private const byte CoreOut = 1 << 1;
+    private const int ControlShift = 2;
+    private const int ProgressShift = 5;
+    private const int ProgressSteps = 7;
     private const int DamageShift = 2;
     private const int DamageSteps = 63;
 
@@ -210,4 +287,13 @@ public static class FrigateDeviceState
     /// <returns>The state.</returns>
     public static byte Shield(bool breached, bool destroyed, double damaged) =>
         (byte)((breached ? Breached : 0) | (destroyed ? Destroyed : 0) | ((int)((Math.Clamp(damaged, 0, 1) * DamageSteps) + 0.5) << DamageShift));
+
+    /// <summary>The state of the core that raiders raise.</summary>
+    /// <param name="raised">Whether it rises or is up.</param>
+    /// <param name="isOut">Whether it is out.</param>
+    /// <param name="controls">A bit for each control that is held, by its index.</param>
+    /// <param name="progress">How far the controls are, from 0 to 1.</param>
+    /// <returns>The state.</returns>
+    public static byte RisingCore(bool raised, bool isOut, int controls, double progress) =>
+        (byte)((raised ? Raised : 0) | (isOut ? CoreOut : 0) | (controls << ControlShift) | ((int)((Math.Clamp(progress, 0, 1) * ProgressSteps) + 0.5) << ProgressShift));
 }

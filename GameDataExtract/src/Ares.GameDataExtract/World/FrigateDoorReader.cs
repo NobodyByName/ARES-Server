@@ -8,7 +8,7 @@ using M = Ares.Structs.Game.World.FrigateDoorMembers;
 
 namespace Ares.GameDataExtract.World;
 
-/// <summary>Reads the doors in the Frigate's level that open for who comes near them (<see cref="FrigateArrival.Doors"/>).</summary>
+/// <summary>Reads the doors in the Frigate's level that open for who comes near them, and those its relay opens (<see cref="FrigateArrival.Doors"/>).</summary>
 internal static class FrigateDoorReader
 {
     private const string LevelPrefix = "PersistentLevel.";
@@ -20,38 +20,52 @@ internal static class FrigateDoorReader
     /// <summary>The doors in <paramref name="level"/>, ordered by actor name (ordinal).</summary>
     /// <param name="sources">The packages and script layouts.</param>
     /// <param name="level">The ship's level.</param>
+    /// <param name="powered">Names of the actors the relay powers.</param>
     /// <exception cref="InvalidDataException">A door does not decode as expected.</exception>
-    public static IReadOnlyList<FrigateDoor> Read(MapRuleSources sources, CookedPackage level)
+    public static IReadOnlyList<FrigateDoor> Read(MapRuleSources sources, CookedPackage level, IReadOnlyList<string> powered)
     {
         ComponentReader components = new(sources.Packages);
+        PoweredActors power = new(sources);
         return
         [
             .. PlacedActors.Actors(level)
-                .Where(actor => actor.Class.Kind == PackageObjectKind.PackageImport && sources.NativeClassOf(level, actor.Class, level.Name) == M.ActorClass)
+                .Where(actor => actor.Class.Kind == PackageObjectKind.PackageImport)
                 .OrderBy(actor => actor.Name, StringComparer.Ordinal)
-                .Select(Door),
+                .Select(actor => sources.NativeClassOf(level, actor.Class, level.Name) == M.ActorClass ? SensorDoor(actor) : PoweredDoor(actor))
+                .OfType<FrigateDoor>(),
         ];
 
-        FrigateDoor Door(ZenExport actor)
+        FrigateDoor SensorDoor(ZenExport actor)
         {
             ExportRef door = new(level, actor);
             IReadOnlyDictionary<string, bool> flags = sources.Flags(door, [M.NeedsWeakPoints, .. M.Sides.Select(side => side.Allowed)]);
-            IReadOnlyDictionary<string, bool> starts = sources.Flags(door, [.. DoorStartFlagMembers.Defaults.Select(flag => flag.Member)]);
             ZenExport stop = level.Child(actor.Index, DoorClasses.StopClosingComponent) ?? throw new InvalidDataException($"{door.Path} closes on anyone");
-            double seconds = DoorPartReader.MoveSeconds(sources, level, actor) ?? throw new InvalidDataException($"{door.Path} does not move");
             return new FrigateDoor(
-                new DoorPlacement(level.Name, actor.Name)
-                {
-                    StartAsOpened = Start(DoorStartFlagMembers.StartAsOpened),
-                    StartAsLocked = Start(DoorStartFlagMembers.StartAsLocked),
-                    StartAsSealed = Start(DoorStartFlagMembers.StartAsSealed),
-                    StartAsPowered = Start(DoorStartFlagMembers.StartAsPowered),
-                    OpeningSeconds = DecimalRounding.Round(seconds, DoorReader.SecondsDigits),
-                    StopsClosing = DoorReader.Stop(components, level, stop),
-                },
+                Door(actor) with { StopsClosing = DoorReader.Stop(components, level, stop) },
                 [.. M.Sides.Where(side => flags.GetValueOrDefault(side.Allowed)).Select(side => TriggerBoxReader.Read(components, level, Box(actor, side.Box), s_box))],
                 flags.GetValueOrDefault(M.NeedsWeakPoints) ? WeakPoints(door) : [],
                 StaysOpen(door));
+        }
+
+        // Nothing closes a door that the relay opened.
+        FrigateDoor? PoweredDoor(ZenExport actor) =>
+            powered.Contains(actor.Name, StringComparer.Ordinal) && power.TryDoor(new ExportRef(level, actor)) is { OpensWithPower: true }
+                ? new FrigateDoor(Door(actor), [], [], StaysOpen: true) { OpensWithPower = true }
+                : null;
+
+        DoorPlacement Door(ZenExport actor)
+        {
+            ExportRef door = new(level, actor);
+            IReadOnlyDictionary<string, bool> starts = sources.Flags(door, [.. DoorStartFlagMembers.Defaults.Select(flag => flag.Member)]);
+            double seconds = DoorPartReader.MoveSeconds(sources, level, actor) ?? throw new InvalidDataException($"{door.Path} does not move");
+            return new DoorPlacement(level.Name, actor.Name)
+            {
+                StartAsOpened = Start(DoorStartFlagMembers.StartAsOpened),
+                StartAsLocked = Start(DoorStartFlagMembers.StartAsLocked),
+                StartAsSealed = Start(DoorStartFlagMembers.StartAsSealed),
+                StartAsPowered = Start(DoorStartFlagMembers.StartAsPowered),
+                OpeningSeconds = DecimalRounding.Round(seconds, DoorReader.SecondsDigits),
+            };
 
             bool Start(string member) => starts.GetValueOrDefault(member, DoorStartFlagMembers.Defaults.Single(flag => flag.Member == member).Default);
         }

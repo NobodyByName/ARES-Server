@@ -1,11 +1,15 @@
 namespace Ares.Structs.Game.World;
 
-/// <summary>A door aboard the Frigate that opens by itself for who comes near it (<c>AMotionSensorDoorFrigate</c>). Its places are from the ship.</summary>
+/// <summary>A door aboard the Frigate that opens by itself, for who comes near it (<c>AMotionSensorDoorFrigate</c>) or with power. Its places are from the ship.</summary>
 /// <param name="Door">The door. Its buttons, which other doors have, do nothing.</param>
-/// <param name="Sensors">The boxes on the sides of it where the door reacts to raiders.</param>
+/// <param name="Sensors">The boxes on the sides of it where the door reacts to raiders; none for one that opens with power.</param>
 /// <param name="WeakPoints">Names of the actors raiders have to destroy before it does; none for most.</param>
 /// <param name="StaysOpen">Whether it stays open once it opened, instead of closing when nobody is near it any more.</param>
-public sealed record FrigateDoor(DoorPlacement Door, IReadOnlyList<TriggerBox> Sensors, IReadOnlyList<string> WeakPoints, bool StaysOpen);
+public sealed record FrigateDoor(DoorPlacement Door, IReadOnlyList<TriggerBox> Sensors, IReadOnlyList<string> WeakPoints, bool StaysOpen)
+{
+    /// <summary>Whether it opens once it gets power (<see cref="FrigateDevices"/>) and not for raiders, as the gate to the cargo hold does.</summary>
+    public bool OpensWithPower { get; init; }
+}
 
 /// <summary>The script class of those doors and the members the tables read.</summary>
 public static class FrigateDoorMembers

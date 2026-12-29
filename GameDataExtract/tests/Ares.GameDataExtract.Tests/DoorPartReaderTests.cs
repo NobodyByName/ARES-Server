@@ -94,6 +94,14 @@ public sealed class DoorPartReaderTests
         Assert.Null(Read(level, Frame));
     }
 
+    [Fact]
+    public void The_core_that_raiders_raise_goes_up_like_a_lift()
+    {
+        PlacedDoorPart core = Assert.NotNull(Read(Level(Track(M.ByPicker, Adds, mirrored: 0), FrigateDeviceMembers.RisingAnimation, FrigateDeviceMembers.RisingCoreBlueprints[0]), Leaf));
+        Assert.Equal(("Door_1", DoorPartKind.LoweredLift, null), (core.Door, core.Kind, core.MovedAs));
+        Assert.Equal((new Vector3D(1000, 100, 0), new Vector3D(1050, 100, 0)), (core.Placed.Translation, core.Moved.Translation));
+    }
+
     /// <summary>The boxes of an ice wall stay where they are; which of them is in the way changes.</summary>
     [Fact]
     public void An_ice_wall_has_boxes_for_when_it_is_whole_and_for_when_it_is_damaged()

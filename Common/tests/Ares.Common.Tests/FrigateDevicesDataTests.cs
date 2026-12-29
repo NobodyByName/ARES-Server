@@ -45,4 +45,28 @@ public sealed class FrigateDevicesDataTests
         Assert.Equal(["2", "3", "5", "6"], stopped.Select(wind => wind[(wind.LastIndexOf('_') + 1)..]).Order(StringComparer.Ordinal));
         Assert.All(devices.Cores, core => Assert.All(core.Shields, shield => Assert.Contains(devices.Shields, known => known.Actor == shield)));
     }
+
+    /// <summary>It is the sixth the relay needs, and what the relay powers is the gate to the cargo hold.</summary>
+    [RealDataFact]
+    public void Three_controls_raise_the_central_core_with_four_shields()
+    {
+        FrigateArrival frigate = RealGameData.Data.MapConditions["Frigate"].Frigate!;
+        if (frigate is not { Devices: { RisingCore: { } core } devices, Doors: { } doors })
+        {
+            Assert.Skip("The game data was extracted before it had the central core of the Frigate");
+            return;
+        }
+
+        Assert.Contains(core.Actor, devices.States);
+        Assert.Equal((3, 4.0, 2.0, 1.0), (core.Controls.Count, core.CompletionSeconds, core.CancellationSeconds, core.BufferSeconds));
+        Assert.Equal(3, core.Controls.Select(control => (control.Component, control.Location)).Distinct().Count());
+        Assert.All(core.Controls, control => Assert.Equal((StandardInteractionType.Continuous, 0.0), (control.Interaction.Type, control.Interaction.HoldSeconds)));
+        Assert.Equal((0.0, 0.0, 1250.0, 20.0), (core.Rise.X, core.Rise.Y, core.Rise.Z, core.RiseSeconds));
+        Assert.Equal(["0", "1", "10", "9"], core.Shields.Select(shield => shield[(shield.LastIndexOf('_') + 1)..]).Order(StringComparer.Ordinal));
+        Assert.Contains(devices.Relay!.Actor, core.GivesPower);
+
+        FrigateDoor gate = Assert.Single(doors, door => door.OpensWithPower);
+        Assert.Equal(devices.Relay.GivesPower, [gate.Door.Actor]);
+        Assert.Equal((0, 0, true), (gate.Sensors.Count, gate.WeakPoints.Count, gate.StaysOpen));
+    }
 }
