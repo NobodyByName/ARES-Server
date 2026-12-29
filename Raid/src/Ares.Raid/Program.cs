@@ -305,6 +305,15 @@ if (raidData.LacksSpawnedHusks)
     });
 }
 
+if (raidData.LacksStunningHusks)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "raids leave out the stunning wrecks: the game data does not hold their discharge; extract the game data again",
+        ["file"] = GameTables.CrashedArcs,
+    });
+}
+
 RaidServer server = new(socket, connections, log, Clock, admin, () => worlds.Current, profile);
 CancellationToken stopping = app.Lifetime.ApplicationStopping;
 Task closingTask = StopWhenClosedAsync(app.Lifetime.StopApplication, stopping);

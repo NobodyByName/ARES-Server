@@ -244,10 +244,17 @@ internal sealed class ContainerSearch<TTarget>
             }
             else if (now >= search.OpensAt && player.InteractorExported)
             {
-                double opens = search.StunningWreck is { } wreck ? player.Raid.UnlockWreck(wreck, search.OpensAt) : search.OpensAt;
-                if (opens > now)
+                if (search.StunningWreck is { } wreck && player.Raid.UnlockWreck(wreck, search.OpensAt) > now)
                 {
-                    _search = search with { OpensAt = opens, StunningWreck = null };
+                    // The wreck opens on its own after the delay even if the opener walks away or gets stunned.
+                    SearchedContainer container = containers.Describe(player, search.Target);
+                    _search = null;
+                    containers.Release(player, search.Target, player.Raid.WorldSeconds(now));
+                    containers.Show(player, sender, search.Target);
+                    player.SucceedInteraction();
+                    player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
+                    sender.Queue(Bunches.Actor(ChannelLayout.Pawn, player.Raid.State.InteractorCall(player.Player, FunctionNames.ClientEndInteractionSuccessfullyImplementation,
+                        container.Interaction, LootContainerBlueprintMembers.InteractionClassPath).Write));
                 }
                 else
                 {

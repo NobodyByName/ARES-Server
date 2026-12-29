@@ -56,7 +56,7 @@ public sealed class CrashedArcs
             .. map.CrashedArcSpawners.Where(spawner => spawner.RunsAtStart).Concat(DynamicLootRuns.Pick(map.CrashedArcGroups, round, random)).Distinct()
                 .Where(spawner => spawner.DataLayer is null || activeDataLayers.Contains(spawner.DataLayer))
                 .SelectMany(spawner => DynamicLootRuns.Run(spawner, round, DefaultCount, null, random, out _))
-                .Where(place => kinds.ContainsKey(place.Class)),
+                .Where(place => kinds.TryGetValue(place.Class, out CrashedArc? kind) && (!HuskClasses.IsStunning(place.Class) || kind.Shock is not null)),
         ];
         Husks wrecks = Wrecks(places, type => kinds[type]);
         return HuskStates.Of(wrecks, activeDataLayers, seed ^ LootSalt, fill) is { } states

@@ -42,11 +42,6 @@ public sealed class RaidGameData
         Data = data ?? throw new ArgumentNullException(nameof(data));
         Map = map ?? throw new ArgumentNullException(nameof(map));
         ArgumentNullException.ThrowIfNull(content);
-        if (data.CrashedArcs.Values.Any(kind => kind.Shock is null && HuskClasses.IsStunning(kind.Husk.Class)))
-        {
-            throw new InvalidDataException("The stunning wrecks lack their discharge. Extract game data again.");
-        }
-
         Items = new RaidItems(data, content);
         FieldWork = new FieldWorkRules(Items, data, content);
         LootSpawn = content.LootSpawn(data);
@@ -202,6 +197,9 @@ public sealed class RaidGameData
 
     /// <summary>Whether no spawner puts wrecks of Rocketeers and Wasps on the map, because the game data is older than those.</summary>
     public bool LacksSpawnedHusks => !Data.CrashedArcs.Keys.Any(type => type.StartsWith($"{HuskClasses.Wasp}.", StringComparison.Ordinal));
+
+    /// <summary>Whether the game data holds the stunning wrecks without their discharge values.</summary>
+    public bool LacksStunningHusks => Data.CrashedArcs.Values.Any(kind => kind.Shock is null && HuskClasses.IsStunning(kind.Husk.Class));
 
     /// <summary>Whether Powered Descenders can only be carried, because the game data is older than their thrust.</summary>
     public bool LacksDescenderThrust => Data.Items.GadgetItems.All(gadget => gadget.Descender is null);

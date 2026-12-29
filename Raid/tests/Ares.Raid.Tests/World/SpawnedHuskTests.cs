@@ -54,9 +54,9 @@ public sealed class SpawnedHuskTests
         Assert.Equal(("ready=3 breached=0 opened=1 cancelled=0", "ready=3 breached=0 opened=0 cancelled=0"), (player.Channels.CrashedArcs, other.Channels.CrashedArcs));
     }
 
-    /// <summary>The first search waits for the discharge after the tool hold.</summary>
+    /// <summary>A stunning wreck opens on its own after the discharge delay even after the opener stops holding, and anyone can loot it afterwards.</summary>
     [Fact]
-    public void A_stunning_wasp_delays_the_first_loot_screen()
+    public void A_stunning_wasp_opens_by_itself_after_unlock()
     {
         ScriptedRaiders raid = new(Player());
         ScriptedPlayer player = raid.First;
@@ -66,7 +66,13 @@ public sealed class SpawnedHuskTests
         raid.Press(player, search);
         raid.Run(Assert.Single(model.Containers).Container.HoldSeconds + (shock.Opens / 2));
         Assert.Null(player.Member.Inventory.OpenLoot);
+        Assert.NotEqual(LootActivityState.LootOpened, Wrecks(player).Get(0).Loot);
+
         raid.Run(shock.Opens);
+        Assert.Equal(LootActivityState.LootOpened, Wrecks(player).Get(0).Loot);
+
+        raid.Press(player, search);
+        raid.Run(1.5);
         Assert.NotNull(player.Member.Inventory.OpenLoot);
     }
 

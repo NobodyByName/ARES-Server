@@ -33,7 +33,7 @@ public sealed partial class RaidWorld
     public LandedProbeCatalog? LandedProbeCatalog { get; }
 
     private readonly Dictionary<int, double> _unlockedWrecks = [];
-    private readonly List<(Vector3D Place, HuskShock Shock, double Start)> _discharges = [];
+    private readonly List<(int Wreck, Vector3D Place, HuskShock Shock, double Start, bool Opened)> _discharges = [];
 
     /// <summary>Starts a wreck once, even if the opener leaves before the loot appears.</summary>
     /// <param name="wreck">Spawned wreck index.</param>
@@ -48,7 +48,7 @@ public sealed partial class RaidWorld
 
         DynamicLootPlacement place = CrashedArcs!.Place(wreck);
         HuskShock shock = GameData.Data.CrashedArcs[place.Class].Shock!;
-        _discharges.Add((place.Location, shock, WorldSeconds(at)));
+        _discharges.Add((wreck, place.Location, shock, WorldSeconds(at), false));
         _unlockedWrecks.Add(wreck, at + shock.Opens);
         return at + shock.Opens;
     }
@@ -57,8 +57,19 @@ public sealed partial class RaidWorld
     {
         for (int i = _discharges.Count - 1; i >= 0; i--)
         {
-            (Vector3D place, HuskShock shock, double start) = _discharges[i];
+            (int wreck, Vector3D place, HuskShock shock, double start, bool opened) = _discharges[i];
             double elapsed = world - start;
+            if (elapsed >= shock.Opens && !opened)
+            {
+                int count = CrashedArcs!.States.Model(wreck).Containers.Length;
+                for (int container = 0; container < count; container++)
+                {
+                    CrashedArcs.States.OpenUnlocked(wreck, container, world);
+                }
+
+                _discharges[i] = (wreck, place, shock, start, true);
+            }
+
             if (elapsed >= shock.Opens && elapsed <= shock.Ends && Arcs.Around(place, shock.Radius, throughWalls: false) is { } stun)
             {
                 Stun(stun, world, shock.Stun);

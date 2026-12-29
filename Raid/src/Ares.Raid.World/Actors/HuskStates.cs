@@ -184,6 +184,15 @@ public sealed class HuskStates
             return;
         }
 
+        OpenUnlocked(husk, container, world);
+    }
+
+    /// <summary>Opens a container whose own unlock timer finished, whether or not the opener is still holding it.</summary>
+    /// <param name="husk">Wreck index.</param>
+    /// <param name="container">The container's index on it.</param>
+    /// <param name="world">Server world time.</param>
+    public void OpenUnlocked(int husk, int container, double world)
+    {
         _containers[husk][container].LookInside(world);
         Show(husk, container, keptSeconds: 0);
         if (_states[husk].Loot != LootActivityState.LootOpened)
