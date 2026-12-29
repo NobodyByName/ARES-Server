@@ -233,6 +233,7 @@ public sealed class MatriarchSpecialAttacksTests
         public IReadOnlyList<ArcSensedPlayer> SeenBy(WorldArc arc) => Players;
         public void Launch(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, double now, ArcBulletFlight flight) => throw new NotSupportedException();
         public WorldMissile LaunchMissile(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, Vector3 velocity, double now, ArcBulletFlight flight, Vector3D target = default) => throw new NotSupportedException();
+        public void Kick(WorldArc arc, int muzzle) => throw new NotSupportedException();
         public void LaunchHoming(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, double now, ArcHomingFlight flight) => throw new NotSupportedException();
         public ArcBlastHits Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin) => throw new NotSupportedException();
         public ArcBlastHits WouldReach(WorldArc arc, ArcExplosion explosion, Vector3D origin) => throw new NotSupportedException();
