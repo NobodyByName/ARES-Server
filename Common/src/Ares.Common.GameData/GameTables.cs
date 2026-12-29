@@ -106,8 +106,8 @@ public static class GameTables
     public const string Carryables = "carryables.json";
 
     /// <summary>
-    /// The kinds of ARCs that lie crashed on the maps (<see cref="Ares.Structs.Game.World.CrashedArc"/>), in the order of
-    /// <see cref="Ares.Structs.Game.World.CrashedArcClasses.Blueprints"/>.
+    /// The kinds of ARC wrecks that spawners put on the maps (<see cref="Ares.Structs.Game.World.CrashedArc"/>), in the order of
+    /// <see cref="Ares.Structs.Game.World.CrashedArcClasses.Blueprints"/>. Older data has only Couriers and Probes.
     /// </summary>
     public const string CrashedArcs = "crashed-arcs.json";
 

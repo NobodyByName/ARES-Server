@@ -122,7 +122,7 @@ public sealed class ChannelLayout
     /// <param name="bridgeLevers">Number of levers that move them.</param>
     /// <param name="supplyDepots">Number of supply depots.</param>
     /// <param name="birdFlocks">Number of flocks of birds.</param>
-    /// <param name="crashedArcs">Number of crashed ARC Couriers and Probes.</param>
+    /// <param name="crashedArcs">Number of wrecks that spawners put on the map.</param>
     /// <param name="landedProbes">Number of ARC Probes that land during the raid.</param>
     /// <param name="iceBlockers">Number of walls of ice.</param>
     /// <param name="powerStations">Number of power stations.</param>
@@ -336,7 +336,7 @@ public sealed class ChannelLayout
     /// <summary>The map's flocks of birds, one channel each; none on a map without any.</summary>
     public ChannelRange BirdFlocks { get; }
 
-    /// <summary>The crashed ARC Couriers and Probes, one channel each; none in a raid without any.</summary>
+    /// <summary>The wrecks that spawners put on the map, one channel each; none in a raid without any.</summary>
     public ChannelRange CrashedArcs { get; }
 
     /// <summary>The ARC Probes that land during the raid, one channel each; none in a raid without any.</summary>
