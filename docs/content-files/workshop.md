@@ -34,8 +34,8 @@ change to the room or its stations in the game first.
 **Keep the room (`-725542566`).** The game has no 3D scene for the room with 8 slots (`-159098122`): its menus work, but no
 station stands in the workshop.
 
-In an `upgrade`, `cost` is the price Host charges and `costPackage` is the same price for the game client. **Change them
-together**: Host refuses to start when they differ. An empty price can't be bought in the game's menus.
+In an `upgrade`, `cost` is the price Host charges and `costPackage` is the same price for the game client. In
+[`my-changes/`](my-changes.md) set only `cost`: the other follows. Host refuses to start when they differ. An empty price can't be bought in the game's menus.
 
 ## Recipes
 
@@ -133,6 +133,7 @@ account has him from the start.
 | `levels[].finds[].extracted` | `true` for raids the player extracted from, `false` for the others. |
 | `foods` | What he eats, one piece a raid, oldest first. `minutes` is how long that raid must be. He only eats in a raid that also gives a find. |
 | `foods[].food` | The item he eats. |
+| `foods[].extras` | What else the food can bring. Each piece brings one of them; a higher `weight` makes it more likely. Leave it out for none. |
 | `items` | What a find or a food brings. |
 
 Finds, foods and rewards can only be items that fit in the stash. Each `offerId` is the game's own id for that find or food.
@@ -142,7 +143,8 @@ getting anything for them, and an unknown level becomes Scrappy's first. Host's 
 player (`"scrappy":"left_out_unknown_content"`). It becomes final with the player's next inventory change: until then, putting
 it back and restarting Host brings it back. To keep what players have, change the `minutes` or `items` instead.
 
-ARES doesn't give the extra random item that food can bring in the official game.
+Food waits for the next raid that is long enough, and what it brought then joins his finds. The extra item goes to the stash
+with the rest when the player collects, but the game's screen doesn't show it beforehand.
 
 ## Console commands
 
