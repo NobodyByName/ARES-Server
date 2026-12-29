@@ -35,6 +35,7 @@ namespace Ares.Common.Game.Inventory;
 /// <param name="MetalDetectors">The metal detectors; none without the buried loot's table.</param>
 /// <param name="Cameras">The cameras raiders take photos with.</param>
 /// <param name="Descenders">The Powered Descenders whose thrust the game data says.</param>
+/// <param name="HealthSprays">The sprays that heal; empty when extracted before they were read.</param>
 /// <param name="FirearmsByClass">The firearm item classes, by class path.</param>
 /// <param name="AmmoTypes">Asset names of the ammunition the character's inventory state counts, in its order.</param>
 /// <param name="Content">The backend item content the menu definitions, frames, recycle packages and quality levels come from.</param>
@@ -62,6 +63,7 @@ internal sealed record ItemDataSources(
     IReadOnlyList<MetalDetector> MetalDetectors,
     IReadOnlyList<CameraItemDefinition> Cameras,
     IReadOnlyList<GadgetItemDefinition> Descenders,
+    IReadOnlyList<HealthSprayDefinition> HealthSprays,
     IReadOnlyDictionary<string, FirearmDefinition> FirearmsByClass,
     IReadOnlyList<string> AmmoTypes,
     BackendItemContent Content)
@@ -85,6 +87,7 @@ internal sealed record ItemDataSources(
             [.. data.BuriedLoot?.Detectors.Where(detector => data.Items.ByTechnicalName.ContainsKey(detector.TechnicalName)) ?? []],
             data.Items.Cameras,
             [.. data.Items.GadgetItems.Where(gadget => gadget.Descender is not null && data.Items.ByTechnicalName.ContainsKey(gadget.TechnicalName))],
+            [.. data.Items.HealthSprays.Where(spray => data.Items.ByTechnicalName.ContainsKey(spray.TechnicalName))],
             data.Items.FirearmsByClass, data.Items.AmmoTypes, content);
     }
 }
