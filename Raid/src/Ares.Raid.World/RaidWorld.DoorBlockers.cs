@@ -20,14 +20,42 @@ public sealed partial class RaidWorld
         int door,
         Vector3D location,
         Rotator rotation,
-        double? maxHealth = null) =>
-        DoorBlockers.Place(definition, owner, door, location, rotation, WorldSeconds(Clock()), maxHealth);
+        double? maxHealth = null)
+    {
+        RaidDoorBlocker? placed = DoorBlockers.Place(definition, owner, door, location, rotation, WorldSeconds(Clock()), maxHealth);
+        if (placed is not null && door >= 0 && door < Doors.Doors.Count)
+        {
+            _ = DoorStates.SetDoorBlocker(door, sealedWithBlocker: true);
+        }
+
+        return placed;
+    }
 
     /// <summary>Deals damage to the specified door blocker if it has bounded health.</summary>
-    public bool HitDoorBlocker(int index, double damage) =>
-        DoorBlockers.Hit(index, damage, WorldSeconds(Clock()));
+    public bool HitDoorBlocker(int index, double damage)
+    {
+        bool applied = DoorBlockers.Hit(index, damage, WorldSeconds(Clock()));
+        if (applied && index >= 0 && index < DoorBlockers.All.Count)
+        {
+            int door = DoorBlockers.All[index].Door;
+            if (!DoorBlockers.IsBlocked(door) && door >= 0 && door < Doors.Doors.Count)
+            {
+                _ = DoorStates.SetDoorBlocker(door, sealedWithBlocker: false);
+            }
+        }
+
+        return applied;
+    }
 
     /// <summary>Removes the active door blocker on the specified door, if any.</summary>
-    public bool RemoveDoorBlockerAtDoor(int door) =>
-        DoorBlockers.RemoveAtDoor(door, WorldSeconds(Clock()));
+    public bool RemoveDoorBlockerAtDoor(int door)
+    {
+        bool removed = DoorBlockers.RemoveAtDoor(door, WorldSeconds(Clock()));
+        if (removed && door >= 0 && door < Doors.Doors.Count)
+        {
+            _ = DoorStates.SetDoorBlocker(door, sealedWithBlocker: false);
+        }
+
+        return removed;
+    }
 }
