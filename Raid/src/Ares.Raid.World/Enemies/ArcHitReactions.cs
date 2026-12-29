@@ -67,21 +67,26 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
 
         ulong target = who?.Target ?? 0;
         Vector3D from = who?.Location ?? hit.TraceStart;
+        bool stopped = hit.Target is BulletHitTarget.Arc or BulletHitTarget.Player && _arcs.Deflects(from, Place(hit), hit.Arc, hit.At);
         if (hit is { Target: BulletHitTarget.Arc, Arc: { } arc })
         {
-            React(hit, arc, who);
+            if (!stopped)
+            {
+                React(hit, arc, who);
+            }
+
             if (who is not { Vanished: true })
             {
                 _arcs.Provoke(arc, target, from, hit.At);
             }
         }
 
-        if (hit.Target == BulletHitTarget.Player)
+        if (hit.Target == BulletHitTarget.Player && !stopped)
         {
             _playerHit(hit);
         }
 
-        if (hit is { Target: BulletHitTarget.Arc or BulletHitTarget.Player, Shot: { } shot })
+        if (!stopped && hit is { Target: BulletHitTarget.Arc or BulletHitTarget.Player, Shot: { } shot })
         {
             who?.Weapons?.Landed(shot);
         }
@@ -107,6 +112,11 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
             && double.IsFinite((point - Double3.From(hit.ActorLocation ?? default)).LengthSquared());
     }
 
+    // Where the hit is now: on an ARC, moved along with it since the shooter saw it.
+    private Vector3D Place(BulletHit hit) => hit is { Arc: { } arc, ActorLocation: { } seen }
+        ? (Double3.From(hit.ImpactPoint) + Double3.From(_arcs.Pose(arc).Location) - Double3.From(seen)).ToVector3D()
+        : hit.ImpactPoint;
+
     private void React(BulletHit hit, WorldArc arc, ArcShooter? who)
     {
         Double3 start = Double3.From(hit.TraceStart);
@@ -116,12 +126,7 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
             direction = Double3.From(hit.ImpactPoint) - start;
         }
 
-        Double3 point = Double3.From(hit.ImpactPoint);
-        if (hit.ActorLocation is { } seen)
-        {
-            point += Double3.From(_arcs.Pose(arc).Location) - Double3.From(seen);
-        }
-
+        Double3 point = Double3.From(Place(hit));
         if (_arcs.ApplyBulletHit(arc, point.ToVector3D(), direction.ToVector3D(), _impacts.Of(hit.Shot?.Firearm)))
         {
             Applied++;
@@ -129,10 +134,11 @@ public sealed class ArcHitReactions(WorldArcs arcs, BulletImpacts impacts, Func<
 
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(who?.Location ?? hit.TraceStart)).Length();
         uint pawn = checked((uint)(who?.Pawn ?? 0));
-        _arcs.Shoot(arc, hit.Hit.BoneName.Text, hit.Shot, distance, point.ToVector3D(), pawn);
+        string bone = hit.Hit.BoneName.FullName;
+        _arcs.Shoot(arc, bone, hit.Shot, distance, point.ToVector3D(), pawn);
         if (hit.Shot?.Burn is { } burn)
         {
-            _ = _arcs.Ignite(arc, hit.Hit.BoneName.Text, burn, pawn, hit.At);
+            _ = _arcs.Ignite(arc, bone, burn, pawn, hit.At, hit.Shot.Firearm);
         }
     }
 }

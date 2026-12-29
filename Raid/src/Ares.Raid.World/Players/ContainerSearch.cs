@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using Ares.Raid.Transport;
-using Ares.Raid.World.Collision;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
@@ -118,7 +117,7 @@ internal interface ISearchedContainers<in TTarget>
 internal sealed class ContainerSearch<TTarget>
     where TTarget : struct, IEquatable<TTarget>
 {
-    // How far (cm) the player may be from the container whose loot screen they have open.
+    // How far (cm) the middle of the character may be from the container whose loot screen they have open.
     private const double CloseDistance = InteractionMovementParameters.StationaryPromptDistance + LootInteractions.ServerPromptLeeway;
 
     private LootReveal _reveal = new();
@@ -252,7 +251,7 @@ internal sealed class ContainerSearch<TTarget>
         else if (Opened is { } open)
         {
             SearchedContainer container = containers.Describe(player, open.Target);
-            if (_closeRequested || !containers.StillHeld(player, open.Target) || (player.InputPosition is { } feet && (Double3.From(feet) - Double3.From(container.Location)).Length() > CloseDistance))
+            if (_closeRequested || !containers.StillHeld(player, open.Target) || PromptReach.Leaves(player, container.Location, CloseDistance))
             {
                 Close(player, containers, open.Target, player.Raid.WorldSeconds(now));
                 containers.Show(player, sender, open.Target);
@@ -311,7 +310,7 @@ internal sealed class ContainerSearch<TTarget>
         IReadOnlyList<ItemSearchStatus>? statuses = _reveal.Start(container.Key, items, now,
             raid.GameData.LootRules.RevealDelaySeconds(null, [container.LootType]) ?? LootInteractionDefaults.MinOpenDelaySeconds, player.Member.LootReveal.DurationMultiplier);
         int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval, takeOnly: container.TakeOnly);
-        raid.Experience.Interacted(player.Member, container.Interaction, container.Interactions, !container.Opened);
+        raid.Interacted(player.Member, container.Interaction, container.Interactions, !container.Opened);
         containers.Open(player, target, raid.WorldSeconds(now));
         containers.SetSound(player, target, _reveal.Sound(now));
         _search = null;

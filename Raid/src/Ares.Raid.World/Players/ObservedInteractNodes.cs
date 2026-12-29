@@ -8,7 +8,7 @@ namespace Ares.Raid.World.Players;
 /// The character's own simulation does not run the node, so the movement other players get takes its node layout from
 /// here while the node runs: from the tick the interaction lines up, the layout steps on from the simulation's layout of
 /// that tick, each tick with the interaction's event as the server has it then, until the transition back to ground
-/// movement is over. A roll, slide, vault, landing or knockback of the character, or another interaction, ends it early.
+/// movement is over. A roll, slide, vault, landing, knockback or death of the character, or another interaction, ends it early.
 /// </summary>
 /// <param name="Layout">The node layout other players see, or null while no interact node runs.</param>
 /// <param name="Tick">The tick <paramref name="Layout"/> is at.</param>
@@ -26,20 +26,27 @@ internal readonly record struct ObservedInteractNodes(NodeLayout? Layout, uint T
         bool aligning)
     {
         NodeLayout simulated = character.Nodes;
-        bool busy = simulated.RollSlot >= 0 || simulated.SlideSlot >= 0 || simulated.VaultSlot >= 0 || simulated.HeavyLandingRunning || simulated.KnockbackRunning;
+        bool busy = simulated.RollSlot >= 0 || simulated.SlideSlot >= 0 || simulated.VaultSlot >= 0 || simulated.HeavyLandingRunning || simulated.KnockbackRunning
+            || simulated.Death is { Node: >= 0 };
         if (Layout is { } layout)
         {
-            if (busy || shown is not { } current || current.Sequence != Sequence || tick <= Tick || tick - Tick > InputHistory.MostSkippedFrames)
+            // An unending interaction (the seat of a capsule) goes on however long the client was silent: its node steps over the
+            // last ticks of the gap only.
+            bool unending = layout.Interact is { Node.Source.Unending: true };
+            bool gap = tick > Tick && tick - Tick > InputHistory.MostSkippedFrames;
+            if (busy || shown is not { } current || current.Sequence != Sequence || tick <= Tick || (gap && !unending))
             {
                 return (this with { Layout = null }, character);
             }
 
-            for (uint step = Tick + 1; step <= tick; step++)
+            for (uint step = gap ? tick - InputHistory.MostSkippedFrames : Tick + 1; step <= tick; step++)
             {
                 layout = layout.Next(step, null, 0).StepInteract(step, new InteractNodeStep(current.Event));
             }
 
-            return layout.Interact is null ? (this with { Layout = null, Tick = tick }, character) : (this with { Layout = layout, Tick = tick }, character with { Nodes = layout });
+            // A character that is still down goes back to its downed node, not to ground movement.
+            bool over = layout.Interact is null || (layout.Interact is { Exit: >= 0 } && character.Downed is { Exited: false });
+            return over ? (this with { Layout = null, Tick = tick }, character) : (this with { Layout = layout, Tick = tick }, character with { Nodes = layout });
         }
 
         if (busy || !aligning || source is null || shown is not { } started || started.Sequence == Sequence)

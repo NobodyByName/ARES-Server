@@ -16,7 +16,7 @@ namespace Ares.Host.Tests;
 /// (<see cref="SyntheticGameData"/>) with every item <see cref="ItemTechnicalNames"/> names (stacks of up to 1000), loadout frames of seven
 /// branches and the augment structures, and content files written to a folder (so they load as operator overrides) with
 /// a two-tier stash, the standard frame, one recycling yield, one trader offer, a workshop with one station and an offer for
-/// another, a Scrappy of one level, find and food, one quality level, loot settings that spawn and fill nothing, and a cosmetic seed owning the synthetic cosmetic parts. Values are invented.
+/// another, a quest of one goal, a Scrappy of one level, find and food, one quality level, loot settings that spawn and fill nothing, and a cosmetic seed owning the synthetic cosmetic parts. Values are invented.
 /// </summary>
 internal static class SyntheticHost
 {
@@ -65,7 +65,7 @@ internal static class SyntheticHost
     /// <summary>What he finds in a raid of a minute the player extracted from: five Metal Parts.</summary>
     internal const long ScrappyFindId = 5_000_003;
 
-    /// <summary>The one food he eats: Wires, for two Metal Parts.</summary>
+    /// <summary>The one food he eats: Wires, for two Metal Parts and, as its only extra, a rubber duck.</summary>
     internal const long ScrappyFoodId = 5_000_004;
 
     /// <summary>The offer id of the recipe a raider crafts during a raid.</summary>
@@ -201,7 +201,15 @@ internal static class SyntheticHost
             },
             foods = new[]
             {
-                new { offerId = ScrappyFoodId, title = "Wires", minutes = 1, food = Asset(ItemTechnicalNames.Wires), items = new[] { new ItemAssetAmount(Asset(ItemTechnicalNames.MetalParts), 2) } },
+                new
+                {
+                    offerId = ScrappyFoodId,
+                    title = "Wires",
+                    minutes = 1,
+                    food = Asset(ItemTechnicalNames.Wires),
+                    items = new[] { new ItemAssetAmount(Asset(ItemTechnicalNames.MetalParts), 2) },
+                    extras = new[] { new { gameAssetId = Asset(ItemTechnicalNames.RubberDuck), amount = 1, weight = 1 } },
+                },
             },
         });
         Write(directory, AresContent.FieldCraftingFile, new
@@ -230,6 +238,20 @@ internal static class SyntheticHost
         Write(directory, AresContent.ItemUpgradesFile, Array.Empty<ItemUpgradeRow>());
         Write(directory, AresContent.ItemRepairsFile, Array.Empty<ItemRepairRow>());
         Write(directory, AresContent.QualityLevelsFile, new Dictionary<string, long> { [ItemTechnicalNames.RubberDuck] = 1 });
+        Write(directory, AresContent.FreeLoadoutFile, new
+        {
+            augment = ItemTechnicalNames.RubberDuck,
+            shield = ItemTechnicalNames.Wires,
+            kits = new[]
+            {
+                new
+                {
+                    weapon = ItemTechnicalNames.MetalParts,
+                    backpack = new[] { new { item = ItemTechnicalNames.Wires, quantity = 1 } },
+                    quickUse = new[] { new { item = ItemTechnicalNames.MetalParts, quantity = 1 } },
+                },
+            },
+        });
         Write(directory, AresContent.LootSpawnFile, new
         {
             chances = new Dictionary<string, double>(),
@@ -278,6 +300,7 @@ internal static class SyntheticHost
             firearms = new Dictionary<string, string>(),
         });
         Write(directory, AresContent.SkillTreeFile, new { pointsPerLevel = 1, firstRoundPoints = 0, tree = SyntheticSkills.Tree });
+        TestQuests.Write(directory, TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping)));
         Write(directory, AresContent.CosmeticSeedFile, new
         {
             owned = s_seedOwned,
@@ -299,10 +322,15 @@ internal static class SyntheticHost
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.MinesFile), Path.Combine(directory, AresContent.MinesFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.EmperorBeaconsFile), Path.Combine(directory, AresContent.EmperorBeaconsFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.BullRushFile), Path.Combine(directory, AresContent.BullRushFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.AugmentSkillsFile), Path.Combine(directory, AresContent.AugmentSkillsFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.GrapplingHookFile), Path.Combine(directory, AresContent.GrapplingHookFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.FlashFreezesFile), Path.Combine(directory, AresContent.FlashFreezesFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.BridgesFile), Path.Combine(directory, AresContent.BridgesFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.DistantLandingsFile), Path.Combine(directory, AresContent.DistantLandingsFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ExtractionCapsulesFile), Path.Combine(directory, AresContent.ExtractionCapsulesFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.HiddenBunkerFile), Path.Combine(directory, AresContent.HiddenBunkerFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.LandedExtractorsFile), Path.Combine(directory, AresContent.LandedExtractorsFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ArcProbesFile), Path.Combine(directory, AresContent.ArcProbesFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ExperienceFile), Path.Combine(directory, AresContent.ExperienceFile), overwrite: true);
         return AresContent.Load(directory);
     }

@@ -492,8 +492,8 @@ public sealed partial class ValueCodec
     /// <param name="property">The array property.</param>
     /// <returns>True when the codec writes and reads the array.</returns>
     internal bool IsSupportedArray(PropertyDefinition property) =>
-        property.Inner is { } inner && (Catalog.Property(inner).TypePath is LevelVisibilityStruct or TenancyUserIdStruct or CompactPlayerProfileStruct
-            || Catalog.Property(inner).Kind is PropertyKind.Int64Property or PropertyKind.ObjectProperty);
+        property.Inner is { } inner && (Catalog.Property(inner).TypePath is LevelVisibilityStruct or TenancyUserIdStruct or CompactPlayerProfileStruct or UniqueNetIdStruct
+            || Catalog.Property(inner).Kind is PropertyKind.IntProperty or PropertyKind.Int64Property or PropertyKind.ObjectProperty);
 
     private (int Width, ulong Maximum) EnumRange(PropertyDefinition property)
     {

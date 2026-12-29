@@ -5,7 +5,7 @@ using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Players;
 
-/// <summary>What the raid's map condition does to its players by where they stand: the cold and the wind.</summary>
+/// <summary>What the raid's map condition or its flash freezes do to its players by where they stand: the cold and the wind.</summary>
 public sealed class RoundHazards
 {
     private readonly RoundCold? _cold;
@@ -27,19 +27,23 @@ public sealed class RoundHazards
     /// <param name="activeDataLayers">The raid's active data layers.</param>
     /// <param name="damage">Where the damage goes.</param>
     /// <param name="sessionSeed">The session seed the clients are sent.</param>
-    /// <returns>The hazards; a regular raid has none.</returns>
-    public static RoundHazards Of(RoundConfiguration round, RaidGameData gameData, IReadOnlyCollection<string> activeDataLayers, PlayerDamageLog damage, int sessionSeed)
+    /// <param name="freezes">The raid's flash freezes, or null without any. A map condition with a cold of its own keeps that one.</param>
+    /// <returns>The hazards; a regular raid without flash freezes has none.</returns>
+    public static RoundHazards Of(RoundConfiguration round, RaidGameData gameData, IReadOnlyCollection<string> activeDataLayers, PlayerDamageLog damage, int sessionSeed,
+        FlashFreezeStates? freezes)
     {
         ArgumentNullException.ThrowIfNull(round);
         ArgumentNullException.ThrowIfNull(gameData);
-        if (round is { Cold: null, Wind: null })
+        if (round is { Cold: null, Wind: null } && freezes is null)
         {
             return new RoundHazards(null, null, null);
         }
 
         IndoorSpaces indoors = new(gameData.Map.IndoorVolumes, activeDataLayers);
         return new RoundHazards(
-            round.Cold is { } cold ? new RoundCold(cold, indoors, damage, gameData.Data.Names) : null,
+            (round.Cold ?? freezes?.Design.Cold) is { } cold
+                ? new RoundCold(cold, indoors, damage, gameData.Data.Names, round.Cold is null ? freezes : null)
+                : null,
             round.Wind,
             round.Wind is { } wind ? new StormWind(wind, indoors, sessionSeed) : null);
     }

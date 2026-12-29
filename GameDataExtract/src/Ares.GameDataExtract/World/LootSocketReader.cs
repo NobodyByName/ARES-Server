@@ -14,8 +14,8 @@ namespace Ares.GameDataExtract.World;
 /// the sockets tagged <c>Socket.LootContainer.*</c>, or else <c>Socket.Loot.*</c>, of the static meshes that placed
 /// static mesh components show (a placed actor's direct components). A socket's world transform is its relative
 /// transform composed over the component's world transform. Locations are rounded to 2 decimal places, rotations
-/// (degrees) to 3 and scales to 4. A loose item socket's options come from its <c>Socket.LootOptions.*</c> tags. Read
-/// every cell with <see cref="ReadCell"/>, then <see cref="Build"/>.
+/// (degrees) to 3 and scales to 4. A loose item socket's options come from its <c>Socket.LootOptions.*</c> tags. The
+/// sockets of the wrecks (<see cref="Husks"/>) are left out: those have containers of their own. Read every cell with <see cref="ReadCell"/>, then <see cref="Build"/>.
 /// </summary>
 internal sealed class LootSocketReader
 {
@@ -51,7 +51,7 @@ internal sealed class LootSocketReader
         HashSet<int> levels = PlacedActors.Levels(package);
         foreach (ZenExport export in package.Exports)
         {
-            if (export.Class != s_staticMeshComponent || PlacedActors.ActorOf(package, export, levels) is not { } actor)
+            if (export.Class != s_staticMeshComponent || PlacedActors.ActorOf(package, export, levels) is not { } actor || PoweredActors.Is(package, actor.Class, HuskClasses.Blueprints))
             {
                 continue;
             }

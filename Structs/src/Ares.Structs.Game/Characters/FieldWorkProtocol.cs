@@ -20,7 +20,7 @@ public static class FieldWorkProtocol
     /// <summary>Object name of the character's repair component.</summary>
     public const string RepairComponent = "FieldRepairComponent";
 
-    // Clients send a bit after the last parameter of some calls (see EmotePickCall).
+    // One spare bit after the parameters is let through; the calls declare none.
     private const int ToleratedTrailingBits = 1;
 
     /// <summary>Reads whether the client starts (true) or stops crafting (<c>ServerStartOrStopCrafting</c>).</summary>
@@ -33,7 +33,10 @@ public static class FieldWorkProtocol
     /// <returns>The recipe's offer id; 0 when the call leaves it out.</returns>
     public static long ReadOffer(ActorFieldPayload payload) => Read(payload, reader => reader.ReadBit() ? unchecked((long)reader.ReadBits(64)) : 0);
 
-    /// <summary>Reads the slot of the item the client salvages or repairs (<c>ServerSalvageItemInSlot</c>, <c>ServerRepairItemInSlot</c>).</summary>
+    /// <summary>
+    /// Reads the slot of the item the client salvages, repairs or unloads (<c>ServerSalvageItemInSlot</c>,
+    /// <c>ServerRepairItemInSlot</c>, <c>Server_UnloadAmmo</c> on the inventory component).
+    /// </summary>
     /// <param name="payload">The call's field payload.</param>
     /// <returns>The slot, as the client names its containers.</returns>
     public static ItemContainerSlot ReadSlot(ActorFieldPayload payload) => Read(payload, reader => reader.ReadBit()

@@ -1,10 +1,12 @@
 using System.Numerics;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Maps;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
 
@@ -18,6 +20,9 @@ public sealed partial class WorldArcs
 {
     /// <summary>What finds ways over the map's ground, by body size (<see cref="ArcClass.GroundAgent"/>); without, ARCs go straight.</summary>
     public IReadOnlyDictionary<string, IGroundPaths>? GroundPaths { get; init; }
+
+    // How deep under a place the next surface below it may lie, so that the same one isn't found again.
+    private const double SurfaceDepth = 50;
 
     // Which way an ARC may come instead of the one asked for, in degrees beside it.
     private static readonly double[] s_turns = [0, 45, -45, 90, -90, 135, -135, 180];
@@ -54,14 +59,20 @@ public sealed partial class WorldArcs
     /// <param name="yaw">The direction, in radians.</param>
     /// <param name="distance">How far away, in centimetres, as seen from above.</param>
     /// <param name="rise">How far above the place, in centimetres.</param>
+    /// <param name="overGround">Whether the rise counts from the ground where the ARC comes instead, for one so far away that it lies higher or lower.</param>
     /// <returns>The spawned ARC, or null when the raid spawned <see cref="MaxArcs"/> already.</returns>
-    public WorldArc? SpawnAway(ArcClass arc, Vector3D from, double yaw, double distance, double rise)
+    public WorldArc? SpawnAway(ArcClass arc, Vector3D from, double yaw, double distance, double rise, bool overGround = false)
     {
         (Vector3D Place, double Facing, double Away) best = (default, 0, double.NegativeInfinity);
         foreach (double turn in s_turns)
         {
             double way = yaw + (turn * Math.PI / 180);
             Vector3D place = new(Math.Round(from.X + (distance * Math.Cos(way))), Math.Round(from.Y + (distance * Math.Sin(way))), Math.Round(from.Z + rise));
+            if (overGround)
+            {
+                place = place with { Z = Math.Round(GroundNear(Collision, place with { Z = from.Z }) + rise) };
+            }
+
             Vector3D start = StartOf(arc, place);
             double away = double.Hypot(start.X - from.X, start.Y - from.Y);
             if (away > best.Away)
@@ -78,10 +89,56 @@ public sealed partial class WorldArcs
         return Spawn(arc, best.Place, new Rotator(0, Math.Round(best.Facing, 1), 0));
     }
 
-    // Adds an ARC that does not fly at its place; one that stands takes its place at its post, or on the surface below it.
-    private WorldArc AddGround(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed, ArcPost? post = null, ArcHomePoints? route = null)
+    // Height of the surface above or below a place that is nearest to it, down to the landscape: a hill, a floor or a roof. The
+    // place's own height without any.
+    private static double GroundNear(CollisionWorld? collision, Vector3D place)
     {
-        if (movement is ArcStandingProfile)
+        double? nearest = null;
+        double from = place.Z + GroundReach;
+        while (from > place.Z - GroundReach
+            && collision?.Raycast(place with { Z = from }, -Vector3.UnitZ, from - place.Z + GroundReach, CollisionChannelMask.Of(GameCollisionChannels.Minion)) is { } hit)
+        {
+            // Within a solid body there's no surface: go on below.
+            if (hit.Distance > 0 && (nearest is not { } best || Math.Abs(hit.Point.Z - place.Z) < Math.Abs(best - place.Z)))
+            {
+                nearest = hit.Point.Z;
+            }
+
+            if (hit.Kind == CollisionHitKind.HeightField)
+            {
+                break;
+            }
+
+            from = hit.Point.Z - SurfaceDepth;
+        }
+
+        return nearest ?? place.Z;
+    }
+
+    /// <summary>Spawns an ARC that stands on something that holds it, turned any way: just there, whatever is around. Its gun points ahead.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="location">Where, in world centimetres.</param>
+    /// <param name="rotation">How it is turned.</param>
+    /// <returns>The spawned ARC, or null when it does not stand or the raid spawned <see cref="MaxArcs"/> already.</returns>
+    public WorldArc? SpawnMounted(ArcClass arc, Vector3D location, Rotator rotation)
+    {
+        ArgumentNullException.ThrowIfNull(arc);
+        if (_arcs.Count >= MaxArcs || MovementOf(arc) is not ArcStandingProfile standing)
+        {
+            return null;
+        }
+
+        const double Ahead = 1000;
+        Double3 ahead = Double3.From(location) + ArcHoverMath.Rotate(ArcHoverMath.FromRotator(rotation), new Double3(Ahead, 0, standing.GunHeight));
+        WorldArc spawned = new(_arcs.Count, arc, FirstGuid + (GuidStride * (ulong)_arcs.Count), location, rotation);
+        return AddGround(spawned, standing, rotation.Yaw * Math.PI / 180, Collision, spawned.Index, new ArcPost(location, rotation, [ahead.ToVector3D()], false), mounted: true);
+    }
+
+    // Adds an ARC that does not fly at its place; one that stands takes its place at its post, or on the surface below it,
+    // unless something holds it there.
+    private WorldArc AddGround(WorldArc arc, IArcMovement movement, double yaw, CollisionWorld? collision, int seed, ArcPost? post = null, ArcHomePoints? route = null, bool mounted = false)
+    {
+        if (movement is ArcStandingProfile && !mounted)
         {
             (Vector3D place, Rotator turn) = post is null
                 ? ArcStanding.Mount(new ArcPost(arc.Location, new Rotator(0, yaw * 180 / Math.PI, 0), [], false), StartRise, collision)
@@ -91,11 +148,18 @@ public sealed partial class WorldArcs
 
         ArcGround ground = movement switch
         {
-            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, PathsOf(arc.Class), seed, _now, arc.Class.Animations?.Sides ?? []),
+            ArcRollingProfile rolling => new ArcRolling(rolling, arc.Location, yaw, collision, PathsOf(arc.Class), seed, _now, arc.Class.Animations?.Sides ?? [])
+            {
+                TransformDescriptorId = arc.Class.Blackboard.InitialState.Single(variable => variable.Slot == arc.Class.Blackboard.TransformSlot).DescriptorId,
+            },
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
             ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, PathsOf(arc.Class), seed),
             ArcWalkingProfile walking when _builds[arc.Class].Walker is { } walker =>
-                new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed) { LowerLegs = arc.Class.Feet?.LowerLegs },
+                new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed)
+                {
+                    LowerLegs = arc.Class.Feet?.LowerLegs,
+                    CorePartId = arc.Class.SearchedPart is { Kind: LeaperArc.CorePartKind } core ? core.PartId : null,
+                },
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);
@@ -111,8 +175,9 @@ public sealed partial class WorldArcs
             Animate(arc, animator, motion, ground, perception, now);
         }
 
-        // Stunned it stands still and faces no one; what is mounted somewhere does not turn at all.
-        if (!motion.Stunned)
+        // Stunned or staggering it stands still and faces no one; what is mounted somewhere does not turn at all.
+        ground.Slump(motion.Staggered && !IsWreck(arc));
+        if (!motion.Helpless)
         {
             ground.Advance(now, perception, AbilityHoldsStill(motion));
         }
@@ -142,14 +207,28 @@ public sealed partial class WorldArcs
         motion.WreckSettled = ground.AtRest;
     }
 
-    // A ball opens the half that faces its target while it burns, and closes afterwards or when it dies.
+    // A ball opens the half that faces its target while it burns, and closes afterwards or when it dies. The cover of a
+    // giant's core stays as it was when it dies: the core is searched there.
     private void Animate(WorldArc arc, ArcAnimator animator, ArcMotion motion, ArcGround ground, ArcPerception perception, double now)
     {
         bool dead = IsWreck(arc);
+        animator.Stagger(motion.Staggered);
         if (!dead)
         {
             animator.Update(now, perception.Alertness);
             animator.Shoot(motion.Gun is { Fires: true });
+            if (arc.Class.Animations is { OnWeapon.Count: > 0 })
+            {
+                foreach (IArcWeaponAbility weapon in motion.Abilities.OfType<IArcWeaponAbility>())
+                {
+                    animator.Follow(now, now - _worldStart, weapon.CapabilityId, weapon.Stage);
+                }
+            }
+
+            if (arc.Class.Animations is { CoreCover: not null })
+            {
+                animator.CoverCore(now, motion.Abilities.Any(static ability => ability is { Kind: ArcAbilityKind.ShockwavesAndJumps or ArcAbilityKind.Laser, Idle: false }), motion.Stunned, motion.Shield is { View.Up: true });
+            }
         }
 
         if (arc.Class.Animations is { Sides: { Count: > 0 } sides } && ground is ArcRolling ball)
@@ -198,6 +277,11 @@ public sealed partial class WorldArcs
         if (arc.Class.Feet is { } slots && ground.Steps is { } steps)
         {
             (own[slots.FeetSlot], own[slots.StepCycleSlot]) = (steps.Feet.Values(), steps.Cycle.Values());
+        }
+
+        if (arc.Class.LegAnglesSlot is { } angled && ground.LegAngles is { } angles)
+        {
+            own[angled] = angles.Values();
         }
 
         if (arc.Class.FacingPartId is { } head && ground.Facing is { } facing)

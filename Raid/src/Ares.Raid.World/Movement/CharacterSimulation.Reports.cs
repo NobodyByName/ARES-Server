@@ -32,19 +32,22 @@ public sealed partial class CharacterSimulation
     /// <returns>The resulting character state.</returns>
     public CharacterState Reseat(BodyState body)
     {
-        // A body in the air put down on the ground has landed, heavily when it fell far enough: this tick counts as the
-        // landing's first, and its animation moves the character from the next one.
         HeavyLandingState? landing = State.Landing;
         int ticks = State.HeavyLandingTicks;
-        if (landing is null && State is { Downed: null, Body: { Airborne: true } falling } && !body.Airborne && MeasuresLandings && LandsHeavily(falling))
+        if (landing is null && State.Downed is null && MeasuresLandings && PutDown(body, State.Yaw, State.SimulationSeconds, State.Frame) is { } fallen)
         {
-            bool pressed = State.RecoveryPressedAt is { } at && State.SimulationSeconds - at <= HeavyLandingParameters.RecoveryRollPressSeconds;
-            landing = BeginLanding(falling, State.Yaw, pressed, blocked: false, State.Frame) with { Ticks = 1 };
-            ticks = 1;
+            (landing, ticks) = (fallen, 1);
         }
 
         State = State with
         {
+            Downed = State.Downed is { Stage: DownedStage.Downed } down
+                ? down with
+                {
+                    Lies = down.Lies || !body.Airborne,
+                    Fell = down is { Lies: true, Fell: null } ? PutDown(body, State.Yaw, State.SimulationSeconds, State.Frame) : down.Fell,
+                }
+                : State.Downed,
             Body = body,
             Position = body.Position,
             Velocity = body.Velocity,
@@ -55,5 +58,18 @@ public sealed partial class CharacterSimulation
             Unsettled = State.Unsettled || landing is not null || body.Airborne || body.Landing || body.JumpRequestedAt is not null,
         };
         return State;
+    }
+
+    // The heavy landing of the body in the air that a tick puts down on the ground, when it fell far enough: the tick counts
+    // as the landing's first, and its animation moves the character from the next one. A raider who is down can't roll out of it.
+    private HeavyLandingState? PutDown(BodyState body, double yaw, double time, uint frame)
+    {
+        if (State.Body is not { Airborne: true } falling || body.Airborne || !LandsHeavily(falling))
+        {
+            return null;
+        }
+
+        bool pressed = State is { Downed: null, RecoveryPressedAt: { } at } && time - at <= HeavyLandingParameters.RecoveryRollPressSeconds;
+        return BeginLanding(falling, yaw, pressed, blocked: false, frame) with { Ticks = 1 };
     }
 }

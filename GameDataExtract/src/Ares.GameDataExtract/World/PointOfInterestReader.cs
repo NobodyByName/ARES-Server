@@ -37,7 +37,7 @@ internal sealed partial class PointOfInterestReader
 
     private static readonly PackageObjectIndex s_volume = PackageObjectIndex.FromScriptPath("/Script/Angelscript.PioneerPointOfInterestVolume");
     private static readonly PackageObjectIndex s_plainVolume = PackageObjectIndex.FromScriptPath("/Script/Angelscript.PointOfInterestVolume");
-    private static readonly PackageObjectIndex s_marker = PackageObjectIndex.FromScriptPath("/Script/Angelscript.POIMapMarkerComponent");
+    private static readonly PackageObjectIndex s_marker = PackageObjectIndex.FromScriptPath(PointOfInterestClasses.MarkerClass);
     private static readonly PackageObjectIndex s_ping = PackageObjectIndex.FromScriptPath("/Script/Angelscript.PingInfoComponent");
     private static readonly PackageObjectIndex s_threat = PackageObjectIndex.FromScriptPath("/Script/Angelscript.DynamicThreaLevelActivityComponent");
     private static readonly string[] s_threatMembers = ["bUseDefaultMapping", "ThreatLevelMapping", "FallbackThreatLevel"];
@@ -60,7 +60,7 @@ internal sealed partial class PointOfInterestReader
     public PointOfInterestReader(SceneResolver scenes, ScriptLayouts layouts)
     {
         _scenes = scenes;
-        _volume = ScriptMemberChain.Of(layouts, VolumeClass, "MapMarkerComponent", "AreaAnnouncementComponent");
+        _volume = ScriptMemberChain.Of(layouts, VolumeClass, PointOfInterestClasses.Marker, "AreaAnnouncementComponent");
         ScriptMemberChain.ExpectReflected(layouts, PlainVolumeClass, "PingInfo", "bDebug", "ParentPointOfInterest", "bConsiderForLocationPing");
         ScriptMemberChain.ExpectReflected(layouts, "AHierarchicalAreaVolume", "ParentVolume", "CachedHierarchyDepth");
         _marker = ScriptMemberChain.Of(layouts, MarkerClass, "MarkerVisibilityType", "MapLayer", "LootThemes", "bCenterMapMarkerInVolume", "bDynamicThreatLevel",
@@ -139,6 +139,7 @@ internal sealed partial class PointOfInterestReader
 
         IReadOnlyDictionary<string, LootVolumeHulls> volumes = LootVolumeReader.Read(_scenes, level, actors, skipFlat: true);
         _areas.AddRange(rows.Select(row => new PointOfInterest(
+            cell.PackageName,
             row.Actor,
             row.Name,
             row.Parent,
@@ -187,7 +188,7 @@ internal sealed partial class PointOfInterestReader
             stored[member.Index] = !member.IsNonZero ? 0 : _oneByteVolumeMembers.Contains(member.Index) ? values.Byte() : values.Int32();
         }
 
-        int markerValue = stored.GetValueOrDefault(_volume.Index("MapMarkerComponent"));
+        int markerValue = stored.GetValueOrDefault(_volume.Index(PointOfInterestClasses.Marker));
         if (markerValue == 0)
         {
             throw new InvalidDataException("no map marker component");
@@ -199,7 +200,7 @@ internal sealed partial class PointOfInterestReader
             throw new InvalidDataException("ParentPointOfInterest differs from ParentVolume");
         }
 
-        ZenExport marker = OwnExport(level, markerValue, s_marker, "MapMarkerComponent");
+        ZenExport marker = OwnExport(level, markerValue, s_marker, PointOfInterestClasses.Marker);
         int pingValue = stored.GetValueOrDefault(_volume.Index("PingInfo"));
         return (marker, pingValue != 0 ? OwnExport(level, pingValue, s_ping, "PingInfo") : null, parent);
     }
@@ -301,7 +302,7 @@ internal sealed partial class PointOfInterestReader
     private static ZenExport OwnExport(CookedPackage level, int value, PackageObjectIndex type, string member)
     {
         ZenExport? target = value > 0 && value <= level.Exports.Count ? level.Exports[value - 1] : null;
-        return target is not null && target.Class == type ? target : throw new InvalidDataException($"{member} is not the expected export");
+        return target is not null && target.Class == type && target.Name == member ? target : throw new InvalidDataException($"{member} is not the expected export");
     }
 
     [GeneratedRegex("^[A-Z0-9_]{1,100}$", RegexOptions.CultureInvariant)]

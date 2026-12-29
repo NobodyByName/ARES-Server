@@ -74,7 +74,8 @@ internal sealed class PlayerZiplines : IUsableFamily
         }
 
         Attaches++;
-        player.RideZipline(request.Frame, line.Index);
+        RaidGameData data = player.Raid.GameData;
+        player.RideZipline(request.Frame, ZiplineLine.From(data.Data, data.Map.ZiplineLines[line.Index]));
         return true;
     }
 

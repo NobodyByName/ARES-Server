@@ -324,7 +324,7 @@ public sealed class ArcFireControlTests
         // Tracking from the start: one entry per rifle part, the default aim point, neutral offsets, the target.
         ArcTurretAim tracking = ArcTurretAim.Read(arcs.State(arc)[blackboard.TurretAimSlot].Value);
         Assert.Equal(Rifle.PartIds, tracking.Guns.Select(gun => gun.PartId));
-        int stamp = (int)Math.Round(Profile.AimStampPerSecond * clock.Time);
+        int stamp = (int)Math.Floor(ArcPartFacing.StampsPerSecond * clock.Time);
         double origin = ArcTurretAim.AimPointRange.Value(ArcTurretAim.AimPointRange.Quantize(0));
         Assert.All(tracking.Guns, gun => Assert.Equal(
             (ArcTurretAim.Tracking, new Vector3D(origin, origin, origin), (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), stamp, Player),
@@ -379,7 +379,7 @@ public sealed class ArcFireControlTests
         Assert.Equal((1.5, 2.2, 1.87, true), (profile.FirstDelayMinSeconds, profile.FirstDelayMaxSeconds, profile.ReengageSeconds, profile.SightRequired));
         Assert.Equal((0.4, 0.37, 0.5), (profile.WindUpExtraSeconds, profile.WindDownExtraSeconds, profile.SightLossGraceSeconds));
         Assert.Equal((false, false), (profile.InterruptOnSightLossInWindUp, profile.InterruptOnSightLossInBurst));
-        Assert.Equal((100.0, 1.0, true, 32.0), (profile.AimHeight, profile.SpreadDegrees, profile.TrackInBurst, profile.AimStampPerSecond));
+        Assert.Equal((100.0, 1.0, true, 30.0), (profile.AimHeight, profile.SpreadDegrees, profile.TrackInBurst, profile.AimStampPerSecond));
         Assert.Equal((13000.0, 5000.0), (profile.BulletEffectRange, profile.ImpactEffectRange));
         (WorldArcs arcs, WorldArc arc, _) = Raid();
         Assert.Equal((13000.0, 5000.0), arcs.ShotAudience(arc));
@@ -559,6 +559,20 @@ public sealed class ArcFireControlTests
         }
 
         Assert.False(arcs.ForceFire(broken, Player));
+    }
+
+    [Fact]
+    public void A_flying_wasp_facing_away_from_its_target_does_not_fire()
+    {
+        (WorldArcs arcs, WorldArc arc, List<ArcSensedPlayer> players) = Raid();
+        // Enter combat with the player in front, then move the player directly behind the wasp (which faces +X).
+        players.Add(Standing(s_near));
+        Clock clock = new(arcs);
+        clock.Until(() => arcs.AiState(arc).Alertness == ArcAiState.Combat, 5);
+        int shotsBefore = Shots(arcs, arc).Count;
+        players[0] = Standing(s_wasp with { X = s_wasp.X - 400, Z = s_wasp.Z - 150 });
+        clock.Run(8);
+        Assert.Equal(shotsBefore, Shots(arcs, arc).Count);
     }
 
     private sealed record Entry(double Time, string Label, ProceduralActivationCall? Activation);

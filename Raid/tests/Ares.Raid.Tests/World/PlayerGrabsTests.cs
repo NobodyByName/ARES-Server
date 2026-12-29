@@ -9,6 +9,7 @@ using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.GameplayTags;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
@@ -41,18 +42,109 @@ public sealed class PlayerGrabsTests
         Assert.True(grabs.Grab(4, 25));
     }
 
-    [Fact]
-    public void Only_a_roll_that_starts_while_held_shakes_it_off()
+    [Theory]
+    [InlineData(GrabEscapes.DodgeRoll)]
+    [InlineData(GrabEscapes.Zipline)]
+    [InlineData(GrabEscapes.Ladder)]
+    [InlineData(GrabEscapes.SnapHook)]
+    [InlineData(GrabEscapes.Exhaustion)]
+    public void Only_an_escape_that_starts_while_held_shakes_it_off(GrabEscapes escape)
     {
         (PlayerGrabs grabs, _) = Grabs();
-        grabs.Moves(true, 9.9);
+        grabs.Moves(escape, 9.9);
         Assert.True(grabs.Grab(1, 10));
-        grabs.Moves(true, 10.1);
+        grabs.Moves(escape, 10.1);
         Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(10.1));
-        grabs.Moves(false, 10.5);
+        grabs.Moves(GrabEscapes.None, 10.5);
         Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(10.5));
-        grabs.Moves(true, 11);
+        grabs.Moves(escape, 11);
         Assert.Equal(GrabbedPhase.Released, grabs.PhaseAt(11));
+    }
+
+    [Fact]
+    public void Another_escape_shakes_it_off_while_one_runs()
+    {
+        (PlayerGrabs grabs, _) = Grabs();
+        grabs.Moves(GrabEscapes.Exhaustion, 9);
+        Assert.True(grabs.Grab(1, 10));
+        grabs.Moves(GrabEscapes.Exhaustion | GrabEscapes.DodgeRoll, 11);
+        Assert.Equal(GrabbedPhase.Released, grabs.PhaseAt(11));
+    }
+
+    [Theory]
+    [InlineData(0, GrabSides.Front)]
+    [InlineData(-90, GrabSides.Left)]
+    [InlineData(90, GrabSides.Right)]
+    [InlineData(-170, GrabSides.Left)]
+    [InlineData(530, GrabSides.Right)]
+    public void One_holds_on_to_the_side_it_comes_from(double degrees, GrabSides side)
+    {
+        (PlayerGrabs grabs, _) = Grabs();
+        Assert.Equal(GrabSides.None, grabs.Sides);
+        Assert.True(grabs.Grab(1, 10, degrees * Math.PI / 180));
+        Assert.Equal(side, grabs.Sides);
+    }
+
+    [Fact]
+    public void Each_further_one_takes_a_free_side_and_takes_longer_to_pull_off()
+    {
+        (PlayerGrabs grabs, _) = Grabs();
+        Assert.Null(grabs.RemovalSeconds);
+        Assert.True(grabs.Grab(1, 10));
+        Assert.Equal((GrabSides.Front, 1.0), (grabs.Sides, grabs.RemovalSeconds));
+        Assert.True(grabs.Grab(2, 10, -0.1));
+        Assert.Equal((GrabSides.Front | GrabSides.Left, 1.5), (grabs.Sides, grabs.RemovalSeconds));
+        Assert.True(grabs.Grab(3, 10));
+        Assert.True(grabs.Grab(4, 10));
+        Assert.Equal((GrabSides.Front | GrabSides.Left | GrabSides.Right, 2.5), (grabs.Sides, grabs.RemovalSeconds));
+
+        grabs.Release(4, 11);
+        Assert.Equal((GrabSides.None, null), (grabs.Sides, grabs.RemovalSeconds));
+    }
+
+    [Fact]
+    public void Whoever_pulls_for_long_enough_has_them_all_off()
+    {
+        (PlayerGrabs grabs, _) = Grabs();
+        Assert.False(grabs.StartRemoval(42, 9));
+        Assert.True(grabs.Grab(1, 10));
+        Assert.True(grabs.Grab(2, 10));
+        Assert.True(grabs.StartRemoval(42, 11));
+        Assert.Equal(new GrabRemoval(42, 12.5, 1.5), grabs.Removal);
+
+        // One that grabs on during the pull comes off with the others and makes it no longer.
+        Assert.True(grabs.Grab(3, 11.5));
+        Assert.Equal((1.5, 12.5), (grabs.RemovalSeconds, grabs.Removal?.CompletesAt));
+
+        // Only one player pulls at a time, and nobody else stops or ends it.
+        Assert.False(grabs.StartRemoval(43, 11));
+        grabs.StopRemoval(43);
+        Assert.False(grabs.CompleteRemoval(43, 13));
+        Assert.False(grabs.CompleteRemoval(42, 12.4));
+        Assert.Equal(GrabbedPhase.Held, grabs.PhaseAt(12.4));
+
+        Assert.True(grabs.CompleteRemoval(42, 12.5));
+        Assert.Equal((GrabbedPhase.Released, null), (grabs.PhaseAt(12.5), grabs.Removal));
+        Assert.False(grabs.Grab(1, 13));
+    }
+
+    [Fact]
+    public void Pulling_ends_with_the_hold_and_starts_over_after_a_stop()
+    {
+        (PlayerGrabs grabs, PlayerVitals vitals) = Grabs();
+        Assert.True(grabs.Grab(1, 10));
+        Assert.True(grabs.StartRemoval(42, 10));
+        grabs.StopRemoval(42);
+        Assert.False(grabs.CompleteRemoval(42, 20));
+        Assert.True(grabs.StartRemoval(42, 20));
+        Assert.False(grabs.CompleteRemoval(42, 20.5));
+
+        grabs.Release(1, 20.6);
+        Assert.False(grabs.CompleteRemoval(42, 21));
+        Assert.True(grabs.Grab(1, 30));
+        Assert.True(grabs.StartRemoval(42, 30));
+        Assert.True(vitals.Down());
+        Assert.Null(grabs.Removal);
     }
 
     [Fact]
@@ -134,10 +226,14 @@ public sealed class PlayerGrabsTests
 
         // The game's tag list has no Animation.Steering.LockTorsoRotation.
         Assert.Equal(GrabbedEffects.Block.GrantedTags.Count, tags.Length);
+        WorldState state = first.Raid.State;
+        GrabRemovalShown removable = new(CurrentInteractionState.Idle, GrabRemovalInteraction.HoldSeconds);
         Assert.Equal(1, Count(second, Bunches.Actor(0, writer =>
         {
-            first.Raid.State.ObservedAttributesContent(first.Player, health, health, maxSpeed: GrabbedEffects.SlowMaxSpeedModifier).Write(writer);
-            first.Raid.State.TagCountChange(first.Player, [], tags).Write(writer);
+            state.PawnStatusContent(PlayerStateStatus.Crabbed).Write(writer);
+            state.ObservedAttributesContent(first.Player, health, health, maxSpeed: GrabbedEffects.SlowMaxSpeedModifier).Write(writer);
+            state.TagCountChange(first.Player, [], tags).Write(writer);
+            state.GrabRemovalContent(first.Player, removable, GrabRemovalShown.Disabled).Write(writer);
         })));
 
         // Let go, the raider runs again and cannot be grabbed for a while, which ends too.
@@ -148,11 +244,13 @@ public sealed class PlayerGrabsTests
         second.Service(at += 0.05);
         Assert.Equal(1, Count(second, Bunches.Actor(0, writer =>
         {
-            first.Raid.State.ObservedAttributesContent(first.Player, health, health, maxSpeed: SpeedAttributes.Default.MaxSpeed).Write(writer);
-            first.Raid.State.TagCountChange(first.Player, tags, released).Write(writer);
+            state.PawnStatusContent(PlayerStateStatus.Alive).Write(writer);
+            state.ObservedAttributesContent(first.Player, health, health, maxSpeed: SpeedAttributes.Default.MaxSpeed).Write(writer);
+            state.TagCountChange(first.Player, tags, released).Write(writer);
+            state.GrabRemovalContent(first.Player, GrabRemovalShown.Disabled, removable).Write(writer);
         })));
 
-        ChannelBunch over = Bunches.Actor(0, first.Raid.State.TagCountChange(first.Player, released, []).Write);
+        ChannelBunch over = Bunches.Actor(0, state.TagCountChange(first.Player, released, []).Write);
         Assert.Equal(0, Count(second, over));
         second.Service(at += GrabbedEffects.Release.Duration!.Value);
         second.Service(at + 0.05);

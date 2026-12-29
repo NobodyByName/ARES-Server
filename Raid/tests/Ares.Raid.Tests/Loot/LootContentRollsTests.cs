@@ -34,7 +34,10 @@ public sealed class LootContentRollsTests
     public void Candidates_are_loot_items_the_pool_selects_and_the_container_accepts()
     {
         HashSet<ItemDefinition> plain = [.. TestGameData.Items.Definitions.LootItems];
-        Assert.DoesNotContain(TestGameData.Data.Names.Zipline, plain);
+
+        // Loot may give the Zipline, but the game places it in no container.
+        Assert.Contains(TestGameData.Data.Names.Zipline, plain);
+        Assert.Empty(TestGameData.Data.Names.Zipline.LootPlacements);
         foreach (LootContainerType type in TestGameData.Loot.ContainerTypes)
         {
             IReadOnlyList<ItemDefinition> candidates = TestGameData.Raid.LootRolls.Candidates(type.Tag);
@@ -110,7 +113,7 @@ public sealed class LootContentRollsTests
         Random random = new(9);
         LootStack mushroom = Assert.Single(TestGameData.Raid.LootRolls.Roll("Socket.LootContainer.Nature.Mushroom", "", 8, PointOfInterestLootValue.High, random).Stacks);
         Assert.Equal(("DA_Item_Consumable_Mushroom", 1), (mushroom.Item.TechnicalName, mushroom.Amount));
-        Assert.Equal(new LootContents("Nature", []), TestGameData.Raid.LootRolls.Roll("Socket.LootContainer.Nature.Resin", "", 8, PointOfInterestLootValue.Unknown, random));
+        Assert.Equal(new LootContents("Nature", []), TestGameData.Raid.LootRolls.Roll("Socket.LootContainer.Nature.Empty", "", 8, PointOfInterestLootValue.Unknown, random));
         Assert.Equal(new LootContents("ARC", []), TestGameData.Raid.LootRolls.Roll("Socket.LootContainer.ARC.Wreck02", "", 8, PointOfInterestLootValue.Unknown, random));
         Assert.Equal(new LootContents(null, []), TestGameData.Raid.LootRolls.Roll(null, "/Game/Unknown.Unknown_C", 8, PointOfInterestLootValue.Unknown, random));
 

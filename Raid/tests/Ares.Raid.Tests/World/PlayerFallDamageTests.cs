@@ -64,6 +64,19 @@ public sealed class PlayerFallDamageTests
     }
 
     [Fact]
+    public void An_invulnerable_player_lands_heavily_from_a_fatal_fall_unhurt()
+    {
+        (ScriptedPlayer session, uint frame, double at) = Settled();
+        session.Member.Invulnerable = true;
+        (_, _, HeavyLandingState? landing) = Drop(session, frame, at, 3600);
+
+        Assert.True(FallDamage.Land(landing!.Value.FallHeight, landing.Value.ImpactVerticalSpeed, 100, FallDamageModifiers.None).Fatal);
+        Assert.Empty(session.Raid.PlayerDamage.Events);
+        Assert.Equal((PlayerStateStatus.Alive, 100.0), (session.Member.Vitals.Status, session.Member.Vitals.Health));
+        Assert.Null(session.Channels.SimulatedCharacter?.Downed);
+    }
+
+    [Fact]
     public void A_forty_metre_fall_the_client_reports_all_the_way_down_downs_a_player_at_full_health()
     {
         // The client reports every position of the fall: the re-seeds that follow it keep the fall's speed, and the floor
@@ -104,6 +117,43 @@ public sealed class PlayerFallDamageTests
         Assert.Single(session.Raid.PlayerDamage.Events);
         Assert.Equal(PlayerStateStatus.Dbno, session.Member.Vitals.Status);
         Assert.True(session.Channels.SimulatedCharacter?.Downed?.Node.SkipGoingDown);
+    }
+
+    [Fact]
+    public void A_downed_raider_who_falls_loses_downed_health_and_a_short_drop_costs_nothing()
+    {
+        (ScriptedPlayer session, uint frame, double at) = Settled();
+        PlayerVitals vitals = session.Member.Vitals;
+        Assert.True(vitals.Down());
+        (frame, at) = Stand(session, frame, at, 120);
+        Assert.Equal(DownedStage.Downed, session.Channels.SimulatedCharacter?.Downed?.Stage);
+
+        (frame, at, HeavyLandingState? none) = Drop(session, frame, at, 300);
+        Assert.Null(none);
+        Assert.Empty(session.Raid.PlayerDamage.Events);
+
+        double before = vitals.DbnoHealth;
+        (_, _, HeavyLandingState? fell) = Drop(session, frame, at, 1500);
+        Assert.False(fell!.Value.Recovery);
+        string line = Assert.Single(session.Raid.PlayerDamage.Events);
+        Assert.Contains("hit by fall", line, StringComparison.Ordinal);
+        double damage = FallDamage.Land(fell.Value.FallHeight, fell.Value.ImpactVerticalSpeed, 0, FallDamageModifiers.None).Damage;
+        Assert.InRange(damage, 5, 99);
+        // The raider bleeds meanwhile, slowly.
+        Assert.InRange(vitals.DbnoHealth, before - damage - 20, before - damage);
+    }
+
+    [Fact]
+    public void A_downed_raider_who_falls_far_enough_dies_of_the_fall()
+    {
+        (ScriptedPlayer session, uint frame, double at) = Settled();
+        Assert.True(session.Member.Vitals.Down());
+        (frame, at) = Stand(session, frame, at, 120);
+
+        Drop(session, frame, at, 6000);
+        Assert.Equal(PlayerStateStatus.Dead, session.Member.Vitals.Status);
+        Assert.Equal(PlayerDeathCause.Fall, session.Member.Vitals.Death?.Cause);
+        Assert.Single(session.Raid.PlayerDamage.Events);
     }
 
     [Fact]
@@ -213,7 +263,7 @@ public sealed class PlayerFallDamageTests
         double z = spawn.Z + 4000;
         for (int tick = 0; tick < 200; tick++)
         {
-            Report(spawn with { Z = z });
+            ReportAt(spawn with { Z = z });
             vertical -= AirMovementParameters.FallAcceleration * PawnBlackboard.TickSeconds;
             z = Math.Max(spawn.Z, z + (vertical * PawnBlackboard.TickSeconds));
         }
@@ -234,7 +284,7 @@ public sealed class PlayerFallDamageTests
         Assert.Contains(session.Raid.LifeLog.Events, line => line.Contains(nameof(PlayerDeathCause.Fall), StringComparison.Ordinal));
         return;
 
-        void Report(Vector3D position)
+        void ReportAt(Vector3D position)
         {
             int frames = session.Channels.BlackboardFrames;
             session.Sent.Clear();
@@ -263,16 +313,27 @@ public sealed class PlayerFallDamageTests
 
     // The client reports its character held still in the air above its spawn for a few frames, then reports no position
     // while the simulation lets it fall onto the floor and stand there a while. Returns the heavy landing it made, if any.
-    private static (uint Frame, double At, HeavyLandingState? Landing) Drop(ScriptedPlayer session, uint frame, double at, double height)
+    private static (uint Frame, double At, HeavyLandingState? Landing) Drop(ScriptedPlayer session, uint frame, double at, double height) =>
+        Report(session, frame, at, 200, tick => tick < 4 ? height : null);
+
+    // The client reports its character at the spawn.
+    private static (uint Frame, double At) Stand(ScriptedPlayer session, uint frame, double at, int ticks)
+    {
+        (frame, at, _) = Report(session, frame, at, ticks, _ => 0);
+        return (frame, at);
+    }
+
+    // The client reports its character at a height above its spawn on each tick, or nowhere.
+    private static (uint Frame, double At, HeavyLandingState? Landing) Report(ScriptedPlayer session, uint frame, double at, int ticks, Func<int, double?> height)
     {
         Vector3D ground = session.Member.Spawn.Location;
         HeavyLandingState? landing = null;
-        for (int tick = 0; tick < 200; tick++)
+        for (int tick = 0; tick < ticks; tick++)
         {
-            session.Input(frame, frame + 1, position: tick < 4 ? ground with { Z = ground.Z + height } : null);
+            session.Input(frame, frame + 1, position: height(tick) is { } above ? ground with { Z = ground.Z + above } : null);
             session.Service(at);
             (frame, at) = (frame + 1, at + PawnBlackboard.TickSeconds);
-            landing ??= session.Channels.SimulatedCharacter?.Landing;
+            landing ??= session.Channels.SimulatedCharacter?.Landing ?? session.Channels.SimulatedCharacter?.Downed?.Fell;
         }
 
         return (frame, at, landing);

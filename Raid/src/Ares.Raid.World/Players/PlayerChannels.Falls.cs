@@ -11,7 +11,7 @@ namespace Ares.Raid.World.Players;
 /// Fall damage: each heavy landing of the character's simulation that is not a recovery roll deals the damage of its fall
 /// (<see cref="FallDamage.Land"/>) as any hit does, through the raid's player damage, as damage that ignores the shield
 /// with the fall's damage cue. A fall that downs the character tells its simulation so, which then goes from the landing
-/// straight into the downed node.
+/// straight into the downed node. A raider who falls while down loses downed health the same way.
 /// </summary>
 public sealed partial class PlayerChannels
 {
@@ -30,7 +30,7 @@ public sealed partial class PlayerChannels
     {
         // While a teleport waits for the client's reports from its destination, the ticks run on reports from both places;
         // the simulation starts again at the destination and runs them again once they arrive.
-        if (_teleport is not null || _frames.Movement is not { Latest: (var frame, var at, _) { Landing: { } landing } } movement)
+        if (_teleport is not null || _frames.Movement is not { Latest: (var frame, var at, _) latest } movement || (latest.Landing ?? latest.Downed?.Fell) is not { } landing)
         {
             return;
         }
@@ -38,12 +38,14 @@ public sealed partial class PlayerChannels
         bool started = landing.StartFrame > _landingSeen + s_sameLandingTicks || _landingSeen == 0;
         _landingSeen = Math.Max(_landingSeen, frame);
         PlayerVitals vitals = _member.Vitals;
-        if (!started || landing.Recovery || vitals.Status != PlayerStateStatus.Alive)
+        if (!started || landing.Recovery || vitals.Status is not (PlayerStateStatus.Alive or PlayerStateStatus.Dbno))
         {
             return;
         }
 
-        FallDamageResult fall = FallDamage.Land(landing.FallHeight, landing.ImpactVerticalSpeed, vitals.Health, SkilledCharacter.Falls(_member.Skills));
+        // A raider who is down has no health to survive the fall with: it takes their downed health.
+        bool down = vitals.Status == PlayerStateStatus.Dbno;
+        FallDamageResult fall = FallDamage.Land(landing.FallHeight, landing.ImpactVerticalSpeed, down ? 0 : vitals.Health, SkilledCharacter.Falls(_member.Skills));
         if (!(fall.Damage > 0))
         {
             return;
@@ -52,13 +54,14 @@ public sealed partial class PlayerChannels
         int before = vitals.StatusVersion;
         _raid.PlayerDamage.Apply(_member, new PlayerHit(ArcDamageType.ArmorBypass, fall.Damage, null), "fall",
             new PlayerHitSource(0, null, null, at, at, default, _raid.GameData.Data.Names.FallDamageTag), PlayerDeathCause.Fall);
-        if (vitals.StatusVersion == before)
+        if (down || vitals.StatusVersion == before)
         {
             return;
         }
 
         // The game applies the damage as the landing starts: the whole landing plays out with the character down, and the
-        // client gets frames of that landing before it learns the character is down.
+        // client gets frames of that landing before it learns the character is down. A Snap Hook that is out would hold them back.
+        _member.Weapons.CallHookBack(landing.StartFrame);
         _fallStatusVersion = vitals.StatusVersion;
         FeedVitals(landing.StartFrame);
         movement.Revise(_input);

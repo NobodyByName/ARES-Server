@@ -73,7 +73,7 @@ public sealed class PlayerRamTests
 
         RamState ram = Assert.NotNull(Assert.NotNull(hit).Ram);
         Assert.Equal((RamReaction.Success, other.Player.AiTarget), (ram.Reaction, ram.Impact!.Value.Player));
-        Push push = Assert.Single(pushes, taken => taken.HasLevel);
+        Push push = Assert.Single(pushes, taken => taken.Counts);
         Assert.Equal(ram.Weak ? ForceMagnitude.Small : ForceMagnitude.Medium, push.Strength);
         Assert.True(push.Direction.X > 0.9);
         Assert.Equal(0, other.Member.Hits.End);

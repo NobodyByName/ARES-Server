@@ -3,10 +3,10 @@ using Ares.Raid.World.Collision;
 namespace Ares.Raid.World.Enemies.Movement;
 
 /// <summary>
-/// The way an engaged ARC (<see cref="ArcEngagedFlight"/>) backs out of a tight spot. Pressed against something, or in air
-/// too narrow for its pathing with its straight way blocked, it would push on toward its goal and stay there. It first
-/// flies to an open spot near it that its body reaches without touching anything, the one that takes it least out of its
-/// way, and goes on from there. A spot it does not reach in time is given up for another one.
+/// The way an engaged ARC (<see cref="ArcEngagedFlight"/>) backs out of a tight spot. Pressed against something it would push
+/// on toward its goal and stay there, and in air too narrow for its pathing it may find no way. It first flies to an open
+/// spot near it that its body reaches without touching anything, the one that takes it least out of its way, and goes on
+/// from there. A spot it does not reach in time is given up for another one.
 /// </summary>
 internal sealed class ArcWayOut
 {
@@ -44,9 +44,10 @@ internal sealed class ArcWayOut
     /// <summary>The spot it backs out to now, or null while it flies on to its goal.</summary>
     /// <param name="location">Where it is, in world centimetres.</param>
     /// <param name="goal">Where it flies to.</param>
+    /// <param name="lost">Whether its pathing found no way there.</param>
     /// <param name="stuckSeconds">How long it has been pressed against something in place (<see cref="ArcHitFlight.StuckSeconds"/>).</param>
     /// <param name="clock">Raid clock, in seconds.</param>
-    public Double3? Toward(Double3 location, Double3 goal, double stuckSeconds, double clock)
+    public Double3? Toward(Double3 location, Double3 goal, bool lost, double stuckSeconds, double clock)
     {
         if (_spot is { } spot)
         {
@@ -66,7 +67,7 @@ internal sealed class ArcWayOut
 
         _checkAt = clock + CheckSeconds;
         bool pressed = stuckSeconds >= PressedSeconds;
-        if (!pressed && (_safety.Octree?.Locate(location).IsFree != false || _safety.Unobstructed(location, goal)))
+        if (!pressed && (!lost || _safety.Octree?.Locate(location).IsFree != false))
         {
             return null;
         }

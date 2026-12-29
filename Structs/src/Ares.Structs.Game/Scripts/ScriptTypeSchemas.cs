@@ -11,8 +11,8 @@ namespace Ares.Structs.Game.Scripts;
 /// the chain (so a block that stores a native member cannot be read). Member types map from
 /// <see cref="ScriptMemberType"/>: enums are one byte, or a name inside a container; structs resolve to an
 /// <see cref="EngineStructs"/> struct, a given native struct, a script struct, or an unknown struct; a delegate is its
-/// signature (a struct without members); unknown types are unknown structs, so only a block storing one fails. Results
-/// are cached per type.
+/// signature (a given native struct, else a struct without members); unknown types are unknown structs, so only a block
+/// storing one fails. Results are cached per type.
 /// </summary>
 public sealed class ScriptTypeSchemas
 {
@@ -166,10 +166,15 @@ public sealed class ScriptTypeSchemas
             : StructSchema.UnknownStruct(name[1..]);
     }
 
-    /// <summary>A delegate signature as a struct without members (an unknown struct when the name has no <c>F</c> prefix).</summary>
-    private static StructSchema Signature(string name)
+    /// <summary>
+    /// A delegate signature: the given native struct of its name, else a struct without members (an unknown struct when the
+    /// name has no <c>F</c> prefix).
+    /// </summary>
+    private StructSchema Signature(string name)
     {
-        return name is ['F', _, ..] ? new StructSchema(name[1..], []) : StructSchema.UnknownStruct(name);
+        return _natives.TryGetValue(name, out StructSchema? native) ? native
+            : name is ['F', _, ..] ? new StructSchema(name[1..], [])
+            : StructSchema.UnknownStruct(name);
     }
 
     /// <summary>The scene component's chain as far as the readers know it: attach parent, socket and relative transform.</summary>

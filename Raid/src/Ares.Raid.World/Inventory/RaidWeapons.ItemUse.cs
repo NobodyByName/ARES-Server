@@ -1,5 +1,7 @@
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Movement;
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -14,12 +16,22 @@ namespace Ares.Raid.World.Inventory;
 /// <param name="Frame">Input frame the use completed on.</param>
 public sealed record CompletedUse(HealingItemDefinition Item, Guid ItemId, uint Frame);
 
+/// <summary>A standard timed grenade thrown by a raider, waiting to spawn in the raid world.</summary>
+/// <param name="Definition">Extracted game data for the grenade.</param>
+/// <param name="ItemId">Inventory identity of the consumed grenade item.</param>
+/// <param name="Frame">Input frame the throw was released on.</param>
+/// <param name="ChargeFactor">Share of its highest launch speed it is thrown with.</param>
+public sealed record ThrownGrenade(ThrowableDefinition Definition, Guid ItemId, uint Frame, double ChargeFactor = 1);
+
 /// <summary>The use state of an item as its item object shares it (<c>BeingUsedData</c>).</summary>
 /// <param name="Item">Inventory identity of the item.</param>
 /// <param name="BeingUsed">Whether the item's primary use runs.</param>
 /// <param name="EndReason">Why the use ended; null while it runs.</param>
 public readonly record struct ItemUseState(Guid Item, bool BeingUsed, ItemEndUseReason? EndReason)
 {
+    /// <summary>Whether the item's secondary use runs (<c>SecondaryBeingUsedData</c>); null before it ran.</summary>
+    public bool? SecondaryBeingUsed { get; init; }
+
     /// <summary>Whether the item puts something down (<c>UDeployableItem</c>), whose object has members of its own.</summary>
     public bool PutsDown { get; init; }
 
@@ -43,6 +55,9 @@ public sealed partial class RaidWeapons
     private readonly List<CompletedUse> _completedUses = [];
     private readonly List<PlacedMine> _placedMines = [];
     private readonly List<PlacedBeacon> _placedBeacons = [];
+    private readonly List<PlacedBarricade> _placedBarricades = [];
+    private readonly List<PutUpZipline> _putUpZiplines = [];
+    private readonly List<ThrownGrenade> _thrownGrenades = [];
     private readonly Dictionary<Guid, uint> _lastCompletion = [];
     private readonly Dictionary<int, HandItemUse?> _itemUses = [];
     private ItemNode? _using;
@@ -57,6 +72,12 @@ public sealed partial class RaidWeapons
 
         /// <summary>Where the item is being put down, found as the use started; null for other items, or where it cannot go.</summary>
         internal MineBeingPlaced? Placing { get; } = placing;
+
+        /// <summary>Where the zipline goes that is put up; null for other items, or where it cannot go.</summary>
+        internal ZiplinePlace? Zipline { get; init; }
+
+        /// <summary>Whether the item puts something down or up that cannot go where the raider aims at.</summary>
+        internal bool Misplaced => (Item.PutsDown && Placing is null) || (Item.Zipline is not null && Zipline is null);
 
         /// <summary>The frame the use ended on, which its item object shows.</summary>
         internal uint? End { get; private set; }
@@ -75,6 +96,9 @@ public sealed partial class RaidWeapons
         /// <summary>The frame the node shows that one item left the stack for the use, or null when none did.</summary>
         internal uint? TakenAt { get; set; }
 
+        /// <summary>The frame a Powered Descender's use paid its switch-on cost on, which its node shows until the end; null before.</summary>
+        internal uint? CostPaidAt { get; set; }
+
         internal bool Running(uint frame) => frame >= Start && (NodeEnd is not { } end || frame < end);
 
         internal void Finish(uint frame, ItemEndUseReason reason, bool timed)
@@ -88,8 +112,14 @@ public sealed partial class RaidWeapons
     /// <summary>Item uses that ran to their end.</summary>
     public int CompletedItemUses { get; private set; }
 
-    /// <summary>The latest item use as the used item's object shares it, or null before any.</summary>
-    public ItemUseState? UseState => _latestUse is { } latest
+    /// <summary>
+    /// Supplies the vitals of the downed player a revive item targets (<see cref="HealingEffectKind.Revive"/>). When null,
+    /// <c>_healingVitals</c> is checked instead.
+    /// </summary>
+    public Func<HealingItemDefinition, RaiderVitals>? DefibTargetVitals { get; set; }
+
+    // The latest primary use as the used item's object shares it, or null before any.
+    private ItemUseState? PrimaryUseState => _latestUse is { } latest
         ? new ItemUseState(latest.Item, latest.Use.End is null, latest.Use.End is null ? null : latest.Use.Reason)
         {
             PutsDown = latest.Use.Item.PutsDown,
@@ -117,10 +147,10 @@ public sealed partial class RaidWeapons
     /// <param name="item">Inventory identity of the item.</param>
     public void CancelUse(Guid item) => _cancelRequested = item;
 
-    /// <summary>Whether the item in hand is one the raider can put down, so that <see cref="Apply"/> needs to know where.</summary>
+    /// <summary>Whether the item in hand is one the raider can put down or up, so that <see cref="Apply"/> needs to know where.</summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>True when it is.</returns>
-    public bool PutsDownInHand(uint frame) => UseInHand(State(frame)) is { PutsDown: true };
+    public bool PutsDownInHand(uint frame) => UseInHand(State(frame)) is { PutsDown: true } or { Zipline: not null };
 
     /// <summary>The healing item uses that completed since the last call, oldest first.</summary>
     /// <returns>The completed uses.</returns>
@@ -149,6 +179,33 @@ public sealed partial class RaidWeapons
         return placed;
     }
 
+    /// <summary>The barricades put down since the last call, oldest first.</summary>
+    /// <returns>The barricades.</returns>
+    public IReadOnlyList<PlacedBarricade> TakePlacedBarricades()
+    {
+        PlacedBarricade[] placed = [.. _placedBarricades];
+        _placedBarricades.Clear();
+        return placed;
+    }
+
+    /// <summary>The ziplines put up since the last call, oldest first.</summary>
+    /// <returns>The ziplines.</returns>
+    public IReadOnlyList<PutUpZipline> TakePutUpZiplines()
+    {
+        PutUpZipline[] placed = [.. _putUpZiplines];
+        _putUpZiplines.Clear();
+        return placed;
+    }
+
+    /// <summary>The standard timed grenades thrown since the last call, oldest first.</summary>
+    /// <returns>The thrown grenades.</returns>
+    public IReadOnlyList<ThrownGrenade> TakeThrownGrenades()
+    {
+        ThrownGrenade[] thrown = [.. _thrownGrenades];
+        _thrownGrenades.Clear();
+        return thrown;
+    }
+
     /// <summary>Ends, completes or starts the use of the item in hand for one input frame.</summary>
     private void UseItem(WeaponInput input, uint frame, HandState hand, MinePlacing? placing)
     {
@@ -157,18 +214,26 @@ public sealed partial class RaidWeapons
         if (_using is { } node && node.Uses[^1] is { End: null } running)
         {
             if (cancelled == node.Item || hand.Current.Node != node || hand.Phase == WeaponProtocol.EquipPhaseUnequipping || Belt(node.Item) is null
-                || input.FireBlocked)
+                || input.FireBlocked || (running.Item.Detector is { } detector && !KeepDetecting(detector, node.Item, frame))
+                || (running.Item.Throwable is { } charging && ChargeOf(charging, HeldSeconds(running, frame)).GivesUp))
             {
                 End(node, running, frame, ItemEndUseReason.Cancelled, timed: false);
             }
-            else if (frame >= running.Start + Frames(running.Item.HoldDuration))
+            else if (running.Item.Completes(frame - running.Start))
             {
                 Complete(node, running, frame, placing);
             }
             else if (_fireDown && !input.FireDown)
             {
-                // A release ends the use; a use started from a press released before the item could take it runs on.
-                End(node, running, frame, running.Item.ReleaseReason, timed: false);
+                if (running.Item.Throwable is { } throwable)
+                {
+                    ReleaseThrowable(node, running, frame, throwable);
+                }
+                else
+                {
+                    // A release ends the use; a use started from a press released before the item could take it runs on.
+                    End(node, running, frame, running.Item.ReleaseReason, timed: false);
+                }
             }
         }
 
@@ -191,25 +256,41 @@ public sealed partial class RaidWeapons
         {
             { Mine: { } mine } => placing?.Begin(mine, Height(held)),
             { Beacon: { } beacon } => placing?.Begin(beacon, Height(held)),
+            { Barricade: { } barricade } => placing?.Begin(barricade),
             _ => null,
-        });
+        })
+        {
+            Zipline = item.Zipline is { } zipline ? placing?.Find(zipline) : null,
+        };
         held.Uses.Add(started);
         _using = held;
         _latestUse = (held.Item, started);
         Version++;
-        if (item.PutsDown && started.Placing is null)
+        if (started.Misplaced)
         {
             // The item gives up at once where it cannot go.
             End(held, started, frame, ItemEndUseReason.Cancelled, timed: false);
         }
-        else if (Frames(item.HoldDuration) == 0)
+        else if (item.Completes(0))
         {
             Complete(held, started, frame, placing);
         }
+        else if (item.Detector is { } switchedOn)
+        {
+            StartDetecting(switchedOn, held.Item, frame);
+        }
+        else if (item.Descender is not null)
+        {
+            _wornUntil = frame;
+        }
     }
 
-    private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Healing is { } healing
-        ? HealingRules.CanUse(healing, _healingVitals(), SecondsSinceLastUse(id, frame)) == HealingRefusal.None
+    private bool MayUse(HandItemUse item, Guid id, uint frame) => item.Detector is { } detector ? MayDetect(detector, id)
+        : item.SprayPace is not null ? Belt(id) is { Durability: > 0 }
+        : item.Descender is { } descender ? MayDescend(descender, id)
+        : item.Healing is { } healing ? HealingRules.CanUse(healing,
+            healing.Kind == HealingEffectKind.Revive && DefibTargetVitals is { } target ? target(healing) : _healingVitals(),
+            SecondsSinceLastUse(id, frame)) == HealingRefusal.None
         : SecondsSinceLastUse(id, frame) >= item.Cooldown;
 
     // Whether what is being put down can still go where its place was found.
@@ -217,6 +298,7 @@ public sealed partial class RaidWeapons
     {
         ({ Mine: { } mine }, { Place: var place }, { } now) => now.StillAllowed(mine, Height(node), place),
         ({ Beacon: { } beacon }, { Place: var place }, { } now) => now.StillAllowed(beacon, Height(node), place),
+        ({ Barricade: { } barricade }, { Place: var place }, { } now) => now.StillAllowed(barricade, place),
         _ => !use.Item.PutsDown,
     };
 
@@ -254,15 +336,94 @@ public sealed partial class RaidWeapons
             _placedBeacons.Add(new PlacedBeacon(beacon, site, frame));
         }
 
+        if (item.Barricade is { } barricade && use.Placing is { Place: var spot })
+        {
+            _placedBarricades.Add(new PlacedBarricade(barricade, spot, frame));
+        }
+
+        if (item.Zipline is { } zipline && use.Zipline is { } span)
+        {
+            _putUpZiplines.Add(new PutUpZipline(zipline, span, frame));
+        }
+
         CompletedItemUses++;
         End(node, use, frame, ItemEndUseReason.Finished, timed: true);
         use.TakenAt = item.Consumes ? use.NodeEnd : null;
+    }
+
+    /// <summary>
+    /// What holding a throwable gives a throw (<c>UThrowableItem</c>): its curve, read at the share of the charge time held, says
+    /// which share of the highest launch speed. Without a curve every throw is at full speed.
+    /// </summary>
+    /// <param name="throwable">The throwable.</param>
+    /// <param name="heldSeconds">How long it has been held.</param>
+    /// <returns>
+    /// The share of the speed, whether letting go throws it, and whether it is put down by itself: past half of the charge time,
+    /// once the curve is below the lowest share.
+    /// </returns>
+    internal static (double Factor, bool Throws, bool GivesUp) ChargeOf(ThrowableDefinition throwable, double heldSeconds)
+    {
+        double progress = throwable.ChargeTimerDuration > 0 ? Math.Clamp(heldSeconds / throwable.ChargeTimerDuration, 0, 1) : 1;
+        double factor = throwable.LaunchVelocityChargeCurve is { Count: > 0 } curve ? FloatCurve.Evaluate(curve, progress, 1) : 1;
+        return (factor, factor > throwable.LowestLaunchVelocityFactor, progress > 0.5 && factor < throwable.LowestLaunchVelocityFactor);
+    }
+
+    private static double HeldSeconds(NodeUse use, uint frame) => (frame - use.Start) * PawnBlackboard.TickSeconds;
+
+    // Lets go of a held throwable, which throws it when its charge allows.
+    private void ReleaseThrowable(ItemNode node, NodeUse use, uint frame, ThrowableDefinition throwable)
+    {
+        (double chargeFactor, bool throws, _) = ChargeOf(throwable, HeldSeconds(use, frame));
+        if (!throws || !MayUse(use.Item, node.Item, frame)
+            || (use.Item.Consumes && !inventory.TakeFrom(node.Item, 1)))
+        {
+            End(node, use, frame, ItemEndUseReason.Cancelled, timed: false);
+            return;
+        }
+
+        _lastCompletion[node.Item] = frame;
+        _thrownGrenades.Add(new ThrownGrenade(throwable, node.Item, frame, chargeFactor));
+        CompletedItemUses++;
+        End(node, use, frame, ItemEndUseReason.Finished, timed: false);
+        use.TakenAt = use.NodeEnd;
+    }
+
+    /// <summary>
+    /// A press of the secondary control cancels the throw of a throwable that is held ready, which stays in hand
+    /// (<c>UThrowableItem.BeginUseSecondary</c>). It comes after the primary control: a release on the same frame has thrown it already,
+    /// and a press on the same frame is cancelled at once. A new primary press readies it again without a wait. With nothing held ready
+    /// the press is taken as well, but does nothing.
+    /// </summary>
+    private void CancelThrow(WeaponInput input, uint frame, HandState hand, MoodInput mood)
+    {
+        if (!_buffer.Secondary || UseInHand(hand) is not { Throwable: not null } || !ItemUpdates(frame, hand) || !input.AllowSecondary
+            || mood.AimBlocked || mood.ItemUseBlocked)
+        {
+            return;
+        }
+
+        _buffer = _buffer with { Secondary = false };
+        if (_using is { } node && node.Uses[^1] is { End: null } running)
+        {
+            End(node, running, frame, ItemEndUseReason.Cancelled, timed: false);
+        }
     }
 
     private void End(ItemNode node, NodeUse use, uint frame, ItemEndUseReason reason, bool timed)
     {
         use.Finish(frame, reason, timed);
         _using = _using == node ? null : _using;
+        if (use.Item.Detector is not null)
+        {
+            StopDetecting(node.Item, frame);
+        }
+
+        if (use.Item.Descender is { } descender)
+        {
+            StopDescending(descender, node.Item, use, frame);
+        }
+
+        StopSpraying(node, frame);
         Version++;
     }
 
@@ -287,7 +448,12 @@ public sealed partial class RaidWeapons
     /// </summary>
     private HeldItemMovementParameters ItemMovement(HeldItemMovementParameters parameters, HandState hand) =>
         UseInHand(hand) is { } item
-            ? parameters with { WalkOnPrimaryUse = item.WalkOnPrimaryUse, BlockSprintDuringPrimaryUse = item.BlockSprintDuringPrimaryUse }
+            ? parameters with
+            {
+                WalkOnPrimaryUse = item.WalkOnPrimaryUse,
+                WalkOnSecondaryUse = item.WalkOnSecondaryUse,
+                BlockSprintDuringPrimaryUse = item.BlockSprintDuringPrimaryUse,
+            }
             : ToolInHand(hand) ? parameters with { BlockSprintDuringPrimaryUse = false }
             : hand.Current.Node is null && Active(Equipped(), hand.Current.Item) is { } gun ? parameters with { BlockSprintDuringPrimaryUse = Stats(gun).BlocksSprint }
             : parameters;
@@ -329,11 +495,18 @@ public sealed partial class RaidWeapons
             values.Add(new PendulumIntegerValue(countField, Signed((Belt(node.Item)?.Amount ?? 0) + taken)));
         }
 
+        ulong invalid = node.InvalidFrom <= frame ? 1UL << QuickItemNodes.InvalidBit : 0;
         if (node.Uses.LastOrDefault(use => use.Start <= frame) is { } latest)
         {
             Add(layout.UseStartTimeField, Time(latest.Start));
             Add(layout.LastUseStateField, (ulong)LastItemUseState.PrimaryUse);
-            Add(layout.UseBitsField, latest.Running(frame) ? 1UL << QuickItemNodes.ItemBeingUsedBit : 0);
+            Add(layout.UseBitsField, invalid | (latest.Running(frame)
+                ? (1UL << QuickItemNodes.ItemBeingUsedBit) | (latest.CostPaidAt <= frame ? 1UL << QuickItemNodes.SwitchOnCostPaidBit : 0)
+                : 0));
+        }
+        else if (invalid != 0)
+        {
+            Add(layout.UseBitsField, invalid);
         }
 
         if (node.Uses.LastOrDefault(use => use.NodeEnd <= frame) is { } last)
@@ -341,7 +514,7 @@ public sealed partial class RaidWeapons
             Add(layout.LastEndUseReasonField, (ulong)last.Reason);
         }
 
-        return values;
+        return WithSecondaryUse(node, frame, values);
 
         void Add(int? field, ulong value)
         {

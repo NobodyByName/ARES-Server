@@ -35,9 +35,6 @@ internal static class MenuItems
     /// <summary>The loadout frame of a raider without augment.</summary>
     private const string StandardFrame = "DA_Inventory_LF_Standard";
 
-    /// <summary>The tier-1 augments; their frames' structures and the augment slot come with them.</summary>
-    private static readonly string[] s_augments = ["DA_Item_Augment_Combat_T1", "DA_Item_Augment_Looting_T1", "DA_Item_Augment_Utility_T1"];
-
     private static readonly string[] s_currency = ["DA_Item_GrindCurrency"];
     private static readonly string[] s_gadgets = ["DA_Item_SnapHook"];
     private static readonly string[] s_shields = ["DA_Item_Armor_HeavyBody", "DA_Item_Armor_LightBody", "DA_Item_Armor_MediumBody"];
@@ -76,7 +73,7 @@ internal static class MenuItems
                 .Select(slot => Structure(slot, structures)),
         ];
         return new MenuItemTables(
-            Augments(s_augments.Select(Item), structures, modSlots),
+            Augments(items.Where(item => item.Row.Category == ItemCategory.Augment), structures, modSlots),
             Items(s_currency),
             Items(s_gadgets),
             Items(s_salvage.Select(name => "DA_Item_Salvage_" + name)),
@@ -88,8 +85,9 @@ internal static class MenuItems
     }
 
     /// <summary>
-    /// The augments, the structures of their frames (container slots, containers, content slots) and the augment slot's,
-    /// by asset id; the structures of the standard frame's tree are left out (the loadout definitions hold them).
+    /// Every augment of the catalogue with the structures of its frame (container slots, containers, content slots) and
+    /// the augment slot's, by asset id; the structures of the standard frame's tree are left out (the loadout definitions
+    /// hold them). An augment whose frame is missing here cannot be equipped: the loadout definitions reject it.
     /// </summary>
     private static ImmutableArray<MenuItem> Augments(IEnumerable<ItemAsset> augments, InventoryStructures structures, Func<ItemClass, IReadOnlyList<long>> modSlots)
     {

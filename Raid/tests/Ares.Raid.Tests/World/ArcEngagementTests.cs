@@ -46,7 +46,7 @@ public sealed class ArcEngagementTests
         Assert.Equal((ArcAiState.Combat, Player), (arcs.AiState(arc).Alertness, arcs.AiState(arc).Target));
         Assert.Equal(ArcEngagedMode.Combat, engaged.Mode);
         Assert.Same(engaged.Body, arcs.HitFlight(arc));
-        AssertStandOff(arcs.Pose(arc), feet);
+        time = ReachStandOff(arcs, arc, time, feet);
 
         // A hit pushes it on its engaged flight, which brings it back to its stand-off.
         Vector3D before = arcs.Pose(arc).Location;
@@ -61,7 +61,7 @@ public sealed class ArcEngagementTests
 
         Assert.InRange(pushed, 150, 3000);
         Assert.Same(engaged, arcs.EngagedFlight(arc));
-        AssertStandOff(arcs.Pose(arc), feet);
+        time = ReachStandOff(arcs, arc, time, feet);
 
         // The player goes 150 m away and stands still, out of its sight and hearing: it searches where it last knew them to
         // be, then once idle flies back to where it left its route and flies its route again.
@@ -132,10 +132,23 @@ public sealed class ArcEngagementTests
     }
 
     // Within its stand-off distance and heights of the player's feet, facing them.
+    // It takes up its stand-off within a firing cycle: it hovers where it is while its gun winds up and fires, and closes in after.
+    private static double ReachStandOff(WorldArcs arcs, WorldArc arc, double time, Vector3D feet)
+    {
+        for (double end = time + 12; time < end && Math.Abs(Horizontal(arcs.Pose(arc).Location, feet) - Settings.StandOffDistance) > 200; time += Step)
+        {
+            arcs.Advance(time);
+        }
+
+        AssertStandOff(arcs.Pose(arc), feet);
+        return time;
+    }
+
+    private static double Horizontal(Vector3D from, Vector3D to) => Math.Sqrt(Math.Pow(from.X - to.X, 2) + Math.Pow(from.Y - to.Y, 2));
+
     private static void AssertStandOff(ArcPose pose, Vector3D feet)
     {
-        double horizontal = Math.Sqrt(Math.Pow(pose.Location.X - feet.X, 2) + Math.Pow(pose.Location.Y - feet.Y, 2));
-        Assert.InRange(horizontal, Settings.StandOffDistance - 400, Settings.StandOffDistance + 400);
+        Assert.InRange(Horizontal(pose.Location, feet), Settings.StandOffDistance - 400, Settings.StandOffDistance + 400);
         Assert.InRange(pose.Location.Z - feet.Z, Settings.MinHeight - 150, Settings.MaxHeight + 150);
         double wanted = Math.Atan2(feet.Y - pose.Location.Y, feet.X - pose.Location.X);
         Assert.InRange(Math.Abs(Math.IEEERemainder(pose.Yaw - wanted, 2 * Math.PI)) * 180 / Math.PI, 0, 15);

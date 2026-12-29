@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.World;
 
@@ -58,14 +59,20 @@ public static class FireballArc
             new PendulumVariable(AnimationsSlot, 21, 1, ArcAnimations.DescriptorId, ArcAnimations.Unplayed(AnimationCount).Values()),
         ]),
         ArcAttributeSets.OnePartSet,
-        30000,
+        10000,
         new Dictionary<string, TurretStates>(StringComparer.Ordinal))
     {
         TurretAimKind = 0,
         GroundAgent = GroundAgents.ExtraSmall,
         WreckPartId = RootPartId,
         SearchedPart = (Arcs.FramePartKind, FramePartId),
-        Pieces = [new ArcPiece(CenterAxisPartId, null), new ArcPiece(LeftArmPartId, null), new ArcPiece(RightArmPartId, null)],
+        Pieces =
+        [
+            // The axis falls through the ground, the arms onto it.
+            new ArcPiece(CenterAxisPartId, new ArcPieceBody(default, Quaternion.Identity, default, 0)) { Held = Hold(3) },
+            new ArcPiece(LeftArmPartId, Arm(-1, new Quaternion(0, 0.2164, 0, -0.9763))) { Held = Hold(1) },
+            new ArcPiece(RightArmPartId, Arm(1, new Quaternion(0, -0.9763, 0, -0.2164))) { Held = Hold(2) },
+        ],
         Animations = new ArcAnimationSet(AnimationsSlot, AnimationCount, [new ArcAlertnessAnimation(AlertedAnimation, ArcAiState.Alert, ArcAiState.Idle)])
         {
             Fold = FoldAnimation,
@@ -95,4 +102,10 @@ public static class FireballArc
             AimsItsParts = false,
         },
     };
+
+    // The arm on its left (-1) or right (1) side.
+    private static ArcPieceBody Arm(int side, Quaternion rotation) => new(new Vector3D(0, side * 32.2, 0), rotation, new Vector3D(0, side * -16.7, 0), 14.9);
+
+    // What sits on one of its parts: armor, ears and scanners.
+    private static ArcPieceHold Hold(int parts) => new(parts, 0.5, 0.2, 3.3);
 }

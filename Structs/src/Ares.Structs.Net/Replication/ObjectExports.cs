@@ -57,7 +57,7 @@ public sealed record DynamicActorExport(ulong Guid) : ObjectExport(Guid)
 /// <summary>A default subobject of a spawned actor, found by name inside it (never loaded).</summary>
 /// <param name="Guid">Dynamic id (even, 2 or more).</param>
 /// <param name="OuterGuid">The spawned actor's id.</param>
-/// <param name="Path">Subobject name (letters, digits, underscores and spaces).</param>
+/// <param name="Path">Subobject name (letters, digits, underscores, spaces, plus and minus signs).</param>
 /// <param name="Checksum">Network checksum of the subobject's class.</param>
 public sealed record StableSubobjectExport(ulong Guid, ulong OuterGuid, string Path, uint Checksum) : ObjectExport(Guid)
 {
@@ -68,7 +68,7 @@ public sealed record StableSubobjectExport(ulong Guid, ulong OuterGuid, string P
     public override void Validate()
     {
         if (Guid < 2 || NetGuid.IsStatic(Guid) || OuterGuid < 2 || NetGuid.IsStatic(OuterGuid) || OuterGuid == Guid
-            || Path.Length == 0 || !Path.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or ' '))
+            || Path.Length == 0 || !Path.All(c => char.IsAsciiLetterOrDigit(c) || c is '_' or ' ' or '+' or '-'))
         {
             throw new InvalidPacketException("Invalid stable subobject export");
         }
@@ -145,7 +145,8 @@ public sealed class ObjectExports
     /// <summary>Writes an export payload: each root with its outer chain.</summary>
     /// <param name="writer">Destination.</param>
     /// <param name="roots">Ids to export, 1 to 256.</param>
-    public void Write(BitWriter writer, IReadOnlyList<ulong> roots)
+    /// <param name="packages">Packages the receiver has under another name, by the path of the record; null when there are none.</param>
+    public void Write(BitWriter writer, IReadOnlyList<ulong> roots, IReadOnlyDictionary<string, string>? packages = null)
     {
         ArgumentNullException.ThrowIfNull(writer);
         ArgumentNullException.ThrowIfNull(roots);
@@ -158,7 +159,7 @@ public sealed class ObjectExports
         writer.WriteBits((uint)roots.Count, 32);
         foreach (ulong guid in roots)
         {
-            WriteRecord(writer, guid);
+            WriteRecord(writer, guid, packages);
         }
     }
 
@@ -195,7 +196,7 @@ public sealed class ObjectExports
     }
 
     // Outer chains are short and acyclic (checked by the constructor), so the recursion is bounded.
-    private void WriteRecord(BitWriter writer, ulong guid)
+    private void WriteRecord(BitWriter writer, ulong guid, IReadOnlyDictionary<string, string>? packages)
     {
         NetGuid.Write(writer, guid);
         switch (guid == 0 ? null : _records[guid])
@@ -207,13 +208,13 @@ public sealed class ObjectExports
                 return;
             case StaticObjectExport value:
                 writer.WriteByte((byte)(PathFlag | ChecksumFlag | (value.NoLoad ? NoLoadFlag : 0)));
-                WriteRecord(writer, value.OuterGuid);
-                writer.WriteString(value.Path);
+                WriteRecord(writer, value.OuterGuid, packages);
+                writer.WriteString(value.OuterGuid == 0 && packages is not null && packages.TryGetValue(value.Path, out string? other) ? other : value.Path);
                 writer.WriteBits(value.Checksum, 32);
                 return;
             case StableSubobjectExport value:
                 writer.WriteByte(PathFlag | ChecksumFlag | NoLoadFlag);
-                WriteRecord(writer, value.OuterGuid);
+                WriteRecord(writer, value.OuterGuid, packages);
                 writer.WriteString(value.Path);
                 writer.WriteBits(value.Checksum, 32);
                 return;

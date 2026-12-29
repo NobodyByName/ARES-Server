@@ -34,7 +34,9 @@ namespace Ares.GameDataExtract.Loot;
 /// from the standard preset (stationary while the character is immobilized). The actor class is the nearest script class
 /// of the container actor's chain that declares replicated members. The open delay follows <see cref="LootOpenDelay"/>:
 /// the lid settings come from the Blueprints' class defaults, the lid curve from the first track of the last lid animation
-/// template that sets the tracks; both are read only up to the members they need.
+/// template that sets the tracks; both are read only up to the members they need. A buried container
+/// (<see cref="BuriedLootClasses"/>) has a base Blueprint of its own and an interaction that digs it up, and is searched where
+/// it is once it has come up.
 /// </summary>
 internal sealed class LootContainerClassReader
 {
@@ -59,6 +61,7 @@ internal sealed class LootContainerClassReader
     private readonly StructSchema _interaction;
     private readonly StructSchema _container;
     private readonly StructSchema _quest;
+    private readonly ScriptTypeSchemas _schemas;
     private readonly IReadOnlyList<string> _interactionTypes;
     private readonly IReadOnlyList<string> _presets;
     private readonly string _scriptActor;
@@ -76,6 +79,7 @@ internal sealed class LootContainerClassReader
         _interaction = schemas.Of(B.InteractionScriptClass);
         _container = schemas.Of(ItemContainerComponentMembers.ScriptClass);
         _quest = schemas.Of(B.QuestScriptClass);
+        _schemas = schemas;
 
         // A renamed member would otherwise read as an empty list.
         if (layouts.ReflectedChain(B.QuestScriptClass, out _).All(member => member.Name != B.Quests))
@@ -102,8 +106,9 @@ internal sealed class LootContainerClassReader
     /// <exception cref="InvalidDataException">The class is not a container Blueprint, or a template the row needs does not decode.</exception>
     public LootContainerClass Read(string classPath)
     {
-        Templates templates = new();
-        foreach ((CookedPackage package, ZenExport type) in BlueprintChain(classPath))
+        List<(CookedPackage Package, ZenExport Class)> chain = BlueprintChain(classPath);
+        Templates templates = new() { Buried = chain[0].Package.Name == BuriedLootClasses.BaseBlueprint };
+        foreach ((CookedPackage package, ZenExport type) in chain)
         {
             Dictionary<string, ZenExport> parts = Parts(package, type);
             foreach (string part in s_parts)
@@ -115,7 +120,15 @@ internal sealed class LootContainerClassReader
             Merge(templates.Interaction, package, PropertyReader.ReadExport(package, parts[B.InteractionComponent], _interaction, B.ScriptComponentTrailer));
             Merge(templates.Container, package, PropertyReader.ReadExport(package, parts[B.ItemContainerComponent], _container, B.ScriptComponentTrailer));
             MergeInteractions(templates, package, PropertyReader.ReadExport(package, parts[B.QuestComponent], _quest, B.ScriptComponentTrailer));
-            MergeActor(templates.Actor, package, ClassDefault(package, type));
+            templates.Restock = LootRestockScript.Wait(_packages, package, type) ?? templates.Restock;
+            MergeActor(templates, package, ClassDefault(package, type));
+            if (templates.Buried)
+            {
+                ZenExport dig = parts.GetValueOrDefault(BuriedLootClasses.DigInteraction) ?? throw new InvalidDataException($"{package.Name}: no {BuriedLootClasses.DigInteraction} template");
+                templates.Classes[BuriedLootClasses.DigInteraction] = BuriedLootClasses.DigInteractionClass;
+                Merge(templates.Dig, package, PropertyReader.ReadExport(package, dig, _schemas.Of(BuriedLootClasses.DigScriptClass), B.ScriptComponentTrailer));
+            }
+
             if (parts.GetValueOrDefault(B.AnimationComponent) is { } animation)
             {
                 MergeLid(templates, package, animation);
@@ -146,6 +159,7 @@ internal sealed class LootContainerClassReader
             [B.ItemContainerComponent] = templates.Container,
             [B.RootComponent] = templates.Meshes[B.RootComponent],
             [B.SocketMeshComponent] = templates.Meshes[B.SocketMeshComponent],
+            [BuriedLootClasses.DigInteraction] = templates.Dig,
         };
         Dictionary<string, string?> parents = values.ToDictionary(pair => pair.Key, pair => pair.Value.GetValueOrDefault(ScriptTypeSchemas.AttachParent) as string, StringComparer.Ordinal);
         if (parents[B.RootComponent] is { } rootParent)
@@ -184,6 +198,11 @@ internal sealed class LootContainerClassReader
             throw new InvalidDataException($"{classPath}: the interaction's attach chain does not reach the root");
         }
 
+        if (templates.Buried && !Value(templates.Actor, BuriedLootClasses.SingleItem, false))
+        {
+            point = point with { Z = point.Z + BuriedLootClasses.Depth };
+        }
+
         Dictionary<string, object?> interaction = templates.Interaction;
         string preset = interaction.ContainsKey(B.PromptDistancePreset)
             ? EnumName(_presets, Value<byte>(interaction, B.PromptDistancePreset, 0))
@@ -204,6 +223,7 @@ internal sealed class LootContainerClassReader
         bool immobilized = Value(interaction, B.ForceImmobilize, InteractionMovementParameters.LootSearchImmobilizes)
             || (type < _interactionTypes.Count && _interactionTypes[type] == B.ContinuousInteraction);
         string package = classPath[..classPath.LastIndexOf('.')];
+        LootAcquisitionMethod acquisition = Acquisition(classPath, interaction);
         return new LootContainerClass(
             new ArchetypeClass(classPath, $"{package}.{DefaultPrefix}{classPath[(classPath.LastIndexOf('.') + 1)..]}"),
             ActorClass,
@@ -222,9 +242,16 @@ internal sealed class LootContainerClassReader
             interaction.GetValueOrDefault(B.BreachItems) as string,
             templates.Interactions)
         {
-            Acquisition = Acquisition(classPath, interaction),
+            Acquisition = acquisition,
+            DispenserLocations = acquisition == LootAcquisitionMethod.Dispenser ? DispenserLocations(classPath, interaction) : null,
             HoldsEverySearch = !Value(interaction, B.DisableHoldAfterFirstOpen, LootInteractionDefaults.DisablesHoldAfterFirstOpen),
-            ResetSeconds = templates.Actor.GetValueOrDefault(B.InteractionReset) is { } reset ? Convert.ToDouble(reset, CultureInfo.InvariantCulture) : null,
+            ResetSeconds = templates.Restock switch
+            {
+                null => null,
+                string variable => Convert.ToDouble(templates.Actor.GetValueOrDefault(variable) ?? throw new InvalidDataException($"{classPath}: no value of {variable}"), CultureInfo.InvariantCulture),
+                { } seconds => Convert.ToDouble(seconds, CultureInfo.InvariantCulture),
+            },
+            HiddenOnceCollected = Value(templates.Actor, B.InstantLoot, false),
             TakeOnly = !Value(templates.Actor, B.PlayersCanDepositItems, LootInteractionDefaults.PlayersCanDepositItems),
         };
     }
@@ -236,14 +263,20 @@ internal sealed class LootContainerClassReader
         return Enum.IsDefined(method) ? method : throw new InvalidDataException($"{classPath}: loot acquisition method {method}");
     }
 
+    /// <summary>The places the contents of a dispenser fall from.</summary>
+    private static Vector3D[] DispenserLocations(string classPath, Dictionary<string, object?> interaction) =>
+        interaction.GetValueOrDefault(B.DispenserLocations) is object[] { Length: > 0 } places
+            ? [.. places.Cast<Vector3D>()]
+            : throw new InvalidDataException($"{classPath}: a dispenser without places its contents fall from");
+
     /// <summary>
     /// The components the client knows by name, in the order the container sends them: each replicated component (the
-    /// interaction, the item container, the quest component), then its attach parents not listed yet.
+    /// interaction, the item container, the quest component, what digs a buried one up), then its attach parents not listed yet.
     /// </summary>
     private static LootContainerComponent[] Components(Dictionary<string, string> classes, Dictionary<string, string?> parents)
     {
         List<string> order = [];
-        foreach (string replicated in (string[])[B.InteractionComponent, B.ItemContainerComponent, B.QuestComponent])
+        foreach (string replicated in ((string[])[B.InteractionComponent, B.ItemContainerComponent, B.QuestComponent, BuriedLootClasses.DigInteraction]).Where(classes.ContainsKey))
         {
             for (string? part = replicated; part is not null && !order.Contains(part); part = parents.GetValueOrDefault(part))
             {
@@ -269,7 +302,8 @@ internal sealed class LootContainerClassReader
             if (type.Super.Kind == PackageObjectKind.ScriptImport)
             {
                 chain.Reverse();
-                return chain[0].Item1.Name == B.BaseBlueprint && _packages.ScriptPath(type.Super) == _scriptActor
+                return (chain[0].Item1.Name, _packages.ScriptPath(type.Super)) is var root
+                    && (root == (B.BaseBlueprint, _scriptActor) || root == (BuriedLootClasses.BaseBlueprint, ScriptLayouts.ScriptPackage + BuriedLootClasses.ScriptActor[1..]))
                     ? chain
                     : throw new InvalidDataException($"{classPath} is not a Blueprint of {B.BaseBlueprint}");
             }
@@ -296,15 +330,16 @@ internal sealed class LootContainerClassReader
             ?? throw new InvalidDataException($"{package.Name}: no class default {name}");
     }
 
-    /// <summary>Applies the lid settings, the reset time and whether players can put items in, as a Blueprint's class default stores them.</summary>
-    private void MergeActor(Dictionary<string, object?> values, CookedPackage package, ZenExport archetype)
+    /// <summary>
+    /// Applies the lid settings, whether players can put items in, whether the container disappears and the variable that
+    /// holds its reset time, as a Blueprint's class default stores them.
+    /// </summary>
+    private void MergeActor(Templates templates, CookedPackage package, ZenExport archetype)
     {
-        StructSchema schema = _classes.ForObject(new ExportRef(package, archetype));
-
-        // Only a few Blueprints declare the reset time.
-        string[] names = [.. new[] { B.UseLidAnimationForOpenDelay, B.MinOpenDelay, B.PlayersCanDepositItems, B.InteractionReset }
-            .Where(name => name != B.InteractionReset || schema.Declares(name))];
-        PropertyBag own = SchemaPrefix.Read(package, archetype, schema, names);
+        Dictionary<string, object?> values = templates.Actor;
+        string[] names = [B.UseLidAnimationForOpenDelay, B.MinOpenDelay, B.PlayersCanDepositItems, B.InstantLoot, .. templates.Restock is string variable ? [variable] : Array.Empty<string>(),
+            .. templates.Buried ? [BuriedLootClasses.SingleItem] : Array.Empty<string>()];
+        PropertyBag own = SchemaPrefix.Read(package, archetype, _classes.ForObject(new ExportRef(package, archetype)), names);
         foreach (string name in names)
         {
             if (own.Contains(name))
@@ -482,14 +517,23 @@ internal sealed class LootContainerClassReader
     /// <summary>The component values of a class, applied parent Blueprint first.</summary>
     private sealed class Templates
     {
+        /// <summary>Whether the container lies buried.</summary>
+        public bool Buried { get; init; }
+
         public Dictionary<string, string> Classes { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>The values of the interaction that digs a buried container up.</summary>
+        public Dictionary<string, object?> Dig { get; } = new(StringComparer.Ordinal);
 
         public Dictionary<string, object?> Interaction { get; } = new(StringComparer.Ordinal);
 
         public Dictionary<string, object?> Container { get; } = new(StringComparer.Ordinal);
 
-        /// <summary>The lid settings of the class defaults.</summary>
+        /// <summary>The settings of the class defaults.</summary>
         public Dictionary<string, object?> Actor { get; } = new(StringComparer.Ordinal);
+
+        /// <summary>The wait before the container is given back (<see cref="LootRestockScript.Wait"/>).</summary>
+        public object? Restock { get; set; }
 
         /// <summary>The curve asset of the first lid animation track, or <see langword="null"/> without tracks.</summary>
         public ExportRef? LidCurve { get; set; }

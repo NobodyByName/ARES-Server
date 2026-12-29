@@ -5,6 +5,7 @@ using Ares.Common.Game.Experience;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
 using Ares.Common.Game.Players;
+using Ares.Common.Game.Quests;
 using Ares.Common.Game.Raids;
 using Ares.Common.Game.Skills;
 using Ares.Common.GameData;
@@ -20,7 +21,7 @@ namespace Ares.Common.Game.Content;
 /// stash and loadout structures, recycling yields, the trader offers, the Nomadic Envoys' weekly offers, the unlock items, item quality levels and the skill tree), and how loot spawns,
 /// what it holds, the per-container loot rules, what breaches give, the cosmetics a new account owns and its starting look, where ARCs spawn, how they move, how they take damage, how they perceive players and fire at them, how players take damage, how a downed raider's flare flies, and the size of the bushes
 /// and tree canopies that hide players from them. It lives in one folder, the content folder (<c>content-dir</c>, which Host passes to every Raid it starts):
-/// ARES ships it as <c>content/</c>, as close to the official game as known, and an operator edits it in place. Every
+/// ARES ships it as <c>content/</c>, as close to the official game as known; <see cref="ContentLayers"/> puts an operator's changes on top. Every
 /// file must be there. Every file is JSON (the backend's wire format where the backend serves it). Host and Raid load it once at startup; it is independent of the game data, against
 /// which <see cref="ItemContent"/> and <see cref="ItemDefinitions"/> resolve it. Files that belong to one map are in a folder of that map and are
 /// read with its game data (<see cref="ArcSpawners"/>).
@@ -32,6 +33,9 @@ public sealed class AresContent
 
     /// <summary>The loadout structure and its carried places.</summary>
     public const string LoadoutFile = "loadout.json";
+
+    /// <summary>The server-side free loadout configuration.</summary>
+    public const string FreeLoadoutFile = "free-loadout.json";
 
     /// <summary>What recycling each item gives.</summary>
     public const string RecyclingFile = "item-recycling.json";
@@ -117,6 +121,12 @@ public sealed class AresContent
     /// <summary>How hard the Bull Rush skill pushes raiders and ARCs.</summary>
     public const string BullRushFile = "bull-rush.json";
 
+    /// <summary>Server-side tunables for augment skills whose values are not exported in game data.</summary>
+    public const string AugmentSkillsFile = "augment-skills.json";
+
+    /// <summary>What using the Grappling Hook costs.</summary>
+    public const string GrapplingHookFile = "grappling-hook.json";
+
     /// <summary>The big landings of a raid's last minutes, the lights in its sky and the smoke on its horizon.</summary>
     public const string DistantLandingsFile = "distant-landings.json";
 
@@ -129,8 +139,17 @@ public sealed class AresContent
     /// <summary>How the ARCs arrive that a landed extractor calls, and how long it takes to shut down.</summary>
     public const string LandedExtractorsFile = "landed-extractors.json";
 
+    /// <summary>Whether ARC Probes land, and what a probe does when someone breaches it.</summary>
+    public const string ArcProbesFile = "arc-probes.json";
+
     /// <summary>How the panels with an Emperor Beacon work.</summary>
     public const string EmperorBeaconsFile = "emperor-beacons.json";
+
+    /// <summary>Whether raids on Pendola Pass get flash freezes, and how long before one its shelters open.</summary>
+    public const string FlashFreezesFile = "flash-freezes.json";
+
+    /// <summary>What the levers of the bridges that move do.</summary>
+    public const string BridgesFile = "bridges.json";
 
     /// <summary>Which map conditions each map offers, and when.</summary>
     public const string MapConditionsFile = "map-conditions.json";
@@ -146,6 +165,12 @@ public sealed class AresContent
 
     /// <summary>The skill tree, and the skill points a player level gives.</summary>
     public const string SkillTreeFile = "skill-tree.json";
+
+    /// <summary>The quests: who gives them, their goals and rewards, and which quests come before them.</summary>
+    public const string QuestsFile = "quests.json";
+
+    /// <summary>The words of the quests, by language.</summary>
+    public const string QuestTextsFile = "quest-texts.json";
 
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
@@ -179,6 +204,9 @@ public sealed class AresContent
         _visibilityBlockers = Read<VisibilityBlockersDocument>(VisibilityBlockersFile);
         _cosmeticSeed = Read<CosmeticSeedDocument>(CosmeticSeedFile);
         _skillTree = Read<SkillTreeDocument>(SkillTreeFile);
+        QuestTexts = new QuestTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, QuestText?>?>>(QuestTextsFile), problem => Invalid(QuestTextsFile, problem));
+        Quests = QuestContent.Resolve(Read<IReadOnlyList<QuestDescription?>>(QuestsFile), QuestTexts, problem => Invalid(QuestsFile, problem));
+        QuestTexts.Check(Quests, problem => Invalid(QuestTextsFile, problem));
         BreachItems = BreachItemsContent.Settings(Read<BreachItemsDocument>(BreachItemsFile), problem => Invalid(BreachItemsFile, problem));
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
@@ -191,15 +219,23 @@ public sealed class AresContent
         Carrying = CarryingContent.Rules(Read<CarryingDocument>(CarryingFile), problem => Invalid(CarryingFile, problem));
         Mines = MineContent.Rules(Read<MineDocument>(MinesFile), problem => Invalid(MinesFile, problem));
         BullRush = BullRushContent.Rules(Read<BullRushDocument>(BullRushFile), problem => Invalid(BullRushFile, problem));
+        AugmentSkills = AugmentSkillContent.Rules(Read<AugmentSkillDocument>(AugmentSkillsFile), problem => Invalid(AugmentSkillsFile, problem));
+        GrapplingHook = GrapplingHookContent.Rules(Read<GrapplingHookDocument>(GrapplingHookFile), problem => Invalid(GrapplingHookFile, problem));
         DistantLandings = DistantLandingContent.Rules(Read<DistantLandingDocument>(DistantLandingsFile), problem => Invalid(DistantLandingsFile, problem));
         ExtractionCapsules = ExtractionCapsuleContent.Rules(Read<ExtractionCapsuleDocument>(ExtractionCapsulesFile), problem => Invalid(ExtractionCapsulesFile, problem));
         HiddenBunker = HiddenBunkerContent.Rules(Read<HiddenBunkerDocument>(HiddenBunkerFile), problem => Invalid(HiddenBunkerFile, problem));
         LandedExtractors = LandedExtractorContent.Rules(Read<LandedExtractorDocument>(LandedExtractorsFile), problem => Invalid(LandedExtractorsFile, problem));
+        ArcProbes = ArcProbeContent.Rules(Read<ArcProbeDocument>(ArcProbesFile), problem => Invalid(ArcProbesFile, problem));
         EmperorBeacons = EmperorBeaconContent.Rules(Read<EmperorBeaconDocument>(EmperorBeaconsFile), problem => Invalid(EmperorBeaconsFile, problem));
-        MapConditions = MapConditionContent.Schedule(Read<MapConditionDocument>(MapConditionsFile), problem => Invalid(MapConditionsFile, problem));
+        FlashFreezes = FlashFreezeContent.Rules(Read<FlashFreezeDocument>(FlashFreezesFile), problem => Invalid(FlashFreezesFile, problem));
+        Bridges = BridgeContent.Rules(Read<BridgeDocument>(BridgesFile), problem => Invalid(BridgesFile, problem));
+        MapConditionDocument mapConditions = Read<MapConditionDocument>(MapConditionsFile);
+        MapConditions = MapConditionContent.Schedule(mapConditions, problem => Invalid(MapConditionsFile, problem));
+        StormSenses = MapConditionContent.Senses(mapConditions, problem => Invalid(MapConditionsFile, problem));
         Experience = ExperienceContent.Rules(Read<ExperienceDocument>(ExperienceFile), problem => Invalid(ExperienceFile, problem));
         Stash = new StashContent(stash, problem => Invalid(StashFile, problem));
         Loadout = new LoadoutContent(loadout, problem => Invalid(LoadoutFile, problem));
+        FreeLoadout = FreeLoadoutContent.Rules(Read<FreeLoadoutDocument>(FreeLoadoutFile), problem => Invalid(FreeLoadoutFile, problem));
         if (Stash.Definitions.Concat(Loadout.Definitions).GroupBy(definition => definition.GameAssetId).FirstOrDefault(group => group.Count() > 1) is { } shared)
         {
             throw Invalid(LoadoutFile, $"defines {shared.Key}, which {StashFile} defines too");
@@ -336,10 +372,11 @@ public sealed class AresContent
     }
 
     /// <summary>Every content file, by its path in the content folder.</summary>
-    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
+    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, EmperorBeaconsFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
-        SkillTreeFile, .. Arcs.All.Select(ArcFile),
+        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
+        DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        SkillTreeFile, QuestsFile, QuestTextsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
@@ -399,6 +436,9 @@ public sealed class AresContent
     /// <summary>Scrappy: his levels, what he gathers and what he eats.</summary>
     public ScrappyContent Scrappy { get; }
 
+    /// <summary>Starter kit rules for free-loadout raids.</summary>
+    public FreeLoadoutRules FreeLoadout { get; }
+
     /// <summary>What a raider can craft and salvage during a raid, and how repairs work there.</summary>
     public FieldCraftingContent FieldCrafting { get; }
 
@@ -447,6 +487,12 @@ public sealed class AresContent
     /// <summary>How hard the Bull Rush skill pushes: the server decides it, and no game file holds it.</summary>
     public BullRushRules BullRush { get; }
 
+    /// <summary>Server-side tunables for augment skills whose values are not exported in game data.</summary>
+    public AugmentSkillRules AugmentSkills { get; }
+
+    /// <summary>What using the Grappling Hook costs: the server decides it, and no game file holds it.</summary>
+    public GrapplingHookRules GrapplingHook { get; }
+
     /// <summary>What a raid shows of the distant ARC activity.</summary>
     public DistantLandingRules DistantLandings { get; }
 
@@ -459,14 +505,32 @@ public sealed class AresContent
     /// <summary>The rules of the extractors ARCs bring down that the game files do not hold.</summary>
     public LandedExtractorRules LandedExtractors { get; }
 
+    /// <summary>The rules of the ARC Probes that the game files do not hold.</summary>
+    public ArcProbeRules ArcProbes { get; }
+
     /// <summary>The rules of the Emperor Beacons and their panels that the game files do not hold.</summary>
     public EmperorBeaconRules EmperorBeacons { get; }
+
+    /// <summary>The rules of the flash freezes of Pendola Pass that the game files do not hold.</summary>
+    public FlashFreezeRules FlashFreezes { get; }
+
+    /// <summary>The rules of the bridges that raiders move with levers that the game files do not hold.</summary>
+    public BridgeRules Bridges { get; }
 
     /// <summary>Which map conditions each map offers, and when.</summary>
     public MapConditionSchedule MapConditions { get; }
 
+    /// <summary>What the strong wind of a storm leaves ARCs of their senses.</summary>
+    public StormSenses StormSenses { get; }
+
     /// <summary>What earns experience in a raid, and the player level curve.</summary>
     public ExperienceRules Experience { get; }
+
+    /// <summary>The quests, in serving order.</summary>
+    public IReadOnlyList<QuestDefinition> Quests { get; }
+
+    /// <summary>The words of the quests, by language. The definitions of <see cref="Quests"/> have the English ones already.</summary>
+    public QuestTexts QuestTexts { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>
@@ -605,6 +669,8 @@ public sealed class AresContent
                 throw AresContentReader.Invalid(Directory, RecyclingFile, $"item {recycled} gives item {unknown.GameAssetId}, which is no item players can own");
             }
         }
+
+        FreeLoadoutContent.Check(FreeLoadout, data, items, problem => AresContentReader.Invalid(Directory, FreeLoadoutFile, problem));
     }
 
     /// <summary>Checks that the game has the carried objects <see cref="CarryingFile"/> leaves out.</summary>

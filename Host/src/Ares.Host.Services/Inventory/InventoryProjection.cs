@@ -22,6 +22,9 @@ internal sealed class InventoryProjection
     {
         _catalog = catalog;
         Inventory = Validate(catalog, inventory, allowOverflow);
+        OwnedItem[] stashItems = inventory.Stash.Items.Count <= 1
+            ? [.. inventory.Stash.Items]
+            : [.. inventory.Stash.Items.OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.InstanceId, StringComparer.Ordinal)];
         List<InventoryItem> items = [];
         if (inventory.Stash.ContainerAssetId != 0)
         {
@@ -36,9 +39,11 @@ internal sealed class InventoryProjection
 
         // The stock menu looks up the next frame and migrates items locally before committing
         // operations. The tree keeps every supported frame present, with independent permanent slot IDs.
+        long selectedFrame = catalog.FrameAssetId(inventory.Loadout);
         LoadoutContents contents = new(InventoryAreas.Items(inventory, InventoryArea.Augment).SingleOrDefault() is { } augment ? Item(catalog, augment) : null,
-            ((StructuralItemSlots)catalog.ByAsset[catalog.Items.StandardFrameAssetId].SlotConfig!).SlotAssetIds.ToDictionary(branch => branch,
-                branch => catalog.Branch(branch) is { } location ? Contents(location.Area) : []))
+            ((StructuralItemSlots)catalog.ByAsset[catalog.Items.StandardFrameAssetId].SlotConfig!).SlotAssetIds
+                .Concat(catalog.Items.ExtraBranches(selectedFrame))
+                .ToDictionary(branch => branch, branch => catalog.Branch(branch) is { } location ? Contents(location.Area) : []))
         {
             Mods = WeaponMods(),
         };
@@ -85,6 +90,13 @@ internal sealed class InventoryProjection
         {
             items.Add(new InventoryItem(StructuralId(userId, "raids-played"), SyncedLevelTrackingItems.RoundsPlayed, raids, [], OwnedItem.FullDurability,
                 OwnedItem.FullDurability, "", "ares-raids-played-" + raids.ToString(CultureInfo.InvariantCulture), 0));
+        }
+
+        // The raids extracted from, an item of the official inventory too.
+        if (inventory.KnownRaidsExtracted is > 0 and var extracted)
+        {
+            items.Add(new InventoryItem(StructuralId(userId, "raids-extracted"), SyncedLevelTrackingItems.RoundsExtracted, extracted, [], OwnedItem.FullDurability,
+                OwnedItem.FullDurability, "", "ares-raids-extracted-" + extracted.ToString(CultureInfo.InvariantCulture), 0));
         }
 
         items.AddRange(catalog.Skills.Items(userId, catalog.SkillPointsEarned(inventory.Experience), inventory.Skills));
@@ -182,8 +194,10 @@ internal sealed class InventoryProjection
                 case SingleItemSlot { IsRequired: false } single:
                     _positions.Add(id, position);
                     _allowed.Add(id, single.AllowedSlotAssetIds);
-                    OwnedItem? owned = InventoryAreas.Items(inventory, position.Area)
-                        .OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.InstanceId, StringComparer.Ordinal).ElementAtOrDefault(position.Index);
+                    OwnedItem? owned = position.Area == InventoryArea.Stash
+                        ? (position.Index >= 0 && position.Index < stashItems.Length ? stashItems[position.Index] : null)
+                        : InventoryAreas.Items(inventory, position.Area)
+                            .OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.InstanceId, StringComparer.Ordinal).ElementAtOrDefault(position.Index);
                     if (owned is not null)
                     {
                         long itemAsset = catalog.AssetId(owned.Type);
@@ -256,6 +270,7 @@ internal sealed class InventoryProjection
                     Backpack.Items.Count: <= InventorySnapshots.MaximumItems,
                     QuickUse.Items.Count: <= InventorySnapshots.MaximumItems,
                     SafePockets.Items.Count: <= InventorySnapshots.MaximumItems,
+                    Auxiliary.Items.Count: <= InventorySnapshots.MaximumItems,
                 },
                 OperationReceipts.Count: <= 32,
             }
@@ -306,6 +321,19 @@ internal sealed class InventoryProjection
             throw new InvalidDataException($"The raids played must be 0 to {LevelTracks.MaximumAmount}");
         }
 
+        if (inventory.RaidsExtracted is < 0 or > LevelTracks.MaximumAmount)
+        {
+            throw new InvalidDataException($"The raids extracted from must be 0 to {LevelTracks.MaximumAmount}");
+        }
+
+        // Quests and goals the content no longer has are left out when they are shown, not refused here.
+        if (inventory.Quests.DistinctBy(quest => quest.QuestId).Count() != inventory.Quests.Count
+            || inventory.Quests.Any(quest => quest.State is not (QuestStatuses.Accepted or QuestStatuses.Completed)
+                || quest.Goals.Any(goal => goal.Amount < 0) || quest.Goals.DistinctBy(goal => goal.GoalId).Count() != quest.Goals.Count))
+        {
+            throw new InvalidDataException("Invalid quests");
+        }
+
         // Ranks the tree no longer has are dropped when the inventory is opened for the player, not refused here.
         _ = SkillRanks.Copy(inventory.Skills);
 
@@ -333,7 +361,7 @@ internal sealed class InventoryProjection
                     || !InventoryAreas.UsesSlots(area) && item.Slot is not null
                     || InventoryAreas.UsesSlots(area) && (item.Slot is not { } slot || slot < 0 || slot >= InventorySnapshots.MaximumItems || !allowOverflow && slot >= capacity || !slots.Add(slot)))
                 {
-                    throw new InvalidDataException("Invalid owned item or position");
+                    throw new InvalidDataException($"Invalid owned item or position (area={area}, slot={item.Slot}, capacity={capacity}, item={item.InstanceId})");
                 }
 
                 ItemDescription definition = catalog.ByAsset[catalog.AssetId(item.Type)];

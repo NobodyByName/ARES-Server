@@ -59,7 +59,7 @@ internal static partial class MapWorldExtractor
         MapRuleSources sources = new(packages, layouts);
         PlacedLootReader placed = new(sources, components.Scenes, mapPackage);
         LadderReader ladders = new(sources, components.Scenes);
-        ZiplineReader ziplines = new(packages);
+        ZiplineReader ziplines = new(sources, components.Scenes);
         ImmutableArray<PlayerStart>.Builder starts = ImmutableArray.CreateBuilder<PlayerStart>();
         foreach (MapCell cell in cells)
         {

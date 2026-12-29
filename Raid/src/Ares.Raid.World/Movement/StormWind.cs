@@ -43,7 +43,7 @@ public sealed class StormWind
     /// <summary>Whether the wind is strong at a time.</summary>
     /// <param name="time">World time, in seconds.</param>
     /// <returns>True when it is.</returns>
-    private bool StrongAt(double time)
+    public bool StrongAt(double time)
     {
         double at = _exposure.Length > 0 ? Math.Max(time, 0) % _exposure.Length : 0;
         return FloatCurve.Evaluate(_exposure.Intensity, at, 1) > WindExposure.StrongAbove;

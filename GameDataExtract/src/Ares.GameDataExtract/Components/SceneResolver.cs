@@ -38,6 +38,7 @@ internal sealed class SceneResolver
         (LandscapeSplinesComponentMembers.ClassPath, LandscapeSplinesComponentMembers.ScenePart, NativeTail.None),
         (ClassPaths.StandardInteractionComponent, ScriptMembers("UStandardInteractionComponent") + SceneComponentMembers.ScenePart, NativeTail.None),
         (ClassPaths.LootInteractionComponent, ScriptMembers("ULootInteractionComponent") + SceneComponentMembers.ScenePart, NativeTail.None),
+        (FrigateDeviceMembers.ControlClass, ScriptMembers("UCoordinatedInteractionComponent") + SceneComponentMembers.ScenePart, NativeTail.None),
         (ExtractorClasses.MeshComponentClass, ExtractorClasses.MeshComponentScenePart, NativeTail.None),
     }.ToDictionary(entry => PackageObjectIndex.FromScriptPath(entry.ClassPath), entry => entry);
 
@@ -47,18 +48,24 @@ internal sealed class SceneResolver
 
     private readonly PackageCache _packages;
     private readonly Func<CookedPackage, ZenExport, ExportRef?> _staticMesh;
+    private readonly IReadOnlyDictionary<string, Transform> _placedLevels;
     private readonly Dictionary<(CookedPackage, int), SceneMembers> _scenes = [];
     private readonly Dictionary<(CookedPackage, int), Transform> _worlds = [];
 
     /// <summary>
     /// A resolver that follows references with <paramref name="packages"/> and finds the attach sockets of a static mesh
-    /// component in the static mesh that <paramref name="staticMesh"/> gives for it.
+    /// component in the static mesh that <paramref name="staticMesh"/> gives for it. The levels of the packages
+    /// <paramref name="placedLevels"/> are at the places it gives, any other at the world's origin.
     /// </summary>
-    public SceneResolver(PackageCache packages, Func<CookedPackage, ZenExport, ExportRef?> staticMesh)
+    public SceneResolver(PackageCache packages, Func<CookedPackage, ZenExport, ExportRef?> staticMesh, IReadOnlyDictionary<string, Transform>? placedLevels = null)
     {
         _packages = packages;
         _staticMesh = staticMesh;
+        _placedLevels = placedLevels ?? ImmutableDictionary<string, Transform>.Empty;
     }
+
+    /// <summary>Whether <paramref name="export"/> is a component of one of the supported scene component classes.</summary>
+    public static bool IsScene(ZenExport export) => s_sceneClasses.ContainsKey(export.Class);
 
     /// <summary>The class path, scene part index and native tail of a scene component class.</summary>
     /// <exception cref="InvalidDataException">The export's class is not a supported scene component class.</exception>
@@ -154,6 +161,14 @@ internal sealed class SceneResolver
     private static int ScriptMembers(string name) =>
         ScriptTypes.ByName.TryGetValue(name, out ScriptTypeDefinition? type) ? type.Members.Count + (type.Super is { } super ? ScriptMembers(super) : 0) : 0;
 
+    /// <summary>The component of the level that <paramref name="export"/> is attached to, by itself or by its template; null for a root component.</summary>
+    /// <exception cref="InvalidDataException">The component does not decode, or its attach parent cannot be resolved.</exception>
+    public ZenExport? AttachParent(CookedPackage package, ZenExport export) => AttachParent(package, export, Members(package, export, 0));
+
+    private static ZenExport? AttachParent(CookedPackage package, ZenExport export, MergedScene members) => members.ParentName is not { } name ? members.Parent
+        : (export.Outer.Kind == PackageObjectKind.Export ? package.Child(export.Outer.ExportIndex, name) : null)
+            ?? throw new InvalidDataException($"The inherited attach parent {name} is not in the actor");
+
     // Only the places the level gives the components are cached, not those with some of them moved.
     private Transform WorldTransform(CookedPackage package, ZenExport export, int depth, IReadOnlyDictionary<int, RelativePlace>? moved)
     {
@@ -175,13 +190,7 @@ internal sealed class SceneResolver
         }
 
         Transform own = TransformMath.FromParts(place.Location, place.Rotation, place.Scale);
-        ZenExport? parent = members.Parent;
-        if (members.ParentName is { } name)
-        {
-            parent = (export.Outer.Kind == PackageObjectKind.Export ? package.Child(export.Outer.ExportIndex, name) : null)
-                ?? throw new InvalidDataException($"The inherited attach parent {name} is not in the actor");
-        }
-
+        ZenExport? parent = AttachParent(package, export, members);
         Transform world = own;
         if (parent is not null)
         {
@@ -197,6 +206,11 @@ internal sealed class SceneResolver
             }
 
             world = TransformMath.Compose(own, parentWorld, members.Absolute);
+        }
+        else if (_placedLevels.TryGetValue(package.Name, out Transform level))
+        {
+            // The engine moves the root components of a placed level's actors, absolute or not.
+            world = TransformMath.Compose(own, level);
         }
 
         if (moved is null)

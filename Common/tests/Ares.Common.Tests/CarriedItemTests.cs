@@ -103,10 +103,9 @@ public sealed class CarriedItemTests
     }
 
     [RealDataFact]
-    public void Every_augment_is_held_and_only_the_menu_augments_select_a_frame()
+    public void Every_augment_is_held_and_selects_the_frame_of_its_menu_row()
     {
         ItemDefinition[] augments = [.. Data.Items.All.Where(item => item.Category == ItemCategory.Augment)];
-        Assert.Contains(augments, item => !Data.Menu.Augments.UsableIndices.ContainsKey(item.AssetId));
         Assert.All(augments, item =>
         {
             Assert.True(Definitions.SupportsCarriedItem(item.AssetId));
@@ -114,7 +113,11 @@ public sealed class CarriedItemTests
             Assert.IsType<NoItemSlots>(Definitions.ByAsset[item.AssetId].SlotConfig);
             bool menu = Data.Menu.Augments.UsableIndices.ContainsKey(item.AssetId);
             Assert.Equal(menu, Definitions.SupportsAugment(item.AssetId));
-            if (!menu)
+            if (menu)
+            {
+                Assert.Equal(Data.Items.AugmentsByTechnicalName[item.TechnicalName].FrameAssetId, Definitions.FrameAssetId(item.AssetId));
+            }
+            else
             {
                 Assert.Throws<InvalidDataException>(() => Definitions.FrameAssetId(item.AssetId));
             }
@@ -123,15 +126,15 @@ public sealed class CarriedItemTests
     }
 
     [RealDataFact]
-    public void The_zipline_is_a_carried_plain_item_loot_never_gives()
+    public void The_zipline_is_a_carried_plain_item_loot_may_give()
     {
         ItemDefinition zipline = Data.Names.Zipline;
 
         Assert.True(Definitions.SupportsCarriedItem(zipline.AssetId));
         Assert.Contains(zipline, Definitions.PlainItems);
-        Assert.DoesNotContain(zipline, Definitions.LootItems);
-        Assert.DoesNotContain(zipline, Definitions.ContainerItems);
-        Assert.Equal(Definitions.PlainItems.Count - 1, Definitions.LootItems.Count);
+        Assert.Contains(zipline, Definitions.LootItems);
+        Assert.Contains(zipline, Definitions.ContainerItems);
+        Assert.Equal(Definitions.PlainItems.Count(item => ItemSupport.IsLoot(item.TechnicalName)), Definitions.LootItems.Count);
     }
 
     [RealDataFact]

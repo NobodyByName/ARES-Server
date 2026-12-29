@@ -58,6 +58,15 @@ public static class GrapplingHookParameters
     /// <summary>Distance off the hit surface, along its normal, at which an attached or deflected hook rests.</summary>
     public const double SurfaceOffset = 1;
 
+    /// <summary>Distance off the hit surface, along its normal, at which the rope of an attached hook ends.</summary>
+    public const double RopeAnchorOffset = 2;
+
+    /// <summary>How far to the side of the capsule's centre a hook is thrown from: the side the camera looks over the shoulder of.</summary>
+    public const double ThrowSide = 18;
+
+    /// <summary>How far above the capsule's centre a hook is thrown from.</summary>
+    public const double ThrowHeight = 45;
+
     /// <summary>Distance within which the rope's flight anchor counts as following the hook.</summary>
     public const double FlightAnchorReachedTolerance = 2;
 

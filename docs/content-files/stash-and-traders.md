@@ -32,7 +32,7 @@ display tag (`itemTags`). An item's worth scales with its durability, as when se
 | Field | Meaning |
 | --- | --- |
 | `cost` | The price Host charges: item amounts, or a [scrap value](#paying-in-scrap-value). |
-| `costPackage` | The same price for the game client. **Change it together with `cost`**: Host refuses to start when they differ. Empty for a scrap value. |
+| `costPackage` | The same price for the game client. In [`my-changes/`](my-changes.md) set only `cost`: this one follows. A new offer needs both, and Host refuses to start when they differ. Empty for a scrap value. |
 | `rewardPackage` | What the player gets. |
 | `requiredItems` | Items the player must own to buy it, such as a trader tier. |
 | `limited.maxAmount` | Stock per player. 0 is unlimited. |
@@ -72,6 +72,29 @@ recipes.
 
 Officially, player levels, quests and other progress grant them. In ARES every account owns them all, and gets any missing ones at sign-in. Each must
 be unique, not stackable, have a `maxAmount` of 1, and not be an item the game data already has.
+
+## Free loadout
+
+`free-loadout.json` sets what a raider gets who goes into a raid with a free loadout. Items appear by technical name, not
+by asset id.
+
+| Setting | What it does |
+| --- | --- |
+| `augment`, `shield` | The augment and the shield of every kit. |
+| `kits` | The kits to choose from; the raider gets one of them at random. |
+
+Each kit has:
+
+| Setting | What it does |
+| --- | --- |
+| `weapon` | The weapon. |
+| `backpack`, `quickUse` | The items in the backpack and in the quick use slots. Each entry fills one slot with `quantity` of its `item`, so more than a full stack needs several entries. |
+| `weight` | How likely the kit is, against the others. 1 when left out. |
+
+- The kits are those the [ARC Raiders Wiki](https://arcraiders.wiki/wiki/Loadout) lists. It doesn't say how likely each one is, so all
+  are equally likely, which is a guess.
+- The raider's own loadout stays as it is.
+- What the raider extracts with goes to the stash. What doesn't fit there is lost, which is a guess.
 
 ## Other item files
 

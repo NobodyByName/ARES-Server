@@ -62,11 +62,20 @@ public sealed record LootContainerClass(
     /// <summary>How a raider gets the contents at the end of the hold.</summary>
     public LootAcquisitionMethod Acquisition { get; init; }
 
+    /// <summary>
+    /// Where the contents of a <see cref="LootAcquisitionMethod.Dispenser"/> fall from, relative to the container. Null for any other container,
+    /// and in game data from before ARES read these places.
+    /// </summary>
+    public IReadOnlyList<Vector3D>? DispenserLocations { get; init; }
+
     /// <summary>Whether every search has the hold and the animation of the first, instead of opening at once.</summary>
     public bool HoldsEverySearch { get; init; }
 
     /// <summary>Seconds from when the container is emptied until it can be searched like new; null when it stays empty.</summary>
     public double? ResetSeconds { get; init; }
+
+    /// <summary>Whether the container disappears once a raider has collected all of it: a plant, whose fruit is the container.</summary>
+    public bool HiddenOnceCollected { get; init; }
 
     /// <summary>Whether players can only take items out of it, not put any in.</summary>
     public bool TakeOnly { get; init; }

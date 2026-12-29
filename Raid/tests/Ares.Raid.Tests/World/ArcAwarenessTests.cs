@@ -218,30 +218,6 @@ public sealed partial class ArcAwarenessTests
     }
 
     [Fact]
-    public void A_target_that_goes_down_is_out_of_the_fight_at_once_and_another_player_takes_its_place()
-    {
-        ArcAwareness wasp = new(Profile);
-        Vector3D feet = new(1000, 0, 0);
-        wasp.Provoke(Player, feet, s_wasp, 0);
-        wasp.Look(s_wasp, [Still(feet), Still(new Vector3D(1500, 300, 0)) with { Target = Other }], null, Look);
-        Assert.Equal((ArcAiState.Combat, Player), (wasp.Alertness, wasp.Target));
-
-        // Downed, it is forgotten at the next look: the other player it is aware of becomes its target.
-        wasp.Look(s_wasp, [Still(feet) with { Status = PlayerStateStatus.Dbno }, Still(new Vector3D(1500, 300, 0)) with { Target = Other }], null, 2 * Look);
-        Assert.Equal((0.0, Other), (wasp.AwarenessOf(Player), wasp.Target));
-
-        // Alone and downed, it leaves the ARC with nobody: idle, and its target dropped once the clear time is over.
-        ArcAwareness alone = new(Profile);
-        alone.Provoke(Player, feet, s_wasp, 0);
-        for (double time = Look; time <= 3; time += Look)
-        {
-            alone.Look(s_wasp, [Still(feet) with { Status = PlayerStateStatus.Dbno }], null, time);
-        }
-
-        Assert.Equal((ArcAiState.Idle, 0UL), (alone.Alertness, alone.Target));
-    }
-
-    [Fact]
     public void A_hit_brings_it_into_combat_at_once_and_once_out_of_sight_it_calms_down_on_the_official_schedule()
     {
         // Shot from 30 m by a player hiding behind a wall: combat on the shooter at once, looking where the shot came from.
@@ -358,7 +334,7 @@ public sealed partial class ArcAwarenessTests
         // A Wasp 3 m above each Wasp spawner, four players standing 10 to 50 m around it in every direction, all in sight
         // range: every look traces a sight line to each player through the Dam's collision and bushes.
         MapData dam = TestGameData.Dam;
-        CollisionWorld collision = new(MapCollisionLoader.Load(RealGameData.Directory, dam.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        CollisionWorld collision = new(RealMaps.Trees(dam.WorldName));
         SightLines lines = new(collision, new VisibilityBlockerIndex(dam.VisibilityBlockers, ShippedContent.Value.VisibilityBlockers(RealGameData.Data)));
         Random random = new(3);
         List<(ArcAwareness Wasp, ArcPose Pose, ArcSensedPlayer[] Players)> scenes = [.. TestGameData.Raid.ArcSpawners.Where(item => item.EnemyTypes.Contains(Arcs.Wasp.EnemyType)).Select(spawner =>

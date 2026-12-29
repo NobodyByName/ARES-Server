@@ -40,6 +40,12 @@ internal sealed record MapExtraction
     // Null when only the tables a synthetic game can give are extracted.
     private MapRulesData? Rules { get; init; }
 
+    /// <summary>The levels the map places as a whole.</summary>
+    public required ImmutableArray<PlacedLevel> PlacedLevels { get; init; }
+
+    /// <summary>The levels the map's cells place as a whole.</summary>
+    public required ImmutableArray<PlacedLevel> CellLevels { get; init; }
+
     public required MapCollision Collision { get; init; }
 
     public required CollisionSummary Summary { get; init; }
@@ -77,7 +83,8 @@ internal sealed record MapExtraction
         CookedPackage persistent = packages.Load(mapPackage) ?? throw new InvalidDataException($"The map package {mapPackage} is not in the game archives");
         ImmutableArray<DataLayer> dataLayers = DataLayerReader.Read(packages, persistent);
         long collisionStart = Stopwatch.GetTimestamp();
-        (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, layouts, mapPackage, cells, dataLayers);
+        ImmutableArray<LevelInstance> placedLevels = PlacedLevelReader.Read(packages, persistent);
+        (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, layouts, mapPackage, cells, dataLayers, placedLevels);
         TimeSpan collisionTime = Stopwatch.GetElapsedTime(collisionStart);
         MapWorldData world = MapWorldExtractor.Extract(packages, layouts, mapPackage, cells, dataLayers);
         return new MapExtraction
@@ -92,7 +99,9 @@ internal sealed record MapExtraction
                 [.. Arcs.All.Select(arc => arc.GroundAgent).OfType<string>().Distinct(StringComparer.Ordinal)]),
             Blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, dataLayers),
             LootAreas = MapWorldExtractor.ExtractLootAreas(packages, layouts, mapPackage, cells, dataLayers),
-            Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, dataLayers, RoundConfigurationAssets.Regular) : null,
+            Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, dataLayers, placedLevels, RoundConfigurationAssets.Regular) : null,
+            PlacedLevels = [.. placedLevels.Select(level => level.Level)],
+            CellLevels = PlacedLevelReader.ReadCells(packages, cells),
             CollisionTime = collisionTime,
             ReadTime = Stopwatch.GetElapsedTime(start),
         };
@@ -129,11 +138,15 @@ internal sealed record MapExtraction
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
             $"Visibility blockers: {Blockers.Blockers.Blockers.Length:N0} with {Blockers.Blockers.Tags.Length:N0} tags, {Blockers.Failures:N0} components not decoded"));
         output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-            $"Loot area tables: {LootAreas.PointsOfInterest.Length:N0} points of interest, {LootAreas.LootLimiters.Length:N0} loot limiters, {LootAreas.DynamicLootSpawners.Length:N0} dynamic loot spawners in {LootAreas.DynamicLootGroups.Length:N0} groups, {LootAreas.CarryableSpawners.Length:N0} carried object spawners in {LootAreas.CarryableGroups.Length:N0} groups, {LootAreas.DynamicLootValues.Length:N0} loot value groups"));
+            $"Loot area tables: {LootAreas.PointsOfInterest.Length:N0} points of interest, {LootAreas.LootLimiters.Length:N0} loot limiters, {LootAreas.DynamicLootSpawners.Length:N0} dynamic loot spawners in {LootAreas.DynamicLootGroups.Length:N0} groups, {LootAreas.CarryableSpawners.Length:N0} carried object spawners in {LootAreas.CarryableGroups.Length:N0} groups, {LootAreas.CrashedArcSpawners.Length:N0} crashed ARC spawners in {LootAreas.CrashedArcGroups.Length:N0} groups, {LootAreas.DynamicLootValues.Length:N0} loot value groups"));
         if (Rules is not null)
         {
             output.WriteLine(string.Create(CultureInfo.InvariantCulture,
-                $"Gameplay tables: {Rules.ArcSpawnNodes.Length:N0} ARC activity nodes, {Rules.Doors.Length:N0} doors, {Rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {Rules.SplinePaths.Length:N0} spline paths, {Rules.PlayableAreas.Length:N0} playable areas, {Rules.IndoorVolumes.Length:N0} indoor volumes, {Rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {Rules.Rounds.Length:N0} round configurations, {Rules.LightingScenarios.Length:N0} lighting scenarios, {Rules.RoundLightingGroups.Length:N0} round lighting groups, {Rules.Extraction.Points.Length:N0} extraction points, {Rules.Hatches.Placements.Length:N0} raider hatches, {Rules.MultiProbes.Points.Length:N0} MultiProbe points"));
+                $"Gameplay tables: {Rules.ArcSpawnNodes.Length:N0} ARC activity nodes, {Rules.Doors.Length:N0} doors, {Rules.ExploitPreventionAreas.Length:N0} exploit prevention areas, {Rules.SplinePaths.Length:N0} spline paths, {Rules.PlayableAreas.Length:N0} playable areas, {Rules.IndoorVolumes.Length:N0} indoor volumes, {Rules.DistantLandings.Sum(actor => actor.Landings.Length):N0} distant landings, {Rules.Rounds.Length:N0} round configurations, {Rules.LightingScenarios.Length:N0} lighting scenarios, {Rules.RoundLightingGroups.Length:N0} round lighting groups, {Rules.Extraction.Points.Length:N0} extraction points, {Rules.Hatches.Placements.Length:N0} raider hatches, {Rules.MultiProbes.Points.Length:N0} MultiProbe points, {Rules.QuestObjects.Length:N0} quest objects, {Rules.Lifts.Lifts.Length:N0} lifts"));
+            foreach (SkippedLift lift in Rules.Lifts.Skipped)
+            {
+                output.WriteLine($"Warning: lift not extracted: {lift.Path}: {lift.Reason}");
+            }
         }
 
         output.WriteLine(string.Create(CultureInfo.InvariantCulture, $"Phase times: read in {ReadTime.TotalSeconds:F1} s (collision {CollisionTime.TotalSeconds:F1} s)"));
@@ -144,6 +157,16 @@ internal sealed record MapExtraction
         GameDataJsonContext json = GameDataJsonContext.Default;
         writer.WriteTable(MapTables.World(Name), [World.World], json.MapWorldObjects);
         writer.WriteTable(MapTables.StreamingCells(Name), World.StreamingCells, json.String);
+        if (!PlacedLevels.IsEmpty)
+        {
+            writer.WriteTable(MapTables.PlacedLevels(Name), PlacedLevels, json.PlacedLevel);
+        }
+
+        if (!CellLevels.IsEmpty)
+        {
+            writer.WriteTable(MapTables.CellLevels(Name), CellLevels, json.PlacedLevel);
+        }
+
         writer.WriteTable(MapTables.DataLayers(Name), World.DataLayers, json.DataLayer);
         writer.WriteTable(MapTables.LootSocketMeshes(Name), World.LootSocketMeshes, json.LootSocketMesh);
         writer.WriteTable(MapTables.LootSockets(Name), World.LootSockets, json.LootSocket);
@@ -165,6 +188,8 @@ internal sealed record MapExtraction
         writer.WriteTable(MapTables.DynamicLootGroups(Name), LootAreas.DynamicLootGroups, json.DynamicLootGroupEntry);
         writer.WriteTable(MapTables.CarryableSpawners(Name), LootAreas.CarryableSpawners, json.DynamicLootSpawner);
         writer.WriteTable(MapTables.CarryableGroups(Name), LootAreas.CarryableGroups, json.DynamicLootGroupEntry);
+        writer.WriteTable(MapTables.CrashedArcSpawners(Name), LootAreas.CrashedArcSpawners, json.DynamicLootSpawner);
+        writer.WriteTable(MapTables.CrashedArcGroups(Name), LootAreas.CrashedArcGroups, json.DynamicLootGroupEntry);
         writer.WriteTable(MapTables.DynamicLootValues(Name), LootAreas.DynamicLootValues, json.DynamicLootValueGroup);
     }
 
@@ -203,10 +228,74 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.LaunchTowerBoxes(Name), [towerBoxes], json.LaunchTowerBoxes);
         }
 
+        if (rules.Husks is { } husks)
+        {
+            writer.WriteTable(MapTables.Husks(Name), [husks], json.Husks);
+        }
+
+        if (rules.SupplyDepots is { } depots)
+        {
+            writer.WriteTable(MapTables.SupplyDepots(Name), [depots], json.SupplyDepots);
+        }
+
+        if (rules.FlashFreezes is { } freezes)
+        {
+            writer.WriteTable(MapTables.FlashFreezes(Name), [freezes], json.FlashFreezes);
+        }
+
+        if (!rules.IceBlockers.IsEmpty)
+        {
+            writer.WriteTable(MapTables.IceBlockers(Name), rules.IceBlockers, json.IceBlocker);
+        }
+
+        if (!rules.QuestObjects.IsEmpty)
+        {
+            writer.WriteTable(MapTables.QuestObjects(Name), rules.QuestObjects, json.QuestObject);
+        }
+
+        if (!rules.QuestAreas.IsEmpty)
+        {
+            writer.WriteTable(MapTables.QuestAreas(Name), rules.QuestAreas, json.QuestArea);
+        }
+
+        if (!rules.QuestPhotoTargets.IsEmpty)
+        {
+            writer.WriteTable(MapTables.QuestPhotoTargets(Name), rules.QuestPhotoTargets, json.QuestPhotoTarget);
+        }
+
+        if (!rules.BirdFlocks.IsEmpty)
+        {
+            writer.WriteTable(MapTables.BirdFlocks(Name), rules.BirdFlocks, json.BirdFlock);
+        }
+
+        if (!rules.Bridges.IsEmpty)
+        {
+            writer.WriteTable(MapTables.Bridges(Name), rules.Bridges, json.BridgeGroup);
+        }
+
+        if (!rules.Lifts.Lifts.IsEmpty)
+        {
+            writer.WriteTable(MapTables.Lifts(Name), rules.Lifts.Lifts, json.MovableLift);
+        }
+
         writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
         writer.WriteTable(MapTables.PowerGenerators(Name), rules.PowerGenerators, json.PowerGenerator);
+        if (!rules.PowerStations.IsEmpty)
+        {
+            writer.WriteTable(MapTables.PowerStations(Name), rules.PowerStations, json.PowerStation);
+        }
+
+        if (!rules.SignalCircuits.IsEmpty)
+        {
+            writer.WriteTable(MapTables.SignalCircuits(Name), rules.SignalCircuits, json.SignalCircuit);
+        }
         writer.WriteTable(MapTables.Harvesters(Name), rules.Harvesters, json.Harvester);
         writer.WriteTable(MapTables.LandedExtractors(Name), rules.LandedExtractors, json.ExtractorLandings);
+        if (!rules.ProbeLandings.IsEmpty)
+        {
+            writer.WriteTable(MapTables.ProbeLandings(Name), rules.ProbeLandings, json.ProbeLandings);
+        }
+
         writer.WriteTable(MapTables.DistantLandings(Name), rules.DistantLandings, json.DistantLandingsPlacement);
         writer.WriteTable(MapTables.Rounds(Name), rules.Rounds, json.RoundConfiguration);
         writer.WriteTable(MapTables.LightingScenarios(Name), rules.LightingScenarios, json.LightingScenario);

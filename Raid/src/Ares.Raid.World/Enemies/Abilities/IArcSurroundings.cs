@@ -110,6 +110,11 @@ internal interface IArcSurroundings
     /// <returns>The missile.</returns>
     WorldMissile LaunchMissile(WorldArc arc, ArcWeapon weapon, Vector3D muzzle, Vector3 velocity, double now, ArcBulletFlight flight, Vector3D target = default);
 
+    /// <summary>A muzzle of an ARC kicks back from a shot, which clients see where the ARC has an animation for it.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="muzzle">Which of its weapon's muzzles.</param>
+    void Kick(WorldArc arc, int muzzle);
+
     /// <summary>A missile of an ARC that finds its target by itself flies off, which clients see as an actor.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="weapon">What fired it.</param>
@@ -124,6 +129,13 @@ internal interface IArcSurroundings
     /// <param name="origin">Where it goes off, in world centimetres.</param>
     /// <returns>Whom it reaches; null when explosions reach no one.</returns>
     ArcBlastHits? Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin);
+
+    /// <summary>The players and the other ARCs an ARC's explosion would reach, without it going off: nothing else notices.</summary>
+    /// <param name="arc">The ARC, which it would not reach.</param>
+    /// <param name="explosion">The explosion.</param>
+    /// <param name="origin">Where it would go off, in world centimetres.</param>
+    /// <returns>Whom it would reach; null when explosions reach no one.</returns>
+    ArcBlastHits? WouldReach(WorldArc arc, ArcExplosion explosion, Vector3D origin);
 
     /// <summary>An ARC's explosion hurts those it reached.</summary>
     /// <param name="arc">The ARC.</param>
@@ -156,6 +168,20 @@ internal interface IArcSurroundings
     /// <param name="landing">The hit.</param>
     void Land(ArcRamLanding landing);
 
+    /// <summary>An ARC's laser hurts a player.</summary>
+    /// <param name="landing">The hit.</param>
+    void Land(ArcLaserLanding landing);
+
+    /// <summary>An ARC's laser starts to scorch the ground.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="scorch">What the laser does to the ground (game data).</param>
+    /// <param name="body">The players' bodies.</param>
+    /// <param name="location">The first place, in world centimetres.</param>
+    /// <param name="normal">The way out of the ground there (unit).</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>The scorched ground, for the places that follow; null when its burn is not known.</returns>
+    WorldScorch? Scorch(WorldArc arc, ArcLaserScorch scorch, ArcTargetBody body, Vector3D location, Double3 normal, double now);
+
     /// <summary>A walking ARC's body or leg runs into a player.</summary>
     /// <param name="landing">The hit.</param>
     void Land(ArcBumpLanding landing);
@@ -163,6 +189,10 @@ internal interface IArcSurroundings
     /// <summary>A player is so near a charging ARC that they burn.</summary>
     /// <param name="landing">The ARC and the player.</param>
     void Land(ArcBurnLanding landing);
+
+    /// <summary>An ARC throws a player off who stands on it.</summary>
+    /// <param name="landing">The ARC, the player and the push.</param>
+    void Land(ArcThrowLanding landing);
 
     /// <summary>An ARC alerts the others around its target to it.</summary>
     /// <param name="sender">The ARC.</param>

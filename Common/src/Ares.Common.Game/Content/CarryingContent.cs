@@ -9,7 +9,8 @@ namespace Ares.Common.Game.Content;
 internal sealed record CarryingDocument(
     [property: JsonPropertyName("lettingGoSeconds")] double LettingGoSeconds,
     [property: JsonPropertyName("cullDistance")] double CullDistance,
-    [property: JsonPropertyName("leftOut")] IReadOnlyList<string> LeftOut);
+    [property: JsonPropertyName("leftOut")] IReadOnlyList<string> LeftOut,
+    [property: JsonPropertyName("depotsRefill")] bool DepotsRefill = true);
 
 /// <summary>Turns <c>carrying.json</c> into the rules of carried objects, refusing values out of range.</summary>
 internal static class CarryingContent
@@ -35,7 +36,7 @@ internal static class CarryingContent
         }
 
         return document.LeftOut is { } names && !names.Any(string.IsNullOrWhiteSpace)
-            ? new CarryingRules(document.LettingGoSeconds, document.CullDistance, names.ToFrozenSet(StringComparer.OrdinalIgnoreCase))
+            ? new CarryingRules(document.LettingGoSeconds, document.CullDistance, names.ToFrozenSet(StringComparer.OrdinalIgnoreCase), document.DepotsRefill)
             : throw invalid("leftOut needs a list of names, which may be empty");
     }
 

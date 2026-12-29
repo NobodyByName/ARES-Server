@@ -76,7 +76,14 @@ public sealed class KnockbackMovementTests
         Assert.Equal(first, Push.None.Or(first));
         Assert.Equal(first, first.Or(Push.None));
         Assert.Equal(first, first.Or(new Push(ForceMagnitude.Custom, new Vector3D(1, 0, 0))));
-        Assert.False(new Push(ForceMagnitude.Heavy, default).HasLevel);
+        Assert.False(new Push(ForceMagnitude.Heavy, default).Counts);
+
+        // A throw has a speed of its own, which counts more than any level.
+        Push thrown = Push.Throw(new Vector3D(300, 0, 400));
+        Assert.Equal((500.0, true), (thrown.Speed, thrown.Counts));
+        Assert.Equal(thrown, harder.Or(thrown));
+        Assert.Equal(thrown, thrown.Or(harder));
+        Assert.False(Push.Throw(default).Counts);
     }
 
     // A level whose forward animation covers 10 cm a frame for a second, and whose downward one does not move.

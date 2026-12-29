@@ -11,6 +11,9 @@ public static class RoundConfigurationAssets
     /// </summary>
     public const string ContentTagFamily = "RoundConfiguration.";
 
+    /// <summary>The content tag that marks a Ceasefire round, where players cannot hurt or knock out each other.</summary>
+    public const string CeasefireContentTag = ContentTagFamily + "Ceasefire";
+
     /// <summary>
     /// The default round configuration: what a map runs when no other configuration of the default type names it, which none
     /// does for a raid map. The remaining configurations are map conditions.
@@ -131,6 +134,21 @@ public static class RoundConfigurationMembers
 
     /// <summary><c>DisallowLatejoinsAfter</c>: seconds into the raid after which no other party joins it.</summary>
     public const string DisallowLateJoinsAfter = "DisallowLatejoinsAfter";
+
+    /// <summary><c>SessionModifiers</c>: what the round changes about the raid, each naming the asset of a modifier (<c>FSessionModifierEntry</c>).</summary>
+    public const string SessionModifiers = "SessionModifiers";
+
+    /// <summary><c>FSessionModifierEntry.Asset</c>: the modifier (<c>USessionModifierDataAsset</c>).</summary>
+    public const string ModifierAsset = "Asset";
+
+    /// <summary><c>USessionModifierDataAsset.ModifierType</c>: the object whose class says what the modifier changes.</summary>
+    public const string ModifierType = "ModifierType";
+
+    /// <summary>Script class of a modifier that sets who fights whom in the raid.</summary>
+    public const string VsModeModifierClass = "/Script/Angelscript.ModifierType_VSMode";
+
+    /// <summary><c>UModifierType_VSMode.VSMode</c>: 0 for players against players and ARCs, 1 for players against ARCs only (<c>EVSMode</c>).</summary>
+    public const string VsMode = "VSMode";
 
     /// <summary>Script name of the round configuration's native super class.</summary>
     public const string NativeBase = "UOptionalPersistenceDataAsset";

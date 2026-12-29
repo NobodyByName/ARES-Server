@@ -34,7 +34,7 @@ public sealed class MapRaidTests
     public void A_player_starts_on_the_ground_inside_the_playable_area(string name)
     {
         RaidGameData data = Load(name);
-        MapCollision collision = MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem);
+        MapCollision collision = RealMaps.Collision(name);
 
         // The raid's own world: many starts stand in tunnels of a data layer.
         RaidWorld raid = new ScriptedPlayer(gameData: data, collision: collision).Raid;
@@ -86,6 +86,28 @@ public sealed class MapRaidTests
             }
 
             before += weather.Weight;
+        }
+    }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void Every_weather_no_map_condition_brings_can_be_set(string name)
+    {
+        RaidGameData data = Load(name);
+        Assert.Empty(data.Map.RaidLightings.Except(data.Map.SelectableLightings));
+
+        foreach (LightingScenario scenario in data.Map.SelectableLightings)
+        {
+            RaidWorlds worlds = new(data, () => 0, lighting: scenario.Tag, random: () => 0);
+            worlds.Prepare(Guid.NewGuid().ToString(), [1]);
+            Assert.Equal(scenario.Tag, worlds.Current!.Lighting);
+        }
+
+        // The night belongs to Night Raid.
+        foreach (LightingScenario night in data.Map.LightingScenarios.Where(row => row.Tag is "Lighting.Night" or "Lighting.Night.FrozenTrail"))
+        {
+            Assert.DoesNotContain(night, data.Map.SelectableLightings);
+            Assert.Throws<ArgumentException>(() => new RaidWorlds(data, () => 0, lighting: night.Tag));
         }
     }
 
@@ -360,9 +382,5 @@ public sealed class MapRaidTests
         return inside;
     }
 
-    private static RaidGameData Load(string name)
-    {
-        GameDataSet data = RealGameData.Require();
-        return new RaidGameData(data, data.Map(name), ShippedContent.Value);
-    }
+    private static RaidGameData Load(string name) => RealMaps.Game(name);
 }

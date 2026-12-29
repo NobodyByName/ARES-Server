@@ -36,6 +36,17 @@ public static class ArcGunnery
     public static Vector3D MuzzleDirection(ArcPose pose, Transform socket) =>
         new Rotator(pose.Pitch / ToRadians, pose.Yaw / ToRadians, pose.Roll / ToRadians).Rotate(ArcHoverMath.Rotate(socket.Rotation, new Double3(1, 0, 0)).ToVector3D());
 
+    /// <summary>How far above the plane of an ARC's body a place is, seen from a muzzle.</summary>
+    /// <param name="pose">The ARC's pose.</param>
+    /// <param name="muzzle">The muzzle, in world centimetres.</param>
+    /// <param name="place">The place, in world centimetres.</param>
+    /// <returns>The angle in degrees, negative below the plane; 0 when they coincide.</returns>
+    public static double PitchTo(ArcPose pose, Vector3D muzzle, Vector3D place)
+    {
+        Vector3D toward = new Rotator(pose.Pitch / ToRadians, pose.Yaw / ToRadians, pose.Roll / ToRadians).Unrotate(Sub(place, muzzle));
+        return Math.Atan2(toward.Z, Math.Sqrt((toward.X * toward.X) + (toward.Y * toward.Y))) / ToRadians;
+    }
+
     /// <summary>
     /// Where to aim to meet a moving target: its centre moved along its velocity for the bullet's flight time (refined once
     /// for the longer flight), the move scaled by the prediction weight. The gun turns to this point, so the deviation its

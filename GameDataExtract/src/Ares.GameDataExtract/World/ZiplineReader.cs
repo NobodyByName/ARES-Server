@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.Common.Maps;
+using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
@@ -13,8 +14,8 @@ namespace Ares.GameDataExtract.World;
 /// <see cref="ZiplineClasses.LineComponents"/> component) and launchers (<see cref="ActivatableZiplinePlacement"/>,
 /// <see cref="ZiplineClasses.LauncherBlueprint"/>, <see cref="ZiplineClasses.LauncherComponents"/>). Each is placed at the
 /// relative transform of its <see cref="ZiplineClasses.DefaultSceneRoot"/> (which has no attach parent), and its own
-/// settings are read from the members it stores (members it does not store are zero or empty). Read every cell with
-/// <see cref="ReadCell"/>, then <see cref="Build"/>.
+/// settings are read from the members it stores (members it does not store are zero or empty). A launcher's line is where its
+/// components are once it is deployed. Read every cell with <see cref="ReadCell"/>, then <see cref="Build"/>.
 /// </summary>
 internal sealed class ZiplineReader
 {
@@ -22,14 +23,18 @@ internal sealed class ZiplineReader
     private const string LabelPrefix = "BP_";
     private const double MaxCoordinate = 1e7;
 
-    private readonly PackageCache _packages;
+    private const int LocationDigits = 4;
+
+    private readonly MapRuleSources _sources;
+    private readonly SceneResolver _scenes;
     private readonly List<ZiplinePlacement> _lines = [];
     private readonly List<ActivatableZiplinePlacement> _launchers = [];
 
-    /// <summary>A reader that finds the actors' classes in <paramref name="packages"/>.</summary>
-    public ZiplineReader(PackageCache packages)
+    /// <summary>A reader over <paramref name="sources"/> that places the launchers' lines with <paramref name="scenes"/>.</summary>
+    public ZiplineReader(MapRuleSources sources, SceneResolver scenes)
     {
-        _packages = packages;
+        _sources = sources;
+        _scenes = scenes;
     }
 
     /// <summary>Reads the ziplines placed in <paramref name="cell"/>.</summary>
@@ -97,7 +102,7 @@ internal sealed class ZiplineReader
         return actor.Class.Kind == PackageObjectKind.PackageImport
             && actor.Class.ImportedPackageIndex < package.Header.ImportedPackageNames.Count
             && package.Header.ImportedPackageNames[actor.Class.ImportedPackageIndex] == blueprintPackage
-            && _packages.Resolve(package, actor.Class) is { } type && type.Path == blueprint;
+            && _sources.Packages.Resolve(package, actor.Class) is { } type && type.Path == blueprint;
     }
 
     private void ReadZipline(MapCell cell, CookedPackage package, ZenExport actor, Dictionary<string, ZenExport> components, bool line)
@@ -131,6 +136,11 @@ internal sealed class ZiplineReader
         }
 
         string? lineClass = values.Reference(ActivatableZiplineMembers.ZiplineClass) is { } reference ? ImportedPackage(package, reference) : null;
+        ExportRef interaction = PoweredActors.Component(package, actor, ZiplineClasses.ActivationInteraction);
+
+        // The level has the launchers that raiders activate folded, and the line starts where the cannon is once it is up.
+        Dictionary<int, RelativePlace> deployed = ZiplineClasses.DeployedComponents.ToDictionary(
+            name => PoweredActors.Component(package, actor, name).Export.Index, _ => new RelativePlace(default, default, Vector3D.One));
         _launchers.Add(new ActivatableZiplinePlacement(
             cell.PackageName,
             actor.Name,
@@ -139,10 +149,19 @@ internal sealed class ZiplineReader
             anchor,
             values.Byte(ActivatableZiplineMembers.StartDeployed) != 0,
             values.Byte(ActivatableZiplineMembers.TwoSideActivation) != 0,
-            lineClass)
+            lineClass,
+            Place(ZiplineClasses.LineStart),
+            Place(ZiplineClasses.LineEnd),
+            Place(ZiplineClasses.ActivationInteraction),
+            BunkerInteractionReader.Read(_sources, interaction))
         {
             DataLayer = MapCells.DataLayer(cell),
         });
+
+        return;
+
+        Vector3D Place(string component) => DecimalRounding.Round(
+            _scenes.WorldTransform(package, PoweredActors.Component(package, actor, component).Export, deployed).Translation, LocationDigits);
     }
 
     /// <summary>The package of the public export that an import reference names.</summary>

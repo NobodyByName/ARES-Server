@@ -4,12 +4,15 @@ using System.Security.Cryptography;
 using System.Text.Json;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Quests;
 using Ares.Common.GameData;
 using Ares.Host.Services.Content;
 using Ares.Structs.Backend;
 using Ares.Structs.Backend.Platform;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Cosmetics;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.World;
 
 namespace Ares.Host.Services.Inventory;
 
@@ -39,6 +42,7 @@ public sealed class InventoryCatalog
     private readonly double _fieldRepairMultiplier;
     private readonly IReadOnlyList<EnvoyWeek> _envoyWeeks;
     private readonly IReadOnlyList<ItemDescription> _servedItems;
+    private readonly QuestTexts _questTexts;
     private readonly LoadoutBranches _carried;
     private readonly int _walletCapacity;
     private readonly Lock _servedLock = new();
@@ -53,7 +57,8 @@ public sealed class InventoryCatalog
     /// <exception cref="AresContentException">
     /// The content does not fit the game data or the prices, an unlock item or workshop definition is also a game data item, an
     /// offer requires an item that is not served, costs or gives an item players cannot hold, or accepts an item players cannot
-    /// hold as payment, or an upgrade or repair is of, into or paid with such an item.
+    /// hold as payment, an upgrade or repair is of, into or paid with such an item, or a quest gives or asks for one or sends
+    /// players to an area the game does not have.
     /// </exception>
     public InventoryCatalog(GameDataSet data, AresContent content, StashUpgradePrices stashUpgrades, EnvoyRotation? envoyRotation = null,
         long skillResetCoins = HostSettings.DefaultSkillResetCoins)
@@ -87,6 +92,11 @@ public sealed class InventoryCatalog
         _branches[_carried.MainWeapon] = new InventoryPosition(InventoryArea.MainWeapon, 0);
         _branches[_carried.SecondaryWeapon] = new InventoryPosition(InventoryArea.SecondaryWeapon, 0);
         _branches[_carried.Shield] = new InventoryPosition(InventoryArea.Shield, 0);
+        // The Auxiliary slot branches of augment tiers above 1 map to the Auxiliary loadout area.
+        foreach (long extra in Items.AugmentFrames.SelectMany(Items.ExtraBranches).Distinct())
+        {
+            _branches[extra] = new InventoryPosition(InventoryArea.Auxiliary, 0);
+        }
         StashSlotAssetId = content.Stash.SlotAssetId;
         FirstStashContainerAssetId = content.Stash.FirstContainerAssetId;
         BonusStashSlotAssetId = content.Stash.BonusSlotAssetId;
@@ -158,6 +168,7 @@ public sealed class InventoryCatalog
                 Repair = Repair(definition.GameAssetId),
             }),
             .. CosmeticDescriptions.Of(data.Cosmetics),
+            .. EmoteDescriptions.Of(data.Emotes),
             .. content.UnlockItems,
             .. content.RecipeUnlocks,
             .. structures.Select(definition => definition.Upgrade is { } upgrade ? definition with { Upgrades = [upgrade] } : definition),
@@ -166,7 +177,26 @@ public sealed class InventoryCatalog
         UnlockItems = [.. content.UnlockItems.Select(item => item.GameAssetId)];
         RecipeUnlocks = [.. content.RecipeUnlocks.Select(item => item.GameAssetId)];
         Levels = new LevelTracks(content.Experience.Levels, data.Experience.ItemAssetId, Skills.LevelReward);
-        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], _servedItems, Levels, Skills.Tree.Table).ItemDescriptions.ItemDescriptions;
+        Quests = content.Quests;
+        _questTexts = content.QuestTexts;
+        QuestBook = new QuestBook(Quests);
+        foreach (QuestDescription quest in Quests.Select(quest => quest.Description))
+        {
+            IEnumerable<long> given = new[] { quest.AcceptRewardPackage, quest.CompleteRewardPackage, quest.OptionalsCompleteRewardPackage }
+                .SelectMany(package => package?.RewardedItems ?? []).Select(reward => reward.GameAssetId)
+                .Where(asset => asset != Levels.ExperienceItemAssetId && !_cosmeticRewards.ContainsKey(asset) && !IsUnlock(asset));
+            IEnumerable<long> wanted = quest.QuestObjectiveNodes.Where(node => node.Action?.Type is QuestActionTypes.Deliver or QuestActionTypes.Obtain)
+                .SelectMany(node => node.Action!.Parameters).Where(parameter => parameter.Name == QuestParameters.Item)
+                .Select(parameter => long.Parse(parameter.Value, CultureInfo.InvariantCulture));
+            if (given.Concat(wanted).Where(asset => !Holds(asset)).Cast<long?>().FirstOrDefault() is { } unknown)
+            {
+                throw new AresContentException($"Quest {quest.GameAssetId} ({quest.Title}) of {AresContent.QuestsFile} gives or asks for item {unknown}, which players cannot hold.");
+            }
+        }
+
+        CheckAreas(Quests, data.QuestTargets);
+
+        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table).ItemDescriptions.ItemDescriptions;
         ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
         foreach ((IEnumerable<long> assets, string file) in new[]
                  {
@@ -227,7 +257,8 @@ public sealed class InventoryCatalog
             _offers.Add(offer.OfferId, offer);
         }
 
-        if (Scrappy.Offers.FirstOrDefault(offer => offer.RewardPackage.RewardedItems.Any(reward => !Holds(reward.GameAssetId))) is { } unstorable)
+        if (Scrappy.Offers.FirstOrDefault(offer => offer.RewardPackage.RewardedItems.Select(reward => reward.GameAssetId).Concat(Scrappy.Extras(offer.OfferId)).Any(asset => !Holds(asset)))
+            is { } unstorable)
         {
             throw new AresContentException($"Offer {unstorable.OfferId} ({unstorable.Title}) of {AresContent.ScrappyFile} gives something that cannot go to the stash.");
         }
@@ -254,6 +285,20 @@ public sealed class InventoryCatalog
     /// <summary>The skill tree and what it takes to show a player theirs.</summary>
     public SkillCatalog Skills { get; }
 
+    /// <summary>The quests, in serving order.</summary>
+    public IReadOnlyList<QuestDefinition> Quests { get; }
+
+    /// <summary>Which of the quests a player has, and how far they are.</summary>
+    internal QuestBook QuestBook { get; }
+
+    /// <summary>
+    /// The words of the quests in the language of a client, in English where there are none in it. The definitions carry the
+    /// English text, so it is both the key and the original of each entry.
+    /// </summary>
+    /// <param name="language">The language, such as <c>pt-BR</c>.</param>
+    public LocalizationResponse QuestLocalization(string? language) => new(
+        [.. _questTexts.Translations(Quests, language).Select(text => new LocalizationEntry(LocalizationNamespaces.Quest, text.Key, text.Key, text.Value))]);
+
     /// <summary>The skill points a player with <paramref name="experience"/> in total has earned, spent or not.</summary>
     internal int SkillPointsEarned(long experience) => Skills.Tree.PointsEarned(Levels.PlayerLevel(experience).Level, experience);
 
@@ -275,7 +320,10 @@ public sealed class InventoryCatalog
     public IReadOnlyList<string> StationNames => [.. _stations.Keys];
 
     /// <summary>Asset id of the workshop station level <paramref name="technicalName"/>; null when it is not one.</summary>
-    internal long? StationAssetId(string technicalName) => _stations.TryGetValue(technicalName, out long station) ? station : null;
+    public long? StationAssetId(string technicalName) => _stations.TryGetValue(technicalName, out long station) ? station : null;
+
+    /// <summary>Technical name of the workshop station level <paramref name="assetId"/>; null when it is not one.</summary>
+    public string? StationName(long assetId) => _stations.FirstOrDefault(station => station.Value == assetId).Key;
 
     /// <summary>Technical names of Scrappy's levels, which an operator can give him.</summary>
     public IReadOnlyList<string> ScrappyNames => [.. _scrappyLevels.Keys];
@@ -425,9 +473,45 @@ public sealed class InventoryCatalog
         InventoryArea.Backpack => CapacityOf(loadout, _carried.Backpack),
         InventoryArea.QuickUse => CapacityOf(loadout, _carried.QuickUse),
         InventoryArea.SafePockets => CapacityOf(loadout, _carried.SafePockets),
+        InventoryArea.Auxiliary => Items.ExtraBranches(FrameAssetId(loadout)) is [var branch, ..] ? CapacityOf(loadout, branch) : 0,
         InventoryArea.Augment or InventoryArea.Shield or InventoryArea.MainWeapon or InventoryArea.SecondaryWeapon => 1,
         _ => throw new ArgumentOutOfRangeException(nameof(area)),
     };
+
+    /// <summary>
+    /// Whether <paramref name="loadout"/> fits inside the client's fixed container and slot arrays when carried into a raid,
+    /// counting the Auxiliary container and each carried weapon or armor item's mod container.
+    /// </summary>
+    internal bool FitsInRaid(PlayerLoadoutState loadout)
+    {
+        long frame = FrameAssetId(loadout);
+        IReadOnlyList<long> extra = Items.ExtraBranches(frame);
+        int containers = 5;
+        int slots = 5
+            + Items.ContainerSlots(frame, _carried.Backpack)
+            + Items.ContainerSlots(frame, _carried.QuickUse)
+            + Items.ContainerSlots(frame, _carried.SafePockets)
+            + (extra.Count > 0 ? Items.ContainerSlots(frame, extra[0]) : 0);
+        IEnumerable<OwnedItem> carried = new[] { loadout.MainWeapon, loadout.SecondaryWeapon, loadout.Shield }
+            .OfType<OwnedItem>()
+            .Concat(loadout.Backpack.Items)
+            .Concat(loadout.QuickUse.Items)
+            .Concat(loadout.SafePockets.Items)
+            .Concat(loadout.Auxiliary.Items);
+        foreach (OwnedItem item in carried)
+        {
+            long assetId = AssetId(item.Type);
+            if (Items.CarriedItems.FirstOrDefault(entry => entry.AssetId == assetId) is not { Category: ItemCategory.Launcher or ItemCategory.Rifle or ItemCategory.Armor })
+            {
+                continue;
+            }
+
+            containers++;
+            slots += ByAsset[assetId].SlotConfig is StructuralItemSlots modSlots ? modSlots.SlotAssetIds.Count : 0;
+        }
+
+        return ItemContainerState.Fit(containers, slots);
+    }
 
     internal long AssetId(string name) => Items.AssetIds.TryGetValue(name, out long assetId) ? assetId
         : throw new InvalidDataException($"Unknown inventory item technical name: {name}");
@@ -435,9 +519,10 @@ public sealed class InventoryCatalog
     internal string TechnicalName(long assetId) => _technicalNames.TryGetValue(assetId, out string? name) ? name
         : throw new InvalidDataException($"Unsupported inventory item asset: {assetId}");
 
-    /// <summary>The place an equipment branch holds; null for a branch that stays empty (the melee branch).</summary>
-    internal InventoryPosition? Branch(long assetId) => _branches.TryGetValue(Items.StandardBranch(assetId), out InventoryPosition? position) ? position
-        : throw new InvalidDataException("Unsupported equipment branch");
+    /// <summary>
+    /// The place an equipment branch holds; null for a branch that stays empty: the melee branch.
+    /// </summary>
+    internal InventoryPosition? Branch(long assetId) => _branches.GetValueOrDefault(Items.StandardBranch(assetId));
 
     /// <summary>The upgrades of an item, a stash tier, a workshop room or a station level, the default one first; empty for none.</summary>
     internal IReadOnlyList<ItemUpgradeDescription> Upgrades(long assetId) => _upgrades.GetValueOrDefault(assetId) ?? [];
@@ -482,6 +567,24 @@ public sealed class InventoryCatalog
     /// <summary>Whether players can hold item <paramref name="assetId"/>: a supported item with a served definition.</summary>
     private bool Holds(long assetId) => _technicalNames.ContainsKey(assetId) && Items.ByAsset.ContainsKey(assetId);
 
+    // Every area a goal sends the player to must be one of the game. Game data from before it held the areas can't tell.
+    private static void CheckAreas(IReadOnlyList<QuestDefinition> quests, QuestTargets targets)
+    {
+        if (targets.ById.Count == 0)
+        {
+            return;
+        }
+
+        foreach ((QuestDefinition quest, QuestGoal goal) in quests.SelectMany(quest => quest.Goals.Values, (quest, goal) => (quest, goal)))
+        {
+            if (goal.Action is { Type: QuestActionTypes.VisitPoi } visit && targets.ById.GetValueOrDefault(visit.Number(QuestParameters.Area))?.Kind != QuestTargetKind.Area)
+            {
+                throw new AresContentException(
+                    $"Quest {quest.Id} ({quest.Description.Title}) of {AresContent.QuestsFile} has goal {goal.Id} to visit area {visit.Number(QuestParameters.Area)}, which the game does not have.");
+            }
+        }
+    }
+
     // Item amounts as the menus' upgrade and repair confirmations read them.
     private static OfferCostPackage CostPackage(IReadOnlyList<ItemAssetAmount> cost) =>
         new([.. cost.Select(price => new OfferCostItem(price.GameAssetId, price.Amount, OwnedItem.FullDurability))]);
@@ -501,7 +604,7 @@ public sealed class InventoryCatalog
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table);
+            GameDataResponse data = BackendContent.GameData([.. Quests.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table);
             ServedTables served = new(window, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;
@@ -516,7 +619,7 @@ public sealed class InventoryCatalog
             ? checked((int)slots.NumberOfSlots)
             : throw new InvalidDataException("Unsupported stash container");
 
-    private int CapacityOf(PlayerLoadoutState loadout, long branch) => checked((int)Items.Container(FrameAssetId(loadout), branch).NumberOfSlots);
+    private int CapacityOf(PlayerLoadoutState loadout, long branch) => Items.ContainerSlots(FrameAssetId(loadout), branch);
 }
 
 /// <summary>The definition tables served during one Envoy window, and their hash.</summary>

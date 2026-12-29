@@ -2,16 +2,18 @@ using Ares.GameDataExtract.Loot;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Assets;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Loot;
 using B = Ares.Structs.Game.Loot.LootContainerBlueprintMembers;
 
 namespace Ares.GameDataExtract.Tests;
 
-/// <summary>The interactions a container class lists and what its breach needs and gives, read from made-up container Blueprints.</summary>
+/// <summary>The interactions a container class lists, what its breach needs and gives and where its contents fall, read from made-up container Blueprints.</summary>
 public sealed class LootContainerClassReaderTests
 {
     private const string Child = "/Game/Synthetic/BP_SalvageContainer_Child";
+    private const string Parent = "/Game/Synthetic/BP_SalvageContainer_Parent";
     private const string GeneratedClass = "/Script/Engine.BlueprintGeneratedClass";
     private const string SearchContainer = "DA_InteractQuest_SearchContainer";
     private const string LootCars = "DA_InteractQuest_LootCars";
@@ -65,6 +67,34 @@ public sealed class LootContainerClassReaderTests
         Assert.True(reader.Read(ClassPath(Child)).TakeOnly);
     }
 
+    [Fact]
+    public void A_class_disappears_once_collected_when_its_actor_says_so()
+    {
+        LootContainerClassReader reader =
+            Reader(Blueprint(B.BaseBlueprint, null, null), Blueprint(Parent, B.BaseBlueprint, null, instantLoot: true), Blueprint(Child, Parent, null));
+
+        Assert.False(reader.Read(ClassPath(B.BaseBlueprint)).HiddenOnceCollected);
+        Assert.True(reader.Read(ClassPath(Parent)).HiddenOnceCollected);
+        Assert.True(reader.Read(ClassPath(Child)).HiddenOnceCollected);
+    }
+
+    [Fact]
+    public void Only_a_dispenser_has_places_its_contents_fall_from()
+    {
+        Vector3D[] places = [new(75, -5, 105), new(0, -50, 110)];
+        LootContainerClassReader reader = Reader(
+            Blueprint(B.BaseBlueprint, null, null),
+            Blueprint(Parent, B.BaseBlueprint, null, dispenses: places),
+            Blueprint(Child, B.BaseBlueprint, null, dispenses: []));
+
+        LootContainerClass box = reader.Read(ClassPath(B.BaseBlueprint));
+        LootContainerClass tree = reader.Read(ClassPath(Parent));
+        Assert.Equal((LootAcquisitionMethod.LootUi, null), (box.Acquisition, box.DispenserLocations));
+        Assert.Equal(LootAcquisitionMethod.Dispenser, tree.Acquisition);
+        Assert.Equal(places, tree.DispenserLocations);
+        Assert.Throws<InvalidDataException>(() => reader.Read(ClassPath(Child)));
+    }
+
     private static (string? Skill, string? Items) Breach(LootContainerClass type) => (type.RequiredSkill, type.BreachItems);
 
     private static LootContainerClassReader Reader(params CookedPackage[] packages)
@@ -88,37 +118,49 @@ public sealed class LootContainerClassReaderTests
     /// A container Blueprint below <paramref name="parent"/> (the script actor when <see langword="null"/>), whose quest
     /// component stores <paramref name="interactions"/> and whose interaction stores the asset <paramref name="skill"/> it needs
     /// and the list <paramref name="breachItems"/> (nothing for each that is <see langword="null"/>). Its actor stores that
-    /// players cannot put items in when <paramref name="takeOnly"/> is set.
+    /// players cannot put items in when <paramref name="takeOnly"/> is set, and that it disappears once collected when
+    /// <paramref name="instantLoot"/> is. Its interaction dispenses the contents at the places <paramref name="dispenses"/> when set.
     /// </summary>
-    private static CookedPackage Blueprint(string path, string? parent, string[]? interactions, string? skill = null, string? breachItems = null, bool takeOnly = false)
+    private static CookedPackage Blueprint(string path, string? parent, string[]? interactions, string? skill = null, string? breachItems = null, bool takeOnly = false, bool instantLoot = false,
+        Vector3D[]? dispenses = null)
     {
-        // The switch is member 4 of the actor, after those of the two classes below the one that declares it. A false has only its zero bit.
-        byte[] actor = takeOnly ? [.. PropertyBlocks.Fragment(4, 1, zeroes: true, last: true), 1] : PropertyBlocks.Header();
+        // The first switch is member 4 of the actor, after those of the two classes below the one that declares it, and the other
+        // member 0. A false has only its zero bit.
+        byte[] actor = takeOnly ? [.. PropertyBlocks.Fragment(4, 1, zeroes: true, last: true), 1]
+            : instantLoot ? [.. PropertyBlocks.Header(0), 1]
+            : PropertyBlocks.Header();
         string[] quests = [.. (interactions ?? []).Select(AssetPath)];
         string[] assets = [.. quests, .. new[] { skill, breachItems }.OfType<string>().Select(AssetPath)];
         PackageObjectIndex super = parent is null ? PackageObjectIndex.FromScriptPath(s_scriptActor) : Import(assets.Length);
         PackageObjectIndex classDefault = PackageObjectIndex.FromExport(ClassDefaultExport);
 
-        // The interaction is attached to the root. Its members 4 and 5 are the skill and the list, and 9 on are the scene component's.
-        List<(int Member, int Reference)> references = [];
+        // The interaction is attached to the root. Its members 1 and 2 are how it gives the contents and where they fall from, 6 and 7 the
+        // skill and the list, and 11 on are the scene component's.
+        List<(int Member, byte[] Value)> members = [];
+        if (dispenses is not null)
+        {
+            members.Add((1, [(byte)LootAcquisitionMethod.Dispenser]));
+            members.Add((2, [.. BitConverter.GetBytes(dispenses.Length), .. dispenses.SelectMany(place => PropertyBlocks.Vector(place.X, place.Y, place.Z))]));
+        }
+
         if (skill is not null)
         {
-            references.Add((4, -(quests.Length + 2)));
+            members.Add((6, BitConverter.GetBytes(-(quests.Length + 2))));
         }
 
         if (breachItems is not null)
         {
-            references.Add((5, -(assets.Length + 1)));
+            members.Add((7, BitConverter.GetBytes(-(assets.Length + 1))));
         }
 
         if (parent is null)
         {
-            references.Add((9 + SceneComponentMembers.AttachParent, MeshExport + 1));
+            members.Add((11 + SceneComponentMembers.AttachParent, BitConverter.GetBytes(MeshExport + 1)));
         }
 
         byte[] interaction =
         [
-            .. PropertyBlocks.Header([.. references.Select(reference => reference.Member)]), .. references.SelectMany(reference => BitConverter.GetBytes(reference.Reference)),
+            .. PropertyBlocks.Header([.. members.Select(member => member.Member)]), .. members.SelectMany(member => member.Value),
             .. new byte[B.ScriptComponentTrailer],
         ];
         byte[] quest = interactions is null

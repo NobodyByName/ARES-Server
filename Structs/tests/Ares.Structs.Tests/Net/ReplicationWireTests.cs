@@ -40,6 +40,21 @@ public sealed class ReplicationWireTests
         }
     }
 
+    [Fact]
+    public void A_package_can_be_exported_under_the_receivers_name()
+    {
+        ObjectExports exports = new([
+            new StaticObjectExport(3, 0, "/Game/Map", 1, true),
+            new StaticObjectExport(5, 3, "/Game/Map", 1, true),
+            new StaticObjectExport(7, 0, "/Game/Other", 1, true),
+        ]);
+        BitWriter writer = new();
+        exports.Write(writer, [5, 7], new Dictionary<string, string> { ["/Game/Map"] = "/Game/Map_1" });
+
+        ObjectExports read = ObjectExports.Read(new BitReader(writer.ToArray(), writer.Length)).Exports;
+        Assert.Equal(["/Game/Map_1", "/Game/Map", "/Game/Other"], read.Records.Values.OrderBy(record => record.Guid).Select(record => Assert.IsType<StaticObjectExport>(record).Path));
+    }
+
     [Theory]
     [MemberData(nameof(ReplicationWireVectors.BadExports), MemberType = typeof(ReplicationWireVectors))]
     public void Malformed_exports_are_rejected(string encoded, long bits, string reason)

@@ -63,9 +63,13 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
     public static bool Fit(IReadOnlyCollection<ItemContainerState> containers)
     {
         ArgumentNullException.ThrowIfNull(containers);
-        return containers.Count <= ((PendulumArrayField)Fields[InventoryBlackboard.ContainersField]).Capacity
-            && containers.Sum(container => container.Items.Count) <= ((PendulumArrayField)Fields[InventoryBlackboard.SlotsField]).Capacity;
+        return Fit(containers.Count, containers.Sum(container => container.Items.Count));
     }
+
+    /// <summary>Whether the client has room for <paramref name="containerCount"/> containers holding <paramref name="slotCount"/> slots in total.</summary>
+    public static bool Fit(int containerCount, int slotCount) =>
+        containerCount <= ((PendulumArrayField)Fields[InventoryBlackboard.ContainersField]).Capacity
+        && slotCount <= ((PendulumArrayField)Fields[InventoryBlackboard.SlotsField]).Capacity;
 
     /// <summary>Encodes the complete container set into its pawn blackboard variable.</summary>
     /// <param name="containers">Containers in order.</param>
@@ -160,8 +164,8 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
         List<PendulumValue> values =
         [
             new PendulumIntegerValue(InventoryBlackboard.AmountField, (ulong)item.Amount),
-            new PendulumIntegerValue(InventoryBlackboard.QualityField, (ulong)item.Quality + 128),
-            new PendulumIntegerValue(InventoryBlackboard.DurabilityField, (ulong)Math.Round(item.Durability * InventoryBlackboard.DurabilityScale) + 128),
+            new PendulumIntegerValue(InventoryBlackboard.QualityField, SignedByte(checked((sbyte)item.Quality))),
+            new PendulumIntegerValue(InventoryBlackboard.DurabilityField, SignedByte(ItemDurability.Quantize(item.Durability))),
             new PendulumIntegerValue(InventoryBlackboard.AssetIndexField, item.AssetIndex),
             new PendulumIntegerValue(InventoryBlackboard.AmmoField, (ulong)item.AmmoInClip),
         ];
@@ -192,4 +196,6 @@ public sealed record ItemContainerState(int Id, IReadOnlyList<ContainerItem?> It
     }
 
     private static ulong Signed(int value) => (uint)value ^ 0x80000000U;
+
+    private static ulong SignedByte(sbyte value) => (ulong)(value - sbyte.MinValue);
 }

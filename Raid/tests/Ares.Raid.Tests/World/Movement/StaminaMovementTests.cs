@@ -321,15 +321,14 @@ public sealed class StaminaMovementTests
     // A character that hangs on the middle of the Dam's longest line, and maybe goes down there.
     private static Dictionary<uint, CharacterState> OnZipline((uint Frame, VitalStatus Status)? down)
     {
-        (ZiplineLine line, int index) = TestGameData.Dam.ZiplineLines.Select((placement, at) => (Line: ZiplineLine.From(TestGameData.Data, placement), Index: at))
-            .MaxBy(entry => entry.Line.Length);
+        ZiplineLine line = TestGameData.Dam.ZiplineLines.Select(placement => ZiplineLine.From(TestGameData.Data, placement)).MaxBy(candidate => candidate.Length)!;
         Vector3D hang = ZiplineMovement.HangOffset(TestGameData.Data);
         Vector3D hands = line.World(new Vector3D(line.Length / 2, 0, 0));
         Vector3D feet = new(hands.X + hang.X, hands.Y + hang.Y, hands.Z + hang.Z - PlayerStartCapsule.Group.HalfHeight);
         // Ground right under the feet, as at a line's end, is not walked on.
         CollisionWorld ground = ScriptedClient.World((feet with { Z = feet.Z - 11 }, new Vector3(4000, 4000, 10)));
         PlayerMovement movement = Character(StaminaProfile.Default, 50, world: ground, position: feet, tolerance: PlayerMovement.PositionTolerance);
-        movement.Ride(Start + 1, index);
+        movement.Ride(Start + 1, line);
         if (down is { } hit)
         {
             movement.SetVitals(hit.Frame, new VitalInput(hit.Status));

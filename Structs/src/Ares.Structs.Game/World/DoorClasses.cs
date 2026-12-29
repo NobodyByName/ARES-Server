@@ -7,7 +7,7 @@ namespace Ares.Structs.Game.World;
 /// <summary>
 /// The regular doors the map tables list (the doors, windows, gates and hatches whose Blueprint is made directly of
 /// <see cref="ActorClass"/>, with two open/close buttons; the Harvester, metro and bunker doors have script classes
-/// of their own and are listed too; the puzzles' doors open with their puzzle) and the parts of a door the server drives.
+/// of their own and are listed too; a puzzle's door is listed when a device the tables hold powers it) and the parts of a door the server drives.
 /// </summary>
 public static class DoorClasses
 {
@@ -35,14 +35,14 @@ public static class DoorClasses
     /// <summary>Number of members <see cref="NativeBase"/> declares over <c>AActor</c>.</summary>
     public const int NativeBaseMembers = 9;
 
-    /// <summary>Blueprints of <see cref="ActorClass"/> that only a puzzle opens: not regular doors.</summary>
+    /// <summary>Blueprints of <see cref="ActorClass"/> that only a puzzle opens.</summary>
     public static IReadOnlyList<string> PuzzleBlueprints { get; } =
     [
         "/Game/Pioneer/Interactables/Puzzles/BP_InteractiveDoor_RandomizedSequencePuzzleDoor.BP_InteractiveDoor_RandomizedSequencePuzzleDoor_C",
         "/Game/Pioneer/Interactables/Doors/BP_InteractiveDoor_RootCellar_Carry_01.BP_InteractiveDoor_RootCellar_Carry_01_C",
     ];
 
-    /// <summary>Start of the actor names of the puzzle doors that use a regular door's Blueprint: not regular doors.</summary>
+    /// <summary>Start of the actor names of the doors only a puzzle opens that use a regular door's Blueprint.</summary>
     public const string PuzzleActorPrefix = "BP_InteractiveDoor_FloodedPowerhousePuzzle_";
 
     /// <summary>Class of the door buttons.</summary>
@@ -174,6 +174,19 @@ public static class DoorUnlockMembers
 
     /// <summary>The locked room's exploit prevention area (a soft reference to an actor of the door's level or of another level of the map).</summary>
     public const string LockedRoomExploitPreventionArea = "LockedRoomExploitPreventionArea";
+}
+
+/// <summary>What a door Blueprint may do itself when its door is unlocked, and the script functions it calls for that.</summary>
+public static class DoorUnlockEvent
+{
+    /// <summary>The event a Blueprint overrides (<c>ADoorBase.LockStateChanged_Server</c>).</summary>
+    public const string LockStateChanged = "LockStateChanged_Server";
+
+    /// <summary><c>ADoorBase.Open</c>.</summary>
+    public const string Open = "Open";
+
+    /// <summary>Turns a button on or off (<c>UInteractionComponent.SetEnabled_Server</c>); its first argument says which.</summary>
+    public const string SetEnabled = "SetEnabled_Server";
 }
 
 /// <summary>The members the entrance of the Hidden Bunker is read from (<c>ADoorEventBunker</c> and its Blueprint).</summary>

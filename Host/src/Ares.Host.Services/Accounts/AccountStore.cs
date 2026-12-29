@@ -151,6 +151,33 @@ public sealed class AccountStore
 
     private static bool IsTransientKey(string key) => key is MatchmakingPreferenceKeys.SearchSettings or MatchmakingPreferenceKeys.MapSelection;
 
+    /// <summary>
+    /// Returns true when <see cref="MatchmakingPreferenceKeys.SearchSettings"/> contains <c>"generatedLoadout": true</c>;
+    /// returns false when absent, malformed, or false.
+    /// </summary>
+    public bool IsFreeLoadoutSelected()
+    {
+        lock (_lock)
+        {
+            if (!_transientKeys.TryGetValue(MatchmakingPreferenceKeys.SearchSettings, out StoredKey? entry))
+            {
+                return false;
+            }
+
+            try
+            {
+                using JsonDocument document = JsonDocument.Parse(entry.Value);
+                return document.RootElement.ValueKind == JsonValueKind.Object
+                    && document.RootElement.TryGetProperty("generatedLoadout", out JsonElement flag)
+                    && flag.ValueKind == JsonValueKind.True;
+            }
+            catch (JsonException)
+            {
+                return false;
+            }
+        }
+    }
+
     private void Save(AccountStateDocument state)
     {
         _database.Save(_userId, "settings", Validate(state), _version, SerializationOptions);

@@ -109,6 +109,7 @@ public sealed class LootValueAreasTests
         new("Cell", actor, "Component", "Socket", Tag, location, new Rotator(0, 0, 0), Vector3D.One, 0, [], null);
 
     private static PointOfInterest Area(PointOfInterestLootValue value, double low, double high) => new(
+        "/Game/Cell",
         $"Area{value}{low}",
         null,
         null,

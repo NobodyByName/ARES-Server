@@ -71,11 +71,10 @@ public sealed class HeldEquipmentOfferTests : IDisposable
     }
 
     [Fact]
-    public void A_bought_shield_no_frame_takes_stays_in_the_stash()
+    public void A_bought_shield_the_standard_frame_does_not_take_stays_in_the_stash()
     {
         InventoryStore store = Create();
-        OfferDescription offer = OfferGiving(item => item.Category == ItemCategory.Armor && item.AssetId != TestCatalog.Data.Names.LightShield.AssetId
-            && FramesTaking(item.AssetId) == 0);
+        OfferDescription offer = OfferGiving(item => item.Category == ItemCategory.Armor && !StandardFrameTakes(item.AssetId));
 
         InventoryItem bought = Buy(store, offer);
 
@@ -83,22 +82,26 @@ public sealed class HeldEquipmentOfferTests : IDisposable
         Assert.Equal(400, store.Commit(Move(bought.InstanceId, Slot(store, TestCatalog.Branches.Shield), "shield"), DateTimeOffset.UnixEpoch).StatusCode);
     }
 
+    /// <summary>
+    /// Every augment the game ships selects a loadout frame, so a bought one equips; it is also a plain item that a
+    /// carried container holds while it is not equipped.
+    /// </summary>
     [Fact]
-    public void A_bought_augment_without_a_frame_is_held_but_equipping_it_is_refused()
+    public void A_bought_augment_equips_into_its_own_frame_and_is_held_while_it_is_not_equipped()
     {
         InventoryStore store = Create();
-        OfferDescription offer = OfferGiving(item => item.Category == ItemCategory.Augment && !TestCatalog.Definitions.SupportsAugment(item.AssetId));
+        OfferDescription offer = OfferGiving(item => item.Category == ItemCategory.Augment);
         InventoryItem bought = Buy(store, offer);
-        string saved = _database.InventoryJson;
-
-        ServiceReply reply = store.Commit(Move(bought.InstanceId, AugmentSlot(store), "augment"), DateTimeOffset.UnixEpoch);
-
-        Assert.Equal((400, "invalid_inventory_move"), (reply.StatusCode, Assert.IsType<ErrorResponse>(reply.Body).Error));
-        Assert.Equal(saved, _database.InventoryJson);
-        Assert.Null(store.Inventory.Loadout.Augment);
+        Assert.True(TestCatalog.Definitions.SupportsAugment(Reward(offer)));
         Assert.IsType<NoItemSlots>(TestCatalog.Definitions.ByAsset[Reward(offer)].SlotConfig);
         Assert.Equal(200, store.Commit(Move(bought.InstanceId, BackpackSlot(store), "carry"), DateTimeOffset.UnixEpoch).StatusCode);
         Assert.Equal(bought.InstanceId, Assert.Single(store.Inventory.Loadout.Backpack.Items).InstanceId);
+
+        ServiceReply reply = store.Commit(Move(bought.InstanceId, AugmentSlot(store), "augment"), DateTimeOffset.UnixEpoch);
+
+        Assert.Equal(200, reply.StatusCode);
+        Assert.Equal(bought.InstanceId, store.Inventory.Loadout.Augment!.InstanceId);
+        Assert.Empty(store.Inventory.Loadout.Backpack.Items);
     }
 
     [Fact]
@@ -113,13 +116,12 @@ public sealed class HeldEquipmentOfferTests : IDisposable
     }
 
     [Fact]
-    public void A_swap_offer_paid_with_an_augment_without_a_frame_needs_one_owned()
+    public void A_swap_offer_paid_with_an_augment_needs_one_owned()
     {
         InventoryStore store = Create();
         OfferDescription offer = TestCatalog.Content.TraderOffers.First(candidate => Assert.IsType<ItemAmountsOfferCost>(candidate.Cost).ItemAmounts
             .Any(price => TestCatalog.Data.Items.ByAssetId.TryGetValue(price.GameAssetId, out ItemDefinition? item) && item.Category == ItemCategory.Augment));
         ItemAssetAmount price = Assert.Single(Assert.IsType<ItemAmountsOfferCost>(offer.Cost).ItemAmounts);
-        Assert.False(TestCatalog.Definitions.SupportsAugment(price.GameAssetId));
         PlayerInventory before = store.Inventory;
 
         ServiceReply refused = store.Commit(BuyRequest(offer), DateTimeOffset.UnixEpoch);
@@ -143,6 +145,11 @@ public sealed class HeldEquipmentOfferTests : IDisposable
     private static int FramesTaking(long shield) => TestCatalog.AugmentFrames.Values.Count(frame =>
         TestCatalog.Definitions.ByAsset[TestCatalog.Definitions.Container(frame, TestCatalog.Branches.Shield).SlotAssetId].SlotConfig is SingleItemSlot allowed
         && allowed.AllowedSlotAssetIds.Contains(shield));
+
+    // Whether the standard (unaugmented) frame's shield slot accepts the shield.
+    private static bool StandardFrameTakes(long shield) =>
+        TestCatalog.Definitions.ByAsset[TestCatalog.Definitions.Container(TestCatalog.StandardFrame, TestCatalog.Branches.Shield).SlotAssetId].SlotConfig is SingleItemSlot allowed
+        && allowed.AllowedSlotAssetIds.Contains(shield);
 
     private static long Reward(OfferDescription offer) => offer.RewardPackage.RewardedItems.Single().GameAssetId;
 

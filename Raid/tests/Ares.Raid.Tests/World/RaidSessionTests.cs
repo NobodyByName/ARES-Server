@@ -25,34 +25,56 @@ public sealed class RaidSessionTests
     // SHA-256 of the expected bunch trace, including inventory and shield-health initialization, the elevators, the
     // game state's world item classes, the first loot containers around the start and the character's emote
     // component with the emotes' animation sequences and emote list, the class defaults of the downed, dead,
-    // electrified, carried load, shield speed, burning, grabbed, Jolt Mine, gas and giant's stun effects among the ability exports, the
+    // electrified, carried load, shield speed, burning, grabbed, Jolt Mine, gas, giant's stun, extraction seat and downed raider's hold effects among the ability exports, the
     // character opening with its properties and controller, the active playable area with the character's registration to it,
     // the raider hatches, the raid timer in the game state with the times the elevators shut down, the character's stamina at
-    // rest, the gun's spread and recoil, which start from nothing, and the character's crafting and repair components.
-    private const string ReferenceTrace = "0b20d6238f82fd5225f9e5adf38b5e7eb3f0eff88cb172141c74f67b0a60a6f2";
+    // rest, the gun's spread and recoil, which start from nothing, the character's crafting and repair components, the two
+    // wrecks of ARCs by the first door, the classes of the items a character can hold, the Grappling Hook's, the Adrenaline Shot's, the metal detectors', the Powered Descender's, the Vita Spray's, the Flame Spray's, the Zipline's, the cameras', the Photoelectric Cloak's and the throwables' among them,
+    // the quest objects in the first levels, which are not for everyone, the zipline launcher in the first door's level, the bridges with their levers there, the lift with its two buttons there, the supply depot there,
+    // and the classes of the Couriers, Probes, Rocketeers and Wasps that spawners put on the map, with the one near the start. The channels and object ids leave room for the flooded powerhouse's
+    // two doors, their exploit prevention area and their power station, whose level the player doesn't see.
+    internal const string ReferenceTrace = "7dbf59be0b574f3f52d61947fb1c958d673851505151d8c6a13938e59122b0d5";
 
     [Fact]
     public void A_scripted_session_sends_the_reference_bunches()
     {
         ScriptedPlayer session = new();
-        session.Possess();
-        foreach (double at in (double[])[100.0, 103.0, 106.0, 110.0, 121.0, 121.5, 122.0])
-        {
-            session.Service(at);
-        }
-
-        session.Input(30, 33, session.Door.Buttons[0]);
-        foreach (double at in (double[])[122.5, 123.0, 125.0, 125.5])
-        {
-            session.Service(at);
-        }
+        string trace = PlayReference(session);
 
         Assert.Equal(DeliveryPhase.Possessed, session.Channels.Phase);
         Assert.True(session.Player.PossessionAcknowledged);
         Assert.Equal((1, 0, 0), (session.Channels.DoorPresses, session.Channels.IgnoredDoorRequests, session.Channels.InputDecodeFailures));
         Assert.Equal(DoorOpenState.Open, session.Raid.DoorStates.Get(session.Door.Index).State.Open);
-        string trace = Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', session.Trace) + "\n")));
         Assert.True(trace == ReferenceTrace, $"The trace is {trace}");
+    }
+
+    // Plays the session of the reference trace, with the raid's own ticks when asked to, and returns the trace of what the server sent.
+    internal static string PlayReference(ScriptedPlayer session, bool ticks = false)
+    {
+        session.Possess();
+        foreach (double at in (double[])[100.0, 103.0, 106.0, 110.0, 121.0, 121.5, 122.0])
+        {
+            Serve(at);
+        }
+
+        session.Input(30, 33, session.Door.Buttons[0]);
+        foreach (double at in (double[])[122.5, 123.0, 125.0, 125.5])
+        {
+            Serve(at);
+        }
+
+        return Convert.ToHexStringLower(SHA256.HashData(Encoding.UTF8.GetBytes(string.Join('\n', session.Trace) + "\n")));
+
+        void Serve(double at)
+        {
+            if (ticks)
+            {
+                session.Now = at;
+                session.Worlds.Tick(at);
+            }
+
+            session.Service(at);
+        }
     }
 
     [Fact]
@@ -78,10 +100,10 @@ public sealed class RaidSessionTests
     {
         ScriptedPlayer session = new();
         session.Possess();
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
-        session.ComponentCall(6, session.Player.Pawn, "InventoryComponent");
-        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:PingManager"], session.Channels.IgnoredCalls["path:InventoryComponent"]));
-        Assert.Throws<InvalidPacketException>(() => session.ComponentCall(2, session.Player.Pawn, "PingManager"));
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
+        session.ComponentCall(6, session.Player.Pawn, "GearComponent");
+        Assert.Equal((1, 1), (session.Channels.IgnoredCalls["path:HitFeedback"], session.Channels.IgnoredCalls["path:GearComponent"]));
+        Assert.Throws<InvalidPacketException>(() => session.ComponentCall(2, session.Player.Pawn, "HitFeedback"));
     }
 
     [Fact]
@@ -89,16 +111,16 @@ public sealed class RaidSessionTests
     {
         ScriptedPlayer session = new();
         session.Possess();
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
         int before = session.Channels.IgnoredCalls.Values.Sum();
         for (int call = 0; call < 2 * PlayerChannels.MaxIgnoredCallNames; call++)
         {
             session.ComponentCall(2, session.Player.Controller, $"Unknown{call}");
         }
 
-        session.ComponentCall(2, session.Player.Controller, "PingManager");
+        session.ComponentCall(2, session.Player.Controller, "HitFeedback");
         Assert.Equal(PlayerChannels.MaxIgnoredCallNames + 1, session.Channels.IgnoredCalls.Count);
-        Assert.Equal(2, session.Channels.IgnoredCalls["path:PingManager"]);
+        Assert.Equal(2, session.Channels.IgnoredCalls["path:HitFeedback"]);
         Assert.Equal(before + (2 * PlayerChannels.MaxIgnoredCallNames) + 1, session.Channels.IgnoredCalls.Values.Sum());
     }
 
@@ -206,7 +228,7 @@ public sealed class RaidSessionTests
         session.ReportVisible((session.Door.Cell, false, false));
         session.Flush("hidden");
         session.Service(123.0);
-        Assert.Equal(open.Order(), session.Sent.Where(bunch => bunch.CloseReason == Bunches.LevelUnloaded).Select(bunch => bunch.Channel).Order());
+        Assert.Equal(open.Order(), session.Sent.Where(bunch => bunch.CloseReason == Bunches.LevelUnloaded && bunch.Channel < ladders).Select(bunch => bunch.Channel).Order());
 
         session.Sent.Clear();
         session.ReportVisible((session.Door.Cell, true, false));
@@ -278,9 +300,11 @@ public sealed class RaidSessionTests
             session.Service(at);
         }
 
-        session.Input(30, 33, barricaded.Breach);
+        // Pressed on the run: the keys the client is about to let go of don't cancel it.
+        session.Input(30, 31, barricaded.Breach, forward: 100);
         session.Service(123.5);
-        session.Input(33, 36);
+        session.Input(31, 32, forward: 100);
+        session.Input(32, 36);
         Assert.True(session.Raid.DoorStates.Breaching(barricaded.Index));
 
         session.Input(36, 39, forward: 100);

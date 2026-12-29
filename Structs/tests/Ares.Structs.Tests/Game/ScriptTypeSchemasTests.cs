@@ -26,6 +26,7 @@ public sealed class ScriptTypeSchemasTests
             new ScriptMemberDefinition("Lookup", ScriptMemberType.MapOf(ScriptMemberType.Name, ScriptMemberType.SetOf(ScriptMemberType.SoftObject))),
             new ScriptMemberDefinition("Changed", ScriptMemberType.Delegate("FOnChanged")),
             new ScriptMemberDefinition("Ended", ScriptMemberType.Delegate("OnEnded")),
+            new ScriptMemberDefinition("Heard", ScriptMemberType.Delegate("FNativeStruct")),
             new ScriptMemberDefinition("Odd", ScriptMemberType.Unknown("TOptional")),
         ]),
         new("FScriptStruct", null,
@@ -49,11 +50,11 @@ public sealed class ScriptTypeSchemasTests
         StructSchema schema = Schemas().Of("UDerived");
 
         Assert.Equal("Derived", schema.Name);
-        Assert.Equal(11 + 1 + 1, schema.ChainLength);
+        Assert.Equal(12 + 1 + 1, schema.ChainLength);
         Assert.Equal("Flag", schema.At(0).Field!.Name);
-        Assert.Equal("BaseValue", schema.At(11).Field!.Name);
+        Assert.Equal("BaseValue", schema.At(12).Field!.Name);
         Assert.Same(s_nativeBase, schema.Super!.Super);
-        Assert.Equal("NativeValue", schema.At(12).Field!.Name);
+        Assert.Equal("NativeValue", schema.At(13).Field!.Name);
     }
 
     [Fact]
@@ -72,6 +73,7 @@ public sealed class ScriptTypeSchemasTests
         Assert.Equal(PropertyType.MapOf(PropertyType.Name, PropertyType.SetOf(PropertyType.SoftObject)), types["Lookup"]);
         Assert.Equal(("OnChanged", NativeLayout.None, 0), (types["Changed"].Struct!.Name, types["Changed"].Struct!.Native, types["Changed"].Struct!.ChainLength));
         Assert.Equal(("OnEnded", NativeLayout.Unknown), (types["Ended"].Struct!.Name, types["Ended"].Struct!.Native));
+        Assert.Same(s_nativeStruct, types["Heard"].Struct);
         Assert.Equal(("TOptional", NativeLayout.Unknown), (types["Odd"].Struct!.Name, types["Odd"].Struct!.Native));
     }
 

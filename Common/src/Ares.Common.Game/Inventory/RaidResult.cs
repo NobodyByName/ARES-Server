@@ -1,10 +1,14 @@
+using System.Text.Json;
+using System.Text.Json.Serialization;
+using Ares.Common.Game.Plugins;
+using Ares.Common.Game.Quests;
 using Ares.Structs.Backend.Progression;
 
 namespace Ares.Common.Game.Inventory;
 
 /// <summary>One item a player carries out of a raid, with where it sits.</summary>
 /// <param name="Place">See <see cref="CarriedPlaces"/>.</param>
-/// <param name="Slot">Zero-based position in the backpack, quick-use or safe pocket places; 0 for single equipment places.</param>
+/// <param name="Slot">Zero-based position in the backpack, quick-use, safe pocket or auxiliary places; 0 for single equipment places.</param>
 /// <param name="Item">The item, without nested slot references.</param>
 public sealed record CarriedItem(string Place, int Slot, InventoryItem Item)
 {
@@ -40,6 +44,9 @@ public static class CarriedPlaces
 
     /// <summary>Safe pocket slots; these items survive a lost raid.</summary>
     public const string SafePockets = "safePockets";
+
+    /// <summary>Auxiliary slots added by higher augment tiers.</summary>
+    public const string Auxiliary = "auxiliary";
 }
 
 /// <summary>How a player's raid ended.</summary>
@@ -72,6 +79,19 @@ public sealed record RaidResult(string TicketId, long UserId, long Revision, str
 
     /// <summary>Seconds between the player's spawn and the end of their raid; zero when they never spawned.</summary>
     public double Seconds { get; init; }
+
+    /// <summary>
+    /// The goals of accepted quests that got further in the raid, as far as the player keeps it. Raid decides what they keep,
+    /// and leaves out goals Host counts itself (<see cref="QuestAction.CountsOwnedItems"/>).
+    /// </summary>
+    public IReadOnlyList<QuestProgress> Quests { get; init; } = [];
+
+    /// <summary>
+    /// What the plugins of the raid tell their halves in Host about the player, by plugin id (<see cref="PluginResults"/>); null when none has
+    /// anything to tell. Nothing else in the result depends on it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyDictionary<string, JsonElement>? Plugins { get; init; }
 }
 
 /// <summary>Validation of raid results.</summary>
@@ -90,6 +110,7 @@ public static class RaidResults
         CarriedPlaces.Backpack,
         CarriedPlaces.QuickUse,
         CarriedPlaces.SafePockets,
+        CarriedPlaces.Auxiliary,
     };
 
     /// <summary>Checks a result for internal consistency.</summary>
@@ -104,9 +125,9 @@ public static class RaidResults
 
         if (result.UserId <= 0 || result.Revision < 0 || result.Experience < 0 || !double.IsFinite(result.Seconds) || result.Seconds < 0
             || result.Outcome is not (RaidOutcomes.Extracted or RaidOutcomes.Lost or RaidOutcomes.Returned)
-            || result.Items is not { Count: <= InventorySnapshots.MaximumItems })
+            || result.Items is not { Count: <= InventorySnapshots.MaximumItems } || !QuestProgressLists.Valid(result.Quests))
         {
-            throw new InvalidDataException("Invalid raid result identity, experience, time, outcome or size");
+            throw new InvalidDataException("Invalid raid result identity, experience, time, outcome, size or quest progress");
         }
 
         HashSet<(string, int)> positions = [];

@@ -28,7 +28,8 @@ public sealed record RaidConfiguration
           --control-port <n>          Allocation API port, on loopback (required)
           --control-token-file <f>    Operator token shared with the Host (required)
           --max-players <n>           Most players in one raid, across every party (default 16)
-          --fill-seconds <n>          Seconds after the first party during which other parties may join (0 to 600, default 60)
+          --fill-seconds <n>          Seconds after the first party during which other parties may join (0 to {RaidSettings.MaxStartElapsedSeconds},
+                                      default and most: as long as the game lets parties join)
           --stop-on-input-close       Stop when standard input closes (ARES-Host keeps it open while it runs)
           --map-condition <name>      Map condition of the raid, for example NightRaid (default: none, a regular raid)
           --lighting <tag>            Lighting of the raid (default: picked by weight; a map condition that has its own
@@ -49,6 +50,7 @@ public sealed record RaidConfiguration
           --shield-skill-slowdown-percent <n>
                                       Share of a shield's slowdown left with the skill Used To The Weight, in percent
                                       (default {RaidSettings.DefaultShieldSkillSlowdownPercent})
+          --gear-wear-rate <n>        How fast weapons, shields and tools wear: 0 never, 2 twice as fast (default {RaidSettings.DefaultGearWearRate})
           --start-elapsed-seconds <n>
                                       Seconds the raid has already run when it starts (default 0)
           --movement-validation <mode>
@@ -62,6 +64,10 @@ public sealed record RaidConfiguration
           --game-data-dir <dir>       Folder with the game data written by ARES-GameDataExtract (required to start)
           --content-dir <dir>         Folder with the ARES content files (required to start; ARES-Host passes its
                                       content-dir)
+          --plugins-dir <dir>         Folder with the plugins whose code the raid runs (default none; ARES-Host passes
+                                      its copy of the operator's plugins when one has code for raids)
+          --check-plugins             Load and start the plugins, then exit without hosting a raid: 0 when they work, 2 when
+                                      one doesn't (ARES-Host does this once when it starts)
           --log-file <path>           Also append JSON events to a file
           --console <mode>            Log output: plain (readable lines, default) or json. Raid takes no commands:
                                       operators control raids through ARES-Host's raid commands
@@ -93,8 +99,8 @@ public sealed record RaidConfiguration
     /// <summary>Most players in one raid, across every party.</summary>
     public int MaxPlayers { get; private init; } = 16;
 
-    /// <summary>Seconds after the first party during which other parties may join.</summary>
-    public int FillSeconds { get; private init; } = 60;
+    /// <summary>Seconds after the first party during which other parties may join, or null for as long as the game lets them.</summary>
+    public int? FillSeconds { get; private init; }
 
     /// <summary>Stop when standard input closes, so a Raid never outlives the Host that started it.</summary>
     public bool StopOnInputClose { get; private init; }
@@ -114,6 +120,12 @@ public sealed record RaidConfiguration
     /// <summary>Folder with the operator's ARES content files, or null when none is configured; a raid needs one.</summary>
     public string? ContentDirectory { get; private init; }
 
+    /// <summary>Folder with the plugins, or null for none.</summary>
+    public string? PluginsDirectory { get; private init; }
+
+    /// <summary>Only load and start the plugins, then exit.</summary>
+    public bool CheckPlugins { get; private init; }
+
     /// <summary>Optional structured log file, independent of terminal output.</summary>
     public string? LogFile { get; private init; }
 
@@ -126,7 +138,7 @@ public sealed record RaidConfiguration
     /// <exception cref="CommandLineException">Invalid usage.</exception>
     public static RaidConfiguration Parse(IReadOnlyList<string> args)
     {
-        CommandLineArguments arguments = CommandLineArguments.Parse(args, new HashSet<string> { "help", "version", "stop-on-input-close" });
+        CommandLineArguments arguments = CommandLineArguments.Parse(args, new HashSet<string> { "help", "version", "stop-on-input-close", "check-plugins" });
         if (arguments.HelpRequested)
         {
             throw new HelpRequestedException();
@@ -148,8 +160,9 @@ public sealed record RaidConfiguration
         string? lighting = arguments.GetString("lighting");
         string? gameDataDirectory = arguments.GetString("game-data-dir");
         string? contentDirectory = arguments.GetString("content-dir");
+        string? pluginsDirectory = arguments.GetString("plugins-dir");
         int maxPlayers = arguments.GetInt32("max-players", 16);
-        int fillSeconds = arguments.GetInt32("fill-seconds", 60);
+        int? fillSeconds = arguments.GetString("fill-seconds") is null ? null : arguments.GetInt32("fill-seconds", 0);
         int lootCullDistance = arguments.GetInt32("loot-cull-distance", RaidSettings.DefaultLootCullDistance);
         int extractionSeconds = arguments.GetInt32("extraction-seconds", RaidSettings.DefaultExtractionSeconds);
         int extractionReadySeconds = arguments.GetInt32("extraction-ready-seconds", RaidSettings.DefaultExtractionReadySeconds);
@@ -157,6 +170,7 @@ public sealed record RaidConfiguration
         int hatchOpenSeconds = arguments.GetInt32("hatch-open-seconds", RaidSettings.DefaultHatchOpenSeconds);
         int overweightSlowdownPercent = arguments.GetInt32("overweight-slowdown-percent", RaidSettings.DefaultOverweightSlowdownPercent);
         int shieldSkillSlowdownPercent = arguments.GetInt32("shield-skill-slowdown-percent", RaidSettings.DefaultShieldSkillSlowdownPercent);
+        double gearWearRate = arguments.GetDouble("gear-wear-rate", RaidSettings.DefaultGearWearRate);
         int startElapsedSeconds = arguments.GetInt32("start-elapsed-seconds", 0);
         ValidationMode movementValidation = ParseValidationMode(arguments.GetString("movement-validation", "log-only")!, "--movement-validation");
         ValidationMode shotValidation = ParseValidationMode(arguments.GetString("shot-validation", "log-only")!, "--shot-validation");
@@ -165,6 +179,7 @@ public sealed record RaidConfiguration
         double shotAimCone = ParseDouble(arguments.GetString("shot-aim-cone"), RaidSettings.DefaultShotAimConeToleranceDegrees, "--shot-aim-cone", 1.0, 180.0);
         double shotCadenceTolerance = ParseDouble(arguments.GetString("shot-cadence-tolerance"), RaidSettings.DefaultShotCadenceToleranceRatio, "--shot-cadence-tolerance", 0.0, 0.9);
         bool stopOnInputClose = arguments.Has("stop-on-input-close");
+        bool checkPlugins = arguments.Has("check-plugins");
         string consoleMode = arguments.GetString("console", "plain")!;
         string? logFile = arguments.GetString("log-file");
         arguments.RejectUnknown();
@@ -178,9 +193,9 @@ public sealed record RaidConfiguration
             throw new CommandLineException("--max-players must be at least 1");
         }
 
-        if (fillSeconds is < 0 or > 600)
+        if (fillSeconds is < 0 or > RaidSettings.MaxStartElapsedSeconds)
         {
-            throw new CommandLineException("--fill-seconds must be from 0 to 600");
+            throw new CommandLineException($"--fill-seconds must be from 0 to {RaidSettings.MaxStartElapsedSeconds}");
         }
 
         if (lootCullDistance < 1)
@@ -213,6 +228,11 @@ public sealed record RaidConfiguration
             throw new CommandLineException("--shield-skill-slowdown-percent must be from 0 to 100");
         }
 
+        if (gearWearRate is < 0 or > RaidSettings.MaxGearWearRate)
+        {
+            throw new CommandLineException($"--gear-wear-rate must be from 0 to {RaidSettings.MaxGearWearRate}");
+        }
+
         if (startElapsedSeconds is < 0 or > RaidSettings.MaxStartElapsedSeconds)
         {
             throw new CommandLineException($"--start-elapsed-seconds must be from 0 to {RaidSettings.MaxStartElapsedSeconds}");
@@ -231,6 +251,11 @@ public sealed record RaidConfiguration
         if (advertiseHost is null || tokenFile is null)
         {
             throw new CommandLineException("--advertise-host and --control-token-file are required");
+        }
+
+        if (checkPlugins && pluginsDirectory is null)
+        {
+            throw new CommandLineException("--check-plugins needs --plugins-dir");
         }
 
         if (string.IsNullOrWhiteSpace(map) || string.IsNullOrWhiteSpace(scenario))
@@ -257,6 +282,7 @@ public sealed record RaidConfiguration
                 {
                     OverweightSlowdownPercent = overweightSlowdownPercent,
                     ShieldSkillSlowdownPercent = shieldSkillSlowdownPercent,
+                    GearWearRate = gearWearRate,
                     StartElapsedSeconds = startElapsedSeconds,
                     MovementValidation = movementValidation,
                     ShotValidation = shotValidation,
@@ -267,6 +293,8 @@ public sealed record RaidConfiguration
                 },
                 GameDataDirectory = gameDataDirectory is null ? null : Path.GetFullPath(gameDataDirectory),
                 ContentDirectory = contentDirectory is null ? null : Path.GetFullPath(contentDirectory),
+                PluginsDirectory = pluginsDirectory is null ? null : Path.GetFullPath(pluginsDirectory),
+                CheckPlugins = checkPlugins,
                 MaxPlayers = maxPlayers,
                 FillSeconds = fillSeconds,
                 StopOnInputClose = stopOnInputClose,

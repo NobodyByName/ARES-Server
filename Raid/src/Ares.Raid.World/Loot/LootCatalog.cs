@@ -37,6 +37,7 @@ public readonly record struct LootPlacedCounts(int Containers, int Spawned, int 
 /// <param name="InactiveLayer">Sockets skipped because their prop streams with a data layer the round leaves inactive.</param>
 /// <param name="NoContainerType">Sockets skipped because no container type has their tag.</param>
 /// <param name="Unsupported">Sockets skipped because the server cannot serve any of their classes yet.</param>
+/// <param name="Facing">Sockets skipped because they face right into another prop's socket (<see cref="FacingSockets"/>).</param>
 /// <param name="Classes">Distinct classes of the spawned containers, from every source.</param>
 /// <param name="SkippedByRoll">Servable sockets whose spawn roll failed.</param>
 /// <param name="SkippedByGroupCap">Servable sockets whose group was full.</param>
@@ -44,7 +45,7 @@ public readonly record struct LootPlacedCounts(int Containers, int Spawned, int 
 /// <param name="SpawnedByLootValue">Containers spawned on sockets, by the loot value of the area around their socket.</param>
 /// <param name="Spawners">The dynamic loot spawners.</param>
 /// <param name="Placed">The containers the map places.</param>
-public readonly record struct LootSpawnCounts(int Sockets, int Spawned, int InactiveLayer, int NoContainerType, int Unsupported, int Classes, int SkippedByRoll, int SkippedByGroupCap, int SkippedByLimiter, IReadOnlyDictionary<PointOfInterestLootValue, int> SpawnedByLootValue, LootSpawnerCounts Spawners, LootPlacedCounts Placed);
+public readonly record struct LootSpawnCounts(int Sockets, int Spawned, int InactiveLayer, int NoContainerType, int Unsupported, int Facing, int Classes, int SkippedByRoll, int SkippedByGroupCap, int SkippedByLimiter, IReadOnlyDictionary<PointOfInterestLootValue, int> SpawnedByLootValue, LootSpawnerCounts Spawners, LootPlacedCounts Placed);
 
 /// <summary>
 /// The loot containers of a raid: among the container sockets of the active data layers whose class the server can
@@ -80,6 +81,9 @@ public sealed class LootCatalog
     private readonly List<LootContainer> _containers = [];
     private ulong _nextGuid = FirstGuid;
     private readonly Dictionary<ulong, LootContainer> _interactions = [];
+    private readonly Dictionary<string, BuriedContainer> _buriedClasses;
+    private readonly List<LootContainer> _buried = [];
+    private readonly Dictionary<ulong, LootContainer> _digs = [];
     private readonly Dictionary<(long X, long Y), List<LootContainer>> _cells = [];
     private readonly Random _contents;
     private readonly LootValueAreas _areas;
@@ -120,6 +124,7 @@ public sealed class LootCatalog
         _loot = gameData.Data.Loot;
         _rolls = gameData.LootRolls;
         _lootRules = gameData.LootRules;
+        _buriedClasses = gameData.Data.BuriedLoot?.Containers.ToDictionary(container => container.Class, StringComparer.Ordinal) ?? [];
         LootRules lootRules = _lootRules;
         _cullDistance = gameData.Settings.LootCullDistance;
         LootData loot = _loot;
@@ -134,12 +139,19 @@ public sealed class LootCatalog
         _areas = new LootValueAreas(rules.Areas);
         List<LootContainer> containers = _containers;
         List<(LootSocket Socket, List<LootContainerClass> Classes)> servable = [];
-        (int inactive, int untyped, int unsupported) = (0, 0, 0);
+        (int inactive, int untyped, int unsupported, int blocked) = (0, 0, 0, 0);
+        IReadOnlySet<LootSocket> facing = FacingSockets.Find(sockets.Where(socket => socket.DataLayer is not { } layer || active.Contains(layer)));
         foreach (LootSocket socket in sockets)
         {
             if (socket.DataLayer is { } layer && !active.Contains(layer))
             {
                 inactive++;
+                continue;
+            }
+
+            if (facing.Contains(socket))
+            {
+                blocked++;
                 continue;
             }
 
@@ -196,7 +208,7 @@ public sealed class LootCatalog
         Seed = seed;
         FreeStandingAreas names = new(rules.Areas);
         FreeStanding = [.. containers.Where(container => container.Source != LootContainerSource.Socket).Select(container => names.Describe(container.Class.Container.Class, container.Location))];
-        Counts = new LootSpawnCounts(sockets.Count, onSockets, inactive, untyped, unsupported, containers.Select(container => container.Class).Distinct().Count(), selection.SkippedByRoll, selection.SkippedByGroupCap, selection.SkippedByLimiter, Enum.GetValues<PointOfInterestLootValue>().ToDictionary(value => value, selection.Spawned), spawners, placed);
+        Counts = new LootSpawnCounts(sockets.Count, onSockets, inactive, untyped, unsupported, blocked, containers.Select(container => container.Class).Distinct().Count(), selection.SkippedByRoll, selection.SkippedByGroupCap, selection.SkippedByLimiter, Enum.GetValues<PointOfInterestLootValue>().ToDictionary(value => value, selection.Spawned), spawners, placed);
         return;
 
         void Add(LootContainerSource source, Vector3D location, Rotator rotation, LootSocket? socket, LootContainerClass type, string id, string? lootType = null)
@@ -339,6 +351,14 @@ public sealed class LootCatalog
     /// <returns>The container, or null.</returns>
     public LootContainer? ByInteraction(ulong interaction) => _interactions.GetValueOrDefault(interaction);
 
+    /// <summary>The containers that lie or lay buried, including those spawned during the raid.</summary>
+    public IReadOnlyList<LootContainer> Buried => _buried;
+
+    /// <summary>The buried container an interaction digs up.</summary>
+    /// <param name="interaction">Interaction id.</param>
+    /// <returns>The container, or null.</returns>
+    public LootContainer? ByDigInteraction(ulong interaction) => _digs.GetValueOrDefault(interaction);
+
     /// <summary>The containers relevant to a player at a location: those within the containers' net cull distance.</summary>
     /// <param name="location">The player's location.</param>
     /// <returns>The containers, nearest first.</returns>
@@ -382,8 +402,9 @@ public sealed class LootCatalog
     /// <param name="channel">Channel index.</param>
     /// <param name="sequence">Reliable sequence number.</param>
     /// <param name="openedAt">Server time it was first opened, once it has been (it then shows open).</param>
+    /// <param name="hidden">Whether the container is gone (<see cref="LootStates.IsHidden"/>).</param>
     /// <returns>The bunch.</returns>
-    public ChannelBunch OpenBunch(LootContainer container, int channel, int sequence, double? openedAt = null)
+    public ChannelBunch OpenBunch(LootContainer container, int channel, int sequence, double? openedAt = null, bool hidden = false)
     {
         ArgumentNullException.ThrowIfNull(container);
         Dictionary<string, object?> values = new()
@@ -394,6 +415,11 @@ public sealed class LootCatalog
         if (openedAt is { } opened)
         {
             values[PropertyNames.CurrentOpenTime] = opened;
+        }
+
+        if (hidden)
+        {
+            values[PropertyNames.Hidden] = true;
         }
 
         ActorContentBlock actor = _replication.Encode(container.Class.ActorClass, values);
@@ -416,8 +442,8 @@ public sealed class LootCatalog
 
     /// <summary>
     /// Sends what a player sees of the container: the search's state (and its hold while it is held), once opened the
-    /// open container and the search as opened, the item container while this player has it open, and the container's
-    /// sound while it makes one or the client still plays one.
+    /// open container and the search as opened, that the container is gone once it is, the item container while this player has it open, and the container's
+    /// sound while it makes one or the client still plays one. Of a buried container also how far it is dug up.
     /// </summary>
     /// <param name="container">The container.</param>
     /// <param name="channel">Channel index.</param>
@@ -428,14 +454,36 @@ public sealed class LootCatalog
     {
         ArgumentNullException.ThrowIfNull(container);
         ActorContentBlock search = _replication.Encode(container.InteractionClass, LootSearchValues.Interaction(view, shown, container.Class.HoldsEverySearch));
-        ActorContentBlock? actor = view.OpenedAt is not null || LootSearchValues.Closes(view, shown)
-            ? _replication.Encode(container.Class.ActorClass, new Dictionary<string, object?> { [PropertyNames.CurrentOpenTime] = view.OpenedAt ?? LootInteractions.NotOpenedTime })
-            : null;
+        Dictionary<string, object?> actorValues = [];
+        if (view.OpenedAt is not null || LootSearchValues.Closes(view, shown))
+        {
+            actorValues[PropertyNames.CurrentOpenTime] = view.OpenedAt ?? LootInteractions.NotOpenedTime;
+        }
+
+        if (view.Hidden || shown is { Hidden: true })
+        {
+            actorValues[PropertyNames.Hidden] = view.Hidden;
+        }
+
+        // The client brings the container up by this.
+        if (view.Dig is { Dug: true })
+        {
+            actorValues[PropertyNames.IsLootable] = true;
+        }
+
+        ActorContentBlock? actor = actorValues.Count > 0 ? _replication.Encode(container.Class.ActorClass, actorValues) : null;
         Dictionary<string, object?> itemValues = LootSearchValues.ItemContainer(view, shown);
         ActorContentBlock? items = itemValues.Count > 0 ? _replication.Encode(container.ItemContainerClass, itemValues) : null;
+        Dictionary<string, object?> digValues = LootSearchValues.Digging(view, shown);
+        ActorContentBlock? digging = digValues.Count > 0 ? _replication.Encode(BuriedLootClasses.DigInteractionClass, digValues) : null;
         return Bunches.Actor(channel, writer =>
         {
             actor?.Write(writer);
+            if (digging is not null)
+            {
+                new StableSubobjectContent(container.DigInteraction, digging).Write(writer);
+            }
+
             new StableSubobjectContent(container.Interaction, search).Write(writer);
             if (items is not null)
             {
@@ -454,10 +502,11 @@ public sealed class LootCatalog
         _nextGuid = guid + (2 * (ulong)(type.Components.Count + 1));
         string? tag = socket?.ContainerTag ?? LootSocketClasses.ContainerTag(_loot, type.Container.Class) ?? lootType;
         PointOfInterestLootValue value = _areas.At(location);
-        LootContents contents = _lootRules.LootOf(id, tag) is { Loot: { } list } rule
-            ? _rolls.Roll(rule.Name, list, type.SlotCount, _contents)
-            : _rolls.Roll(tag, type.Container.Class, type.SlotCount, value, _contents);
-        LootContainer container = new(_containers.Count, source, location, rotation, socket, type, guid, archetype, animation, parts, tag, value, contents, id);
+        LootContents contents = Draw(id, tag, type, value);
+        LootContainer container = new(_containers.Count, source, location, rotation, socket, type, guid, archetype, animation, parts, tag, value, contents, id)
+        {
+            Buried = _buriedClasses.GetValueOrDefault(type.Container.Class),
+        };
         if (contents.Stacks.Count == 0)
         {
             _placeholders[container.ClassName] = _placeholders.GetValueOrDefault(container.ClassName) + 1;
@@ -465,6 +514,12 @@ public sealed class LootCatalog
 
         _containers.Add(container);
         _interactions[container.Interaction] = container;
+        if (container.Buried is not null)
+        {
+            _buried.Add(container);
+            _digs[container.DigInteraction] = container;
+        }
+
         (long X, long Y) cell = Cell(location);
         if (!_cells.TryGetValue(cell, out List<LootContainer>? inCell))
         {
@@ -474,6 +529,20 @@ public sealed class LootCatalog
         inCell.Add(container);
         return container;
     }
+
+    /// <summary>Draws new contents for a container that fills again, like those it got at its creation.</summary>
+    /// <param name="container">The container.</param>
+    /// <returns>The contents.</returns>
+    public LootContents Draw(LootContainer container)
+    {
+        ArgumentNullException.ThrowIfNull(container);
+        return Draw(container.Id, container.Tag, container.Class, container.LootValue);
+    }
+
+    private LootContents Draw(string? id, string? tag, LootContainerClass type, PointOfInterestLootValue value) =>
+        _lootRules.LootOf(id, tag) is { Loot: { } list } rule ? _rolls.Roll(rule.Name, list, type.SlotCount, _contents)
+            : _buriedClasses.GetValueOrDefault(type.Container.Class)?.ItemTable is { } table ? _rolls.RollItem(table, _contents)
+            : _rolls.Roll(tag, type.Container.Class, type.SlotCount, value, _contents);
 
     // What the rules decide for each socket: the chance a rule sets, or 1 or 0 for the sockets of groups a rule's group
     // fill filled or left empty (each group draws its number, its weights scaled by the area multiplier of its first

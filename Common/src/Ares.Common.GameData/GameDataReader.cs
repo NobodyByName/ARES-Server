@@ -50,7 +50,15 @@ internal static class GameDataReader
         AmmoTypes = directory.ReadTable(GameTables.AmmoTypes, s_json.String),
         Shields = directory.ReadTable(GameTables.Shields, s_json.ShieldDefinition),
         HealingItems = directory.ReadTable(GameTables.HealingItems, s_json.HealingItemDefinition),
+        GadgetItems = directory.Contains(GameTables.GadgetItems) ? directory.ReadTable(GameTables.GadgetItems, s_json.GadgetItemDefinition) : [],
+        Cameras = directory.Contains(GameTables.Cameras) ? directory.ReadTable(GameTables.Cameras, s_json.CameraItemDefinition) : [],
         JumpMines = directory.Contains(GameTables.JumpMines) ? directory.ReadTable(GameTables.JumpMines, s_json.JumpMineDefinition) : [],
+        Barricades = directory.Contains(GameTables.Barricades) ? directory.ReadTable(GameTables.Barricades, s_json.BarricadeDefinition) : [],
+        DeployableZiplines = directory.Contains(GameTables.DeployableZiplines) ? directory.ReadTable(GameTables.DeployableZiplines, s_json.DeployableZiplineDefinition) : [],
+        DeployableTraps = directory.Contains(GameTables.DeployableTraps) ? directory.ReadTable(GameTables.DeployableTraps, s_json.DeployableTrapDefinition) : [],
+        Throwables = directory.Contains(GameTables.Throwables) ? directory.ReadTable(GameTables.Throwables, s_json.ThrowableDefinition) : [],
+        HealthSprays = directory.Contains(GameTables.HealthSprays) ? directory.ReadTable(GameTables.HealthSprays, s_json.HealthSprayDefinition) : [],
+        FlameSprays = directory.Contains(GameTables.FlameSprays) ? directory.ReadTable(GameTables.FlameSprays, s_json.FlameSprayDefinition) : [],
 
         // Data with map conditions has to have them, since one of the conditions is about nothing else.
         EmperorBeacons = directory.Contains(GameTables.EmperorBeacons) || directory.Contains(GameTables.MapConditions)
@@ -63,6 +71,19 @@ internal static class GameDataReader
         Carryables = directory.Contains(GameTables.Carryables) || MapNames(directory.Manifest).Any()
             ? directory.ReadTable(GameTables.Carryables, s_json.CarryableDefinition)
             : [],
+        CrashedArcs = directory.Contains(GameTables.CrashedArcs) ? directory.ReadTable(GameTables.CrashedArcs, s_json.CrashedArc) : [],
+
+        // The same goes for these: Prospecting Probes would be a plain raid without them.
+        LandedProbes = directory.Contains(GameTables.LandedProbes) || directory.Contains(GameTables.MapConditions)
+            ? directory.ReadTable(GameTables.LandedProbes, s_json.LandedProbe)
+            : [],
+        BuriedLoot = directory.Contains(GameTables.BuriedLoot) ? Single(directory, GameTables.BuriedLoot, s_json.BuriedLoot) : null,
+        PingInfos = directory.Contains(GameTables.PingInfos) ? directory.ReadTable(GameTables.PingInfos, s_json.PingInfo) : [],
+        ItemPingInfos = directory.Contains(GameTables.ItemPingInfos) ? directory.ReadTable(GameTables.ItemPingInfos, s_json.ItemPingInfo) : [],
+        QuestTargets = directory.Contains(GameTables.QuestTargets) ? directory.ReadTable(GameTables.QuestTargets, s_json.QuestTarget) : [],
+        QuestEnemies = directory.Contains(GameTables.QuestEnemies) ? directory.ReadTable(GameTables.QuestEnemies, s_json.QuestEnemy) : [],
+        QuestItemGroups = directory.Contains(GameTables.QuestItemGroups) ? directory.ReadTable(GameTables.QuestItemGroups, s_json.QuestItemGroups) : [],
+        QuestClasses = directory.Contains(GameTables.QuestClasses) ? directory.ReadTable(GameTables.QuestClasses, s_json.QuestClass) : [],
         MenuAugments = directory.ReadTable(GameTables.MenuAugments, s_json.MenuItem),
         MenuCurrency = directory.ReadTable(GameTables.MenuCurrency, s_json.MenuItem),
         MenuGadgets = directory.ReadTable(GameTables.MenuGadgets, s_json.MenuItem),
@@ -94,6 +115,7 @@ internal static class GameDataReader
         ArcWeapons = directory.ReadTable(GameTables.ArcWeapons, s_json.ArcWeaponSet),
         ArcExplosions = directory.ReadTable(GameTables.ArcExplosions, s_json.ArcExplosionSet),
         ArcFlames = directory.ReadTable(GameTables.ArcFlames, s_json.ArcFlameSet),
+        ArcLasers = directory.Contains(GameTables.ArcLasers) ? directory.ReadTable(GameTables.ArcLasers, s_json.ArcLaserSet) : [],
         ArcRams = directory.ReadTable(GameTables.ArcRams, s_json.ArcRamSet),
         ArcShrapnel = directory.ReadTable(GameTables.ArcShrapnel, s_json.ArcShrapnelSet),
         ArcJumps = directory.Contains(GameTables.ArcJumps) ? directory.ReadTable(GameTables.ArcJumps, s_json.ArcJumpSet) : [],
@@ -127,6 +149,8 @@ internal static class GameDataReader
             World = Single(directory, MapTables.World(map), s_json.MapWorldObjects),
             GameMode = Single(directory, MapTables.GameMode(map), s_json.MapGameMode),
             StreamingCells = directory.ReadTable(MapTables.StreamingCells(map), s_json.String),
+            PlacedLevels = directory.Contains(MapTables.PlacedLevels(map)) ? directory.ReadTable(MapTables.PlacedLevels(map), s_json.PlacedLevel) : [],
+            CellLevels = directory.Contains(MapTables.CellLevels(map)) ? directory.ReadTable(MapTables.CellLevels(map), s_json.PlacedLevel) : [],
             DataLayers = directory.ReadTable(MapTables.DataLayers(map), s_json.DataLayer),
             LootSocketMeshes = directory.ReadTable(MapTables.LootSocketMeshes(map), s_json.LootSocketMesh),
             LootSockets = directory.ReadTable(MapTables.LootSockets(map), s_json.LootSocket),
@@ -148,6 +172,10 @@ internal static class GameDataReader
             DynamicLootGroups = directory.ReadTable(MapTables.DynamicLootGroups(map), s_json.DynamicLootGroupEntry),
             CarryableSpawners = directory.ReadTable(MapTables.CarryableSpawners(map), s_json.DynamicLootSpawner),
             CarryableGroups = directory.ReadTable(MapTables.CarryableGroups(map), s_json.DynamicLootGroupEntry),
+
+            // Data with the kinds of crashed ARCs has to say where they lie, or none would and nothing would say why.
+            CrashedArcSpawners = directory.Contains(GameTables.CrashedArcs) ? directory.ReadTable(MapTables.CrashedArcSpawners(map), s_json.DynamicLootSpawner) : [],
+            CrashedArcGroups = directory.Contains(GameTables.CrashedArcs) ? directory.ReadTable(MapTables.CrashedArcGroups(map), s_json.DynamicLootGroupEntry) : [],
             DynamicLootValues = directory.ReadTable(MapTables.DynamicLootValues(map), s_json.DynamicLootValueGroup),
             ArcSpawnNodes = directory.ReadTable(MapTables.ArcSpawnNodes(map), s_json.ArcSpawnNode),
             Doors = directory.ReadTable(MapTables.Doors(map), s_json.DoorPlacement),
@@ -182,6 +210,12 @@ internal static class GameDataReader
             PowerGenerators = directory.Contains(MapTables.PowerGenerators(map)) || directory.Contains(GameTables.MapConditions)
                 ? directory.ReadTable(MapTables.PowerGenerators(map), s_json.PowerGenerator)
                 : [],
+            PowerStations = directory.Contains(MapTables.PowerStations(map))
+                ? directory.ReadTable(MapTables.PowerStations(map), s_json.PowerStation)
+                : [],
+            SignalCircuits = directory.Contains(MapTables.SignalCircuits(map))
+                ? directory.ReadTable(MapTables.SignalCircuits(map), s_json.SignalCircuit)
+                : [],
 
             // And for what there is to loot in a Harvester.
             Harvesters = directory.Contains(MapTables.Harvesters(map)) || directory.Contains(GameTables.MapConditions)
@@ -192,8 +226,21 @@ internal static class GameDataReader
             LandedExtractors = directory.Contains(MapTables.LandedExtractors(map)) || directory.Contains(GameTables.MapConditions)
                 ? directory.ReadTable(MapTables.LandedExtractors(map), s_json.ExtractorLandings)
                 : [],
+            ProbeLandings = directory.Contains(MapTables.ProbeLandings(map)) ? directory.ReadTable(MapTables.ProbeLandings(map), s_json.ProbeLandings) : [],
             BeaconPanels = directory.Contains(MapTables.BeaconPanels(map)) ? Single(directory, MapTables.BeaconPanels(map), s_json.BeaconPanels) : null,
             LaunchTowerBoxes = directory.Contains(MapTables.LaunchTowerBoxes(map)) ? Single(directory, MapTables.LaunchTowerBoxes(map), s_json.LaunchTowerBoxes) : null,
+            Husks = directory.Contains(MapTables.Husks(map)) ? Single(directory, MapTables.Husks(map), s_json.Husks) : null,
+            SupplyDepots = directory.Contains(MapTables.SupplyDepots(map)) ? Single(directory, MapTables.SupplyDepots(map), s_json.SupplyDepots) : null,
+            FlashFreezes = directory.Contains(MapTables.FlashFreezes(map)) ? Single(directory, MapTables.FlashFreezes(map), s_json.FlashFreezes) : null,
+            IceBlockers = directory.Contains(MapTables.IceBlockers(map)) ? directory.ReadTable(MapTables.IceBlockers(map), s_json.IceBlocker) : [],
+            QuestObjects = directory.Contains(MapTables.QuestObjects(map)) ? directory.ReadTable(MapTables.QuestObjects(map), s_json.QuestObject) : [],
+            QuestAreas = directory.Contains(MapTables.QuestAreas(map)) ? directory.ReadTable(MapTables.QuestAreas(map), s_json.QuestArea) : [],
+            QuestPhotoTargets = directory.Contains(MapTables.QuestPhotoTargets(map))
+                ? directory.ReadTable(MapTables.QuestPhotoTargets(map), s_json.QuestPhotoTarget)
+                : [],
+            Bridges = directory.Contains(MapTables.Bridges(map)) ? directory.ReadTable(MapTables.Bridges(map), s_json.BridgeGroup) : [],
+            Lifts = directory.Contains(MapTables.Lifts(map)) ? directory.ReadTable(MapTables.Lifts(map), s_json.MovableLift) : [],
+            BirdFlocks = directory.Contains(MapTables.BirdFlocks(map)) ? directory.ReadTable(MapTables.BirdFlocks(map), s_json.BirdFlock) : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
                 : null,

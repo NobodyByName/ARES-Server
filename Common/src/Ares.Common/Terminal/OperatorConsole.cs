@@ -441,6 +441,9 @@ public abstract class OperatorConsole : IDisposable
     /// <returns>The masked line, or null.</returns>
     protected virtual string? Redact(string line) => null;
 
+    /// <summary>The names of all commands, those of every console included. The commands are settled once this is read.</summary>
+    protected IEnumerable<string> CommandNames => AllCommands.Select(command => command.Name);
+
     private IReadOnlyList<ConsoleCommand> AllCommands => field ??=
     [
         new ConsoleCommand("help", ["help    Show commands"], (_, _, reply) => ShowHelp(reply), MaximumWords: 1),
@@ -515,7 +518,8 @@ public abstract class OperatorConsole : IDisposable
                 .. candidates.Select(name => (Name: name, Description: command?.Describe?.Invoke(preceding, name)))
                     .Where(candidate => candidate.Name.Contains(query, StringComparison.OrdinalIgnoreCase)
                         || candidate.Description?.Contains(query, StringComparison.OrdinalIgnoreCase) == true)
-                    .OrderBy(candidate => candidate.Name, StringComparer.Ordinal),
+                    .OrderBy(candidate => !candidate.Name.StartsWith(query, StringComparison.OrdinalIgnoreCase))
+                    .ThenBy(candidate => candidate.Name, StringComparer.Ordinal),
             ];
             _completionCandidates = [.. matches.Select(match => match.Name)];
             _completionDescriptions = [.. matches.Select(match => match.Description)];

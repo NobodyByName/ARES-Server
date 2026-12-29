@@ -167,7 +167,7 @@ public sealed partial class CharacterSimulation
         double? slideStarted = State.SlideStartedAt;
         SlideState? slideState = null;
         if (slideStarted is null && slide is not null && sprint is not null && heavyLanding == 0 && !rollRunning
-            && SlideMovement.CanStart(movement, current, runScale))
+            && SlideMovement.CanStart(movement, current, runScale) && !DescenderKeepsUp(heldItem, input.Frame))
         {
             slideStarted = time;
             slideState = new SlideState(default, 0) { StartFrame = input.Frame };
@@ -244,12 +244,12 @@ public sealed partial class CharacterSimulation
         Vector3D wind = State.Wind?.Push ?? default;
         GroundMovementParameters blown = wind == default ? actual : actual with { MaximumSpeed = StormWind.GroundSpeed(actual.MaximumSpeed, State.Velocity, wind) };
         Vector3D aloft = airborne
-            ? StormWind.InAir(FlatGroundMovement.CalculateVelocity(State.Velocity, FlatGroundMovement.Direction(movement, yaw), seconds,
-                AirMovementParameters.Horizontal(actual.MaximumSpeed), steerAboveMaximum, fixBrakingOvershoot), wind, seconds)
+            ? ShipWindMovement.InAir(StormWind.InAir(FlatGroundMovement.CalculateVelocity(State.Velocity, FlatGroundMovement.Direction(movement, yaw), seconds,
+                AirMovementParameters.Horizontal(actual.MaximumSpeed), steerAboveMaximum, fixBrakingOvershoot), wind, seconds), ShipWindNow, seconds)
             : default;
         Vector3D velocity = airborne
             ? aloft
-            : FlatGroundMovement.StepVelocity(State.Velocity, slopeInput, underfoot, seconds, blown, steerAboveMaximum, fixBrakingOvershoot);
+            : ShipWindMovement.OnGround(State.Velocity, slopeInput, underfoot, seconds, blown, steerAboveMaximum, fixBrakingOvershoot, ShipWindNow);
         int exitTicks = 0;
         CharacterStance stance = crouching ? CharacterStance.Crouch : CharacterStance.Stand;
         (CharacterStance actionStance, LocoMode actionLocomotion) = (stance, locomotion);
@@ -260,7 +260,7 @@ public sealed partial class CharacterSimulation
                 : default;
             SlideStep step = FlatSlideMovement.Step(State.Slide ?? default, State.Velocity, movement, yaw, time - slideStart, (float)seconds,
                 slideParameters, steerAboveMaximum, fixBrakingOvershoot, airborne && State.Velocity.Z < -current * SlideMovementParameters.CancelFallRatio,
-                groundNormal, airborne, wind);
+                groundNormal, airborne, wind, ShipWindNow);
 
             // For its first ticks the slide's velocity only gradually replaces that of the ground movement it leaves.
             velocity = step.State.Ticks < SlideMovementParameters.BlendTicks
@@ -285,8 +285,9 @@ public sealed partial class CharacterSimulation
                 case { } exitParameters when State.SlideExitTicks is > 0 and < SlideMovementParameters.BlendTicks:
                 {
                     // For a few ticks after a slide, the new movement only gradually replaces slide braking.
-                    Vector3D braking = FlatGroundMovement.CalculateVelocity(State.Velocity, default, seconds,
-                        SlideMovementParameters.Ground with { MaximumSpeed = exitParameters.MaximumSpeed }, steerAboveMaximum, fixBrakingOvershoot);
+                    GroundMovementParameters sliding = ShipWindMovement.Grip(SlideMovementParameters.Ground with { MaximumSpeed = exitParameters.MaximumSpeed }, ShipWindNow);
+                    Vector3D braking = ShipWindMovement.Push(FlatGroundMovement.CalculateVelocity(State.Velocity, default, seconds, sliding, steerAboveMaximum, fixBrakingOvershoot),
+                        ShipWindNow, seconds, sliding, default, FlatGroundMovement.Level);
                     velocity = Blend(braking, velocity, State.SlideExitTicks / (double)SlideMovementParameters.BlendTicks);
                     exitTicks = State.SlideExitTicks + 1;
                     break;
@@ -297,9 +298,11 @@ public sealed partial class CharacterSimulation
             }
         }
 
+        Vector3D push = default;
         if (airborne && (slideStarted is null || slideState is { Ticks: 0 }))
         {
-            velocity = aloft;
+            push = DescenderPush(heldItem, input.Frame, FlatGroundMovement.Direction(movement, yaw), seconds);
+            velocity = new Vector3D(aloft.X + push.X, aloft.Y + push.Y, aloft.Z);
             (stance, actionStance) = (CharacterStance.InAir, CharacterStance.InAir);
         }
 
@@ -313,7 +316,7 @@ public sealed partial class CharacterSimulation
                 // The roll's animation drives the horizontal velocity; the movement state under the action is left as it was.
                 DodgeRollStep step = DodgeRollMovement.Step(_data, running, State.Velocity, !airborne, -AirMovementParameters.FallAcceleration, seconds,
                     movement.Buttons.HasFlag(MovementButtons.Crouch) && !State.RollFinished);
-                velocity = step.Velocity with { Z = 0 };
+                velocity = InShipWind(step.Velocity with { Z = 0 }, airborne, seconds);
                 (actionStance, actionLocomotion) = (step.ActionStance, step.ActionLocomotion);
                 (stance, locomotion) = (State.MovementStance, State.MovementLocomotion);
                 roll = step.State;
@@ -325,7 +328,7 @@ public sealed partial class CharacterSimulation
             case { Roll: { } ending, RollExitTicks: > 0 and < DodgeRollParameters.ExitBlendTicks }:
                 // After the roll's last animated tick, ground movement takes over from that tick's velocity in equal steps.
                 Vector3D animated = DodgeRollMovement.Step(_data, ending with { Ticks = ending.Ticks - 1 }, State.Velocity, true, 0, seconds).Velocity;
-                velocity = Blend(animated, velocity, State.RollExitTicks / (double)DodgeRollParameters.ExitBlendTicks);
+                velocity = Blend(InShipWind(animated, airborne, seconds), velocity, State.RollExitTicks / (double)DodgeRollParameters.ExitBlendTicks);
                 rollExit = State.RollExitTicks + 1 < DodgeRollParameters.ExitBlendTicks ? State.RollExitTicks + 1 : 0;
                 roll = rollExit > 0 ? ending : null;
                 break;
@@ -358,7 +361,7 @@ public sealed partial class CharacterSimulation
             // The landing's animation moves the character and ignores the movement input; the movement state shows the
             // landing a tick later and keeps its locomotion.
             HeavyLandingStep step = HeavyLandingMovement.Step(landingState, State.Velocity, !airborne, -AirMovementParameters.FallAcceleration, seconds);
-            velocity = step.Velocity with { Z = 0 };
+            velocity = InShipWind(step.Velocity with { Z = 0 }, airborne, seconds);
             // A fatal landing shows the character down for the whole landing.
             (actionStance, actionLocomotion) = (landingState.Fatal ? CharacterStance.Dbno : step.ActionStance, step.ActionLocomotion);
             (stance, locomotion) = (landingState.Ticks == 0 ? State.MovementStance : CharacterStance.Stand, State.MovementLocomotion);
@@ -371,7 +374,7 @@ public sealed partial class CharacterSimulation
         {
             // After the last step, ground movement takes over from the animation's velocity in equal steps.
             Vector3D animated = HeavyLandingMovement.Step(ending, State.Velocity, !airborne, -AirMovementParameters.FallAcceleration, seconds).Velocity;
-            velocity = Blend(animated, velocity, blend.Taken / (double)blend.Total);
+            velocity = Blend(InShipWind(animated, airborne, seconds), velocity, blend.Taken / (double)blend.Total);
             landingBlend = blend.Taken + 1 < blend.Total ? (blend.Taken + 1, blend.Total) : default;
             landing = landingBlend.Total > 0 ? ending with { Ticks = ending.Ticks + 1 } : null;
         }
@@ -390,7 +393,8 @@ public sealed partial class CharacterSimulation
         if (_world is not null && body is { } begun)
         {
             (begun, velocity) = LeaveWall(begun, velocity, seconds);
-            BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds, walks ? standingLoss : 0);
+            BodyState moved = BodyMotion.Move(_world, begun, velocity, seconds, walks ? standingLoss : 0,
+                lift: rollRunning || rush.Moves || landing is not null ? 0 : push.Z);
             (body, position, velocity) = (moved, moved.Position, moved.Velocity);
             unsettled = unsettled || moved.Airborne || moved.Landing || moved.JumpRequestedAt is not null;
         }
@@ -476,10 +480,6 @@ public sealed partial class CharacterSimulation
             State = State with { LoadTags = tags };
         }
     }
-
-    /// <summary>Sets the wind the next step moves the character in.</summary>
-    /// <param name="wind">The wind, or null in a raid without a storm.</param>
-    public void Blow(CharacterWind? wind) => State = State with { Wind = wind };
 
     /// <summary>
     /// Climbs a ladder: getting onto its line, climbing, sprinting up, sliding down, falling off, dropping off by crouching
@@ -609,8 +609,10 @@ public sealed partial class CharacterSimulation
         SnapHookUse use = State.SnapHook;
         Vector3D direction = FlatGroundMovement.Direction(movement, yaw);
         // While the pull takes over, the ground movement it started from still runs under it.
-        Vector3D velocity = FlatGroundMovement.StepVelocity(State.Velocity, direction, new Vector3D(0, 0, 1), seconds, GroundMovementParameters.Armed, true, true);
+        Vector3D velocity = ShipWindMovement.OnGround(State.Velocity, direction, FlatGroundMovement.Level, seconds, GroundMovementParameters.Armed, true, true, ShipWindNow);
         CharacterStance stance = State.Stance;
+        // Only a pull that is still catching up lands heavily, or one that ends: the ground movement takes over then.
+        bool measured = true;
         if (use.Pull is not { } pull)
         {
             // The first tick only starts the pull.
@@ -622,11 +624,13 @@ public sealed partial class CharacterSimulation
             SnapHookStep step = SnapHookMovement.Step(_data, pull, new SnapHookInput(direction, movement.Buttons.HasFlag(MovementButtons.Jump), secondaryPressed)
             {
                 Wind = State.Wind?.Push ?? default,
+                ShipWind = ShipWindNow,
             }, location,
                 State.Velocity, new SnapHookGround(ground.Supported ? feet.Z - ground.Height : double.MaxValue, ground.Walkable), time, seconds);
             velocity = step.Exit == SnapHookExit.None ? SnapHookMovement.BlendIn(velocity, step.Velocity, step.State.Ticks) : step.Velocity;
             stance = step.ActionLayerWritten ? step.Stance : stance;
             use = use with { Pull = step.Exit == SnapHookExit.None ? step.State : null, Target = step.State.Target };
+            measured = step.HeavyLandingQuery || step.Exit != SnapHookExit.None;
         }
 
         Vector3D position = reported ?? new Vector3D(feet.X + (velocity.X * seconds), feet.Y + (velocity.Y * seconds), feet.Z + (velocity.Z * seconds));
@@ -635,12 +639,15 @@ public sealed partial class CharacterSimulation
             velocity = new Vector3D((after.X - start.X) / seconds, (after.Y - start.Y) / seconds, (after.Z - start.Z) / seconds);
         }
 
+        BodyState? body = _world is not null ? BodyMotion.Start(_world, position, velocity) with { Jumping = false } : null;
+        HeavyLandingState? landing = measured && body is { } placed ? PutDown(placed, yaw, State.SimulationSeconds + seconds, input.Frame) : null;
+        use = landing is null ? use : use with { Pull = null, Target = use.Target is { IsActive: true } reached ? reached.Invalidate(time) : use.Target };
         Step(input, position);
         AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale);
         State = State with
         {
             Position = position,
-            Body = _world is not null ? BodyMotion.Start(_world, position, velocity) with { Jumping = false } : null,
+            Body = body,
             Velocity = velocity,
             Yaw = yaw,
             SimulationSeconds = State.SimulationSeconds + seconds,
@@ -655,11 +662,12 @@ public sealed partial class CharacterSimulation
             RollFinished = false,
             RollExitTicks = 0,
             Ram = null,
-            HeavyLandingTicks = 0,
-            Landing = null,
+            HeavyLandingTicks = landing is null ? 0 : 1,
+            Landing = landing,
             LandingFinished = false,
             LandingBlend = default,
             LandingFollowed = false,
+            LandingRecoveryTag = landing?.Recovery ?? State.LandingRecoveryTag,
             JumpAirTicks = 0,
             CrouchLatched = false,
             Ladder = null,
@@ -672,7 +680,7 @@ public sealed partial class CharacterSimulation
             VaultFollowedTicks = 0,
             WallRun = null,
             WallRunExitTicks = 0,
-            Unsettled = unsettled,
+            Unsettled = unsettled || landing is not null,
             SnapHook = use,
         };
         return State;
@@ -798,7 +806,7 @@ public sealed partial class CharacterSimulation
         }
 
         if (vaults is null || State.Vault is not null || State.Roll is not null || State.Ram is not null || State.Slide is not null || State.HeavyLandingTicks > 0
-            || State.MeleeAttacking || !VaultDetection.Requested(input) || !VaultDetection.FallSlowEnough(State.Velocity))
+            || State.MeleeAttacking || State.DescenderBlocksVaults || !VaultDetection.Requested(input) || !VaultDetection.FallSlowEnough(State.Velocity))
         {
             return null;
         }
@@ -897,13 +905,14 @@ public sealed partial class CharacterSimulation
 
     /// <summary>
     /// The fall of the heavy landing under way downed the character: the landing plays out fatally (see
-    /// <see cref="HeavyLandingState.Fatal"/>).
+    /// <see cref="HeavyLandingState.Fatal"/>). It ends a use of the Snap Hook.
     /// </summary>
     /// <returns>The resulting character state, or null when no heavy landing runs.</returns>
     public CharacterState? LandFatally()
     {
         if (State.Landing is { Fatal: true })
         {
+            State = State with { SnapHook = SnapHookUse.None };
             return State;
         }
 
@@ -912,7 +921,7 @@ public sealed partial class CharacterSimulation
             return null;
         }
 
-        State = State with { Landing = Fatal(State.Landing!.Value) };
+        State = State with { Landing = Fatal(State.Landing!.Value), Stance = CharacterStance.Dbno, SnapHook = SnapHookUse.None };
         return State;
     }
 

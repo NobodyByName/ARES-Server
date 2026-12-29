@@ -1,5 +1,4 @@
 using Ares.Common.Game.Loot;
-using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.World;
@@ -79,7 +78,7 @@ public sealed class MapLootTests
             return;
         }
 
-        MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem);
+        MapCollision map = RealMaps.Collision(name);
         LootVolumePlacer placer = new(new CollisionWorld(map), data.GroundMeshes.GetValueOrDefault(GroundAgents.ExtraSmall));
         foreach (DynamicLootSpawner spawner in spawners)
         {
@@ -88,9 +87,5 @@ public sealed class MapLootTests
         }
     }
 
-    private static RaidGameData Load(string name)
-    {
-        GameDataSet data = RealGameData.Require();
-        return new RaidGameData(data, data.Map(name), ShippedContent.Value);
-    }
+    private static RaidGameData Load(string name) => RealMaps.Game(name);
 }

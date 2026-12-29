@@ -121,14 +121,18 @@ public sealed class ArcBlastTests
     }
 
     [Theory]
-    [InlineData(300, 150, 0)]
-    [InlineData(105, 150, 0.3)]
-    [InlineData(20, 150, 1)]
-    [InlineData(300, 60, 1)]
-    public void Cover_takes_part_of_a_blast_from_a_ball(double height, double x, double share)
+    [InlineData(300, 150, null, 0)]
+    [InlineData(105, 150, null, 0.3)]
+    [InlineData(105, 150, 0.4, 0.4)]
+    [InlineData(20, 150, null, 1)]
+    [InlineData(20, 150, 0.4, 1)]
+    [InlineData(300, 60, null, 1)]
+    public void Cover_takes_part_of_a_blast_from_a_ball(double height, double x, double? head, double share)
     {
-        // Behind the low wall only the line to the head is clear; one who touches the ball has no cover from it.
-        ArcExplosion ball = Blast with { Area = Blast.Area with { Source = new BlastSource(50, 1, 1, 0.9) } };
+        // Behind the low wall only the line to the head is clear, which some blasts weigh in their own way; one who touches the
+        // ball has no cover from it.
+        BlastSource source = new(50, 1, 1, 0.9) { Lines = head is { } own ? new BlastLines(0.5, own, 0.1) : null };
+        ArcExplosion ball = Blast with { Area = Blast.Area with { Source = source } };
         IReadOnlyList<ArcBlastPlayerHit> hits = new ArcBlast(Wall(height), s_capsule).Resolve(ball, new Vector3D(0, 0, 52), [Standing(x)], []).Players;
         Assert.Equal(share, hits.Count == 0 ? 0 : hits[0].Share, 1e-3);
     }
@@ -166,7 +170,7 @@ public sealed class ArcBlastTests
     [RealDataFact]
     public void On_the_dam_nearly_everything_that_stops_a_player_shields_from_a_blast_too()
     {
-        MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, GameNames.Maps.Dam, out string? problem) ?? throw new InvalidOperationException(problem);
+        MapCollision map = RealMaps.Collision(GameNames.Maps.Dam);
         BodyPlacement[] solid = [.. map.Placements.Where(placement => placement.Flags.Blocks(GameCollisionChannels.PlayerPawn))];
         double players = solid.Count(placement => placement.Flags.Blocks(ArcExplosionDefaults.OcclusionTraceChannel)
             && map.Bodies[placement.BodyIndex] is { } body && (body.UsesSimpleAsComplex || body.ComplexMeshes.Length > 0)) / (double)solid.Length;

@@ -5,16 +5,15 @@ namespace Ares.Raid.World.Inventory;
 
 /// <summary>
 /// Crafting, salvaging and repairing during a raid. Each is one change of the inventory: what it takes is gone in the same
-/// step as what it gives arrives, so nothing that ends the raid can come in between. A craft whose result finds no room is not
-/// done; what else finds none is dropped.
+/// step as what it gives arrives, so nothing that ends the raid can come in between. What finds no room is dropped.
 /// </summary>
 public sealed partial class RaidInventory
 {
     /// <summary>
-    /// The containers whose items the player's calls reach: equipment, backpack, quick-use slots, safe pocket and an open world
-    /// container, not those of installed mods.
+    /// The containers whose items the player's calls reach: equipment, backpack, quick-use slots, auxiliary slots, safe pocket
+    /// and an open world container, not those of installed mods.
     /// </summary>
-    public IEnumerable<ItemContainerState> Reachable => ((int?[])[Loadout, Backpack, Belt, SafePouch, OpenLoot]).OfType<int>().Select(container => Containers[container]);
+    public IEnumerable<ItemContainerState> Reachable => ((int?[])[Loadout, Backpack, Belt, Auxiliary, SafePouch, OpenLoot]).OfType<int>().Select(container => Containers[container]);
 
     /// <summary>The item in a slot, as the client names its containers.</summary>
     /// <param name="slot">The slot.</param>
@@ -41,19 +40,19 @@ public sealed partial class RaidInventory
             && slot.Index < container.Items.Count && container.Items[slot.Index]?.Id == item ? item : null;
     }
 
-    /// <summary>Pays for a recipe from the carried stacks and takes in what it gives, as a pickup would.</summary>
+    /// <summary>Pays for a recipe from the carried stacks and takes in what it gives, as a pickup would; what finds no room is dropped.</summary>
     /// <param name="recipe">The recipe.</param>
-    /// <returns>False, with nothing changed, when the player carries too little or has no room for all of what it gives.</returns>
+    /// <returns>False, with nothing changed, when the player carries too little.</returns>
     public bool Craft(FieldRecipe recipe)
     {
         ArgumentNullException.ThrowIfNull(recipe);
         List<ItemContainerState> updated = [.. Containers];
-        if (!Pay(updated, recipe.Cost) || New(recipe.Rewards, 1).Any(item => Give(updated, item) > 0))
+        if (!Pay(updated, recipe.Cost))
         {
             return false;
         }
 
-        Commit([.. updated]);
+        Finish(updated, New(recipe.Rewards, 1));
         return true;
     }
 
@@ -74,10 +73,7 @@ public sealed partial class RaidInventory
 
         List<ContainerItem> gained = New(yield, item.Amount);
         gained.AddRange(InstalledMods(item));
-        if (item.AmmoInClip > 0 && !FilledByOneRound(item) && Items.Traits.Of(item.AssetIndex).Ammunition is { } ammo)
-        {
-            gained.AddRange(New([new ItemAssetAmount(Items.AssetIds[checked((ushort)ammo)], item.AmmoInClip)], 1));
-        }
+        gained.AddRange(Unloaded(item, item.AmmoInClip));
 
         ItemContainerState[] containers = [.. Containers];
         Replace(containers, position, null);
@@ -88,6 +84,24 @@ public sealed partial class RaidInventory
         }
 
         Finish([.. containers], gained);
+        return true;
+    }
+
+    /// <summary>
+    /// Takes the rounds out of a gun's magazine and gives them to the player as a pickup would; what finds no room is dropped.
+    /// </summary>
+    /// <param name="id">Inventory identity of the gun, in the player's containers or the open world container.</param>
+    /// <returns>False, with nothing changed, when no such gun is there, it is empty or one round fills its magazine.</returns>
+    public bool Unload(Guid id)
+    {
+        if (Find(id, true) is not { } position || Item(position) is not { } gun || Unloaded(gun, gun.AmmoInClip) is not { Count: > 0 } rounds)
+        {
+            return false;
+        }
+
+        ItemContainerState[] containers = [.. Containers];
+        Replace(containers, position, gun with { AmmoInClip = 0 });
+        Finish([.. containers], rounds);
         return true;
     }
 
@@ -120,9 +134,17 @@ public sealed partial class RaidInventory
     // Commits a set with new items added to it; what finds no room is dropped.
     private void Finish(List<ItemContainerState> containers, IEnumerable<ContainerItem> gained)
     {
-        ContainerItem[] left = [.. gained.Select(item => item with { Amount = Give(containers, item), ModContainerId = null }).Where(item => item.Amount > 0)];
+        TakeIn(containers, gained);
         Commit([.. containers]);
-        Array.ForEach(left, _dropped.Enqueue);
+    }
+
+    // Adds new items to a set as a pickup would; what finds no room is dropped.
+    private void TakeIn(List<ItemContainerState> containers, IEnumerable<ContainerItem> gained)
+    {
+        foreach (ContainerItem left in gained.Select(item => item with { Amount = Give(containers, item), ModContainerId = null }).Where(item => item.Amount > 0))
+        {
+            _dropped.Enqueue(left);
+        }
     }
 
     // New items, each amount a number of times over, in stacks no larger than their greatest.
@@ -142,14 +164,14 @@ public sealed partial class RaidInventory
         return made;
     }
 
-    // Takes a price from the carried stacks of a set (backpack, quick-use, then safe pocket) but never the item being paid
+    // Takes a price from the carried stacks of a set (backpack, quick-use, auxiliary, then safe pocket) but never the item being paid
     // for; false when they hold too little, and the set is then not to be used.
     private bool Pay(List<ItemContainerState> containers, IReadOnlyList<ItemAssetAmount> cost, Guid? except = null)
     {
         foreach (ItemAssetAmount price in cost)
         {
             long needed = price.Amount;
-            foreach (int handle in (int[])[Backpack, Belt, SafePouch])
+            foreach (int handle in (int[])[Backpack, Belt, Auxiliary, SafePouch])
             {
                 ContainerItem?[] contents = [.. containers[handle].Items];
                 for (int slot = 0; slot < contents.Length && needed > 0; slot++)
@@ -176,10 +198,10 @@ public sealed partial class RaidInventory
         return true;
     }
 
-    // Where an item is in the player's equipment, backpack, quick-use slots or safe pocket, or also in the open world container.
+    // Where an item is in the player's equipment, backpack, quick-use slots, auxiliary slots or safe pocket, or also in the open world container.
     private (int Container, int Slot)? Find(Guid id, bool loot)
     {
-        foreach (int? handle in (int?[])[Loadout, Backpack, Belt, SafePouch, loot ? OpenLoot : null])
+        foreach (int? handle in (int?[])[Loadout, Backpack, Belt, Auxiliary, SafePouch, loot ? OpenLoot : null])
         {
             if (handle is not { } container)
             {

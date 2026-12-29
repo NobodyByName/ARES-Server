@@ -173,16 +173,18 @@ public sealed class PropertyReaderTests
             new PropertyField("Tags", PropertyType.StructOf(EngineStructs.GameplayTagContainer)),
             new PropertyField("Turn", PropertyType.StructOf(EngineStructs.Rotator)),
             new PropertyField("Small", PropertyType.StructOf(EngineStructs.Vector3F)),
+            new PropertyField("Changed", PropertyType.StructOf(StructSchema.NativeStruct("OnChanged", NativeLayout.MulticastDelegate))),
         ]);
         byte[] block =
         [
-            .. PropertyBlocks.Header(0, 1, 2, 3, 4, 5),
+            .. PropertyBlocks.Header(0, 1, 2, 3, 4, 5, 6),
             .. PropertyBlocks.Header(0, 1), .. PropertyBlocks.Header(0), .. PropertyBlocks.Name(Name("Tag.A")), .. BitConverter.GetBytes(9),
             .. PropertyBlocks.Vector(1, 2, 3),
             .. PropertyBlocks.Name(Name("/Game/Other")), .. PropertyBlocks.Name(Name("Other")), .. PropertyBlocks.String(""),
             .. BitConverter.GetBytes(2), .. PropertyBlocks.Name(Name("Tag.A")), .. PropertyBlocks.Name(Name("Tag.B")),
             .. PropertyBlocks.Vector(10, 20, 30),
             .. BitConverter.GetBytes(1f), .. BitConverter.GetBytes(2f), .. BitConverter.GetBytes(3f),
+            .. BitConverter.GetBytes(1), .. BitConverter.GetBytes(5), .. PropertyBlocks.Name(Name("Alpha")),
         ];
 
         PropertyBag bag = Read(block, schema, out int end);
@@ -195,7 +197,21 @@ public sealed class PropertyReaderTests
         Assert.Equal(["Tag.A", "Tag.B"], bag.Get<string[]>("Tags"));
         Assert.Equal(new Rotator(10, 20, 30), bag.Get<Rotator>("Turn"));
         Assert.Equal(new Vector3D(1, 2, 3), bag.Get<Vector3D>("Small"));
+        Assert.Equal([new DelegateValue(new ObjectReference(5), "Alpha")], bag.Get<object[]>("Changed"));
         Assert.Equal(block.Length, end);
+    }
+
+    [Fact]
+    public void Pairs_of_whole_numbers_decode_and_are_zero_when_masked()
+    {
+        StructSchema schema = new("Grid", [new PropertyField("Cells", PropertyType.StructOf(EngineStructs.IntVector2)), new PropertyField("After", PropertyType.Int32)]);
+
+        PropertyBag bag = Read([.. PropertyBlocks.Header(0, 1), .. BitConverter.GetBytes(4), .. BitConverter.GetBytes(-6), .. BitConverter.GetBytes(9)], schema, out _);
+        Assert.Equal([4, -6], bag.Get<int[]>("Cells"));
+        Assert.Equal(9, bag.Get<int>("After"));
+
+        PropertyBag masked = Read([.. PropertyBlocks.Fragment(0, 2, zeroes: true, last: true), 0b01, .. BitConverter.GetBytes(9)], schema, out _);
+        Assert.Equal([0, 0], masked.Get<int[]>("Cells"));
     }
 
     [Fact]
@@ -323,6 +339,27 @@ public sealed class PropertyReaderTests
         StructSchema schema = new("Holder", [new PropertyField("Mystery", PropertyType.StructOf(StructSchema.UnknownStruct("Mystery")))]);
 
         Assert.Throws<InvalidDataException>(() => Read([.. PropertyBlocks.Header(0), 1, 2, 3, 4], schema, out _));
+    }
+
+    [Fact]
+    public void Native_delegate_structs_decode_object_and_function_and_zero_to_null()
+    {
+        StructSchema schema = new("Holder",
+        [
+            new PropertyField("Callback", PropertyType.StructOf(StructSchema.NativeStruct("PartDamageEventCallback", NativeLayout.Delegate))),
+            new PropertyField("Empty", PropertyType.StructOf(StructSchema.NativeStruct("PartDamageEventCallback", NativeLayout.Delegate))),
+        ]);
+        byte[] block =
+        [
+            .. PropertyBlocks.Fragment(0, 2, zeroes: true, last: true), 0b10,
+            .. BitConverter.GetBytes(3), .. BitConverter.GetBytes((long)Name("Alpha")),
+        ];
+
+        PropertyBag bag = Read(block, schema, out int end);
+
+        Assert.Equal(new DelegateValue(new ObjectReference(3), "Alpha"), bag.Get<DelegateValue>("Callback"));
+        Assert.Equal(new DelegateValue(new ObjectReference(0), CookedPackage.NoneName), bag.Get<DelegateValue>("Empty"));
+        Assert.Equal(block.Length, end);
     }
 
     [Fact]

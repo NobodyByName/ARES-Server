@@ -65,22 +65,25 @@ public sealed class RaidScenariosTests
             [
                 new LightingScenario("Lighting.Day", 2, [map.GameMode.LocationTag], "/Game/Day", 1),
                 new LightingScenario("Lighting.Night", 0, [map.GameMode.LocationTag], "/Game/Night", 2),
+                new LightingScenario("Lighting.Haze", 0, [map.GameMode.LocationTag], "/Game/Haze", 4),
                 new LightingScenario("Lighting.Elsewhere", 1, ["GameMode.Location.Elsewhere"], "/Game/Elsewhere", 3),
             ],
+            RoundLightingGroups = [new RoundLightingGroup("RoundConfigurationLighting.Night", [new WeightedLighting("Lighting.Night", 1)])],
         }).Build();
 
         RaidScenarios scenarios = RaidScenarios.Of(data, MapConditionPlan.None);
-        Assert.Equal(["Lighting.Day", "Lighting.Elsewhere"], scenarios.Find("TheDam")!.Lightings);
+        Assert.Equal(["Lighting.Day", "Lighting.Haze", "Lighting.Elsewhere"], scenarios.Find("TheDam")!.Lightings);
 
         scenarios.RequireLighting("Lighting.Day");
+        scenarios.RequireLighting("Lighting.Haze");
         CommandLineException error = Assert.Throws<CommandLineException>(() => scenarios.RequireLighting("Lighting.Night"));
-        Assert.Contains("no offered map has Lighting.Night; they have Lighting.Day, Lighting.Elsewhere", error.Message, StringComparison.Ordinal);
+        Assert.Contains("no offered map has Lighting.Night; they have Lighting.Day, Lighting.Elsewhere, Lighting.Haze", error.Message, StringComparison.Ordinal);
     }
 
     [Fact]
     public void A_raid_starts_on_the_map_of_its_scenario_with_the_set_lighting_only_where_the_map_has_it()
     {
-        RaidLaunch launch = new("ARES-Raid", "token", "secret", IPAddress.Loopback, "host", 7777, 17778, 16, 60, "Lighting.Day", RaidSettings.Default, null, "content");
+        RaidLaunch launch = new("ARES-Raid", "token", "secret", IPAddress.Loopback, "host", 7777, 17778, 16, 60, "Lighting.Day", RaidSettings.Default with { GearWearRate = 0.5 }, null, "content");
         MatchmakingScenario menu = RaidScenarios.Of(SyntheticGameData.Create(), MapConditionPlan.None).All[0].Menu;
 
         IReadOnlyList<string> port = RaidProcesses.Arguments(launch, new RaidScenario(menu with { Name = "Port" }, GameNames.Maps.Spaceport, ["Lighting.Dusk"]), "NightRaid", 7778, 17779);
@@ -91,6 +94,11 @@ public sealed class RaidScenariosTests
         Assert.Equal("NightRaid", After(port, "--map-condition"));
         Assert.DoesNotContain("--map-condition", dam);
         Assert.Equal((GameNames.Maps.Dam, "TheDam", "Lighting.Day"), (After(dam, "--map"), After(dam, "--scenario"), After(dam, "--lighting")));
+        Assert.Equal("0.5", After(dam, "--gear-wear-rate"));
+
+        // Only plugins with code for raids add an argument.
+        Assert.DoesNotContain("--plugins-dir", dam);
+        Assert.Equal([.. dam, "--plugins-dir", "copies"], RaidProcesses.Arguments(launch with { PluginsDirectory = "copies" }, new RaidScenario(menu, GameNames.Maps.Dam, ["Lighting.Day"]), null, 7777, 17778));
         return;
 
         static string After(IReadOnlyList<string> arguments, string option) => arguments[arguments.ToList().IndexOf(option) + 1];

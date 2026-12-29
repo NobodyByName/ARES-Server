@@ -16,6 +16,17 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string StreamingCells(string mapName) => GameDataFiles.MapFile(mapName, "streaming-cells.json");
 
+    /// <summary>The levels the map's persistent level places as a whole (<see cref="PlacedLevel"/>), ordered by package (ordinal); missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string PlacedLevels(string mapName) => GameDataFiles.MapFile(mapName, "placed-levels.json");
+
+    /// <summary>
+    /// The levels the map's cells place as a whole (<see cref="PlacedLevel"/>), each once, ordered by package (ordinal): the
+    /// Frigate, in the data layer of its map condition. Missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string CellLevels(string mapName) => GameDataFiles.MapFile(mapName, "cell-levels.json");
+
     /// <summary>The map's runtime data layers (<see cref="DataLayer"/>), ordered by name (ordinal).</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string DataLayers(string mapName) => GameDataFiles.MapFile(mapName, "data-layers.json");
@@ -106,6 +117,14 @@ public static partial class MapTables
     /// <summary>The groups that pick which of those spawners run, in the form of <see cref="DynamicLootGroups"/>.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string CarryableGroups(string mapName) => GameDataFiles.MapFile(mapName, "carryable-groups.json");
+
+    /// <summary>The map's spawners of crashed ARCs (<see cref="GameTables.CrashedArcs"/>), in the form of <see cref="DynamicLootSpawners"/>.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string CrashedArcSpawners(string mapName) => GameDataFiles.MapFile(mapName, "crashed-arc-spawners.json");
+
+    /// <summary>The groups that pick which of those spawners run, in the form of <see cref="DynamicLootGroups"/>.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string CrashedArcGroups(string mapName) => GameDataFiles.MapFile(mapName, "crashed-arc-groups.json");
 
     /// <summary>
     /// The groups that pick which of the map's points of interest get another loot value for a raid

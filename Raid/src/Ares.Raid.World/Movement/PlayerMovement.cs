@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Inventory.Handling;
@@ -77,7 +78,7 @@ public sealed partial class PlayerMovement
 
     private uint _lastShoulderSwapRequest;
     private Dictionary<uint, LadderStart> _ladderStarts = [];
-    private Dictionary<uint, int> _rideStarts = [];
+    private Dictionary<uint, ZiplineLine> _rideStarts = [];
     private FrameChanges<VitalInput> _vitals = new(VitalInput.Alive);
     private FrameChanges<CarriedMovement> _loads = new(CarriedMovement.None);
     private FrameChanges<ShieldSlowdown> _shields = new(ShieldSlowdown.None);
@@ -152,6 +153,7 @@ public sealed partial class PlayerMovement
             Yaw = yaw,
             ShoulderSwapped = _simulation.State.ShoulderSwapped,
             Stamina = (State(frame) ?? _simulation.State).Stamina,
+            GrapplingHook = _simulation.State.GrapplingHook.End(),
         }, _collision, _skills);
         (_start, Frame, _yaw, _air, _revisedFrom) = (frame, frame, yaw, default, null);
         _ladderStarts.Clear();
@@ -253,6 +255,7 @@ public sealed partial class PlayerMovement
         FireBlocked = Latest is { Zipline: not null } or { Downed.Exited: false }
             || (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockFirePrimaryPendulumMove.Mask) != 0,
         Exhausted = Latest.Exhausted,
+        OnZipline = Latest.Zipline is not null,
     };
 
     /// <summary>
@@ -268,11 +271,12 @@ public sealed partial class PlayerMovement
         copy._simulation = _simulation.Copy();
         copy._ticks = new Dictionary<uint, Tick>(_ticks);
         copy._ladderStarts = new Dictionary<uint, LadderStart>(_ladderStarts);
-        copy._rideStarts = new Dictionary<uint, int>(_rideStarts);
+        copy._rideStarts = new Dictionary<uint, ZiplineLine>(_rideStarts);
         copy._vitals = _vitals.Copy();
         copy._loads = _loads.Copy();
         copy._shields = _shields.Copy();
         copy._stamina = _stamina.Copy();
+        copy._stoppedWinds = _stoppedWinds.Copy();
         copy._staminaGiven = new Dictionary<uint, float>(_staminaGiven);
         copy._hits = [.. _hits];
         copy._pushes = new Dictionary<uint, PushedTick>(_pushes);
@@ -407,7 +411,7 @@ public sealed partial class PlayerMovement
     /// <param name="push">The push.</param>
     public void KnockBack(uint frame, Push push)
     {
-        if (!push.HasLevel)
+        if (!push.Counts)
         {
             return;
         }
@@ -456,11 +460,10 @@ public sealed partial class PlayerMovement
     /// (<see cref="ZiplineRide"/>) while its reported hands stay on it. The body keeps following the reports.
     /// </summary>
     /// <param name="frame">Input frame of the attach press.</param>
-    /// <param name="line">Index of the line in the map's ziplines (<see cref="MapData.ZiplineLines"/>).</param>
-    public void Ride(uint frame, int line)
+    /// <param name="line">The line: one the map places, or that of a launcher.</param>
+    public void Ride(uint frame, ZiplineLine line)
     {
-        ArgumentOutOfRangeException.ThrowIfNegative(line);
-        ArgumentOutOfRangeException.ThrowIfGreaterThanOrEqual(line, _map.ZiplineLines.Length);
+        ArgumentNullException.ThrowIfNull(line);
         if (_rideStarts.TryAdd(frame, line))
         {
             RunAgainFrom(frame);
@@ -622,9 +625,9 @@ public sealed partial class PlayerMovement
 
         _air = _air.Next(_movement.JumpPressed, input.Weapon(frame + 1)?.FireBlocked ?? false, input.Position(frame - 1), input.Position(frame), input.Position(frame + 1));
 
-        if (_rideStarts.TryGetValue(frame, out int ridden))
+        if (_rideStarts.TryGetValue(frame, out ZiplineLine? ridden))
         {
-            _simulation.AttachZipline(ZiplineLine.From(_data, _map.ZiplineLines[ridden]));
+            _simulation.AttachZipline(ridden);
         }
 
         if (_hits.Contains(frame))
@@ -641,15 +644,21 @@ public sealed partial class PlayerMovement
         }
 
         CharacterState previous = _simulation.State;
-        if (Wind is not null)
+        if (Wind is not null || Frigate is not null)
         {
-            _simulation.Blow(Wind.On(previous.Body?.Position ?? previous.Position, previous.OnCrouchedCapsule,
-                (((double)frame * PawnBlackboard.TimePerTick) + TimeOffset) / PawnBlackboard.TimePerSecond));
+            Vector3D feet = previous.Body?.Position ?? previous.Position;
+            double time = (((double)frame * PawnBlackboard.TimePerTick) + TimeOffset) / PawnBlackboard.TimePerSecond;
+            _simulation.Blow(Wind?.On(feet, previous.OnCrouchedCapsule, time),
+                Frigate?.WindOn(IndoorSpaces.BodyOf(feet, previous.OnCrouchedCapsule), time, _collision, StoppedWindsAt(frame)));
         }
 
-        // The Snap Hook item ticks before the movement node; its move target may start a pull this tick.
+        // The Snap Hook item ticks before the movement node; its move target may start a pull this tick. The Grappling Hook's
+        // rope may start a swing the same way.
         _simulation.StepSnapHookItem(SnapHookControls.From(heldItem?.SnapHookReady ?? false, input.Weapon(frame), _yaw, input.Pitch(frame) ?? 0,
             input.CameraOffset(frame)), frame);
+        bool fireDown = input.Weapon(frame)?.FireDown ?? false;
+        _simulation.StepGrapplingHookItem(GrapplingHookControls.From(heldItem?.GrapplingHook, input.Weapon(frame), FlatGroundMovement.Direction(_movement, _yaw), _yaw,
+            input.Pitch(frame) ?? 0), frame);
         bool locked = _air.Unsettled || (input.Weapon(frame + 1)?.FireBlocked ?? false);
         VitalInput vitals = VitalsAt(frame);
         bool down = vitals.Status != VitalStatus.Alive || previous.Downed is { Exited: false };
@@ -689,9 +698,12 @@ public sealed partial class PlayerMovement
             // A character that is down, or stands up, is held by the death and downed nodes.
             false when down => _simulation.StepDowned(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, vitals, SteerAboveMaximum, FixBrakingOvershoot,
                 input.Position(frame)),
-            false when start is null && (previous.SnapHook.Pull is not null || _simulation.PullStarts(frame)) => _simulation.StepPulled(_claims, _movement,
+            // A fatal fall that ended on a hook's rope lands in the hook's own tick, as it did before it was known to be fatal.
+            _ when start is null && (previous.SnapHook.Pull is not null || (!landingFatally && _simulation.PullStarts(frame))) => _simulation.StepPulled(_claims, _movement,
                 _yaw, PawnBlackboard.TickSeconds, input.Weapon(frame)?.SecondaryPressed ?? false, input.Position(frame + 1), input.Position(frame),
                 _air.Unsettled, modifiers.RunScale),
+            _ when start is null && (!landingFatally || previous.GrapplingHook.Swing is not null) && _simulation.Swings(fireDown) => _simulation.StepSwinging(_claims, _movement, _yaw, PawnBlackboard.TickSeconds, fireDown,
+                input.Position(frame + 1), input.Position(frame), _air.Unsettled, modifiers.RunScale),
             false when start is not null || previous.Ladder is not null || (followingLadder && input.Position(frame + 1) is not null) => _simulation.StepOnLadder(
                 _claims, _movement, _yaw, PawnBlackboard.TickSeconds, input.Position(frame + 1), input.Position(frame), start, _air.Unsettled, electrified,
                 modifiers.RunScale),
@@ -778,13 +790,13 @@ public sealed partial class PlayerMovement
 
             // The client stands on something the level's collision does not hold (an actor the raid spawns, such as a raider
             // hatch): a body left falling there would keep the character's frames back for as long as it stands on it.
-            // A run up a wall climbs almost as evenly, but holds itself.
+            // A run up a wall climbs almost as evenly, but holds itself, and a Powered Descender makes a fall as even.
             if (state is
                 {
                     Body: { } unsupported, Vault: null, VaultFollowedTicks: 0, Ladder: null, LadderFollowedTicks: 0, WallRun: null, WallRunExitTicks: 0,
-                    Landing: null, Zipline: null, SnapHook.Busy: false, Pushed: false,
+                    Landing: null, Zipline: null, SnapHook.Busy: false, GrapplingHook.Hook.Attached: false, Pushed: false,
                 }
-                && !BodyMotion.Supported(unsupported) && StandsByReports(input, frame))
+                && !BodyMotion.Supported(unsupported) && heldItem?.Descender?.Works(frame) != true && StandsByReports(input, frame))
             {
                 state = _simulation.Reseat(BodyMotion.StandAt(unsupported, reported));
             }
@@ -809,7 +821,7 @@ public sealed partial class PlayerMovement
 
         // A dead character's stamina is assumed to stay as it was.
         state = vitals.Status == VitalStatus.Dead ? _simulation.State : _simulation.StepStamina(previous, _movement, vaulted, stamina, _staminaGiven.GetValueOrDefault(frame),
-            heldItem?.Melee, heldItem?.Bash);
+            heldItem?.Melee, heldItem?.Bash, heldItem?.Descender);
         Frame = frame;
         Inputs missing = (input.Received(frame - 1) ? Inputs.None : Inputs.Previous)
             | (input.Received(frame) ? Inputs.None : Inputs.Own)
@@ -832,6 +844,7 @@ public sealed partial class PlayerMovement
         _loads.ForgetBefore(oldest);
         _shields.ForgetBefore(oldest);
         _stamina.ForgetBefore(oldest);
+        _stoppedWinds.ForgetBefore(oldest);
         return state;
     }
 
@@ -870,6 +883,7 @@ public sealed partial class PlayerMovement
         const uint Span = 3;
         const double Fallen = AirMovementParameters.FallAcceleration * Span * Span * PawnBlackboard.TickSeconds * PawnBlackboard.TickSeconds;
         return double.IsFinite(_tolerance) && !_air.Unsettled && frame + 1 >= 2 * Span
+            && !Enumerable.Range(1, 2 * (int)Span).Any(ticks => State(frame - (uint)ticks) is { DescenderWorks: true })
             && input.Position(frame + 1) is { } last && input.Position(frame + 1 - Span) is { } middle && input.Position(frame + 1 - (2 * Span)) is { } first
             && Math.Abs(last.Z - middle.Z - (middle.Z - first.Z)) < Fallen / 2;
     }

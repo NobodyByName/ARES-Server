@@ -30,28 +30,33 @@ public readonly record struct ColdLevels(double Temperature, double Wetness, dou
 }
 
 /// <summary>
-/// The cold of a round on a character (<see cref="ColdExposure"/>): outdoors it cools and gets covered in snow, indoors it
+/// The cold of a raid on a character (<see cref="ColdExposure"/>): outdoors it cools and gets covered in snow, indoors it
 /// warms up and the snow melts. Outdoors below the freezing temperature it freezes: <see cref="FreezingEffect"/> hurts it
-/// each second until it finds shelter. Dying and leaving the raid end it. Times are the raid's world time, in seconds.
+/// each second until it finds shelter. Where only a flash freeze is cold, everywhere outside it counts as indoors. Dying and
+/// leaving the raid end it. Times are the raid's world time, in seconds.
 /// </summary>
 public sealed class PlayerCold
 {
     private readonly Lock _lock = new();
     private readonly ColdExposure _exposure;
     private readonly PlayerVitals _vitals;
-    private ColdLevels _levels = ColdLevels.Warm;
+    private ColdLevels _levels;
     private double? _freezingSince;
     private double? _advancedAt;
     private int _executions;
     private bool _closed;
 
     /// <summary>Creates the state of a warm character.</summary>
-    /// <param name="exposure">How the round's cold works.</param>
+    /// <param name="exposure">How the raid's cold works.</param>
     /// <param name="vitals">The character's vitals: a dead one does not freeze.</param>
-    public PlayerCold(ColdExposure exposure, PlayerVitals vitals)
+    /// <param name="effect">What hurts one that freezes.</param>
+    /// <param name="indoors">Whether it counts as indoors until the first <see cref="Advance"/>.</param>
+    public PlayerCold(ColdExposure exposure, PlayerVitals vitals, FreezingEffect effect, bool indoors)
     {
         _exposure = exposure ?? throw new ArgumentNullException(nameof(exposure));
         _vitals = vitals ?? throw new ArgumentNullException(nameof(vitals));
+        Effect = effect ?? throw new ArgumentNullException(nameof(effect));
+        _levels = ColdLevels.Warm with { Indoors = indoors };
         _vitals.StatusChanged += _ =>
         {
             if (Dead)
@@ -60,6 +65,9 @@ public sealed class PlayerCold
             }
         };
     }
+
+    /// <summary>What hurts the character while it freezes.</summary>
+    public FreezingEffect Effect { get; }
 
     /// <summary>How cold the character is.</summary>
     public ColdLevels Levels
@@ -113,7 +121,7 @@ public sealed class PlayerCold
             }
 
             double since = _freezingSince ??= now;
-            int due = (int)Math.Floor((now - since) / FreezingEffect.Definition.Period);
+            int due = (int)Math.Floor((now - since) / Effect.Definition.Period);
             int executions = Math.Max(0, due - _executions);
             _executions = Math.Max(_executions, due);
             return executions;

@@ -25,8 +25,9 @@ public static class SpotterArc
     public const byte AlertCapabilityId = 1;
 
     /// <summary>
-    /// The Spotter. The last variable of its blackboard (<see cref="ArcExplosions"/>) stays at its default: it does not
-    /// explode by itself, like the Snitch.
+    /// The Spotter. The last variable of its blackboard (<see cref="ArcExplosions"/>) stays at its default: like the
+    /// Snitch it does not explode, neither by itself nor when it is shot down. Its class does hold an explosion for a broken
+    /// frame, with everything that could set it off switched off.
     /// </summary>
     public static ArcClass Class { get; } = new(
         "spotter",
@@ -45,7 +46,7 @@ public static class SpotterArc
             new PendulumVariable(8, 22, 1, ArcExplosions.DescriptorId, []),
         ]),
         ArcAttributeSets.OnePartSet,
-        30000,
+        60000,
         new Dictionary<string, TurretStates>(StringComparer.Ordinal))
     {
         TurretAimKind = 2,

@@ -32,12 +32,22 @@ public sealed record ZiplineLine(
     public static ZiplineLine From(GameDataSet data, ZiplinePlacement placement)
     {
         ArgumentNullException.ThrowIfNull(data);
-        Vector3D end = placement.End;
-        Vector3D direction = Vectors.Subtract(end, placement.Location);
+        return Between(placement.Location, placement.End, placement.Rotation, placement.ExitPoints, data.Movement.ZiplineDefaults.ForcedTravelDirectionThresholdHome);
+    }
+
+    /// <summary>The ride frame of a line between two points.</summary>
+    /// <param name="start">World location of the line actor, where the line starts.</param>
+    /// <param name="end">World position of its end.</param>
+    /// <param name="actorRotation">World rotation of the line actor.</param>
+    /// <param name="exitPoints">The line's exit points.</param>
+    /// <param name="thresholdHome">Distance from the end within which attaching rides back towards the start.</param>
+    /// <returns>Its ride frame.</returns>
+    public static ZiplineLine Between(Vector3D start, Vector3D end, Rotator actorRotation, IReadOnlyList<ZiplineExitPoint> exitPoints, double thresholdHome)
+    {
+        Vector3D direction = Vectors.Subtract(end, start);
         double horizontal = Math.Sqrt((direction.X * direction.X) + (direction.Y * direction.Y));
         Rotator rotation = new(Math.Atan2(direction.Z, horizontal) * 180 / Math.PI, Math.Atan2(direction.Y, direction.X) * 180 / Math.PI, 0);
-        return new ZiplineLine(placement.Location, rotation, Vectors.Length(direction), placement.Location, placement.Rotation,
-            placement.ExitPoints, data.Movement.ZiplineDefaults.ForcedTravelDirectionThresholdHome);
+        return new ZiplineLine(start, rotation, Vectors.Length(direction), start, actorRotation, exitPoints, thresholdHome);
     }
 
     /// <summary>A world point in the line frame.</summary>

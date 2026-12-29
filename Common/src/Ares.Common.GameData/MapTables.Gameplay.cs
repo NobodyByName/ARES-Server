@@ -111,6 +111,20 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string PowerGenerators(string mapName) => GameDataFiles.MapFile(mapName, "power-generators.json");
 
+    /// <summary>
+    /// The map's power stations and the doors they power (<see cref="PowerStation"/>), ordered by level and actor name (ordinal);
+    /// missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string PowerStations(string mapName) => GameDataFiles.MapFile(mapName, "power-stations.json");
+
+    /// <summary>
+    /// The map's signal circuits (<see cref="SignalCircuit"/>), ordered by level and actor name (ordinal);
+    /// missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string SignalCircuits(string mapName) => GameDataFiles.MapFile(mapName, "signal-circuits.json");
+
     /// <summary>The map's Harvesters (<see cref="Harvester"/>), ordered by level (ordinal); no rows on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string Harvesters(string mapName) => GameDataFiles.MapFile(mapName, "harvesters.json");
@@ -122,6 +136,13 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string LandedExtractors(string mapName) => GameDataFiles.MapFile(mapName, "landed-extractors.json");
 
+    /// <summary>
+    /// When and where ARC Probes land on the map (<see cref="Structs.Game.World.ProbeLandings"/>), one row for each activity that
+    /// brings them, ordered by its id (ordinal); missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string ProbeLandings(string mapName) => GameDataFiles.MapFile(mapName, "probe-landings.json");
+
     /// <summary>The map's panels that hold an Emperor Beacon (<see cref="Structs.Game.World.BeaconPanels"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string BeaconPanels(string mapName) => GameDataFiles.MapFile(mapName, "beacon-panels.json");
@@ -129,6 +150,49 @@ public static partial class MapTables
     /// <summary>The boxes on the map's launch towers (<see cref="Structs.Game.World.LaunchTowerBoxes"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string LaunchTowerBoxes(string mapName) => GameDataFiles.MapFile(mapName, "launch-tower-boxes.json");
+
+    /// <summary>The wrecks of ARCs the map places (<see cref="Structs.Game.World.Husks"/>), one row; missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string Husks(string mapName) => GameDataFiles.MapFile(mapName, "husks.json");
+
+    /// <summary>The supply depots the map places (<see cref="Structs.Game.World.SupplyDepots"/>), one row; missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string SupplyDepots(string mapName) => GameDataFiles.MapFile(mapName, "supply-depots.json");
+
+    /// <summary>The map's flash freezes (<see cref="Structs.Game.World.FlashFreezes"/>), one row; missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string FlashFreezes(string mapName) => GameDataFiles.MapFile(mapName, "flash-freezes.json");
+
+    /// <summary>The ice blockers the map places (<see cref="IceBlocker"/>), ordered by cell and actor name (ordinal); missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string IceBlockers(string mapName) => GameDataFiles.MapFile(mapName, "ice-blockers.json");
+
+    /// <summary>The objects whose use counts for a quest (<see cref="QuestObject"/>), ordered by cell and actor name (ordinal); missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string QuestObjects(string mapName) => GameDataFiles.MapFile(mapName, "quest-objects.json");
+
+    /// <summary>The areas quests refer to (<see cref="QuestArea"/>), ordered by cell and actor name (ordinal); missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string QuestAreas(string mapName) => GameDataFiles.MapFile(mapName, "quest-areas.json");
+
+    /// <summary>What photos for quests have to show (<see cref="QuestPhotoTarget"/>), ordered by cell and actor name (ordinal); missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string QuestPhotoTargets(string mapName) => GameDataFiles.MapFile(mapName, "quest-photo-targets.json");
+
+    /// <summary>
+    /// The map's bridges that move and their levers (<see cref="BridgeGroup"/>), ordered by the level and actor name of their
+    /// first bridge (ordinal); missing on a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string Bridges(string mapName) => GameDataFiles.MapFile(mapName, "bridges.json");
+
+    /// <summary>The map's lifts with their buttons (<see cref="MovableLift"/>), ordered by level and actor name (ordinal); missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string Lifts(string mapName) => GameDataFiles.MapFile(mapName, "lifts.json");
+
+    /// <summary>The flocks of birds the map places (<see cref="BirdFlock"/>), ordered by level and actor name (ordinal); missing on a map without any.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string BirdFlocks(string mapName) => GameDataFiles.MapFile(mapName, "bird-flocks.json");
 
     /// <summary>What the map's MultiProbe extraction points share (<see cref="Structs.Game.World.MultiProbeModel"/>), one row; missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>

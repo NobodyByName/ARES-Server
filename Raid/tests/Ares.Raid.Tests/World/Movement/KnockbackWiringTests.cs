@@ -228,6 +228,40 @@ public sealed class KnockbackWiringTests
         Assert.Equal((null, null), (states[^1].Nodes.Knockback, states[^1].Nodes.HeavyLanding));
     }
 
+    [Fact]
+    public void A_throw_launches_the_character_which_falls_until_it_lands()
+    {
+        List<CharacterState> states = Truth(Push.Throw(new Vector3D(500, 0, 500)), frame => new ScriptedFrame(s_spawn, Buttons: frame > Pushed ? Everything : MovementButtons.None));
+        CharacterState[] running = [.. states.Where(state => state.Knockback is { Running: true })];
+        Assert.Equal(Pushed, running[0].Frame);
+
+        // It leaves at the throw's speed, still near the ground on its second tick too, and falls from then on.
+        Assert.Equal([500, 500], running.Take(2).Select(state => Math.Round(state.Velocity.X, 6)));
+        Assert.Equal([500, 500, 434.533333], running.Take(3).Select(state => Math.Round(state.Velocity.Z, 6)));
+        double start = states.Last(state => state.Frame < Pushed).Position.Z;
+        Assert.InRange(running.Max(state => state.Position.Z) - start, 85, 92);
+        Assert.InRange(running.Length, 15, 19);
+        Assert.InRange(running[^1].Position.X, 240, 320);
+        Assert.All(running, state => Assert.Equal((CharacterStance.InAir, false), (state.Stance, state.Body!.Value.Jumping)));
+        ObservedNodes.AllHaveValues(states);
+        Assert.Null(states[^1].Nodes.Knockback);
+    }
+
+    [Fact]
+    public void A_long_fall_after_a_throw_is_an_ordinary_one_after_a_second()
+    {
+        CollisionWorld pillar = ScriptedClient.World((new Vector3D(-90, 0, -10), new Vector3(100, 100, 10)), (new Vector3D(0, 0, -3010), new Vector3(6000, 6000, 10)));
+        PlayerMovement movement = new(TestGameData.Data, TestGameData.Dam, Start, s_spawn, 0, pillar, double.PositiveInfinity);
+        movement.KnockBack(Pushed, Push.Throw(new Vector3D(500, 0, 500)));
+        List<CharacterState> states = ScriptedClient.Deliver(movement, _ => new ScriptedFrame(s_spawn), ScriptedClient.InOrder(Start + 3, Last + 100));
+
+        CharacterState[] running = [.. states.Where(state => state.Knockback is { Running: true })];
+        Assert.Equal(31, running.Length);
+        Assert.True(states.Single(state => state.Frame == running[^1].Frame + 5).Body!.Value.Airborne);
+        Assert.Contains(states, state => state.Landing is not null);
+        ObservedNodes.AllHaveValues(states);
+    }
+
     private static PlayerMovement Movement(double tolerance = PlayerMovement.PositionTolerance) =>
         new(TestGameData.Data, TestGameData.Dam, Start, s_spawn, 0, s_floor, tolerance);
 

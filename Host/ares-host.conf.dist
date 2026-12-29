@@ -51,8 +51,9 @@ session-control-token-file =
 # Most players in one raid, across every party: at least 1. A new party joins a running raid
 # on its map that has room, else Host starts another raid.
 raid-players = 16
-# Seconds after a raid's first party during which other parties may join it (0 to 600).
-raid-fill-seconds = 60
+# Seconds after a raid's first party during which other parties may join it (0 to 1800). Empty: as long
+# as the game lets them, which is 12 minutes in a regular raid. A longer time than that has no effect.
+raid-fill-seconds =
 # When a ticket's raid fails to start this many times in a row (ARES-Raid exits or does not answer
 # before its raid exists), matchmaking fails for that ticket and its players get their loadout back
 # (1 to 100). Queueing again starts afresh.
@@ -97,6 +98,10 @@ overweight-slowdown-percent = 25
 # Share of a shield's slowdown that a raider with the skill Used To The Weight still feels, in percent: 0 to 100. 100 makes
 # the skill do nothing, 0 takes the whole slowdown away.
 shield-skill-slowdown-percent = 50
+# How fast gear loses durability in raids: weapons with every shot, shields with every hit, and tools such as the Grappling
+# Hook with every use. 1 is as on the official servers, 0.5 half as fast, 2 twice as fast, 0 never: 0 to 100. Repairs and
+# the augment that breaks when a raider dies stay as they are.
+gear-wear-rate = 1
 # Seconds every raid has already run when it starts: 0 to 1800. For trying out the end of a raid: with 1200, raids start
 # with 10 minutes left, and with the sky and the elevators of that time. 0: raids start at their full time.
 raid-start-elapsed-seconds = 0
@@ -105,14 +110,22 @@ raid-start-elapsed-seconds = 0
 game-data-dir =
 
 # CONTENT
-# Folder with the ARES content files (see docs/content-files/README.md): stash.json, loadout.json,
-# item-recycling.json, trader-offers.json, envoy-offers.json, unlock-items.json, workshop.json,
-# workshop-offers.json, recipe-unlocks.json, item-upgrades.json, item-repairs.json, field-crafting.json,
-# field-salvage.json, item-quality-levels.json, loot-spawn.json,
-# loot-contents.json, loot-rules.json, cosmetics-seed.json, experience.json. ARES ships it
-# next to ARES-Host as content/, as close to the official game as known; edit the files there.
+# Folder with the ARES content files (see docs/content-files/README.md): prices, loot, ARC behaviour, quests
+# and more. ARES ships it next to ARES-Host as content/, as close to the official game as known.
+# An update of ARES replaces it: put your changes in the folder below instead of editing it.
 # Every file must be present. Host passes the folder to every raid it starts.
 content-dir = content
+# Folder with your changes to the content files (see docs/content-files/my-changes.md). A file in it has the
+# name of a content file and holds only the values that differ. ARES never writes to this folder, and an update
+# leaves it alone. No folder: no changes. With changes, Host merges them at every start into a folder of its own next
+# to this file (ares-host.run) and passes that one to the raids.
+my-changes-dir = my-changes
+# Folder with the plugins (see docs/plugins.md). Every folder in it is a plugin and is on. Your own changes above win
+# over them. A plugin with a DLL can do everything Host can: install one only if you trust its author.
+# ARES never writes to this folder. No folder: no plugins.
+plugins-dir = plugins
+# Ids of the plugins to leave out, separated by commas.
+plugins-off =
 
 # ECONOMY
 # Coin price of each stash upgrade (tier 2 to tier 12, 64 to 328 slots, 24 more each),
@@ -152,11 +165,20 @@ voice-url =
 party-max-size =
 # Seconds party members have to confirm the matchmaking ticket their leader started; then it is cancelled: 5-600.
 party-confirm-seconds = 30
+# Seconds without any sign of a player's game (it sends one every 10 seconds, also while it loads) until the player counts as
+# offline and leaves a party shared with others: 15-600.
+offline-after-seconds = 30
 # Most players one player can block: 0-10000.
 max-blocked-players = 100
+
+# ACCOUNTS
+# Self-registration via POST /ares/v1/register: off, invite (requires a one-time invite code created with
+# "invite create") or open.
+registration = off
 
 # CONSOLE AND LOGGING
 # auto, interactive, plain or json. auto selects interactive output in a terminal.
 console = auto
-# Empty: no log file. Otherwise append JSON events alongside console output.
+# Empty: no log file. Otherwise append JSON events alongside console output. The log holds names and addresses of players:
+# to post it, make a copy without them with the console command share-log, or with ARES-Host --share-log <file>.
 log-file =

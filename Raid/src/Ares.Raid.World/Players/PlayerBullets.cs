@@ -161,7 +161,8 @@ internal sealed class PlayerBullets
             }
             else
             {
-                hits.AddNote(string.Create(CultureInfo.InvariantCulture, $"{report.Shooter} bullet {report.Projectile}: no shot fired it"));
+                string why = weapons.FromLauncher(report.Projectile) ? "a launcher's round, which the raid flies itself" : "no shot fired it";
+                hits.AddNote(string.Create(CultureInfo.InvariantCulture, $"{report.Shooter} bullet {report.Projectile}: {why}"));
             }
         }
 
@@ -187,12 +188,17 @@ internal sealed class PlayerBullets
 
     private static bool Within(Vector3D place, double range) => Math.Abs(place.X) <= range && Math.Abs(place.Y) <= range && Math.Abs(place.Z) <= range;
 
-    // The hits of one projectile, in the order it went through them.
+    // The hits of one projectile, in the order it went through them. None goes through a wall of ice: whatever a client says it
+    // hit after one, the wall again included, it did not.
     private static void Land(BulletHits hits, Report report, FiredShot shot)
     {
         for (int order = 0; order < report.Hits.Count && shot.Behind(order) is { } dealt; order++)
         {
             hits.Add(report.Hits[order] with { Shot = dealt });
+            if (report.Hits[order].OnWall)
+            {
+                return;
+            }
         }
     }
 
@@ -203,10 +209,10 @@ internal sealed class PlayerBullets
         (WorldArc? arc, long victim) = raid.HitBody(shooter, guid);
         BulletHitTarget target = arc is not null ? BulletHitTarget.Arc
             : victim != 0 ? BulletHitTarget.Player
-            : guid == 0 || NetGuid.IsStatic(guid) || known.Contains(guid) || raid.MineOf(guid, interaction: false) is not null || raid.Arcs.ShootableMissile(guid) is not null ? BulletHitTarget.World
+            : guid == 0 || NetGuid.IsStatic(guid) || known.Contains(guid) || raid.MineOf(guid, interaction: false) is not null || raid.BarricadeOf(guid) is not null || raid.Arcs.ShootableMissile(guid) is not null ? BulletHitTarget.World
             : BulletHitTarget.Unresolved;
         Vector3D? location = report.Actors.FirstOrDefault(entry => entry.Actor == actor)?.Location;
-        return new BulletHit(shooter, report.Function, report.Id, target, guid, arc, hit, report.RangeLeft, location, now, victim);
+        return new BulletHit(shooter, report.Function, report.Id, target, guid, arc, hit, report.RangeLeft, location, now, victim) { OnWall = raid.IsIceWall(guid) || raid.BarricadeOf(guid) is not null };
     }
 
     private void Count(BulletHit hit)

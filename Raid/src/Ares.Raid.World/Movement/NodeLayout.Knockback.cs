@@ -7,7 +7,7 @@ using Ares.Structs.Game.Physics;
 namespace Ares.Raid.World.Movement;
 
 /// <summary>The push a knockback's node shows.</summary>
-/// <param name="ClipId">Id of the clip node the knockback plays (<see cref="MovementTuning.KnockbackClipId"/>).</param>
+/// <param name="ClipId">Id of the clip node the knockback plays (<see cref="MovementTuning.KnockbackClipId"/>); a throw plays none.</param>
 /// <param name="Heading">Heading the clip's root motion plays along, in radians.</param>
 /// <param name="Push">The push.</param>
 public readonly record struct KnockbackNode(ulong ClipId, double Heading, Push Push);
@@ -17,7 +17,7 @@ public readonly record struct KnockbackNode(ulong ClipId, double Heading, Push P
 /// <param name="EntryFrom">Slot of the node variable the transition into the knockback leaves.</param>
 /// <param name="EntryKind">The transition into the knockback.</param>
 /// <param name="Node">Slot of the knockback node's variable.</param>
-/// <param name="Clip">Slot of the knockback's clip node variable.</param>
+/// <param name="Clip">Slot of the knockback's clip node variable, or -1 for a throw, which plays no clip.</param>
 /// <param name="Start">The knockback's first tick, which its node and the transition into it count from.</param>
 /// <param name="Knockback">The push the variables show.</param>
 public readonly record struct KnockbackSlots(int Entry, int EntryFrom, CharacterGraphTransitionKind EntryKind, int Node, int Clip, uint Start, KnockbackNode Knockback)
@@ -37,7 +37,7 @@ public readonly record struct KnockbackSlots(int Entry, int EntryFrom, Character
 
 /// <summary>
 /// The knockback's node slots. A knockback's first tick adds the transition into it from the movement node that runs, its node
-/// and its clip node in the three lowest free slots, and ends every other movement node but the one it leaves
+/// and its clip node, which a throw has not, in the lowest free slots, and ends every other movement node but the one it leaves
 /// (<see cref="LeftMove"/>), which ends with that transition. The tick after the knockback's last step adds the transition back
 /// to ground movement and a new ground node; the knockback's variables end with that transition, or with the one into the
 /// heavy landing that takes over.
@@ -91,10 +91,10 @@ public readonly partial record struct NodeLayout
         NodeLayout next = Only(from);
         int entry = next.Free();
         int node = next.Free(entry);
-        int clip = next.Free(entry, node);
+        int clip = push.Push.Throws ? -1 : next.Free(entry, node);
         return next with
         {
-            LaidOut = next.LaidOut | (1UL << entry) | (1UL << node) | (1UL << clip),
+            LaidOut = next.LaidOut | (1UL << entry) | (1UL << node) | (clip < 0 ? 0 : 1UL << clip),
             Knockback = new KnockbackSlots(entry, from, carried ?? IntoKnockback(move), node, clip, frame, push),
             // Someone who has just stood up still blends out of the downed node, now into this transition.
             Death = next.Death is { Transition: { } standing } death ? death with { Transition = standing with { To = entry } } : next.Death,
@@ -158,13 +158,17 @@ public readonly partial record struct NodeLayout
         (double yaw, double pitch) = (PendulumRotations.Yaw(direction, directionField), PendulumRotations.Pitch(direction, directionField));
         Push push = new((ForceMagnitude)Integer(node, PawnKnockbackState.StrengthField),
             new Vector3D(Math.Cos(yaw) * Math.Cos(pitch), Math.Sin(yaw) * Math.Cos(pitch), Math.Sin(pitch)));
-        if (frame.TryGetValue(clipSlot, out PendulumSlot? clip) && clip.DescriptorId == PawnDeathClipState.DescriptorId)
+        if (push.Throws)
+        {
+            values = new KnockbackNode(0, 0, push with { Speed = KnockbackNodeValues.CustomSpeed.Value(Integer(node, PawnKnockbackState.CustomSpeedField)) });
+        }
+        else if (frame.TryGetValue(clipSlot, out PendulumSlot? clip) && clip.DescriptorId == PawnDeathClipState.DescriptorId)
         {
             PendulumQuaternionField orientation = (PendulumQuaternionField)Fields(clip)[PawnDeathClipState.OrientationField];
             values = new KnockbackNode(Integer(clip, PawnDeathClipState.ClipIdField), PendulumRotations.Yaw(PendulumCodec.Quaternion(orientation, clip.Value), orientation), push);
         }
 
-        KnockbackSlots knockback = new(-1, -1, CharacterGraphTransitionKind.GroundToKnockback, logical(node.Slot), logical(clipSlot),
+        KnockbackSlots knockback = new(-1, -1, CharacterGraphTransitionKind.GroundToKnockback, logical(node.Slot), push.Throws ? -1 : logical(clipSlot),
             Time(node, PawnKnockbackState.StartTimeField), values);
         foreach (PendulumSlot transition in frame.Values.Where(slot => slot.DescriptorId == PawnTransitionState.DescriptorId))
         {

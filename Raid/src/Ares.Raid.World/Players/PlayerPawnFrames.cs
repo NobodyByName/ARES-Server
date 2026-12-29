@@ -26,6 +26,9 @@ internal sealed partial class PlayerPawnFrames
     // Least seconds between two frames that only show the character's temperature moving.
     private const double ColdFrameInterval = 2;
 
+    // Ticks a zipline takes to catch a character and get it going; it may hang still on the line until then.
+    private const int RideStartTicks = 30;
+
     private ReliableKey[] _blackboardKeys = [];
     private IReadOnlyDictionary<int, PendulumSlot> _blackboardState = new Dictionary<int, PendulumSlot>();
     private ulong _blackboardFocus;
@@ -43,6 +46,9 @@ internal sealed partial class PlayerPawnFrames
 
     // Whether the newest frame showed the character exhausted.
     private bool _exhaustedShown;
+
+    // Where the newest frame showed ARCs holding on to the character.
+    private GrabSides _grabbedShown;
 
     // How cold the newest frame showed the character, and when (raid clock) it was sent.
     private (ColdLevels Levels, double At) _coldShown = (ColdLevels.Warm, double.NegativeInfinity);
@@ -89,6 +95,11 @@ internal sealed partial class PlayerPawnFrames
     // The interact node other players see the shown interaction in.
     private ObservedInteractNodes _observedNodes;
     private uint _shownCount;
+
+    // The interaction whose press took a gun out of the hands, with the newest input frame of that press, until it starts; then
+    // whether the gun still has to come back.
+    private (ulong Target, uint Frame)? _gunPress;
+    private bool _reequipsGun;
 
     // The latest movement this connection published for the other players.
     private PlayerMotion? _published;
@@ -191,8 +202,47 @@ internal sealed partial class PlayerPawnFrames
     /// <param name="interaction">The interaction at its first event, times in raid world seconds; its sequence is replaced.</param>
     /// <param name="succeedsAt">When a press succeeds, in raid world seconds; null when a later event ends it.</param>
     /// <param name="node">What the interaction plays in the interact node (a root-motion interaction), or null.</param>
-    public void ShowInteraction(PawnInteraction interaction, double? succeedsAt, InteractNodeSource? node = null) =>
+    public void ShowInteraction(PawnInteraction interaction, double? succeedsAt, InteractNodeSource? node = null)
+    {
         _shown = new ShownInteraction(interaction with { Sequence = ++_shownCount }, succeedsAt, node);
+        _reequipsGun = _gunPress?.Target == interaction.Current;
+        _gunPress = null;
+    }
+
+    /// <summary>
+    /// The client pressed on an interaction: whether it took a gun out of the character's hands for the raider tool. The
+    /// interaction can start later, once the tool is out, while the button is still held.
+    /// </summary>
+    /// <param name="request">The press.</param>
+    public void Pressed(InteractionRequest request)
+    {
+        if ((request.Request & PendulumInput.SwitchedFromWeaponFlag) != 0)
+        {
+            _gunPress = (request.Target, request.Frame);
+        }
+        else if (_gunPress is { } press)
+        {
+            _gunPress = press.Target == request.Target && request.Frame == press.Frame + 1 ? press with { Frame = request.Frame } : null;
+        }
+    }
+
+    /// <summary>
+    /// Whether the interaction a gun was put away for has just ended, however it ended, so that the gun comes back into the
+    /// hands. A root-motion interaction ends once its node lets the character go. True once per interaction.
+    /// </summary>
+    /// <param name="worldSeconds">Raid world time.</param>
+    /// <returns>Whether the gun comes back now.</returns>
+    public bool TakeReequip(double worldSeconds)
+    {
+        if (!_reequipsGun || _shown?.At(worldSeconds).Event is not (LastInteractionEvent.Succeeded or LastInteractionEvent.Failed)
+            || _observedNodes.Layout is { InteractRunning: true })
+        {
+            return false;
+        }
+
+        _reequipsGun = false;
+        return true;
+    }
 
     /// <summary>The interaction other players see, if any, moves on to an event (restaged, succeeded or failed).</summary>
     /// <param name="event">The event.</param>
@@ -300,6 +350,7 @@ internal sealed partial class PlayerPawnFrames
         uint fatalLandingShown = _fatalLandingShown;
         uint knockbackShown = _knockbackShown;
         bool exhaustedShown = _exhaustedShown;
+        GrabSides grabbed = member.Grabs.Sides;
         ColdLevels? cold = member.Cold?.Levels;
         bool initializingContainers = Frame == 0;
         if (Frame == 0)
@@ -307,13 +358,20 @@ internal sealed partial class PlayerPawnFrames
             WorldActor pawn = raid.State.Actor(actors.Pawn);
             double yaw = pawn.Rotation.Yaw * Math.PI / 180;
             long timeOffset = TimeOffsetAt(raid, frame, now);
-            PawnMotion spawned = new(pawn.Location, Yaw: yaw) { Cold = cold, Wind = raid.Hazards.WindOn(pawn.Location, raid.WorldSeconds(now)) };
+            PawnMotion spawned = new(pawn.Location, Yaw: yaw)
+            {
+                Cold = cold,
+                Grabbed = grabbed,
+                Wind = raid.Hazards.WindOn(pawn.Location, raid.WorldSeconds(now)),
+                OnFrigateRound = raid.Frigate?.WindOn(pawn.Location, raid.WorldSeconds(now), null) is not null,
+            };
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, spawned, focus, member.Inventory.InitialBlackboard, member.Weapons.Variables(frame, weaponObjects),
                 timeOffset, emptySlots: member.Weapons.EmptyItemSlots(frame), skills: member.Skills.InFrames);
             Movement = new PlayerMovement(raid.GameData.Data, raid.GameData.Map, frame, pawn.Location, yaw, raid.Collision, stamina: member.Stamina, left: member.StaminaLeft,
                 skills: SkilledCharacter.Movement(member.Skills))
             {
                 Wind = raid.Hazards.Wind,
+                Frigate = raid.Frigate,
                 RamTargets = sweep => raid.MeleeHits.Rammed(member, sweep),
                 TimeOffset = timeOffset,
             };
@@ -347,18 +405,21 @@ internal sealed partial class PlayerPawnFrames
                 return false;
             }
 
-            // A frame lacks the client's ladder and zipline nodes too, so the exhausted state and the cold wait until the
-            // character is off them.
-            bool stateChanged = Movement?.State(frame) is { OnLadder: false, Zipline: null } free && (free.Exhausted != _exhaustedShown || ColdDue(cold, now));
+            // A frame lacks the client's ladder and zipline nodes too, so the exhausted state, the ARCs that hold on and the
+            // cold wait until the character is off them. While the client has ARCs on its character it uses nothing else.
+            bool stateChanged = Movement?.State(frame) is { OnLadder: false, Zipline: null } free && (free.Exhausted != _exhaustedShown || grabbed != _grabbedShown || ColdDue(cold, now));
             if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !pushed && !stateChanged) || frame <= Frame
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
                 || character.Roll is not null || character.Ram is not null || character.Vaulting || character is { Downed: null, Knockback: not { Running: true }, Nodes: not { VaultJump: null, WallRun: null } }
-                || character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } || character.SnapHook.Busy)
+                || character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } || character.SnapHook.Busy
+                || (character.GrapplingHook.Busy && !fatalLanding) || (OnZipline(character, before, position) && !fatalLanding))
             {
-                // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing and Snap Hook nodes: it would
-                // end a slide, a roll, a ram, a vault, a wall run, a landing recovery or a hook's flight and pull, and drop a jumping or
-                // falling character to the ground. Wait until the character is back in ordinary ground movement.
+                // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing, zipline, Snap Hook and Grappling
+                // Hook nodes: it would end a slide, a roll, a ram, a vault, a wall run, a landing recovery, a ride, a hook's flight and
+                // pull, an aim or a swing, and drop a jumping or falling character to the ground. Wait until the character is back in
+                // ordinary ground movement. The item in hand does not wait: a use that ends on a zipline would go on until its end.
+                QueueItemUse(raid, actors, member.Weapons, sender, null);
                 return false;
             }
 
@@ -367,9 +428,16 @@ internal sealed partial class PlayerPawnFrames
             exhaustedShown = character.Exhausted;
 
             // The character's interactor shows the server-run interaction (an open container is still its search).
-            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, Motion(character, position, before, yaw, input.ActionRotation(frame)) with { Cold = cold }, focus, member.Inventory.Blackboard,
+            double world = raid.WorldSeconds(now);
+            PawnMotion motion = Motion(InSeat(member, character, frame, world), position, before, yaw, input.ActionRotation(frame)) with
+            {
+                Cold = cold,
+                Grabbed = grabbed,
+                Held = raid.MultiProbeStates.Seat(member.Id, world),
+            };
+            state = PawnBlackboardFrames.State(raid.GameData.Data, frame, motion, focus, member.Inventory.Blackboard,
                 member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
-                _interaction is { } interaction ? OnCharacterClock(interaction) : null, member.Weapons.EmptyItemSlots(frame),
+                _interaction is { } interaction ? OnCharacterClock(interaction) with { ReequipsGun = _reequipsGun || member.Weapons.GunReturnsAfter(frame) } : null, member.Weapons.EmptyItemSlots(frame),
                 member.Weapons.EquipTargetSet(frame - 1), member.Weapons.Mood(frame), member.Skills.InFrames);
             state = KnockoutNodeValues.With(state, knockout);
         }
@@ -386,7 +454,7 @@ internal sealed partial class PlayerPawnFrames
         QueueItemUse(raid, actors, member.Weapons, sender, keys);
 
         _blackboardKeys = [.. keys];
-        (_fatalLandingShown, _exhaustedShown) = (fatalLandingShown, exhaustedShown);
+        (_fatalLandingShown, _exhaustedShown, _grabbedShown) = (fatalLandingShown, exhaustedShown, grabbed);
         (_knockbackShown, _knockbackUnanswered) = (knockbackShown, knockbackShown != _knockbackShown);
         _coldShown = (cold ?? ColdLevels.Warm, now);
         (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout) = (frame, sent, focus, knockout);
@@ -604,17 +672,25 @@ internal sealed partial class PlayerPawnFrames
     }
 
     /// <summary>
-    /// Queues the used item's use state with a frame when it differs from what the client has: the item's object starts
-    /// and ends the client's use progress. Only items whose objects the client has get it.
+    /// Whether the character rides a zipline: a ride always moves once it got going. A raider who stands still beside a line
+    /// they rode, or whose client did not take the line, is off it.
     /// </summary>
-    private void QueueItemUse(RaidWorld raid, WorldPlayer actors, RaidWeapons weapons, ReliableSender sender, List<ReliableKey> keys)
+    private static bool OnZipline(CharacterState character, Vector3D before, Vector3D after) =>
+        character.Zipline is { } ride && (ride.Ticks < RideStartTicks || after != before);
+
+    /// <summary>
+    /// Queues the used item's use state when it differs from what the client has, with a frame or on its own while frames
+    /// wait: the item's object starts and ends the client's use progress. Only items whose objects the client has get it.
+    /// </summary>
+    private void QueueItemUse(RaidWorld raid, WorldPlayer actors, RaidWeapons weapons, ReliableSender sender, List<ReliableKey>? keys)
     {
         if (!ItemsLinked || weapons.UseState is not { } use || use == _itemUse || !_itemObjects.TryGetValue(use.Item, out ulong itemObject))
         {
             return;
         }
 
-        keys.Add(sender.Queue(Bunches.Actor(ChannelLayout.Controller, raid.State.ItemBeingUsedContent(actors, itemObject, _itemObjectClasses[itemObject], use).Write)));
+        ReliableKey key = sender.Queue(Bunches.Actor(ChannelLayout.Controller, raid.State.ItemBeingUsedContent(actors, itemObject, _itemObjectClasses[itemObject], use).Write));
+        keys?.Add(key);
         _itemUse = use;
     }
 
@@ -638,7 +714,8 @@ internal sealed partial class PlayerPawnFrames
             Wind = raid.Hazards.WindOn(position, raid.WorldSeconds(now)),
         };
         ColdLevels? cold = member.Cold?.Levels;
-        IReadOnlyDictionary<int, PendulumSlot> resting = PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest) { Cold = cold }, 0,
+        GrabSides grabbed = member.Grabs.Sides;
+        IReadOnlyDictionary<int, PendulumSlot> resting = PawnBlackboardFrames.State(raid.GameData.Data, latest, new PawnMotion(position, default, yaw, rest) { Cold = cold, Grabbed = grabbed }, 0,
             member.Inventory.Blackboard, member.Weapons.Variables(latest, ItemObjects), TimeOffsetAt(raid, latest, now),
             emptySlots: member.Weapons.EmptyItemSlots(latest), equipPending: member.Weapons.EquipTargetSet(latest - 1), mood: member.Weapons.Mood(latest),
             skills: member.Skills.InFrames);
@@ -653,7 +730,7 @@ internal sealed partial class PlayerPawnFrames
         QueueItemUse(raid, player.Player, member.Weapons, sender, keys);
 
         _blackboardKeys = [.. keys];
-        (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout, _exhaustedShown) = (latest, state, 0, 0, rest.Exhausted);
+        (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout, _exhaustedShown, _grabbedShown) = (latest, state, 0, 0, rest.Exhausted, grabbed);
         _containersSent = [.. member.Inventory.Reachable];
         _coldShown = (cold ?? ColdLevels.Warm, now);
         _inventoryVersion = member.Inventory.Version;
@@ -701,16 +778,23 @@ internal sealed partial class PlayerPawnFrames
             return;
         }
 
-        IReadOnlyList<PendulumVariable> weapons = member.Weapons.ObservedVariables(tick, character.SnapHook);
+        IReadOnlyList<PendulumVariable> weapons = member.Weapons.ObservedVariables(tick, character.SnapHook, character.GrapplingHook);
         long timeOffset = TimeOffsetAt(player.Raid, tick, now);
         double world = player.Raid.WorldSeconds(now);
-        member.Grabs.Moves(character.Rolling, world);
+        member.Grabs.Moves(EscapesOf(character), world);
         PawnInteraction? shown = _shown is { } interaction ? OnCharacterClock(interaction.At(world)) : null;
         (_observedNodes, character) = _observedNodes.Apply(character, tick, shown, _shown?.Node, _shown is { } lining && world >= lining.Interaction.AlignedAt);
-        _published = new PlayerMotion(tick, Motion(character, position, before, yaw, input.ActionRotation(tick)) with { Cold = member.Cold?.Levels },
+        PawnMotion motion = Motion(character, position, before, yaw, input.ActionRotation(tick)) with
+        {
+            Cold = member.Cold?.Levels,
+            Grabbed = member.Grabs.Sides,
+            Held = player.Raid.MultiProbeStates.Seat(member.Id, world),
+        };
+        _published = new PlayerMotion(tick, motion,
             [.. weapons, .. character.SnapHook.ObservedNodes(tick, weapons)], pitch, timeOffset, shown)
         {
             Client = member.Client,
+            OnMovingObject = input.Ground(latest) is { PoseTime: > 0 },
         };
         member.Publish(_published);
     }
@@ -771,6 +855,20 @@ internal sealed partial class PlayerPawnFrames
         return held;
     }
 
+    // A character in the seat of a capsule with the interact node that holds it there, as other players see it: a frame
+    // without the node puts the client's character back on its feet.
+    private CharacterState InSeat(RaidPlayer member, CharacterState character, uint tick, double world)
+    {
+        if (!member.Seated || _shown is not { } shown)
+        {
+            return character;
+        }
+
+        return tick <= _observedNodes.Tick
+            ? _observedNodes.Layout is { } layout ? character with { Nodes = layout } : character
+            : _observedNodes.Apply(character, tick, OnCharacterClock(shown.At(world)), shown.Node, world >= shown.Interaction.AlignedAt).Character;
+    }
+
     // A server-run interaction with its times moved from world time to the character's clock.
     private PawnInteraction OnCharacterClock(PawnInteraction interaction)
     {
@@ -780,6 +878,7 @@ internal sealed partial class PlayerPawnFrames
             RequestedAt = interaction.RequestedAt - offset,
             AlignedAt = interaction.AlignedAt - offset,
             StartedAt = interaction.StartedAt - offset,
+            ReequipsGun = _reequipsGun,
         };
     }
 
@@ -789,6 +888,14 @@ internal sealed partial class PlayerPawnFrames
         character.Body is null
             ? new PawnMotion(reported, character.Velocity with { Z = (reported.Z - before.Z) / PawnBlackboard.TickSeconds }, yaw, character, actionRotation)
             : new PawnMotion(character.Position, character.Velocity, yaw, character, actionRotation);
+
+    // What the character does that shakes ARCs off as it starts.
+    private static GrabEscapes EscapesOf(CharacterState character) =>
+        (character.Rolling ? GrabEscapes.DodgeRoll : GrabEscapes.None)
+        | (character.Zipline is not null ? GrabEscapes.Zipline : GrabEscapes.None)
+        | (character.OnLadder ? GrabEscapes.Ladder : GrabEscapes.None)
+        | (character.SnapHook.Hook.Attached ? GrabEscapes.SnapHook : GrabEscapes.None)
+        | (character.Exhausted ? GrabEscapes.Exhaustion : GrabEscapes.None);
 
     // The character's time offset: a tick's simulation time plus the offset is the raid's world time, which is
     // also the server time on this raid's packets. The client's ticks drift against the raid's clock; like the

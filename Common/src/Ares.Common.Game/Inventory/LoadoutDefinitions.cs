@@ -49,6 +49,12 @@ public sealed class LoadoutDefinitions
             .. sources.Catalogue.Where(item => item is { HasChildSlots: false, Category: ItemCategory.Augment } && !sources.AugmentFrames.ContainsKey(item.AssetId)),
         ];
 
+        // Augments the menu tables serve with a frame: their descriptions come from the menu, their names from here.
+        ItemDefinition[] equippedAugments =
+        [
+            .. sources.Catalogue.Where(item => item.Category == ItemCategory.Augment && sources.AugmentFrames.ContainsKey(item.AssetId)),
+        ];
+
         // Currencies the content adds to the menu tables' own: owned in the wallet, never carried.
         ItemDefinition[] currencies = [.. sources.Content.Currencies.Select(name => sources.CatalogueByTechnicalName[name])];
         if (currencies.FirstOrDefault(item => item.Category != ItemCategory.Currency) is { } other)
@@ -80,7 +86,7 @@ public sealed class LoadoutDefinitions
         ];
         ByAsset = All.ToDictionary(item => item.GameAssetId);
         AssetIds = ItemTechnicalNames.All.Select(name => KeyValuePair.Create(name, sources.CatalogueByTechnicalName[name].AssetId))
-            .Concat(described.Concat(heldAugments).Concat(currencies).Select(item => KeyValuePair.Create(item.TechnicalName, item.AssetId)))
+            .Concat(described.Concat(heldAugments).Concat(equippedAugments).Concat(currencies).Select(item => KeyValuePair.Create(item.TechnicalName, item.AssetId)))
             .Concat(sources.Equipment.Select(row => KeyValuePair.Create(row.TechnicalName, row.Description.GameAssetId)))
             .DistinctBy(pair => pair.Key, StringComparer.Ordinal)
             .ToDictionary(StringComparer.Ordinal);
@@ -154,8 +160,30 @@ public sealed class LoadoutDefinitions
     public long StandardBranch(long branchAssetId) => _augmentBranches.GetValueOrDefault(branchAssetId, branchAssetId);
 
     /// <summary>Finds an equipment branch in the selected frame.</summary>
-    public long Branch(long frameAssetId, long standardBranchAssetId) => ((StructuralItemSlots)ByAsset[frameAssetId].SlotConfig!).SlotAssetIds
-        .Single(branch => StandardBranch(branch) == standardBranchAssetId);
+    public long Branch(long frameAssetId, long standardBranchAssetId) => TryBranch(frameAssetId, standardBranchAssetId)
+        ?? throw new InvalidDataException("The loadout frame has no such equipment branch");
+
+    /// <summary>
+    /// Finds an equipment branch in a frame, or null when the frame has no such place: the Free Loadout frame has no
+    /// safe pocket, and only the tiers above 1 have the Auxiliary grenade slot.
+    /// </summary>
+    public long? TryBranch(long frameAssetId, long standardBranchAssetId) => ((StructuralItemSlots)ByAsset[frameAssetId].SlotConfig!).SlotAssetIds
+        .Where(branch => StandardBranch(branch) == standardBranchAssetId).Select(branch => (long?)branch).SingleOrDefault();
+
+    /// <summary>Slots of a frame's equipment branch; zero when the frame has no such place.</summary>
+    public int ContainerSlots(long frameAssetId, long standardBranchAssetId) => TryBranch(frameAssetId, standardBranchAssetId) is { } branch
+        ? checked((int)((ItemSlotArray)ByAsset[((SingleItemSlot)ByAsset[branch].SlotConfig!).DefaultSlotAssetId].SlotConfig!).NumberOfSlots)
+        : 0;
+
+    /// <summary>
+    /// The places of a frame the standard loadout has none of, in frame order: the Auxiliary grenade slot of the augment
+    /// tiers above 1. Each is its own branch (<see cref="StandardBranch"/>), and no equipment maps to it.
+    /// </summary>
+    public IReadOnlyList<long> ExtraBranches(long frameAssetId)
+    {
+        long[] standard = [.. ((StructuralItemSlots)ByAsset[StandardFrameAssetId].SlotConfig!).SlotAssetIds];
+        return [.. ((StructuralItemSlots)ByAsset[frameAssetId].SlotConfig!).SlotAssetIds.Where(branch => !standard.Contains(StandardBranch(branch)))];
+    }
 
     /// <summary>Returns the content-slot layout of a frame's equipment branch.</summary>
     public ItemSlotArray Container(long frameAssetId, long standardBranchAssetId)

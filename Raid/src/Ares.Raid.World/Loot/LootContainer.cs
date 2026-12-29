@@ -67,19 +67,24 @@ public sealed record LootContainer(int Index, LootContainerSource Source, Vector
     /// <summary>Class of the item container.</summary>
     public string ItemContainerClass => Class.Components[ComponentIndex(LootContainerBlueprintMembers.ItemContainerComponent)].Class;
 
+    /// <summary>How it lies buried until a raider digs it up; null for one that does not.</summary>
+    public BuriedContainer? Buried { get; init; }
+
+    /// <summary>Whether digging it up only brings one item, which lies on the ground then: nobody can search it.</summary>
+    public bool GivesOneItem => Buried is { ItemTable: not null };
+
+    /// <summary>The interaction that digs it up, or 0 for a container that is not buried.</summary>
+    public ulong DigInteraction => Buried is null ? 0 : Components[ComponentIndex(BuriedLootClasses.DigInteraction)];
+
+    /// <summary>Where the prompt that digs it up is.</summary>
+    public Vector3D DigPrompt => At(Buried?.Place.Location ?? default);
+
     /// <summary>Where the container's prompt is: an open container measures the player's distance from it.</summary>
-    public Vector3D Prompt
-    {
-        get
-        {
-            Vector3D offset = Rotation.Rotate(Class.PromptLocation);
-            return new Vector3D(Location.X + offset.X, Location.Y + offset.Y, Location.Z + offset.Z);
-        }
-    }
+    public Vector3D Prompt => At(Class.PromptLocation);
 
     /// <summary>
-    /// Distance from the prompt beyond which an open container closes: the prompt distance while the character is
-    /// held at the container, plus the server's leeway.
+    /// Distance of the character's middle from the prompt beyond which an open container closes: the prompt distance while the
+    /// character is held at the container, plus the server's leeway.
     /// </summary>
     public double CloseDistance => Class.OpenedPromptDistance + LootInteractions.ServerPromptLeeway;
 
@@ -93,6 +98,15 @@ public sealed record LootContainer(int Index, LootContainerSource Source, Vector
     {
         ArgumentNullException.ThrowIfNull(rules);
         return rules.RevealDelaySeconds(Id, Tag is null ? [] : [Tag]) ?? Class.OpenDelaySeconds;
+    }
+
+    /// <summary>A place given relative to the container, in the world.</summary>
+    /// <param name="place">The place, seen from the container.</param>
+    /// <returns>Its world location.</returns>
+    public Vector3D At(Vector3D place)
+    {
+        Vector3D offset = Rotation.Rotate(place);
+        return new Vector3D(Location.X + offset.X, Location.Y + offset.Y, Location.Z + offset.Z);
     }
 
     private int ComponentIndex(string name)
@@ -119,4 +133,11 @@ public sealed record LootContainer(int Index, LootContainerSource Source, Vector
 /// <param name="Sound">The container's sound, the same for every player.</param>
 /// <param name="Volume">The volume of that sound.</param>
 public readonly record struct LootView(CurrentInteractionState State, double? HoldStartedAt, double? OpenedAt, int? ItemContainer,
-    ItemContainerSoundState Sound = ItemContainerSoundState.None, double Volume = 1);
+    ItemContainerSoundState Sound = ItemContainerSoundState.None, double Volume = 1)
+{
+    /// <summary>Whether the container is gone: a plant that was harvested.</summary>
+    public bool Hidden { get; init; }
+
+    /// <summary>How far a container that lies buried is dug up; null for one that does not.</summary>
+    public DigView? Dig { get; init; }
+}

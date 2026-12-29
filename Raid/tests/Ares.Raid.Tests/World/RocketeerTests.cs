@@ -66,6 +66,31 @@ public sealed class RocketeerTests
     }
 
     [Fact]
+    public void Its_launcher_hangs_below_it_and_does_not_fire_up_through_it_at_a_player_above()
+    {
+        // The launcher's reach upward, with the lead and the spread of the shot.
+        const double MaxUp = 15;
+        Fight fight = new();
+        fight.Player(Target, s_rocketeer with { X = s_rocketeer.X + 700, Z = s_rocketeer.Z + 1500 });
+        double highest = -90;
+        int fired = 0;
+        fight.Until(() =>
+        {
+            for (; fired < fight.Fired.Count; fired++)
+            {
+                WorldMissile missile = fight.Fired[fired];
+                Vector3 way = missile.InitialVelocity;
+                Vector3D ahead = new(missile.Muzzle.X + way.X, missile.Muzzle.Y + way.Y, missile.Muzzle.Z + way.Z);
+                highest = Math.Max(highest, ArcGunnery.PitchTo(fight.Arcs.Pose(fight.Rocketeer), missile.Muzzle, ahead));
+            }
+
+            return fired == 3;
+        }, 60);
+
+        Assert.InRange(highest, -90, MaxUp);
+    }
+
+    [Fact]
     public void Its_missile_flies_straight_to_a_player_and_explodes_in_them()
     {
         Fight fight = new();

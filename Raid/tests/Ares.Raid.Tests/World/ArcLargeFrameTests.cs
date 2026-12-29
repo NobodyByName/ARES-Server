@@ -130,6 +130,39 @@ public sealed class ArcLargeFrameTests
         Assert.Equal(0, _player.Io.Sender.TakeTimings().UnreliableSplits.Count);
     }
 
+    /// <summary>A client that first meets an ARC without one of its thrusters gets it whole, then sees the thruster break.</summary>
+    [Fact]
+    public void A_thruster_lost_before_the_client_has_the_arc_breaks_in_a_frame_after_the_open()
+    {
+        _player.Possess();
+        (_input, _at) = _player.Settle(30, _at);
+        WorldArcs arcs = _player.Raid.Arcs;
+        Vector3D at = _player.Member.Spawn.Location;
+        at = at with { X = at.X + 1500, Z = at.Z + 300 };
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, at, default)!;
+        for (int shot = 0; shot < 20 && arcs.Health(arc)!.Life == ArcLife.Alive; shot++)
+        {
+            arcs.Shoot(arc, "Thruster_L_01", ArcDamageSamples.FerroI, 300, at, 7);
+        }
+
+        Assert.Equal(ArcLife.Broken, arcs.Health(arc)!.Life);
+        Client client = new(arc);
+        _clients[arc.Index] = client;
+        for (int step = 0; step < 300 && client.Frames == 0; step++)
+        {
+            Step();
+        }
+
+        Assert.Equal(1, client.Frames);
+        Assert.False(KnowsDamage(arc));
+        for (int step = 0; step < 300 && client.Frames == 1; step++)
+        {
+            Step();
+        }
+
+        Assert.True(KnowsDamage(arc));
+    }
+
     // ARCs next to the player whose channels the client has.
     private List<WorldArc> Spawn(ArcClass arcClass, int count)
     {
@@ -206,7 +239,7 @@ public sealed class ArcLargeFrameTests
                 if (Opens(bunch))
                 {
                     (_channel, _latest) = (bunch.Channel, ArcFrames.First);
-                    _states[_latest] = arcs.DeathState(arc);
+                    _states[_latest] = arcs.OpenState(arc);
                 }
                 else if (bunch.Channel == _channel && bunch is { Sequence: null } && Frame(bunch) is { } reader)
                 {

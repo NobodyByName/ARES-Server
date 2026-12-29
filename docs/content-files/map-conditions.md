@@ -15,6 +15,7 @@ The game files hold the conditions and their rules. Which map has which one, and
 | `turnMinutes` | How long each entry of a list lasts, from 1 minute to a week. |
 | `dailyShift` | How many turns later the lists start each day. Needs a `turnMinutes` that divides a day evenly. Default: 0. |
 | `utcOffsetHours` | Time zone of the clock the turns follow, in hours ahead of UTC. Its midnight starts a day. Default: 0. |
+| `stormArcSight`, `stormArcHearing` | What strong wind leaves ARCs of their [senses](#storms), as shares from 0 to 1. Default: 1, all of them. |
 | `placeholders` | Conditions the lists name but ARES can't run yet. Their turns are like `null`. |
 | `maps.<map>.regular` | What the map's normal raid is, turn after turn. `null` is a plain raid; a condition replaces it for that turn. |
 | `maps.<map>.optional` | A second raid the map offers next to the normal one, turn after turn. `null` offers none for that turn. |
@@ -49,6 +50,9 @@ What the timetable doesn't say:
 - When Redirection comes. It has times of its own, about every other hour, without a pattern found yet. Every other hour is a
   guess.
 
+[Beachcombing](#beachcombing) is not in the timetable, as the game no longer runs it. ARES gives it an hour of Riven Tides that
+had no second raid.
+
 | Name | In the menu |
 | --- | --- |
 | `NightRaid` | Night Raid |
@@ -74,16 +78,12 @@ What the timetable doesn't say:
 
 The maps in `offRotation` follow the game files, which hold ARCs, loot and places for the condition there.
 
-Some conditions are only placeholders or in no list, because what sets them apart is not in ARES yet and they would play like a
-plain raid:
+Some conditions are in no list, because what sets them apart is not in ARES yet and they would play like a plain raid:
 
-| Name | What is missing | In the rotation |
-| --- | --- | --- |
-| `CacheThemAll` | The raider caches that destroy themselves. | No |
-| `ProbeHeist` | The ARC probes that land during the raid. | Placeholder |
-| `HuskusPocus` | The husks that shock whoever searches them. | No |
-| `BuriedTreasure` | The dig spots, mines and detectors. | No |
-| `Ceasefire` | Raids without fights between players. | Placeholder |
+| Name | What is missing |
+| --- | --- |
+| `CacheThemAll` | The raider caches that destroy themselves. |
+| `HuskusPocus` | The husks that shock whoever searches them. |
 
 What works of the others is in the [content map](../content-map/README.md).
 
@@ -91,6 +91,16 @@ To try one out, set `map-conditions` in `ares-host.conf`: with `NightRaid`, ever
 and no other condition comes. `none` turns them all off.
 
 They need game data extracted with this version of ARES. With older game data, there are only plain raids.
+
+## Beachcombing
+
+A raid on Riven Tides to dig in. [Buried loot](loot.md#buried-loot) lies on every map but Stella Montis in every raid, since the
+game moved it there. The condition is still in the game files, but nothing on the map belongs to it any more. In ARES, its raids
+have loot buried at every place Riven Tides has for some, about twice as much as a regular raid. How much more is a guess, and
+`allBuriedLoot` in [`loot-spawn.json`](loot.md#how-much-spawns) decides which conditions have it.
+
+The menu also promises detectors to loot and more birds. The files don't say where or how many, so ARES has neither. Bring a
+detector: the trader who sells gadgets has the Dockmaster's.
 
 ## Locked Gate
 
@@ -163,7 +173,7 @@ ARES's guesses:
 - A bullet counts for a weak point when it lands within five metres of it.
 - A power cell put into a box gives 200 experience, set in `experience.json`.
 
-The core's shockwave is missing. The Queen is there and walks, but fires nothing yet.
+The core's shockwave is missing. The Queen is there and fights, but without her lasers.
 
 ## ARC Frigate
 
@@ -174,13 +184,43 @@ Snitch calls other ARCs only under open sky, so it calls none while it is under 
 The game files hold the ship, its shape and its places, but not the server's rules. These are ARES's guesses:
 
 - While it comes down, the ship is in nothing's way.
-- Its doors and hatches stay the way they are when it arrives.
+- Seven of its eleven inner doors open for raiders in front of them, although most of those doors show that they have no power:
+  nothing aboard could give them any. A door doesn't start to close on someone who stands in it.
 
-Its crew, its cannons, the Couriers that carry raiders aboard and all there is to do aboard are missing. The moving platform at its bridge is not solid. The shape of the ship needs
-game data extracted with this version of ARES. With older game data, shots and ARCs pass through it, and the log of the raid says so.
+Raiders can search the 65 containers aboard once the ship is there. What is in them is a guess that `loot-contents.json` holds
+(see [Loot](loot.md#containers-aboard-the-arc-frigate)).
+
+The inner doors react on one side only. Four of them stay open once they are, the others close when nobody is near. The other
+four of the eleven wait until the weak points around them are destroyed, which raiders can't do yet, so they stay shut.
+
+Raiders can also destroy the shields of its power cores. A core that goes out opens the hatches it is wired to.
+
+Its crew, the Couriers that carry raiders aboard and all else there is to do aboard are missing. The moving platform at its bridge
+is not solid. The shape of the ship needs game data extracted with this version of ARES. With older game data, shots and ARCs pass
+through it, and the log of the raid says so.
 
 A flying ARC climbs over what is in its way, by up to 50 metres. In the few places where the hull is nearer than that above it, it
 may be held up below the ship for a moment.
+
+## Ceasefire
+
+A raid where players cannot hurt, burn or knock out each other. ARCs, falls and a player's own explosions still hurt them.
+The game files hold its round tag (`RoundConfiguration.Ceasefire`), loot tag (`RoundConfiguration.Loot.Ceasefire`), ARC
+budget factor (`1.2`) and that it is a PvE raid, where ARCs [go on at downed players](arc-awareness.md#downed-players) who
+crawl. The rest of its rules are from ARES and not yet seen in a live run.
+
+## Storms
+
+Strong wind dulls the senses of ARCs. `stormArcSight` and `stormArcHearing` are the shares of their sight and hearing range
+they keep in it, from 0 to 1. How much the game takes is not known, so half is a guess.
+
+A lightning strike stuns the ARCs near it. How near is in the game files; how long is not, so ARES takes the time of a
+[Jolt Mine](players.md#mines).
+
+## Prospecting Probes
+
+ARC Probes come down one after another, far more often than in a regular raid, and some of them have better loot. How that works, what
+is a guess and what is missing: [ARC Probes](arc-probes.md).
 
 ## Redirection
 

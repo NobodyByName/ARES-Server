@@ -61,6 +61,23 @@ public static class ItemDataRules
         _ => 0.0,
     };
 
+    // Tag of the improvised items (salvage a raider can throw or use), which go into the backpack like ordinary loot.
+    private const string ImprovisedTag = "Inventory.ItemType.Improvised";
+
+    /// <summary>
+    /// Whether an item a raider picks up goes into the quick-use slots before the backpack
+    /// (<c>InventoryItemContainer::GetItemContainerPriority</c>).
+    /// </summary>
+    /// <param name="category">The item's category.</param>
+    /// <param name="itemTypeTags">Its inventory item type tags.</param>
+    public static bool GoesToQuickSlotsFirst(ItemCategory category, IEnumerable<string> itemTypeTags) => category switch
+    {
+        ItemCategory.RiflePayload or ItemCategory.LauncherPayload => true,
+        ItemCategory.Consumable or ItemCategory.Deployable or ItemCategory.Throwable or ItemCategory.Gadget =>
+            itemTypeTags.All(tag => tag != ImprovisedTag && !tag.StartsWith(ImprovisedTag + ".", StringComparison.Ordinal)),
+        _ => false,
+    };
+
     /// <summary>Whether items of <paramref name="category"/> always wear, whatever their durability use rates.</summary>
     public static bool IsDurableCategory(ItemCategory category) =>
         category is ItemCategory.Rifle or ItemCategory.Armor or ItemCategory.Augment or ItemCategory.Gadget;

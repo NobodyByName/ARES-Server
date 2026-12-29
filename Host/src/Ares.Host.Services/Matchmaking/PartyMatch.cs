@@ -3,6 +3,7 @@ using Ares.Common.Control;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Persistence;
@@ -19,7 +20,11 @@ namespace Ares.Host.Services.Matchmaking;
 /// <param name="Inventory">The loadout reserved for the raid.</param>
 /// <param name="Profiles">The profile sent to the raid and shown in the squad.</param>
 /// <param name="Notifications">The account's notification stream.</param>
-public sealed record MatchMember(long UserId, InventoryStore Inventory, ProfileFactory Profiles, NotificationStream Notifications);
+/// <param name="Settings">Optional account settings used to read free-loadout selection.</param>
+/// <param name="FreeLoadout">Optional free-loadout configuration.</param>
+/// <param name="FreeLoadoutRng">Optional RNG function for deterministic free-loadout weapon rolls.</param>
+public sealed record MatchMember(long UserId, InventoryStore Inventory, ProfileFactory Profiles, NotificationStream Notifications,
+    AccountStore? Settings = null, FreeLoadoutConfig? FreeLoadout = null, Func<int, int>? FreeLoadoutRng = null);
 
 /// <summary>
 /// The tickets of parties with several members, shared by every member: the leader starts one, each other member
@@ -31,7 +36,8 @@ public sealed record MatchMember(long UserId, InventoryStore Inventory, ProfileF
 /// <param name="log">Event log.</param>
 /// <param name="maxPartySize">Most players in one party.</param>
 /// <param name="confirmTimeout">How long members have to confirm a started ticket before it is cancelled.</param>
-public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPartySize, TimeSpan confirmTimeout)
+/// <param name="time">Clock used for generated loadouts.</param>
+public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPartySize, TimeSpan confirmTimeout, TimeProvider? time = null)
 {
     private readonly Lock _lock = new();
     private readonly Dictionary<long, MatchMember> _members = [];
@@ -98,7 +104,7 @@ public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPart
                 members.Add(loaded);
             }
 
-            match = new PartyMatch(ticketId, scenarioName, mapCondition, region, roster.PartyId, members, now, log);
+            match = new PartyMatch(ticketId, scenarioName, mapCondition, region, roster.PartyId, members, now, log, time ?? TimeProvider.System);
             _waiting[ticketId] = match;
         }
 
@@ -177,7 +183,7 @@ public sealed class PartyMatches(RaidFleet? raids, JsonEventLog log, int maxPart
 
 /// <summary>One party ticket. Its state has its own lock; one reservation attempt runs at a time.</summary>
 internal sealed class PartyMatch(string ticketId, string scenarioName, string? mapCondition, string region, string partyId, IReadOnlyList<MatchMember> members,
-    DateTimeOffset started, JsonEventLog log)
+    DateTimeOffset started, JsonEventLog log, TimeProvider time)
 {
     private readonly Lock _lock = new();
     private readonly HashSet<long> _confirmed = [members[0].UserId];
@@ -346,7 +352,10 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string? m
             List<PlayerAppearance> appearances = [];
             foreach (MatchMember member in members)
             {
-                loadouts.Add(member.Inventory.Reserve(ticketId));
+                PlayerLoadoutState? generated = member.Settings?.IsFreeLoadoutSelected() == true
+                    ? (member.FreeLoadout ?? throw new InvalidOperationException("Free loadout configuration is required when free loadout is selected.")).BuildLoadoutState(time.GetUtcNow(), member.FreeLoadoutRng)
+                    : null;
+                loadouts.Add(member.Inventory.Reserve(ticketId, generated));
                 reserved.Add(member);
                 EmbarkProfile profile = member.Profiles.Create();
                 profiles.Add(new CompactPlayerProfile(new TenancyUserId((ulong)profile.TenancyUserId), profile.DisplayName.Name, profile.DisplayName.Discriminator,

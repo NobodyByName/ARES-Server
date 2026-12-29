@@ -19,7 +19,7 @@ public sealed partial class PlayerChannels
     private void FeedPush()
     {
         Push push = _member.TakePush();
-        if (push.HasLevel && !_families.Of<PlayerMultiProbes>().InPod && _frames.Movement is { } movement)
+        if (push.Counts && !_families.Of<PlayerMultiProbes>().InPod && _frames.Movement is { } movement)
         {
             movement.KnockBack(movement.Frame + 1, push);
         }

@@ -22,7 +22,10 @@ internal sealed record ArcWalkingDocument(
     [property: JsonPropertyName("head")] ArcTurningHeadDocument? Head = null,
     [property: JsonPropertyName("belly")] double Belly = 60,
     [property: JsonPropertyName("ankleHeight")] double AnkleHeight = 0,
-    [property: JsonPropertyName("wandering")] ArcWanderingDocument? Wandering = null);
+    [property: JsonPropertyName("wandering")] ArcWanderingDocument? Wandering = null,
+    [property: JsonPropertyName("rise")] double Rise = 0,
+    [property: JsonPropertyName("lean")] double Lean = 0,
+    [property: JsonPropertyName("maneuvers")] ArcManeuverDocument? Maneuvers = null);
 
 /// <summary>How a walking ARC wanders about without a route (see <see cref="ArcWandering"/>).</summary>
 internal sealed record ArcWanderingDocument(
@@ -34,7 +37,8 @@ internal sealed record ArcWanderingDocument(
 internal sealed record ArcTurningHeadDocument(
     [property: JsonPropertyName("bone")] string Bone,
     [property: JsonPropertyName("turnRate")] double TurnRate,
-    [property: JsonPropertyName("gunTilt")] double GunTilt);
+    [property: JsonPropertyName("gunTilt")] double GunTilt,
+    [property: JsonPropertyName("slumpDegrees")] double SlumpDegrees = 0);
 
 /// <summary>Where one foot of a walking ARC stands (see <see cref="ArcFootStance"/>).</summary>
 internal sealed record ArcFootStanceDocument(
@@ -82,10 +86,15 @@ internal static class ArcWalkingContent
         }
 
         if (row.Strides is not { Count: > 0 } strides
-            || strides.Any(step => step is not { Speed: > 0, Seconds: > 0, Standing: > 0 and < 1, Lift: >= 0, Bob: >= 0, Sway: >= 0 and < 45 })
+            || strides.Any(step => step is not { Speed: > 0, Seconds: > 0, Standing: > 0 and < 1, Lift: >= 0, Bob: >= 0, Sway: > -45 and < 45 })
             || !Rises(strides.Select(step => step.Speed)))
         {
-            throw invalid($"{name} walking.strides: speeds must be positive and rise, seconds positive, standing between 0 and 1, lift and bob zero or more and sway from 0 to below 45");
+            throw invalid($"{name} walking.strides: speeds must be positive and rise, seconds positive, standing between 0 and 1, lift and bob zero or more and sway between -45 and 45");
+        }
+
+        if (row is not { Rise: >= 0 and < double.PositiveInfinity, Lean: >= 0 } || !(row.Lean * row.TurnRate < 45))
+        {
+            throw invalid($"{name} walking: rise and lean must be zero or more, and lean times turnRate below 45");
         }
 
         if (row.Climbs is not { Count: > 0 } climbs || climbs.Any(climb => climb is not { Slope: > -90 and < 90, Share: >= 0 }) || !Rises(climbs.Select(climb => climb.Slope)))
@@ -98,9 +107,9 @@ internal static class ArcWalkingContent
             throw invalid($"{name} walking.limps: needs one or more, each with a speed from 0 to 1, a height above 0 up to 1 and a sag of zero or more");
         }
 
-        if (row.Head is not null and not { Bone.Length: > 0, TurnRate: > 0 and < double.PositiveInfinity, GunTilt: >= 0 and <= 90 })
+        if (row.Head is not null and not { Bone.Length: > 0, TurnRate: > 0 and < double.PositiveInfinity, GunTilt: >= 0 and <= 90, SlumpDegrees: >= -90 and <= 90 })
         {
-            throw invalid($"{name} walking.head: needs a bone and a positive turnRate");
+            throw invalid($"{name} walking.head: needs a bone, a positive turnRate, a gunTilt from 0 to 90 and a slumpDegrees from -90 to 90");
         }
 
         if (row is not { Belly: > 0, AnkleHeight: >= 0 } || row.Belly >= row.Height || row.AnkleHeight >= row.Height)
@@ -121,8 +130,11 @@ internal static class ArcWalkingContent
         {
             Belly = row.Belly,
             AnkleHeight = row.AnkleHeight,
+            Rise = row.Rise,
+            Lean = row.Lean,
             Wandering = row.Wandering is { } wandering ? new ArcWandering(wandering.Radius, wandering.Least, wandering.RestSeconds) : null,
-            Head = row.Head is { } head ? new ArcTurningHead(head.Bone, head.TurnRate, head.GunTilt) : null,
+            Head = row.Head is { } head ? new ArcTurningHead(head.Bone, head.TurnRate, head.GunTilt) { SlumpDegrees = head.SlumpDegrees } : null,
+            Maneuvers = row.Maneuvers is { } maneuvers ? ArcManeuverContent.Profile(name, maneuvers, row.StopDistance, invalid) : null,
         };
     }
 

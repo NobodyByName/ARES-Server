@@ -77,13 +77,18 @@ dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
 | `--out <dir>` | Folder for the game data; created when missing; must not be inside the game folder. |
 | `--help`, `--version` | Show the usage, or the ARES version and supported game build. |
 
+For debugging, `list` and `inspect` read the same `--game`, `--keys` and optional `--toc-key` options without running a full extraction:
+
+- `list [--contains <terms>] [--out <file>]` — lists package paths matching comma-separated case-insensitive substrings.
+- `inspect --packages <paths> [--props] [--raw-names] [--out <file>]` — dumps export metadata, declared Blueprint members and (with `--props`) a best-effort property prefix (`ReadPrefix`) for each comma-separated package path. `--out` must not be inside the game folder.
+
 `--game`, `--keys` and `--out` are required. The seven raid maps take a minute or two, about 3.2 GB of memory
 and about 770 MB of disk; the Dam alone takes about 20 seconds and 150 MB of disk. It writes the global
 tables at the top of the output folder (items, firearms with what each tier, built-in upgrade and projectile does and how
 they spread and kick, the spread every item shares, weapon mods, menu item tables, item values, loot container types and classes with the
 interactions a search counts as, loot tables, movement tables, the experience item and categories, the character
 skills, the raid maps; JSON, one file per table), the shapes of what lands during a raid (`arrivals.collision`: extractors,
-extraction capsules and the Frigate), each raid map's files under `maps/<map>/` (`TheDam_02_P`, `BuriedCity_01_P`, `Spaceport_01_P`,
+extraction capsules, ARC Probes and the Frigate), each raid map's files under `maps/<map>/` (`TheDam_02_P`, `BuriedCity_01_P`, `Spaceport_01_P`,
 `TheBlueGate_01_P`, `RivenTides_01_P`, `FrozenTrail_01_P` for Pendola Pass and `MountainCompound_P` for Stella Montis: the
 collision `<map>.collision`, 30 to 115 MB, the navigation of flying ARCs `<map>.airnav` and of rolling ones
 `<map>.groundnav`, the places where bushes and tree canopies block AI sight `<map>.blockers`, and JSON world tables, 3 to
@@ -114,6 +119,13 @@ item count and maps. When Host starts a raid, the Host log shows the Raid's same
 `"map_collision": "loaded"` with its placement and height-field counts. Map collision stays optional:
 `"map_collision": "unavailable"` comes with a `warning` that says why (the collision file is missing or
 damaged), and raids then run without collision. `"arrival_collision": "unavailable"` says the same of
-`arrivals.collision`: bullets and ARCs then go through extractors, capsules and the Frigate. `"arrival_collision": "incomplete"` says that the file
+`arrivals.collision`: bullets and ARCs then go through extractors, capsules, ARC Probes and the Frigate. `"arrival_collision": "incomplete"` says that the file
 is there but holds no Frigate, in a raid that has one: extract again with this version of ARES. A collision file in the format of another ARES version is no such case:
 the Raid exits with code 2 and `ARES-Raid: cannot start:` followed by the file and what to do, and the match fails.
+
+Game data extracted by an older ARES can lack something a newer one uses. The raid then runs without it, and its log has a
+`warning` that names the `file`: without the thrust of the Powered Descender (`gadget-items.json`), the healing of the Vita Spray
+(`health-sprays.json`), the fire of the Flame Spray (`flame-sprays.json`) or the anchors of the Zipline
+(`deployable-ziplines.json`) they can only be carried, and without the wind of the
+Frigate (`map-conditions.json`) none blows on the ship. Without the hole the Frigate leaves in the clouds (same file) the
+ship comes down through closed clouds, and without the containers aboard (same file) nobody can search them. Extract again to have all of them.

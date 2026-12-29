@@ -40,10 +40,10 @@ public delegate Task<ServiceReply> RouteHandler(BackendRequest request, Cancella
 public sealed record BackendRoute(RouteHandler Handler, bool RequiresIdentity = true, TimeSpan Delay = default);
 
 /// <summary>
-/// Every route Host serves, matched exactly on method and path: the game's backend API and ARES's own
-/// endpoints. Anything else is HTTP 501.
+/// Every route Host serves, matched exactly on method and path but for those below the quests' path: the game's
+/// backend API and ARES's own endpoints. Anything else is HTTP 501.
 /// </summary>
-public sealed class BackendRoutes
+public sealed partial class BackendRoutes
 {
     /// <summary>Path of the liveness check, answered for any method.</summary>
     private const string HealthPath = "/health";
@@ -57,13 +57,18 @@ public sealed class BackendRoutes
 
     /// <summary>Registers all routes against the services.</summary>
     public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SocialService social, SignInService signIn,
-        LauncherTokens launcherTokens, RaidScenarios scenarios, JsonEventLog log, TimeProvider time, VoiceServer? voice = null)
+        LauncherTokens launcherTokens, RaidScenarios scenarios, JsonEventLog log, TimeProvider time, VoiceServer? voice = null,
+        RegistrationService? registration = null)
     {
         // ARES endpoints.
         Open(Get, PublicStatus.Path, (_, _) => Task.FromResult(ServiceReply.Ok(PublicStatus.Current(settings, players))));
         Open(Get, ArchiveKeysEndpoint.Path, (_, _) => Task.FromResult(ServiceReply.Ok(settings.ArchiveKeys.ToDocument(settings.GameBuild))));
         Open(Post, SignInService.StartPath, (request, _) => Task.FromResult(signIn.Start(request.Read<SignInStartRequest>())));
         Open(Post, SignInService.FinishPath, (request, _) => Task.FromResult(signIn.Finish(request.Read<SignInFinishRequest>())));
+        if (registration is not null)
+        {
+            Open(Post, RegistrationService.Path, (request, _) => Task.FromResult(registration.Register(request.Read<RegisterRequest>(), request.ClientAddress)));
+        }
         Launcher(Get, SocialService.LauncherFriendsPath, launcherTokens, (_, account) => ServiceReply.Ok(social.LauncherFriends(account)));
         Launcher(Post, SocialService.LauncherRequestPath, launcherTokens, (request, account) => social.LauncherRequest(account, request.Read<LauncherFriendRequest>()));
         Launcher(Post, SocialService.LauncherRemovePath, launcherTokens, (request, account) => social.LauncherRemove(account, request.Read<LauncherFriendRequest>()));
@@ -88,6 +93,7 @@ public sealed class BackendRoutes
             log.Write("game_sign_in", new JsonObject
             {
                 ["name"] = account?.Name,
+                ["user"] = account?.UserId,
                 ["grant"] = request.FormValue(OAuthTokenForm.GrantType),
                 ["result"] = signedIn is null ? "rejected" : "signed_in",
             });
@@ -129,6 +135,11 @@ public sealed class BackendRoutes
         Player(Post, ProgressionPaths.ListInventories, (request, player) =>
             players.PartyInventories(player.Account.UserId, request.Read<ListInventoriesRequest>().EmbarkUserIds ?? []));
         Player(Post, SocialPaths.Notifications, (request, player, token) => player.Notifications.PollAsync(request.Read<NotificationsRequest>(), token));
+        Player(Post, PlatformPaths.Heartbeat, (_, player) =>
+        {
+            player.Notifications.Heartbeat();
+            return EmptyResponse.Instance;
+        });
 
         // Friends and presence.
         Player(Get, SocialPaths.Friends, (_, player) => social.Friends(player.Account.UserId));
@@ -171,7 +182,7 @@ public sealed class BackendRoutes
             key.Key == PersistentPlayerKeyNames.FirstStartupExtracted && string.Equals(key.Value, "true", StringComparison.OrdinalIgnoreCase))));
         Add(Get, ProgressionPaths.PcCafeList, _ => new PcCafeEventResponse([], [], new PcCafeAttendance(0, []),
             new PcCafeMission(0, []), time.GetUtcNow().ToUnixTimeSeconds(), StartAt: 0, EndAt: 0));
-        Add(Get, ProgressionPaths.Quests, new QuestsResponse([]));
+        AddQuests(log, time);
         Player(Get, ProgressionPaths.Inventory, async (_, player, token) => ServiceReply.Ok(await player.Matchmaking.InventoryAsync(token).ConfigureAwait(false)));
         Player(Post, ProgressionPaths.BatchOperation, async (request, player, token) =>
         {
@@ -221,7 +232,6 @@ public sealed class BackendRoutes
         Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
-        Add(Post, ProgressionPaths.ReconcileQuests, new ReconcileResponse(Changeset.Empty), TimeSpan.FromSeconds(20));
         Add(Post, ProgressionPaths.ReconcileStore, new StoreReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.ReconcileBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.AutoClaimBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
@@ -234,7 +244,7 @@ public sealed class BackendRoutes
         Add(Get, PlatformPaths.IsRestricted, new RestrictionsResponse([]));
         Add(Get, PlatformPaths.VideoEncryptionKeys, new VideoEncryptionKeysResponse(new UnknownVideoEncryptionKeys()));
         Player(Get, PlatformPaths.GameSettings, (_, player) => player.Inventory.Catalog.GameSettings);
-        Add(Post, PlatformPaths.Localizations, new EntriesResponse([]));
+        Player(Post, PlatformPaths.Localizations, (request, player) => player.Inventory.Catalog.QuestLocalization(request.Read<LocalizationRequest>().Locale));
 
         // Accepted with an empty object; their reply formats are not decoded yet.
         foreach ((string method, string path) in s_emptyReplies)
@@ -245,18 +255,18 @@ public sealed class BackendRoutes
 
     /// <summary>
     /// The route for <paramref name="method"/> and <paramref name="path"/>, or one registered for any
-    /// method on that path, or null.
+    /// method on that path, or null. Every path below the quests' has one.
     /// </summary>
     public BackendRoute? Find(string method, string path)
     {
-        return _routes.GetValueOrDefault(Key(method, path)) ?? _routes.GetValueOrDefault(Key(AnyMethod, path));
+        return _routes.GetValueOrDefault(Key(method, path)) ?? _routes.GetValueOrDefault(Key(AnyMethod, path))
+            ?? (path.StartsWith(OtherQuestPaths, StringComparison.Ordinal) ? _otherQuests : null);
     }
 
     private static readonly (string Method, string Path)[] s_emptyReplies =
     [
         (Post, PlatformPaths.UnknownUpdate),
         (Post, PlatformPaths.UnknownNotify),
-        (Post, PlatformPaths.Heartbeat),
         (Post, IdentityPaths.TenancyUserSync),
         (Post, ProgressionPaths.GameDataStore),
         (Get, PlatformPaths.Proxy),
@@ -275,6 +285,9 @@ public sealed class BackendRoutes
         (Get, ProgressionPaths.CommunityEvent),
         (Post, PlatformPaths.Announcements),
         (Post, ProgressionPaths.PlayerStats),
+        (Get, ProgressionPaths.MicrosoftStoreAccessToken),
+        (Post, PlatformPaths.DistributionPlatformAchievements),
+        (Post, PlatformPaths.Tweakables),
     ];
 
     /// <summary>Logs each UI event of a telemetry batch.</summary>

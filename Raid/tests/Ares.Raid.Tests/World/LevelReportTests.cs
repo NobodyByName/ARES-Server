@@ -1,6 +1,3 @@
-using Ares.Common.GameData;
-using Ares.Common.Testing;
-using Ares.Raid.World;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Serialization;
@@ -23,8 +20,7 @@ public sealed class LevelReportTests
     [MemberData(nameof(MapRaidTests.Maps), MemberType = typeof(MapRaidTests))]
     public void Every_level_of_a_map_is_taken_and_answered(string name)
     {
-        GameDataSet data = RealGameData.Require();
-        ScriptedPlayer session = new(gameData: new RaidGameData(data, data.Map(name), ShippedContent.Value));
+        ScriptedPlayer session = new(gameData: RealMaps.Game(name));
         session.Flush("start");
         string[] levels = [.. session.Raid.LevelPackages];
         foreach (string[] some in levels.Chunk(ReportsPerCall))

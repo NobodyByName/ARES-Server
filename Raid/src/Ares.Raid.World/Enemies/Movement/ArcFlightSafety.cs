@@ -60,8 +60,8 @@ internal sealed class ArcFlightSafety
 
     /// <summary>
     /// Whether a point is under cover: something other than foliage (a roof, a floor above, an overhang) lies within 30 m
-    /// straight above it. The points it looks from are not, so it looks into a building from outside, through its door or
-    /// holes, instead of flying in.
+    /// straight above it. The points an ARC in the open looks from are not, so it looks into a building from outside, through
+    /// its door or holes, instead of flying in.
     /// </summary>
     /// <param name="point">The point, in world centimetres.</param>
     public bool Covered(Double3 point) =>

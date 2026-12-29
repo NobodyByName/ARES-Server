@@ -79,6 +79,13 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     /// <summary>How players hold the door open; <see langword="null"/> (left out of the table) for a door they press.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public HeldDoor? Held { get; init; }
+
+    /// <summary>
+    /// Whether the door opens by itself once it is unlocked and stays open, its open/close buttons off for good
+    /// (<see cref="DoorUnlockEvent"/>); left out of the table for any other door.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool OpensForGood { get; init; }
 }
 
 /// <summary>The box in a doorway that makes a closing door open again when someone touches it.</summary>
@@ -238,6 +245,19 @@ public readonly record struct DoorState(DoorOpenState Open, DoorSealState Seal, 
     private const int SwingShift = 12;
     private const int StateMask = 7;
     private const int SwingMask = 3;
+
+    /// <summary>The state the door script gives a placed door by its start flags (<see cref="DoorStartFlagMembers"/>).</summary>
+    /// <param name="opened">Whether it starts open.</param>
+    /// <param name="barricaded">Whether it starts barricaded.</param>
+    /// <param name="locked">Whether it starts locked.</param>
+    /// <param name="powered">Whether it starts powered.</param>
+    /// <returns>The state.</returns>
+    public static DoorState Start(bool opened, bool barricaded, bool locked, bool powered) => new(
+        opened ? DoorOpenState.Open : DoorOpenState.Closed,
+        barricaded ? DoorSealState.Sealed : DoorSealState.Unsealed,
+        locked ? DoorLockState.Locked : DoorLockState.Unlocked,
+        powered ? DoorPowerState.Powered : DoorPowerState.Unpowered,
+        DoorSwingDirection.Forward);
 
     /// <summary>Packs the state into its replicated value.</summary>
     /// <returns>The <c>DoorState</c> value.</returns>

@@ -1,4 +1,5 @@
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Structs.Tests.Game;
 
@@ -16,12 +17,25 @@ public sealed class SkulkerArcTests
         Assert.Equal(ArcAiState.DescriptorId, Descriptor(s_skulker.AiStateSlot));
         Assert.Equal(ArcAnimations.DescriptorId, Descriptor(SkulkerArc.AnimationsSlot));
         Assert.Equal(ShredderArc.TransformDescriptorId, Descriptor(s_skulker.TransformSlot));
+        Assert.Equal(ArcLegAngles.DescriptorId, Descriptor(SkulkerArc.Class.LegAnglesSlot!.Value));
 
         // Each variable starts where the one before it ends.
         Assert.All(s_skulker.InitialState.Zip(s_skulker.InitialState.Skip(1)), pair => Assert.Equal(pair.First.Position + pair.First.Size, pair.Second.Position));
         return;
 
         static int Descriptor(int slot) => Assert.Single(s_skulker.InitialState, variable => variable.Slot == slot).DescriptorId;
+    }
+
+    [Fact]
+    public void Its_legs_turn_by_a_signed_byte_each_and_no_farther_than_they_can()
+    {
+        Assert.Empty(ArcLegAngles.AtRest.Values());
+        byte[] value = PendulumCodec.Default.Value(ArcLegAngles.DescriptorId, new ArcLegAngles(17.5, 0, -90, 35).Values());
+        Assert.Equal([0xC0, 0x80, 0x01, 0xFF], value);
+
+        ArcLegAngles read = ArcLegAngles.FromValue(value);
+        Assert.Equal(17.5, read.LeftPitch, 0.2);
+        Assert.Equal(new ArcLegAngles(read.LeftPitch, 0, -ArcLegAngles.Most, ArcLegAngles.Most), read);
     }
 
     [Fact]

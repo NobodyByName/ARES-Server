@@ -91,6 +91,9 @@ public sealed record WorldPlayer(
     /// <summary>The controller's announcement component (<see cref="StageTimeAnnouncements.ComponentName"/>).</summary>
     public ulong Announcements { get; init; }
 
+    /// <summary>The controller's quest component (<see cref="PlayerClasses.QuestComponent"/>).</summary>
+    public ulong Quests { get; init; }
+
     /// <summary>The components the raid's map condition grants the character, in the order of <see cref="WorldImports.RoundComponents"/>.</summary>
     public IReadOnlyList<ulong> RoundComponents { get; init; } = [];
 
@@ -295,7 +298,7 @@ public sealed partial class WorldState
             player = player with { Interactor = Next(), EndOfRound = Next(), AiTarget = Next(), BulletProxy = Next(), Emote = Next(), PlayableAreaAgent = Next(), Announcements = Next() };
             player = player with { FieldCrafting = Next(), FieldRepair = Next() };
             player = player with { RoundComponents = [.. _imports.RoundComponents.Select(_ => Next())] };
-            player = player with { Courier = Next() };
+            player = player with { Courier = Next(), Quests = Next() };
             _players[principal.UserId] = player;
             return player;
         }
@@ -323,6 +326,26 @@ public sealed partial class WorldState
         lock (_lock)
         {
             return _players.GetValueOrDefault(userId);
+        }
+    }
+
+    /// <summary>Updates a reconnecting player's pawn transform and controller spawn location.</summary>
+    /// <param name="player">The player's existing world actors.</param>
+    /// <param name="location">The capsule centre where the character spawns on reconnect.</param>
+    /// <param name="rotation">The facing rotation to restore.</param>
+    internal void UpdatePawnSpawn(WorldPlayer player, Vector3D location, Rotator rotation)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        lock (_lock)
+        {
+            WorldActor pawn = _actors[player.Pawn];
+            _actors[player.Pawn] = pawn with { Location = location, Rotation = rotation };
+            WorldActor controller = _actors[player.Controller];
+            Dictionary<string, object?> properties = new(controller.Properties)
+            {
+                [PropertyNames.SpawnLocation] = location,
+            };
+            _actors[player.Controller] = controller with { Properties = properties };
         }
     }
 
@@ -379,7 +402,8 @@ public sealed partial class WorldState
 
     /// <summary>
     /// Another player's character as an observer sees it: a simulated proxy linked to its player state, with its
-    /// aim pitch; its movement arrives in blackboard frames.
+    /// aim pitch; its movement arrives in blackboard frames. The client compares squads through the last relevant player state
+    /// when it offers the revive or the knockout of a downed character.
     /// </summary>
     /// <param name="other">The observed player.</param>
     /// <param name="pitch">Aim pitch, compressed (see <see cref="CompressedPitch"/>).</param>
@@ -395,6 +419,7 @@ public sealed partial class WorldState
             [PropertyNames.ReplicateMovement] = false,
             [PropertyNames.Hidden] = false,
             [PropertyNames.RemoteViewPitch16] = pitch,
+            [PropertyNames.LastRelevantPlayerState] = other.PlayerState,
         }, Objects([other.PlayerState]));
     }
 
@@ -677,11 +702,13 @@ public sealed partial class WorldState
     /// <param name="player">The player.</param>
     /// <param name="function">Client function of the end-of-round component.</param>
     /// <param name="parameters">Parameter values by name.</param>
+    /// <param name="objects">The classes of the objects the parameters name, by id; null when they name none.</param>
     /// <returns>The content.</returns>
-    public StableSubobjectContent EndOfRoundCall(WorldPlayer player, string function, IReadOnlyDictionary<string, object?> parameters)
+    public StableSubobjectContent EndOfRoundCall(WorldPlayer player, string function, IReadOnlyDictionary<string, object?> parameters,
+        IReadOnlyDictionary<ulong, string>? objects = null)
     {
         ArgumentNullException.ThrowIfNull(player);
-        return new StableSubobjectContent(player.EndOfRound, Replication.Calls().Call(ClassPaths.EndOfRoundComponent, function, parameters, RpcDirection.Client));
+        return new StableSubobjectContent(player.EndOfRound, Replication.Calls(objects).Call(ClassPaths.EndOfRoundComponent, function, parameters, RpcDirection.Client));
     }
 
     /// <summary>The inventory handles that enable the client's container-state receiver.</summary>
@@ -808,6 +835,32 @@ public sealed partial class WorldState
     {
         ArgumentNullException.ThrowIfNull(player);
         return new StableSubobjectContent(player.AbilitySystem, Field(CharacterDefaults.AbilitySystem.Class, PropertyNames.ActivatableAbilities, writer => ActivatableAbilities.WriteInitial(writer, abilities)));
+    }
+
+    /// <summary>Adds granted abilities to the ability system's fast array.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="arrayKey">The list's replication key after the change.</param>
+    /// <param name="baseKey">The list's replication key the client last received (-1 before the first update).</param>
+    /// <param name="abilities">The added abilities.</param>
+    /// <returns>The content.</returns>
+    public StableSubobjectContent AbilityGrantsAdded(WorldPlayer player, int arrayKey, int baseKey, IReadOnlyList<GrantedAbility> abilities)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        return new StableSubobjectContent(player.AbilitySystem, Field(CharacterDefaults.AbilitySystem.Class, PropertyNames.ActivatableAbilities,
+            writer => ActivatableAbilities.WriteAdded(writer, arrayKey, baseKey, abilities)));
+    }
+
+    /// <summary>Removes granted abilities from the ability system's fast array.</summary>
+    /// <param name="player">The player.</param>
+    /// <param name="arrayKey">The list's replication key after the change.</param>
+    /// <param name="baseKey">The list's replication key the client last received.</param>
+    /// <param name="replicationIds">Replication ids of the removed abilities.</param>
+    /// <returns>The content.</returns>
+    public StableSubobjectContent AbilityGrantsRemoved(WorldPlayer player, int arrayKey, int baseKey, IReadOnlyList<int> replicationIds)
+    {
+        ArgumentNullException.ThrowIfNull(player);
+        return new StableSubobjectContent(player.AbilitySystem, Field(CharacterDefaults.AbilitySystem.Class, PropertyNames.ActivatableAbilities,
+            writer => ActivatableAbilities.WriteRemoved(writer, arrayKey, baseKey, replicationIds)));
     }
 
     /// <summary>Adds the spawn-in effect to the character's active effects, which are empty before.</summary>

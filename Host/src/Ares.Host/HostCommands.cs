@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Control;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Plugins;
 using Ares.Common.Logging;
 using Ares.Common.Terminal;
 using Ares.Host.Services.Accounts;
@@ -10,6 +11,7 @@ using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Persistence;
 using Ares.Host.Services.Players;
+using Ares.Host.Services.Plugins;
 using Ares.Host.Services.Social;
 using Ares.Host.Services.Voice;
 using Ares.Structs.Game.Enemies;
@@ -25,8 +27,13 @@ namespace Ares.Host;
 /// <param name="ArcParts">The bone names of the ARCs' parts, which the console completes.</param>
 /// <param name="Social">Friends; null where the friend command is unavailable.</param>
 /// <param name="Voice">Host's voice server; null when voice chat is off.</param>
+/// <param name="Invites">One-time registration invites; null where the invite command is unavailable.</param>
+/// <param name="Plugins">The operator's plugins, which the console lists.</param>
+/// <param name="PluginCommands">The commands of the plugins, which come after ARES's own.</param>
+/// <param name="RaidPatches">The methods each plugin patches in raids, by its id, which the console lists.</param>
 internal sealed record HostServices(AccountDirectory Accounts, PlayerRegistry Players, RaidFleet? Raids, bool MenuInventorySync = false,
-    IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null, SocialService? Social = null, VoiceServer? Voice = null);
+    IReadOnlyDictionary<string, IReadOnlyList<ArcSpawner>>? ArcSpawners = null, IReadOnlyList<string>? ArcParts = null, SocialService? Social = null, VoiceServer? Voice = null,
+    InviteDirectory? Invites = null, InstalledPlugins? Plugins = null, IReadOnlyList<PluginCommand>? PluginCommands = null, IReadOnlyDictionary<string, string>? RaidPatches = null);
 
 /// <summary>A raid's reply to an admin command Host forwarded to it.</summary>
 /// <param name="StatusCode">HTTP status code of the raid's answer.</param>
@@ -39,6 +46,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
 {
     private const string ListRaids = "list";
     private const int MaxListedMatches = 20;
+    private const string ModsFlag = "--mods";
     private static readonly string[] s_accountCommands = ["list", "create", "password", "rename", "ban", "unban", "delete"];
     private static readonly string[] s_inventoryCommands = ["add", "cosmetics", "import"];
     private static readonly string[] s_cosmeticSets = ["starter", "all"];
@@ -66,8 +74,8 @@ internal sealed partial class HostCommands(JsonEventLog log)
         [
             "inventory <account>  Show stored items and the loadout reservation",
             "inventory <account> import <path>  Replace an idle inventory from a JSON file",
-            "inventory <account> add <technical-name> [quantity]  Add one supported stack to the stash (currencies: to the wallet; cosmetics: owned once; workshop stations: to the workshop; Scrappy's levels: become his)",
-            "inventory <account> add <in-game name> [quantity]  The same for the one item, cosmetic part or skin the game shows with that name (ignoring case)",
+            "inventory <account> add <technical-name> [quantity] [--mods <mod1,mod2,...>]  Add one supported stack to the stash (currencies: to the wallet; cosmetics: owned once; workshop stations: to the workshop; Scrappy's levels: become his; optional --mods installs mods on a weapon)",
+            "inventory <account> add <in-game name> [quantity] [--mods <mod1,mod2,...>]  The same for the one item, cosmetic part or skin the game shows with that name (ignoring case)",
             "inventory <account> cosmetics starter|all  Own every cosmetic a new account starts with, or every cosmetic part and skin (the look stays)",
         ], (words, line, reply) => RunGuarded("Inventory command", reply, services => Inventory(services, words, line, reply)), MinimumWords: 2,
             Complete: preceding => preceding switch
@@ -91,9 +99,16 @@ internal sealed partial class HostCommands(JsonEventLog log)
                 : null),
         Offers,
         Experience,
+        Level,
         Skills,
+        Quests,
+        Stations,
         Friends,
+        Invites,
         Voice,
+        Plugins,
+        SharedLogs,
+        .. (Services?.PluginCommands ?? []).Select(command => command.Command),
     ];
 
     /// <summary>Help lines shown after the commands.</summary>
@@ -105,16 +120,50 @@ internal sealed partial class HostCommands(JsonEventLog log)
         $"inventory add and raid {AdminApi.SpawnItem} also take an item's in-game name in place of its technical name",
     ];
 
-    /// <summary>The command line with its password masked, or null when it carries none.</summary>
+    /// <summary>The command line with its password or invite code masked, or null when it carries none.</summary>
     /// <param name="line">The trimmed command line.</param>
     /// <returns>The masked line, or null.</returns>
     internal static string? Redact(string line)
     {
         string[] words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        bool secret = words.Length >= 3 && words[0].Equals("account", StringComparison.OrdinalIgnoreCase)
+        bool accountSecret = words.Length >= 3 && words[0].Equals("account", StringComparison.OrdinalIgnoreCase)
             && (words[1].Equals("create", StringComparison.OrdinalIgnoreCase) || words[1].Equals("password", StringComparison.OrdinalIgnoreCase));
-        return secret ? string.Join(' ', words.Take(3)) + (words.Length > 3 ? " ********" : "") : null;
+        if (accountSecret)
+        {
+            return string.Join(' ', words.Take(3)) + (words.Length > 3 ? " ********" : "");
+        }
+
+        bool inviteSecret = words.Length >= 3 && words[0].Equals("invite", StringComparison.OrdinalIgnoreCase)
+            && words[1].Equals("revoke", StringComparison.OrdinalIgnoreCase) && !IsInviteId(words[2]);
+        return inviteSecret ? string.Join(' ', words.Take(2)) + " ********" : null;
     }
+
+    /// <summary>Masks working invite codes in logged admin command replies.</summary>
+    /// <param name="line">The trimmed command line.</param>
+    /// <param name="reply">The reply lines joined for logging.</param>
+    /// <returns>The reply safe to write to the event log.</returns>
+    internal static string RedactReply(string line, string reply)
+    {
+        string[] words = line.Split(' ', StringSplitOptions.RemoveEmptyEntries);
+        if (words.Length < 2 || !words[0].Equals("invite", StringComparison.OrdinalIgnoreCase))
+        {
+            return reply;
+        }
+
+        switch (words[1..])
+        {
+            case [var create] when create.Equals("create", StringComparison.OrdinalIgnoreCase):
+                int start = reply.IndexOf("created: ", StringComparison.Ordinal);
+                int end = start >= 0 ? reply.IndexOf(" (one-time use)", start, StringComparison.Ordinal) : -1;
+                return end > start ? reply[..(start + "created: ".Length)] + "********" + reply[end..] : reply;
+            case [var revoke, var code, ..] when revoke.Equals("revoke", StringComparison.OrdinalIgnoreCase) && !IsInviteId(code):
+                return reply.Replace(code, "********", StringComparison.Ordinal);
+            default:
+                return reply;
+        }
+    }
+
+    private static bool IsInviteId(string value) => value.Length == 8 && value.All(Uri.IsHexDigit);
 
     // Lists the running raids, or sends an admin command to one raid; its reply arrives as an event (and in the log file)
     // when it answers.
@@ -258,7 +307,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
                 : [],
             AdminApi.ArcBreak when argument == 1 => Services?.ArcParts ?? [],
             AdminApi.ArcAlert when argument == 1 => ["idle", "alert", "combat", "release"],
-            AdminApi.Vanish when argument == 1 => ["on", "off"],
+            AdminApi.Vanish or AdminApi.God when argument == 1 => ["on", "off"],
             AdminApi.Damage when argument == 2 => AdminApi.DamageTypes,
             _ => AdminApi.PlayerArgument.TryGetValue(command, out int player) && player == argument && chosen is not null
                 ? chosen.Players.Select(PlayerName)
@@ -408,30 +457,70 @@ internal sealed partial class HostCommands(JsonEventLog log)
     }
 
     // Adds a stack of the item, cosmetic part or skin the arguments name (see NamedItem).
-    private static void AddInventoryItem(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
+    internal static void AddInventoryItem(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
     {
         InventoryCatalog catalog = inventory.Catalog;
-        (string? name, string? count, string? refusal) = parts.Length == 0 ? (null, null, "Use inventory <account> add <technical-name|in-game name> [quantity]")
-            : NamedItem(parts, text => [.. catalog.ItemNamesFor(text), .. catalog.CosmeticNamesFor(text)]);
+        (string[] itemParts, string[]? rawMods, string? modsRefusal) = SplitAddItemMods(parts);
+        if (modsRefusal is not null)
+        {
+            reply(modsRefusal);
+            return;
+        }
+
+        (string? name, string? count, string? refusal) = itemParts.Length == 0 ? (null, null, "Use inventory <account> add <technical-name|in-game name> [quantity] [--mods <mod1,mod2,...>]")
+            : NamedItem(itemParts, text => [.. catalog.ItemNamesFor(text), .. catalog.CosmeticNamesFor(text)]);
         if (name is null)
         {
             reply(refusal!);
             return;
         }
 
+        List<string> mods = [];
+        foreach (string rawMod in rawMods ?? [])
+        {
+            (string? modName, string? modRefusal) = OneNamed(rawMod, catalog.ItemNamesFor(rawMod), "mod");
+            if (modName is null)
+            {
+                reply(modRefusal!);
+                return;
+            }
+
+            mods.Add(modName);
+        }
+
         try
         {
             long quantity = count is null ? 1 : long.Parse(count, NumberStyles.None, CultureInfo.InvariantCulture);
-            inventory.AddItem(name, DateTimeOffset.UtcNow, quantity);
+            inventory.AddItem(name, DateTimeOffset.UtcNow, quantity, mods);
+            string modSuffix = mods.Count > 0 ? $" with {mods.Count} mod{(mods.Count == 1 ? "" : "s")}" : "";
             reply(menuInventorySync
-                ? $"Added {quantity} x {name}. Clients at the main menu show it within 15 seconds."
-                : $"Added {quantity} x {name}. Start a fresh client to refresh inventory.");
+                ? $"Added {quantity} x {name}{modSuffix}. Clients at the main menu show it within 15 seconds."
+                : $"Added {quantity} x {name}{modSuffix}. Start a fresh client to refresh inventory.");
         }
         catch (Exception error) when (error is IOException or InvalidDataException or InvalidOperationException or OverflowException)
         {
             reply($"Inventory add rejected: {OperatorConsole.SafeText(error.Message)}");
         }
     }
+
+    // Separates the mods at the end (--mods <mod1,mod2,...> or --mods=<mod1,mod2,...>) from the item and its quantity. In-game
+    // names have spaces, so everything after the flag is the list.
+    internal static (string[] ItemParts, string[]? Mods, string? Refusal) SplitAddItemMods(string[] parts)
+    {
+        int flag = Array.FindIndex(parts, IsModsFlag);
+        if (flag < 0)
+        {
+            return (parts, null, null);
+        }
+
+        string[] list = [parts[flag][ModsFlag.Length..].TrimStart('='), .. parts[(flag + 1)..]];
+        string[] mods = string.Join(' ', list).Split(',', StringSplitOptions.TrimEntries);
+        return list.Skip(1).Any(IsModsFlag) ? ([], null, "Specify --mods only once.")
+            : mods.Contains("") ? ([], null, "Invalid --mods list. Use --mods <mod1,mod2,...> at the end")
+            : (parts[..flag], mods, null);
+    }
+
+    private static bool IsModsFlag(string word) => word.Equals(ModsFlag, StringComparison.OrdinalIgnoreCase) || word.StartsWith(ModsFlag + "=", StringComparison.OrdinalIgnoreCase);
 
     private static void GrantCosmetics(InventoryStore inventory, string[] parts, bool menuInventorySync, Action<string> reply)
     {
@@ -474,13 +563,20 @@ internal sealed partial class HostCommands(JsonEventLog log)
             named = namesFor(text);
         }
 
+        (string? name, string? refusal) = OneNamed(text, named, "item");
+        return (name, name is null ? null : quantity, refusal);
+    }
+
+    // The one name a text stands for: the only one shown as the text, or the text itself when it can be a technical name.
+    private static (string? Name, string? Refusal) OneNamed(string text, IReadOnlyList<string> named, string kind)
+    {
         string more = named.Count > MaxListedMatches ? $", and {named.Count - MaxListedMatches} more" : "";
         return named switch
         {
-            [var one] => (one, quantity, null),
-            [] when !text.Contains(' ', StringComparison.Ordinal) => (text, quantity, null),
-            [] => (null, null, $"No item is named {OperatorConsole.SafeText(text)}."),
-            _ => (null, null, $"{OperatorConsole.SafeText(text)} names {named.Count} items: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Use its technical name."),
+            [var one] => (one, null),
+            [] when !text.Contains(' ', StringComparison.Ordinal) => (text, null),
+            [] => (null, $"No {kind} is named {OperatorConsole.SafeText(text)}."),
+            _ => (null, $"{OperatorConsole.SafeText(text)} names {named.Count} items: {string.Join(", ", named.Take(MaxListedMatches))}{more}. Use its technical name."),
         };
     }
 

@@ -27,7 +27,7 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the debris.</summary>
     internal DebrisBunches DebrisBunches { get; }
 
-    /// <summary>The panels with an Emperor Beacon, or null in a raid that opens none.</summary>
+    /// <summary>The panels with an Emperor Beacon, or null on a map without any.</summary>
     public BeaconPanelStates? BeaconPanels { get; }
 
     /// <summary>How clients get the panels, or null on a map without any.</summary>
@@ -89,7 +89,7 @@ public sealed partial class RaidWorld
         Hurt(PlacedBy(beacon.Owner, place), beacon.Beacon.TechnicalName, origin, impact.Area, impact.Damage, hurtsOwner: true);
         if (impact.Push is { } push)
         {
-            Shove(origin, push, throughWalls: !impact.Area.Occluded);
+            Shove(beacon.Owner, origin, push, throughWalls: !impact.Area.Occluded);
         }
     }
 

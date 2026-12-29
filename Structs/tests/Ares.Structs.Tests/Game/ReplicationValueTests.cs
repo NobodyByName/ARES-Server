@@ -246,6 +246,43 @@ public sealed class ReplicationValueTests
     }
 
     [Fact]
+    public void An_enum_in_an_array_element_takes_the_bits_its_maximum_needs()
+    {
+        PropertyCodec codec = new(new ValueCodec(Catalog, [PointOfInterestClasses.LootValueEnum], new Dictionary<ulong, string> { [9] = PointOfInterestClasses.MarkerClass }));
+        PropertyLayout layout = new(Catalog, PointOfInterestClasses.LootValues);
+        object?[] list = [new Dictionary<string, object?> { [PropertyNames.Component] = 9UL, [PropertyNames.ThreatLevel] = (ulong)PointOfInterestLootValue.High }];
+        ActorContentBlock block = codec.Encode(layout, new Dictionary<string, object?> { [PropertyNames.DynamicThreat] = list });
+
+        BitReader reader = new(block.Payload, block.PayloadBits);
+        Assert.False(reader.ReadBit());
+        Assert.Equal((uint)layout.Command(PropertyNames.DynamicThreat).Handle, reader.ReadPacked());
+        Assert.Equal(1UL, reader.ReadBits(16));
+        Assert.Equal((1U, 9UL, 2U), (reader.ReadPacked(), NetGuid.Read(reader), reader.ReadPacked()));
+        Assert.Equal(3UL, reader.ReadBits(3));
+        Assert.Equal((0U, 0U), (reader.ReadPacked(), reader.ReadPacked()));
+        Assert.Equal(0, reader.Remaining);
+        Assert.Equal(list, codec.Decode(layout, block, swapActorRoles: false)[PropertyNames.DynamicThreat]);
+    }
+
+    [Fact]
+    public void The_numbers_in_an_array_take_the_bits_of_their_type()
+    {
+        PropertyCodec codec = new(new ValueCodec(Catalog, []));
+        PropertyLayout layout = new(Catalog, ClassPaths.PioneerPlayerQuestComponent);
+        Dictionary<string, object?> amounts = new()
+        {
+            [PropertyNames.LargeObjectiveKeys] = new object?[] { 70_000L },
+            [PropertyNames.MediumObjectiveTotalProgresses] = new object?[] { (ushort)500, (ushort)1 },
+            [PropertyNames.LargeObjectiveTotalProgresses] = new object?[] { 66_000U },
+        };
+        ActorContentBlock block = codec.Encode(layout, amounts);
+
+        // One bit, then for each array: its handle, how many, each element's number and bits, and the end; at last the end of the block.
+        Assert.Equal(1 + (3 * (8 + 16 + 8)) + (3 * 8) + 8 + 64 + (2 * 16) + 32 + 8, block.PayloadBits);
+        Assert.Equivalent(amounts, codec.Decode(layout, block, swapActorRoles: false), strict: true);
+    }
+
+    [Fact]
     public void Struct_parameters_without_their_own_serializer_are_sent_as_their_members()
     {
         RpcCodec codec = new(Values(new Dictionary<ulong, string> { [13280] = PlayerClasses.Pawn.Class }));
@@ -360,13 +397,74 @@ public sealed class ReplicationValueTests
         (NetField questField, ActorFieldPayload questPayload) = Assert.Single(codec.ReadFields(ClassPaths.EndOfRoundComponent, quest, RpcDirection.Client));
         Assert.Equal((3, 1L), (questField.Index, questPayload.PayloadBits));
 
-        // The inventory parameter's members are not known: it can only be sent as not present.
+        // The inventory parameter can be sent as not present, rejects incomplete dicts, and round-trips a full FEndOfRoundInventoryData.
         ActorContentBlock inventory = codec.Call(ClassPaths.EndOfRoundComponent, FunctionNames.ClientFinalizeInventory,
             new Dictionary<string, object?> { [PropertyNames.InData] = null }, RpcDirection.Client);
         Assert.Equal((2, 1L), (codec.ReadFields(ClassPaths.EndOfRoundComponent, inventory, RpcDirection.Client)[0].Field.Index,
             codec.ReadFields(ClassPaths.EndOfRoundComponent, inventory, RpcDirection.Client)[0].Payload.PayloadBits));
         Assert.Throws<InvalidPacketException>(() => codec.Call(ClassPaths.EndOfRoundComponent, FunctionNames.ClientFinalizeInventory,
             new Dictionary<string, object?> { [PropertyNames.InData] = new Dictionary<string, object?>() }, RpcDirection.Client));
+
+        Dictionary<string, object?> emptySnapshot = new()
+        {
+            ["LoadoutFrameItemAssetId"] = 101L,
+            ["AugmentItemAssetId"] = 0L,
+            ["Items"] = Array.Empty<object?>(),
+            ["Weapon0Index"] = -1,
+            ["Weapon1Index"] = -1,
+            ["ArmorIndex"] = -1,
+            ["BackpackIndices"] = Array.Empty<object?>(),
+            ["BeltIndices"] = Array.Empty<object?>(),
+            ["AuxiliaryIndices"] = Array.Empty<object?>(),
+            ["SafePocketIndices"] = new object?[] { 0 },
+            ["LoadoutWeight"] = 1.5,
+            ["MaxLoadoutWeight"] = 35.0,
+        };
+        Dictionary<string, object?> itemGuid = new() { ["A"] = 1, ["B"] = 2, ["C"] = 3, ["D"] = 4 };
+        Dictionary<string, object?> itemData = new()
+        {
+            ["ItemDataAssetBase"] = 0UL,
+            ["ItemAssetId"] = 999L,
+            ["ItemInstanceId"] = itemGuid,
+            ["Amount"] = 2L,
+            ["Durability"] = 0.75,
+            ["Slots"] = new object?[]
+            {
+                new Dictionary<string, object?>
+                {
+                    ["SlotAsset"] = 0UL,
+                    ["InstanceId"] = new Dictionary<string, object?> { ["A"] = 5, ["B"] = 6, ["C"] = 7, ["D"] = 8 },
+                    ["ItemIndex"] = 1,
+                },
+            },
+        };
+        Dictionary<string, object?> populatedSnapshot = new(emptySnapshot)
+        {
+            ["AugmentItemAssetId"] = 202L,
+            ["Items"] = new object?[] { new Dictionary<string, object?> { ["Items"] = new object?[] { itemData } } },
+            ["Weapon0Index"] = 0,
+            ["BackpackIndices"] = new object?[] { 0 },
+        };
+        Dictionary<string, object?> fullData = new()
+        {
+            ["LoadoutStartOfRound"] = populatedSnapshot,
+            ["LoadoutEndOfRound"] = emptySnapshot,
+        };
+        ActorContentBlock fullBlock = codec.Call(ClassPaths.EndOfRoundComponent, FunctionNames.ClientFinalizeInventory,
+            new Dictionary<string, object?> { [PropertyNames.InData] = fullData }, RpcDirection.Client);
+        (NetField fullField, ActorFieldPayload fullPayload) = Assert.Single(codec.ReadFields(ClassPaths.EndOfRoundComponent, fullBlock, RpcDirection.Client));
+        Assert.Equal(2, fullField.Index);
+        Dictionary<string, object?> decoded = codec.ReadParameters(fullField, fullPayload);
+        Dictionary<string, object?> decodedData = Assert.IsType<Dictionary<string, object?>>(decoded[PropertyNames.InData]);
+        Dictionary<string, object?> decodedStart = Assert.IsType<Dictionary<string, object?>>(decodedData["LoadoutStartOfRound"]);
+        Assert.Equal(101L, decodedStart["LoadoutFrameItemAssetId"]);
+        Assert.Equal(202L, decodedStart["AugmentItemAssetId"]);
+        Assert.Equal(0, decodedStart["Weapon0Index"]);
+        Assert.Equal(-1, decodedStart["Weapon1Index"]);
+        Dictionary<string, object?> decodedEnd = Assert.IsType<Dictionary<string, object?>>(decodedData["LoadoutEndOfRound"]);
+        Assert.Equal([0], Assert.IsType<object[]>(decodedEnd["SafePocketIndices"]));
+        Assert.Equal(1.5, decodedEnd["LoadoutWeight"]);
+        Assert.Equal(35.0, decodedEnd["MaxLoadoutWeight"]);
 
         NetFieldTable spectator = codec.Fields(ClassPaths.PioneerSpectatorManagerComponent);
         Assert.Equal((5, 2), (spectator.Count, spectator.Field(FunctionNames.ServerReadyToSpectate).Index));
@@ -470,5 +568,26 @@ public sealed class ReplicationValueTests
         Assert.Throws<InvalidPacketException>(() => codec.Call("/Script/Engine.PlayerController", "ClientRestart", new Dictionary<string, object?> { ["NewPawn"] = 22UL }, RpcDirection.Client));
         Assert.Throws<InvalidPacketException>(() => codec.Call("/Script/Engine.PlayerController", "ClientRestart", restart, RpcDirection.Server));
         Assert.Throws<InvalidPacketException>(() => codec.Call("/Script/Engine.PlayerController", "ClientRestart", new Dictionary<string, object?>(), RpcDirection.Client));
+    }
+
+    [Fact]
+    public void Unique_net_id_arrays_round_trip()
+    {
+        ValueCodec codec = Values();
+        PropertyDefinition property = Catalog.Property("/Script/Angelscript.EndOfRoundJourneyDataWrapper.FullPlayerList");
+        UniqueNetId[] expected =
+        [
+            new(5, "42", "", false, false),
+            new(31, "0a1b", "Steam", true, false),
+            UniqueNetId.Empty,
+        ];
+
+        BitWriter writer = new();
+        codec.Write(writer, property, expected.Cast<object?>().ToArray());
+        BitReader reader = new(writer.ToArray(), writer.Length);
+        IReadOnlyList<object?> decoded = Assert.IsType<IReadOnlyList<object?>>(codec.Read(reader, property), exactMatch: false);
+
+        Assert.Equal(0, reader.Remaining);
+        Assert.Equal(expected, decoded.Cast<UniqueNetId>());
     }
 }

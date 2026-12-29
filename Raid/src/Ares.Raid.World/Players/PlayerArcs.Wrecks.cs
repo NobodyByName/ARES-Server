@@ -1,8 +1,10 @@
+using System.Globalization;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
@@ -47,33 +49,61 @@ internal sealed partial class PlayerArcs
     }
 
     // The wreck's part whose search interaction this client has, when there is something inside.
-    private (WorldArc Arc, int Part)? Wreck(IPlayerChannelsContext player, ulong interaction) =>
-        player.Raid.Arcs.ByWreckInteraction(interaction) is { } wreck && _links.TryGet(wreck.Arc.Index, out ArcLink link) && link is { Stage: ActorChannelStage.Open, DeathSent: true }
-            ? wreck
-            : null;
+    private (WorldArc Arc, int Part)? Wreck(IPlayerChannelsContext player, ulong interaction, bool logIgnored = false)
+    {
+        if (player.Raid.Arcs.ByWreckInteraction(interaction) is not { } wreck)
+        {
+            if (logIgnored && player.Raid.Arcs.IsWreckInteraction(interaction))
+            {
+                player.Raid.Arcs.DamageEvents.Add(new ArcDamageLogEntry(WorldArcs.WreckPressRejectedEventName, string.Create(CultureInfo.InvariantCulture,
+                    $"player {player.Member.Id} interaction {interaction} ignored: not_searchable")));
+            }
+
+            return null;
+        }
+
+        if (_links.TryGet(wreck.Arc.Index, out ArcLink link) && link is { Stage: ActorChannelStage.Open, Searches.Length: > 0 } && link.Searches[wreck.Part] is not null)
+        {
+            return wreck;
+        }
+
+        if (!logIgnored)
+        {
+            return null;
+        }
+
+        string detail = _links.TryGet(wreck.Arc.Index, out ArcLink found)
+            ? string.Create(CultureInfo.InvariantCulture, $"stage={found.Stage} death_sent={found.DeathSent} not_shown")
+            : "no_link";
+        player.Raid.Arcs.DamageEvents.Add(new ArcDamageLogEntry(WorldArcs.WreckPressRejectedEventName, string.Create(CultureInfo.InvariantCulture,
+            $"player {player.Member.Id} arc {wreck.Arc.Class.EnemyType}#{wreck.Arc.Index} part {wreck.Part} ignored: {detail}")));
+        return null;
+    }
 
     private void ServiceWrecks(IPlayerChannelsContext player, ReliableSender sender, double now) =>
         _wrecks.Service(player, sender, now, arc =>
         {
-            if (_links.TryGet(arc.Index, out ArcLink link) && link is { Stage: ActorChannelStage.Open, DeathSent: true })
+            if (_links.TryGet(arc.Index, out ArcLink link) && link is { Stage: ActorChannelStage.Open, Searches.Length: > 0 })
             {
                 _links.Set(arc.Index, SendSearch(player.Raid.Arcs, sender, arc, link));
             }
         });
 
-    // A wreck's search as this client shows it already once it has its death: what it stands at, and the sound playing.
-    private static ArcLink WithSearch(WorldArcs arcs, WorldArc arc, ArcLink link)
+    // The searches of an ARC's parts as this client shows them already once it has its death or saw them break off: what each
+    // stands at, the sound playing, and where it is. Changes of the ones it had before are still to be sent.
+    private static ArcLink WithSearch(WorldArcs arcs, WorldArc arc, ArcLink link, IReadOnlyList<int> parts)
     {
-        ShownSearch[] searches = new ShownSearch[WorldArcs.SearchedParts(arc)];
-        for (int index = 0; index < searches.Length; index++)
+        bool first = link.Searches.Length == 0;
+        ShownSearch?[] searches = first ? new ShownSearch?[WorldArcs.SearchedParts(arc)] : [.. link.Searches];
+        foreach (int index in parts)
         {
             WreckPart part = new(arc.Index, index);
             IReadOnlyList<(ItemContainerSoundState State, double Volume)> sounds = arcs.WreckLoot?.Sounds(part) ?? [];
             searches[index] = new ShownSearch(arcs.WreckLoot?.ViewOf(part) ?? ArcWreckView.Untouched,
-                sounds.Count == 0 || sounds[^1].State == ItemContainerSoundState.None ? sounds.Count : sounds.Count - 1);
+                sounds.Count == 0 || sounds[^1].State == ItemContainerSoundState.None ? sounds.Count : sounds.Count - 1, arcs.WreckLocation(arc, index));
         }
 
-        return link with { Searches = searches, SearchesAt = arcs.WreckLoot?.Changes(arc.Index) ?? 0 };
+        return link with { Searches = searches, SearchesAt = first ? arcs.WreckLoot?.Changes(arc.Index) ?? 0 : link.SearchesAt };
     }
 
     // Sends what changed of a wreck's search since this client's last bunch of it: of the sounds, the latest ones, since any
@@ -87,10 +117,14 @@ internal sealed partial class PlayerArcs
 
         for (int index = 0; index < link.Searches.Length; index++)
         {
+            if (link.Searches[index] is not { } shown)
+            {
+                continue;
+            }
+
             WreckPart part = new(arc.Index, index);
             ArcWreckView view = loot.ViewOf(part);
             IReadOnlyList<(ItemContainerSoundState State, double Volume)> sounds = loot.Sounds(part);
-            ShownSearch shown = link.Searches[index];
             if (view == shown.View && sounds.Count == shown.Sounds)
             {
                 continue;
@@ -99,14 +133,14 @@ internal sealed partial class PlayerArcs
             sender.Queue(arcs.WreckSearchBunch(arc, index, link.Channel, [.. sounds.Skip(Math.Max(shown.Sounds, sounds.Count - MostSoundsAtOnce))], view == shown.View ? null : view));
 
             // A new array: a copy of the link may still be used.
-            ShownSearch[] searches = [.. link.Searches];
-            searches[index] = new ShownSearch(view, sounds.Count);
+            ShownSearch?[] searches = [.. link.Searches];
+            searches[index] = shown with { View = view, Sounds = sounds.Count };
             link = link with { Searches = searches };
         }
 
         return link with { SearchesAt = loot.Changes(arc.Index) };
     }
 
-    // How a client shows the search of a wreck's part, and how many of its sounds it heard.
-    private readonly record struct ShownSearch(ArcWreckView View, int Sounds);
+    // How a client shows the search of a part, how many of its sounds it heard, and where it has it.
+    private readonly record struct ShownSearch(ArcWreckView View, int Sounds, Vector3D Place);
 }

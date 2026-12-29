@@ -1,5 +1,6 @@
 using Ares.Common.Game.Skills;
 using Ares.Raid.World.Loot;
+using Ares.Raid.World.Players;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -188,14 +189,71 @@ public sealed class LootTests
         // Every loot channel opened by a spawn and closed dormant, inside the loot channel range.
         List<ChannelBunch> opens = [.. session.Sent.Where(bunch => bunch.Opened && bunch.Channel >= first && bunch.Channel < first + ChannelLayout.LootChannels)];
         Assert.Equal(relevant, opens.Count);
-        Assert.Equal(relevant, session.Sent.Count(bunch => bunch.CloseReason == Bunches.Dormancy));
-        Assert.DoesNotContain(session.Sent, bunch => bunch.CloseReason is { } reason && reason != Bunches.Dormancy && bunch.Channel >= first && bunch.Channel < first + ChannelLayout.LootChannels);
+        int[] closes =
+        [
+            .. session.Sent.Where(bunch => bunch.Channel >= first && bunch.Channel < first + ChannelLayout.LootChannels).Select(bunch => bunch.CloseReason).OfType<int>(),
+        ];
+        Assert.Equal(relevant, closes.Length);
+        Assert.All(closes, reason => Assert.Equal(Bunches.Dormancy, reason));
         List<ulong> spawned = [.. opens.Select(SpawnedGuid)];
         Assert.Equal(spawned.Count, spawned.Distinct().Count());
 
         // Nearest first.
         double[] distances = [.. spawned.Select(guid => Distance(session.Raid.Loot.Containers.Single(container => container.Guid == guid).Location, spawn))];
         Assert.True(distances.Take(8).Max() <= distances.Skip(8).Min());
+    }
+
+    // What a client has is kept in pages: containers on both sides of a border, and one behind the last page of the map.
+    [Fact]
+    public void A_client_forgets_only_the_container_whose_channel_failed_and_still_gets_one_spawned_later()
+    {
+        ScriptedPlayer session = new();
+        session.Possess();
+        LootContainer[] relevant = [.. session.Raid.Loot.Relevant(session.Member.Spawn.Location)];
+        (LootContainer last, LootContainer first) = relevant
+            .SelectMany(container => relevant.Where(next => next.Index == container.Index + 1), static (container, next) => (container, next))
+            .First(static pair => pair.next.Index % PlayerLoot.KnownPageSize == 0);
+        double at = 100;
+        Deliver(() => !session.Channels.HasLoot(first.Index));
+
+        // Its channel is still open: the client lost the container with it.
+        int channel = Assert.Single(session.Sent, bunch => OpensLoot(session, bunch, first)).Channel;
+        session.Channels.ActorChannelFailed(channel);
+        Deliver(() => session.Channels.LootWaiting > 0 || session.Channels.LootChannelsInUse > 0);
+
+        Assert.True(session.Channels.HasLoot(last.Index));
+        Assert.False(session.Channels.HasLoot(first.Index));
+        Assert.Equal(relevant.Length - 1, session.Channels.LootReady);
+        Assert.Equal(relevant.Length, Spawns());
+
+        // The first container of a page that no other container has started yet.
+        int added = 0;
+        LootContainer? spawned = null;
+        while (spawned is null || spawned.Index % PlayerLoot.KnownPageSize != 0)
+        {
+            spawned = session.Raid.Loot.Spawn(last.Class, session.Member.Spawn.Location, last.Rotation);
+            Assert.NotNull(spawned);
+            added++;
+        }
+
+        Deliver(() => session.Channels.LootWaiting > 0 || session.Channels.LootChannelsInUse > 0);
+
+        Assert.True(session.Channels.HasLoot(spawned.Index));
+        Assert.False(session.Channels.HasLoot(first.Index));
+        Assert.Equal(relevant.Length - 1 + added, session.Channels.LootReady);
+        Assert.Equal(relevant.Length + added, Spawns());
+        return;
+
+        // Every container goes out once, also those next to the forgotten one.
+        int Spawns() => session.Sent.Count(bunch => bunch.Opened && bunch.Channel >= FirstLootChannel(session) && bunch.Channel < FirstLootChannel(session) + ChannelLayout.LootChannels);
+
+        void Deliver(Func<bool> waits)
+        {
+            for (int step = 0; step < 400 && waits(); step++)
+            {
+                session.Service(at += 0.3);
+            }
+        }
     }
 
     [Fact]
@@ -252,11 +310,12 @@ public sealed class LootTests
         Assert.Equal(duck, session.Member.Inventory.Containers[backpack].Items[free]);
         Assert.True(session.Member.Inventory.Weight > carried);
 
-        // It stays open within the prompt distance and its leeway (2.7 m), and closes beyond, keeping the rest.
-        session.Input(frame + 9, frame + 12, position: container.Prompt with { X = container.Prompt.X + 265 });
+        // It stays open while the character's middle is within the prompt distance and its leeway (2.7 m), and closes beyond, keeping the rest.
+        Vector3D level = container.Prompt with { Z = container.Prompt.Z - PlayerStartCapsule.Group.HalfHeight };
+        session.Input(frame + 9, frame + 12, position: level with { X = level.X + 265 });
         session.Service(opensAt + 1);
         Assert.NotNull(session.Member.Inventory.OpenLoot);
-        session.Input(frame + 12, frame + 15, position: container.Prompt with { X = container.Prompt.X + 275 });
+        session.Input(frame + 12, frame + 15, position: level with { X = level.X + 275 });
         session.Sent.Clear();
         session.Service(opensAt + 2);
         Assert.Null(session.Member.Inventory.OpenLoot);
@@ -278,7 +337,8 @@ public sealed class LootTests
         SkillRank skill = PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.LevelTwoBreach));
         ScriptedPlayer session = new(lootRules: LootSpawnRules.EverySocket with { FreeStanding = FreeStandingLoot.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn) },
             loadout: InventoryTests.StandardLoadout() with { Skills = [skill] });
-        LootContainer container = session.Raid.Loot.Containers.First(container => container.Source == LootContainerSource.Spawner);
+        LootContainer container = session.Raid.Loot.Containers.First(container => container is { Source: LootContainerSource.Spawner, Buried: null }
+            && session.Raid.Doors.Areas.Any(area => area.Contains(container.Prompt)));
         Assert.Null(container.Socket);
 
         // It is in a locked room, whose jets would burn the player.
@@ -305,7 +365,7 @@ public sealed class LootTests
     public void A_loot_channel_the_client_closes_is_counted_named_and_not_delivered_again()
     {
         ScriptedPlayer session = new(lootRules: LootSpawnRules.EverySocket with { FreeStanding = FreeStandingLoot.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn) });
-        LootContainer container = session.Raid.Loot.Containers.First(container => container.Source == LootContainerSource.Spawner);
+        LootContainer container = session.Raid.Loot.Containers.First(container => container is { Source: LootContainerSource.Spawner, Buried: null });
         (uint frame, double at) = Ready(session);
         ChannelBunch? open = null;
         for (int step = 0; step < 300 && open is null; step++)
@@ -350,6 +410,30 @@ public sealed class LootTests
         Assert.Equal((1, 1, 0), (session.Channels.LootSearches, session.Channels.CancelledSearches, session.Channels.LootOpens));
         Assert.Null(session.Member.Inventory.OpenLoot);
         Assert.Equal(0, session.Channels.LootChannelsInUse);
+    }
+
+    [Theory]
+    [InlineData("W", true)]
+    [InlineData("WWWW", true)]
+    [InlineData("WW..W", false)]
+    [InlineData("WWWWWWWWWWWWWWWWWWWW", false)]
+    public void A_search_pressed_on_the_run_goes_on_unless_the_player_keeps_running_or_starts_again(string keys, bool opens)
+    {
+        ScriptedPlayer session = new();
+        LootContainer container = Cabinet(session);
+        (uint frame, double at) = Reach(session, container);
+        session.Input(frame, ++frame, container.Interaction, container.Interaction, container.Prompt, forward: 1);
+        session.Service(at);
+
+        // The client lets go of the keys on its own a few frames after the press. Its frames go on for longer than any is kept.
+        foreach (char key in keys.PadRight(100, '.'))
+        {
+            session.Input(frame, ++frame, focus: container.Interaction, position: container.Prompt, forward: (sbyte)(key == 'W' ? 1 : 0));
+            session.Service(at += PawnBlackboard.TickSeconds);
+        }
+
+        session.Service(at + container.Class.AlignmentSeconds + container.Class.HoldSeconds);
+        Assert.Equal((1, opens ? 0 : 1, opens ? 1 : 0), (session.Channels.LootSearches, session.Channels.CancelledSearches, session.Channels.LootOpens));
     }
 
     [Fact]
@@ -424,27 +508,7 @@ public sealed class LootTests
         Assert.Equal(opened, session.Raid.LootStates.OpenedAt(container.Index));
 
         // A container spawned after its first opening shows open.
-        ChannelBunch spawn = session.Raid.Loot.OpenBunch(container, 300, 1, openedAt: opened);
-        BitReader reader = new(spawn.Payload, spawn.PayloadBits);
-        MustMapGuids.Read(reader);
-        ulong[] ids = [NetGuid.Read(reader), NetGuid.Read(reader), NetGuid.Read(reader)];
-        Assert.Equal(container.Guid, ids[0]);
-        reader.ReadBit();
-        reader.ReadBit();
-        reader.ReadBitArray(64 * 3);
-        reader.ReadBit();
-        for (int axis = 0; axis < 3; axis++)
-        {
-            if (reader.ReadBit())
-            {
-                reader.ReadBits(16);
-            }
-        }
-
-        reader.ReadBits(2);
-        Dictionary<string, object?> content = new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole]))
-            .Decode(new PropertyLayout(GameReplication.Catalog, container.Class.ActorClass), ActorContentBlock.Read(reader), swapActorRoles: false);
-        Assert.Equal(opened, content[PropertyNames.CurrentOpenTime]);
+        Assert.Equal(opened, Spawned(container, session.Raid.Loot.OpenBunch(container, 300, 1, openedAt: opened))[PropertyNames.CurrentOpenTime]);
     }
 
     [Fact]
@@ -606,6 +670,41 @@ public sealed class LootTests
         return new PropertyCodec(new ValueCodec(GameReplication.Catalog, [DoorClasses.InteractionState]))
             .Decode(new PropertyLayout(GameReplication.Catalog, container.InteractionClass), component.Content);
     }
+
+    // The actor's own values in the bunch that spawns a container.
+    internal static Dictionary<string, object?> Spawned(LootContainer container, ChannelBunch bunch)
+    {
+        BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+        MustMapGuids.Read(reader);
+        ulong[] ids = [NetGuid.Read(reader), NetGuid.Read(reader), NetGuid.Read(reader)];
+        Assert.Equal(container.Guid, ids[0]);
+        reader.ReadBit();
+        reader.ReadBit();
+        reader.ReadBitArray(64 * 3);
+        reader.ReadBit();
+        for (int axis = 0; axis < 3; axis++)
+        {
+            if (reader.ReadBit())
+            {
+                reader.ReadBits(16);
+            }
+        }
+
+        reader.ReadBits(2);
+        return Actor(container, reader);
+    }
+
+    // The actor's own values in a container's state bunch; none when it has none.
+    internal static Dictionary<string, object?> State(LootContainer container, ChannelBunch bunch)
+    {
+        BitReader probe = new(bunch.Payload, bunch.PayloadBits);
+        probe.ReadBit();
+        return probe.ReadBit() ? Actor(container, new BitReader(bunch.Payload, bunch.PayloadBits)) : [];
+    }
+
+    private static Dictionary<string, object?> Actor(LootContainer container, BitReader reader) =>
+        new PropertyCodec(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole]))
+            .Decode(new PropertyLayout(GameReplication.Catalog, container.Class.ActorClass), ActorContentBlock.Read(reader), swapActorRoles: false);
 
     private static double Distance(Vector3D a, Vector3D b) =>
         Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)) + ((a.Z - b.Z) * (a.Z - b.Z)));

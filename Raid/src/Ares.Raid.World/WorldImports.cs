@@ -35,12 +35,14 @@ public sealed class WorldImports
     private readonly Dictionary<string, ulong> _animations = new(StringComparer.Ordinal);
     private readonly Dictionary<string, ulong> _sounds = new(StringComparer.Ordinal);
     private readonly List<(GlobalActor Actor, ulong Guid)> _globalActors = [];
+    private readonly Dictionary<FrigatePose, ulong> _frigatePoses = [];
 
     /// <summary>Builds the exports.</summary>
     /// <param name="catalog">Replication schemas.</param>
     /// <param name="gameData">The game data: the map and the items a character can hold.</param>
     /// <param name="condition">The map condition of the raids, whose actors and character components are exported too; null for none.</param>
-    public WorldImports(ReplicationCatalog catalog, RaidGameData gameData, RoundConfiguration? condition = null)
+    /// <param name="flashFreezes">Whether the raids have flash freezes, which show on characters with a component of theirs.</param>
+    public WorldImports(ReplicationCatalog catalog, RaidGameData gameData, RoundConfiguration? condition = null, bool flashFreezes = false)
     {
         ArgumentNullException.ThrowIfNull(catalog);
         ArgumentNullException.ThrowIfNull(gameData);
@@ -131,7 +133,9 @@ public sealed class WorldImports
         }
 
         // Components are created at runtime: their classes are imported, like the attribute sets'.
-        RoundComponents = WorldState.KnownComponents(condition);
+        RoundComponents = flashFreezes
+            ? [.. WorldState.KnownComponents(condition).Union([ClassPaths.ColdSnapCharacterComponent], StringComparer.Ordinal)]
+            : WorldState.KnownComponents(condition);
         foreach (string component in RoundComponents)
         {
             (string componentPackage, string componentName) = Split(component);
@@ -142,9 +146,17 @@ public sealed class WorldImports
         // A level loaded under another name keeps the name of its world.
         if (RoundFrigate.LevelOf(condition) is { } shipLevel && condition?.Frigate is { } frigate)
         {
-            FrigateShip = Add(Level(RoundFrigate.LevelPackageOf(frigate, shipLevel), frigate.Level[(frigate.Level.LastIndexOf('/') + 1)..]), frigate.Ship, MapObjectChecksum, noLoad: true);
+            FrigateShip = Add(Level(RoundFrigate.LevelPackageOf(frigate, shipLevel, map.CellLevels), RoundFrigate.WorldOf(frigate)), frigate.Ship, MapObjectChecksum, noLoad: true);
             (string descentPackage, string descentName) = Split(frigate.Descent);
             FrigateDescent = Add(Add(0, descentPackage, package), $"Default__{descentName}", UncheckedChecksum);
+            foreach (IGrouping<string, FrigatePose> cell in map.FrigatePoses.GroupBy(pose => pose.Cell, StringComparer.Ordinal))
+            {
+                ulong cellLevel = Level(cell.Key);
+                foreach (FrigatePose pose in cell)
+                {
+                    _frigatePoses[pose] = Add(cellLevel, pose.Actor, MapObjectChecksum, noLoad: true);
+                }
+            }
         }
 
         Exports = new ObjectExports(_records);
@@ -158,18 +170,19 @@ public sealed class WorldImports
     }
 
     /// <summary>
-    /// The replication schemas with the healing, firearm, shield and mine item classes the schemas do not know, each known by its
-    /// game data. A healing item class has the replicated members of <see cref="ItemUseProtocol.HealingItemReplicatedClass"/>
+    /// The replication schemas with the healing, firearm, shield, mine and Grappling Hook item classes the schemas do not know,
+    /// each known by its game data. A healing item class has the replicated members of <see cref="ItemUseProtocol.HealingItemReplicatedClass"/>
     /// and is exported with its checksum. A held firearm class (<see cref="FirearmNodes.ByScriptClass"/>) is known by its
     /// script class and, as no class between it and <see cref="ClassPaths.ItemBase"/> declares replicated members,
     /// exported with <see cref="ClassPaths.ItemBase"/>'s checksum. A shield item class is known as an item base (its armor value is written apart,
     /// <see cref="ArmorItemProperties"/>) and is exported with <see cref="ArmorItemProperties.ExportChecksum"/>. The class
     /// of the effects healing items play on completion is known by its native ancestor. The item class of a mine
     /// or an Emperor Beacon shares where that goes as well, and so is known as and exported with the checksum of <see cref="ClassPaths.DeployableItem"/>.
+    /// The classes of the Grappling Hook, the metal detectors, the cameras and the throwables declare no replicated members either and are known as an item base.
     /// </summary>
     /// <param name="catalog">The replication schemas.</param>
-    /// <param name="gameData">The game data: the healing items, the held firearms, the shields, the mines and the Emperor Beacons.</param>
-    /// <returns>The schemas with the healing, firearm, shield, mine and Emperor Beacon item classes.</returns>
+    /// <param name="gameData">The game data: the healing items, the held firearms, the shields, the mines, the Emperor Beacons, the Grappling Hook, the metal detectors, the cameras and the throwables.</param>
+    /// <returns>The schemas with the item classes of all of them.</returns>
     public static ReplicationCatalog WithItemClasses(ReplicationCatalog catalog, RaidGameData gameData)
     {
         ArgumentNullException.ThrowIfNull(catalog);
@@ -185,9 +198,16 @@ public sealed class WorldImports
         IEnumerable<ReferenceClass> effects = Unknown([catalog.Property(ItemUseProtocol.ItemEffectParameter).TypePath
                 ?? throw new InvalidOperationException("The item effect parameter names no class")])
             .Select(path => new ReferenceClass(path, ItemUseProtocol.EffectDataAssetNativeClass));
-        IEnumerable<ReferenceClass> putDown = Unknown(gameData.Items.Mines.Values.Select(mine => mine.ItemClass).Concat(gameData.Data.Items.EmperorBeacons.Select(beacon => beacon.ItemClass)))
+        IEnumerable<ReferenceClass> putDown = Unknown(gameData.Items.Mines.Values.Select(mine => mine.ItemClass).Concat(gameData.Items.Barricades.Values.Select(barricade => barricade.ItemClass)).Concat(gameData.Data.Items.EmperorBeacons.Select(beacon => beacon.ItemClass)))
             .Select(path => new ReferenceClass(path, ClassPaths.DeployableItem, catalog.Class(ClassPaths.DeployableItem).Checksum));
-        return catalog.WithReferenceClasses([.. healing, .. firearms, .. shields, .. effects, .. putDown]);
+        IEnumerable<ReferenceClass> gadgets = Unknown(gameData.Items.Traits.All.Where(item => item.Detector is not null || item.Camera is not null || item.Throwable is not null || item.Descender is not null
+                    || item.Spray is not null || item.Flame is not null || item.Zipline is not null || item.UsableIndex == gameData.Items.GrapplingHookIndex)
+                .Select(item => item.HeldClass!))
+            .Select(path => new ReferenceClass(path, ClassPaths.ItemBase, catalog.Class(ClassPaths.ItemBase).Checksum));
+        IEnumerable<ReferenceClass> gadgetItems = Unknown(gameData.Items.HeldItemClasses.Where(held => gameData.Items.Gadgets.ContainsKey(held.Key))
+                .Select(held => held.Value))
+            .Select(path => new ReferenceClass(path, ClassPaths.ItemBase, catalog.Class(ClassPaths.ItemBase).Checksum));
+        return catalog.WithReferenceClasses([.. healing, .. firearms, .. shields, .. effects, .. putDown, .. gadgets, .. gadgetItems]);
 
         IEnumerable<string> Unknown(IEnumerable<string> paths) => paths.Distinct(StringComparer.Ordinal)
             .Where(path => !catalog.Classes.ContainsKey(path) && !catalog.ReferenceClasses.ContainsKey(path));
@@ -294,8 +314,11 @@ public sealed class WorldImports
     /// <summary>The id of <see cref="PlayableArea"/>.</summary>
     public ulong PlayableAreaGuid { get; }
 
-    /// <summary>The Frigate in its level, which the clients load apart from the map; 0 without one.</summary>
+    /// <summary>The Frigate in its level, which is apart from the map's; 0 without one.</summary>
     public ulong FrigateShip { get; }
+
+    /// <summary>The actors that mark the places the Frigate can stay over; empty without one.</summary>
+    public IReadOnlyDictionary<FrigatePose, ulong> FrigatePoses => _frigatePoses;
 
     /// <summary>The class default of the actor that flies the Frigate down; 0 without one.</summary>
     public ulong FrigateDescent { get; }
@@ -306,7 +329,7 @@ public sealed class WorldImports
     /// <summary>Class exports by class path.</summary>
     public IReadOnlyDictionary<string, ulong> Classes => _classes;
 
-    /// <summary>Class paths of the components the raids' map condition grants every character (<see cref="WorldState.KnownComponents"/>).</summary>
+    /// <summary>Class paths of the components the raids' map condition (<see cref="WorldState.KnownComponents"/>) or their flash freezes grant every character.</summary>
     public IReadOnlyList<string> RoundComponents { get; }
 
     /// <summary>Exports of the effect data assets healing items play when a use completes, by object path.</summary>

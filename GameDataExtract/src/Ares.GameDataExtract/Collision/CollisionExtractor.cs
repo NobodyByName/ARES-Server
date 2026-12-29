@@ -30,6 +30,10 @@ internal sealed partial class CollisionExtractor
 {
     private static readonly PackageObjectIndex s_bodySetup = PackageObjectIndex.FromScriptPath(CollisionObjectClasses.BodySetup);
 
+    // A box the size the engine gives one.
+    private static readonly ComponentShape s_engineShape =
+        new(new Vector3D(BoxComponentMembers.DefaultBoxExtent, BoxComponentMembers.DefaultBoxExtent, BoxComponentMembers.DefaultBoxExtent), 0, 0);
+
     private readonly PackageCache _packages;
     private readonly CollisionProfiles _profiles;
     private readonly ComponentReader _components;
@@ -39,14 +43,16 @@ internal sealed partial class CollisionExtractor
     private readonly MapCollisionBuilder _builder;
     private readonly CollisionSummary _summary = new();
     private readonly string _mapPackage;
+    private readonly IReadOnlyList<LevelInstance> _placedLevels;
 
-    private CollisionExtractor(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage)
+    private CollisionExtractor(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage, IReadOnlyList<LevelInstance> placedLevels)
     {
+        _placedLevels = placedLevels;
         _mapPackage = mapPackage;
         _builder = new MapCollisionBuilder(GameBuild.GameDataBuildId, mapPackage[(mapPackage.LastIndexOf('/') + 1)..]);
         _packages = packages;
         _profiles = profiles;
-        _components = new ComponentReader(packages);
+        _components = new ComponentReader(packages, placedLevels);
         _doors = new DoorPartReader(new MapRuleSources(packages, layouts), _components.Scenes);
         _bodies = new BodyLibrary(packages, profiles.DefaultShapeComplexity);
         _surfaces = new SurfaceLibrary(packages);
@@ -55,13 +61,14 @@ internal sealed partial class CollisionExtractor
     /// <summary>
     /// Extracts a map's collision from its package <paramref name="mapPackage"/> and its cells <paramref name="cellPackages"/>
     /// of <paramref name="packages"/>, which belong to the data layers <paramref name="dataLayers"/>, reading the animations of
-    /// doors by <paramref name="layouts"/>; the map is named after the last segment of its package.
+    /// doors by <paramref name="layouts"/>; the map is named after the last segment of its package. The levels
+    /// <paramref name="placedLevels"/> are cells of the base map after the others.
     /// </summary>
     /// <exception cref="InvalidDataException">The map, its cell list or its landscape cannot be read.</exception>
     public static (MapCollision Map, CollisionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage,
-        IReadOnlyList<string> cellPackages, IReadOnlyList<DataLayer> dataLayers)
+        IReadOnlyList<string> cellPackages, IReadOnlyList<DataLayer> dataLayers, IReadOnlyList<LevelInstance> placedLevels)
     {
-        CollisionExtractor extractor = new(packages, profiles, layouts, mapPackage);
+        CollisionExtractor extractor = new(packages, profiles, layouts, mapPackage, placedLevels);
         extractor.Run([mapPackage, .. cellPackages], dataLayers);
         MapCollision map = extractor._builder.Build();
         extractor._summary.ComplexMeshBodies = map.Bodies.Count(body => !body.ComplexMeshes.IsEmpty);
@@ -74,7 +81,7 @@ internal sealed partial class CollisionExtractor
     {
         CookedPackage level = _packages.Load(_mapPackage)
             ?? throw new InvalidDataException($"The map package {_mapPackage} is not in the game archives");
-        IReadOnlyList<MapCell> cells = MapCellReader.ReadCells(level, cellPackages, dataLayers);
+        IReadOnlyList<MapCell> cells = [.. MapCellReader.ReadCells(level, cellPackages, dataLayers), .. _placedLevels.Select(placed => placed.Cell)];
         LandscapeReader landscape = new(_components.Scenes, _surfaces);
         foreach (MapCell cell in cells)
         {
@@ -122,7 +129,7 @@ internal sealed partial class CollisionExtractor
         }
     }
 
-    // A component as the level places it; one of a door that moves in each of its states.
+    // A component as the level places it; one of a door or bridge that moves in each of its states.
     private void AddPlaced(CookedPackage cell, PlacedComponent component, int cellIndex, bool doorsMove)
     {
         ComponentCounts counts = _summary.Class(component.Kind.ToString());
@@ -166,7 +173,8 @@ internal sealed partial class CollisionExtractor
         AssetBody body;
         try
         {
-            body = mesh ?? OwnBody(cell, export, component.Kind);
+            // The script class of the ice walls leaves their boxes at the engine's size.
+            body = mesh ?? OwnBody(cell, export, component.Kind, doorPart is { Kind: DoorPartKind.WholeIceWall or DoorPartKind.HalfIceWall } ? s_engineShape : null);
         }
         catch (InvalidDataException error)
         {
@@ -189,7 +197,7 @@ internal sealed partial class CollisionExtractor
         try
         {
             int bodyIndex = _builder.AddBody(shapes);
-            _builder.AddPlacement(bodyIndex, cellIndex, component.World, flags, surface, materialSurfaces);
+            _builder.AddPlacement(bodyIndex, cellIndex, doorPart?.Placed ?? component.World, flags, surface, materialSurfaces);
             counts.Placements++;
             CountPlayerCapsuleMismatch(blocks);
             if (doorPart is not { } part)
@@ -199,14 +207,21 @@ internal sealed partial class CollisionExtractor
 
             _builder.MakeDoorPart(part.Door, part.Kind);
             _summary.CountDoorPart(part.Kind);
-            if (part.Kind == DoorPartKind.Barricade)
+            if (part.Moved == part.Placed)
             {
                 return;
             }
 
-            // The same body once more, where the door has it in its other state.
+            // The same body once more, where the door, bridge or lift has it in its other state.
             _builder.AddPlacement(bodyIndex, cellIndex, part.Moved, flags, surface, materialSurfaces);
-            _builder.MakeDoorPart(part.Door, part.Kind == DoorPartKind.ClosedLeaf ? DoorPartKind.OpenLeaf : DoorPartKind.ClosedLeaf);
+            (string door, DoorPartKind kind) = part.MovedAs ?? (part.Door, part.Kind switch
+            {
+                DoorPartKind.ClosedLeaf => DoorPartKind.OpenLeaf,
+                DoorPartKind.FlatBridge => DoorPartKind.RaisedBridge,
+                DoorPartKind.LoweredLift => DoorPartKind.RaisedLift,
+                _ => DoorPartKind.ClosedLeaf,
+            });
+            _builder.MakeDoorPart(door, kind);
         }
         catch (ArgumentException error)
         {
@@ -333,15 +348,16 @@ internal sealed partial class CollisionExtractor
 
     /// <summary>
     /// The body of a component that does not show a mesh: the body setup a spline mesh or brush component owns, or the
-    /// shape of a box, sphere or capsule component.
+    /// shape of a box, sphere or capsule component, which is <paramref name="scriptDefault"/> where nothing stored says so and
+    /// a script class made the component.
     /// </summary>
     /// <exception cref="InvalidDataException">The body cannot be found or decoded.</exception>
-    private AssetBody OwnBody(CookedPackage cell, ZenExport export, CollisionComponentKind kind)
+    private AssetBody OwnBody(CookedPackage cell, ZenExport export, CollisionComponentKind kind, ComponentShape? scriptDefault = null)
     {
         if (kind is CollisionComponentKind.Box or CollisionComponentKind.Sphere or CollisionComponentKind.Capsule)
         {
             string path = cell.Header.ExportPath(export.Index);
-            return new AssetBody(path, ShapeBody(path, kind, _components.Shape(cell, export, kind)), ComponentCollisionDefaults.ShapeComponentTraceFlag, null);
+            return new AssetBody(path, ShapeBody(path, kind, _components.Shape(cell, export, kind, scriptDefault)), ComponentCollisionDefaults.ShapeComponentTraceFlag, null);
         }
 
         ZenExport[] owned = [.. cell.ChildrenOf(export.Index).Where(child => child.Class == s_bodySetup)];

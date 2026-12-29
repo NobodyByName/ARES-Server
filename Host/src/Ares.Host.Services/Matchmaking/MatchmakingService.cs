@@ -4,6 +4,7 @@ using Ares.Common.Control;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Logging;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Persistence;
@@ -24,7 +25,8 @@ namespace Ares.Host.Services.Matchmaking;
 /// player's view of it is refreshed from the shared ticket on each request.
 /// </summary>
 public sealed partial class MatchmakingService(BackendGate gate, PartyService party, ProfileFactory profiles, RaidScenarios scenarios, RaidFleet? raids,
-    JsonEventLog log, InventoryStore inventory, long userId, TimeProvider time, PartyMatches matches)
+    JsonEventLog log, InventoryStore inventory, long userId, TimeProvider time, PartyMatches matches,
+    AccountStore? settings = null, FreeLoadoutConfig? freeLoadout = null, Func<int, int>? freeLoadoutRng = null)
 {
     /// <summary>Seconds between client polls.</summary>
     internal const double PollingInterval = 2.0;
@@ -34,6 +36,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
 
     // The map condition in force when the player started the ticket; the raid has it even if the next one begins meanwhile.
     private string? _mapCondition;
+    private bool _freeLoadout;
     private string? _cancelledTicketId;
     private long _revision;
     private Allocation? _assignment;
@@ -72,6 +75,13 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     {
         await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
         return inventory.TimedOfferTransactions(now);
+    }
+
+    /// <summary><c>GET /v1/pioneer/quests</c> (<see cref="InventoryStore.QuestsResponse"/>), first reconciled like the inventory: a raid's result moves quests on.</summary>
+    public async Task<QuestsResponse> QuestsAsync(CancellationToken cancellationToken)
+    {
+        await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
+        return inventory.QuestsResponse();
     }
 
     // If Raid is unreachable or its reply is unusable, the saved inventory is served and the background reconcile retries.
@@ -160,6 +170,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
 
         long user = party.LeaderLocked;
         _mapCondition = mapCondition;
+        _freeLoadout = settings?.IsFreeLoadoutSelected() == true;
         _ticket = new MatchTicket(inventory.ReservedTicketId ?? Guid.NewGuid().ToString("D"), PollingInterval, region, MatchStates.Matching, 0, [user], [user], scenario.Name);
         _cancelledTicketId = null;
         _failedTicket = null;
@@ -191,9 +202,10 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             return;
         }
 
-        if (raids is not null)
+        // A raid that still runs with the ticket settles the loadout itself.
+        if (raids is null || await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false))
         {
-            await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false);
+            inventory.Release(ticket.TicketId);
         }
 
         _ticket = null;
@@ -217,6 +229,14 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     /// <summary>Takes back the player's skill points (<see cref="InventoryStore.RefundSkills"/>) before the next allocation freezes the skills.</summary>
     public Task<ServiceReply> RefundSkillsAsync(DateTimeOffset now, CancellationToken cancellationToken) =>
         ChangeInventoryAsync(() => inventory.RefundSkills(now), cancellationToken);
+
+    /// <summary>Accepts a quest (<see cref="InventoryStore.AcceptQuest(string?, DateTimeOffset)"/>) before the next allocation freezes the quests.</summary>
+    public Task<ServiceReply> AcceptQuestAsync(string? instanceId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => inventory.AcceptQuest(instanceId, now), cancellationToken);
+
+    /// <summary>Completes a quest (<see cref="InventoryStore.CompleteQuest(string?, DateTimeOffset)"/>) before the next allocation freezes the quests.</summary>
+    public Task<ServiceReply> CompleteQuestAsync(string? instanceId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => inventory.CompleteQuest(instanceId, now), cancellationToken);
 
     // Makes one inventory change under the gate, once a raid result still held is settled and a lost raid's reservation released.
     private async Task<ServiceReply> ChangeInventoryAsync(Func<ServiceReply> change, CancellationToken cancellationToken)
@@ -396,10 +416,12 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             return ServiceReply.Ok(new CancelMatchResponse(ticket.TicketId, HasAssignment: true));
         }
 
-        if (raids is not null)
+        // A raid that still runs with the ticket settles the loadout itself.
+        if (raids is null || await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false))
         {
-            await raids.CancelAsync(ticket.TicketId, cancellationToken).ConfigureAwait(false);
+            inventory.Release(ticket.TicketId);
         }
+
         _ticket = null;
         _match = null;
         _assignment = null;
@@ -420,7 +442,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         bool assigned = ticket?.MatchState == MatchStates.Completed;
         string state = assigned ? PlayerActivityStates.InMatch : ticket is not null ? PlayerActivityStates.Matchmaking : PlayerActivityStates.Idle;
         return new PlayerActivityResponse(1, state, $"ares-host-activity-{_revision}", ticket?.TicketId ?? "",
-            assigned ? _assignment!.MatchId : "", "", "", new ScenarioMetadata(ticket?.ScenarioName ?? "", AllowReconnects: false));
+            assigned ? _assignment!.MatchId : "", "", "", new ScenarioMetadata(ticket?.ScenarioName ?? "", AllowReconnects: assigned));
     }
 
     private async Task RefreshAssignmentLockedAsync(CancellationToken cancellationToken)
@@ -530,7 +552,10 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         Allocation? allocation;
         try
         {
-            PlayerLoadout loadout = inventory.Reserve(_ticket.TicketId);
+            PlayerLoadoutState? generated = _freeLoadout
+                ? (freeLoadout ?? throw new InvalidOperationException("Free loadout configuration is required when free loadout is selected.")).BuildLoadoutState(time.GetUtcNow(), freeLoadoutRng)
+                : null;
+            PlayerLoadout loadout = inventory.Reserve(_ticket.TicketId, generated);
             EmbarkProfile profile = profiles.Create();
             CompactPlayerProfile compact = new(new TenancyUserId((ulong)profile.TenancyUserId), profile.DisplayName.Name, profile.DisplayName.Discriminator,
                 profile.ThirdPartyUserId, profile.ThirdPartyLastSeenAccountName);

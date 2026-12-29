@@ -43,6 +43,23 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
             log.Write("raid_clock_pause", entry);
         }
 
+        foreach ((long player, int goals) in raid.QuestGoalsLeftOut.Take())
+        {
+            log.Write(new JsonObject
+            {
+                ["level"] = "WARNING",
+                ["warning"] = "the player is on more quests than their client can be told of: it shows no progress for some of their goals, which count all the same",
+                ["player"] = player,
+                ["count"] = goals,
+            });
+        }
+
+        // Photos, with what they showed of what quests ask for.
+        foreach (string entry in raid.Photos.Take())
+        {
+            log.Write("raid_photo", entry);
+        }
+
         foreach (string entry in raid.Pickups.Events.Skip(_raid.Pickups))
         {
             log.Write("raid_pickup", entry);
@@ -74,6 +91,12 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
         foreach (string entry in raid.BulletHits.RawPayloads.Skip(_raid.BulletPayloads))
         {
             log.Write("raid_bullet_call_hex", entry);
+        }
+
+        // Where the rounds of launchers ended.
+        foreach (string entry in raid.Rounds.Events.Take())
+        {
+            log.Write("raid_launcher_round", entry);
         }
 
         // ARC damage, broken parts and deaths.
@@ -155,6 +178,7 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
                 ["skipped_inactive_layer"] = loot.InactiveLayer,
                 ["skipped_no_container_type"] = loot.NoContainerType,
                 ["skipped_unsupported_class"] = loot.Unsupported,
+                ["skipped_facing_prop"] = loot.Facing,
                 ["skipped_by_roll"] = loot.SkippedByRoll,
                 ["skipped_by_group_cap"] = loot.SkippedByGroupCap,
                 ["skipped_by_limiter"] = loot.SkippedByLimiter,
@@ -165,6 +189,11 @@ internal sealed class RaidEventLog(JsonEventLog log, Func<RaidWorld?> currentRai
                     ["medium"] = loot.SpawnedByLootValue[PointOfInterestLootValue.Medium],
                     ["high"] = loot.SpawnedByLootValue[PointOfInterestLootValue.High],
                 },
+                ["area_loot_values"] = new JsonArray([.. raid.AreaLootValues.Areas.Select(area => new JsonObject
+                {
+                    ["area"] = area.Name ?? area.Actor,
+                    ["loot_value"] = area.LootValue.ToString(),
+                })]),
                 ["spawners"] = new JsonObject
                 {
                     ["spawners"] = loot.Spawners.Spawners,

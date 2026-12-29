@@ -119,8 +119,13 @@ public sealed class BonusStashTests : IDisposable
         Assert.Throws<ArgumentException>(() => new StashUpgradePrices(Stash, StashUpgradePrices.Of(Stash).Coins, [.. prices.BonusValues.Select(_ => 0L)]));
     }
 
-    private static InventoryItem BonusContainer(InventoryStore store) =>
-        store.Snapshot.Items.Single(item => item.InstanceId == store.Snapshot.Items.Single(slot => slot.GameAssetId == Stash.BonusSlotAssetId).Slots[0]);
+    private static InventoryItem BonusContainer(InventoryStore store)
+    {
+        // The store builds a new snapshot at every read, so one is read for both lookups.
+        IReadOnlyList<InventoryItem> items = store.Snapshot.Items;
+        string containerId = items.Single(item => item.GameAssetId == Stash.BonusSlotAssetId).Slots[0];
+        return items.Single(item => item.InstanceId == containerId);
+    }
 
     // Adds stacks of the first accepted item until they are worth the cost's value, and names them all as the payment.
     private static IReadOnlyList<ItemAmountToConsume> Payment(InventoryStore store, ItemScrapValueOfferCost cost)

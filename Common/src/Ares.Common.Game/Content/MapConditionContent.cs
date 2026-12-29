@@ -4,12 +4,14 @@ using Ares.Common.Game.Raids;
 
 namespace Ares.Common.Game.Content;
 
-/// <summary><c>map-conditions.json</c> (see <see cref="MapConditionSchedule"/> and <see cref="MapConditionClock"/>).</summary>
+/// <summary><c>map-conditions.json</c> (see <see cref="MapConditionSchedule"/>, <see cref="MapConditionClock"/> and <see cref="StormSenses"/>).</summary>
 internal sealed record MapConditionDocument(
     [property: JsonPropertyName("turnMinutes")] int TurnMinutes,
     [property: JsonPropertyName("maps")] IReadOnlyDictionary<string, MapConditionRotationsDocument> Maps,
     [property: JsonPropertyName("dailyShift")] int DailyShift = 0,
     [property: JsonPropertyName("utcOffsetHours")] int UtcOffsetHours = 0,
+    [property: JsonPropertyName("stormArcSight")] double StormArcSight = 1,
+    [property: JsonPropertyName("stormArcHearing")] double StormArcHearing = 1,
     [property: JsonPropertyName("placeholders")] IReadOnlyList<string>? Placeholders = null);
 
 /// <summary>One of the <c>maps</c> of <c>map-conditions.json</c> (see <see cref="MapConditionRotations"/>).</summary>
@@ -23,6 +25,15 @@ internal static class MapConditionContent
 {
     private const int DayMinutes = 24 * 60;
     private const int LongestTurnMinutes = 7 * DayMinutes;
+
+    /// <summary>Checks what a storm leaves ARCs of their senses: shares from 0 to 1.</summary>
+    /// <param name="document">The file.</param>
+    /// <param name="invalid">Makes the error for a problem.</param>
+    /// <returns>The shares.</returns>
+    public static StormSenses Senses(MapConditionDocument document, Func<string, AresContentException> invalid) =>
+        document is { StormArcSight: >= 0 and <= 1, StormArcHearing: >= 0 and <= 1 }
+            ? new StormSenses(document.StormArcSight, document.StormArcHearing)
+            : throw invalid("stormArcSight and stormArcHearing must be shares from 0 to 1");
 
     /// <summary>
     /// Checks the file: a turn from a minute to a week, a daily shift only with turns that fill a day, a time zone that exists,

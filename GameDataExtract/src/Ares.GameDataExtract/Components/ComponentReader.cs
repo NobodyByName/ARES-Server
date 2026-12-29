@@ -1,5 +1,6 @@
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Profiles;
+using Ares.GameDataExtract.World;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
 
@@ -34,9 +35,15 @@ internal sealed partial class ComponentReader
 
     /// <summary>A reader that loads and follows packages with <paramref name="packages"/>.</summary>
     public ComponentReader(PackageCache packages)
+        : this(packages, [])
+    {
+    }
+
+    /// <summary>A reader that also finds what the levels <paramref name="placedLevels"/> hold where the map places them.</summary>
+    public ComponentReader(PackageCache packages, IReadOnlyList<LevelInstance> placedLevels)
     {
         _packages = packages;
-        Scenes = new SceneResolver(packages, StaticMesh);
+        Scenes = new SceneResolver(packages, StaticMesh, placedLevels.ToDictionary(level => level.Level.Package, level => level.Place, StringComparer.Ordinal));
     }
 
     /// <summary>Resolves the template chains, scene members and world transforms of the components this reader reads.</summary>

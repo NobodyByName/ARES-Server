@@ -34,6 +34,30 @@ public sealed class PressReachTests
         AssertRefused(session, container.Interaction, searches == 0);
     }
 
+    /// <summary>The client measures from the middle of its character, the reported place is at the feet.</summary>
+    [Theory]
+    [InlineData(0, 0, true)]
+    [InlineData(0, ClientReach - 1, true)]
+    [InlineData(0, ClientReach + 1, false)]
+    [InlineData(ClientReach - 1, 0, true)]
+    [InlineData(ClientReach + 1, 0, false)]
+    public void An_open_container_closes_once_the_middle_of_its_raider_is_out_of_reach(double beside, double below, bool open)
+    {
+        ScriptedPlayer session = new();
+        LootContainer container = LootTests.Cabinet(session);
+        (uint frame, double at) = LootTests.Reach(session, container);
+        session.Input(frame, frame + 3, container.Interaction, container.Interaction, container.Prompt);
+        session.Service(at);
+        session.Input(frame + 3, frame + 6, focus: container.Interaction, position: container.Prompt);
+        session.Service(at += container.Class.AlignmentSeconds + container.Class.HoldSeconds);
+        Assert.NotNull(session.Member.Inventory.OpenLoot);
+
+        Vector3D middle = new(container.Prompt.X + beside, container.Prompt.Y, container.Prompt.Z - below);
+        session.Input(frame + 6, frame + 9, focus: container.Interaction, position: middle with { Z = middle.Z - PlayerStartCapsule.Group.HalfHeight });
+        session.Service(at + 0.1);
+        Assert.Equal(open, session.Member.Inventory.OpenLoot is not null);
+    }
+
     [Theory]
     [InlineData(ClientReach, true)]
     [InlineData(Away, false)]

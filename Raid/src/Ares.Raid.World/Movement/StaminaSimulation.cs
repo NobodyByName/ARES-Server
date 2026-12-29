@@ -93,6 +93,9 @@ public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRol
     /// <summary>Cost of a ram, which nothing scales.</summary>
     public double Ram { get; init; }
 
+    /// <summary>Cost of a tick on the Grappling Hook's rope (its catch, climbing and pumping), which is assumed not to be scaled.</summary>
+    public double Swing { get; init; }
+
     /// <summary>What the moves cost a character.</summary>
     /// <param name="profile">The character's stamina profile.</param>
     /// <param name="flow">What the flow meter multiplies them by.</param>
@@ -101,7 +104,7 @@ public readonly record struct StaminaCosts(double Traversal = 0, double DodgeRol
     {
         ArgumentNullException.ThrowIfNull(profile);
         double scaled = (Traversal * profile.TraversalCostMultiplier) + (DodgeRoll * profile.DodgeRollCostMultiplier) + (Melee * profile.MeleeCostMultiplier);
-        return ((scaled + Bash) * flow) + Slide + Ram;
+        return ((scaled + Bash) * flow) + Slide + Ram + Swing;
     }
 }
 

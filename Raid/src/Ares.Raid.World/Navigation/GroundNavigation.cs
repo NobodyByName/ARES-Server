@@ -29,11 +29,17 @@ public sealed class GroundNavigation : IGroundPaths
     // Corners nearer to each other than this are one, in centimetres.
     private const double SamePlace = 1;
 
+    // Where a polygon without a bridge is entered from, and the first one of a way.
+    private const int Anywhere = -1;
+
     private readonly GroundMesh _mesh;
     private readonly int _maxExpansions;
     private readonly double _endReach;
     private readonly List<Node> _nodes = [];
-    private readonly Dictionary<int, int> _nodeOfPolygon = [];
+
+    // By polygon. One with a bridge has a node for each polygon it is entered from: what can be reached from one bank may be out
+    // of reach from the other.
+    private readonly Dictionary<(int Polygon, int From), int> _nodeOfPolygon = [];
     private readonly PriorityQueue<int, double> _open = new();
     private readonly List<GroundCrossing> _way = [];
     private readonly List<Vector3D> _corners = [];
@@ -54,6 +60,9 @@ public sealed class GroundNavigation : IGroundPaths
 
     /// <summary>How many polygons the last search looked at.</summary>
     public int Expansions { get; private set; }
+
+    /// <summary>The bridges that move on the mesh, with whether the bridges of a group lie flat now, or null when it leads over none. No way goes over one that does not.</summary>
+    public (GroundDecks Decks, Func<int, bool> IsFlat)? Bridges { get; init; }
 
     /// <inheritdoc/>
     public double StepHeight => _mesh.StepHeight;
@@ -167,6 +176,9 @@ public sealed class GroundNavigation : IGroundPaths
         return opening.Left + ((opening.Right - opening.Left) * share);
     }
 
+    // Whether a step on a polygon goes over a bridge that does not lie flat.
+    private bool OverGap(int polygon, Double3 from, Double3 to) => Bridges is { } bridges && bridges.Decks.Crosses(polygon, from, to, bridges.IsFlat);
+
     // Finds the crossings from one place to another.
     private bool Search(GroundPlace start, GroundPlace goal)
     {
@@ -174,7 +186,7 @@ public sealed class GroundNavigation : IGroundPaths
         _nodeOfPolygon.Clear();
         _open.Clear();
         _way.Clear();
-        Visit(start.Polygon, new Node(start.Position, 0, -1, default, false), goal.Position);
+        Visit(start.Polygon, Anywhere, new Node(start.Position, 0, -1, default, false), goal.Position);
         while (_open.TryDequeue(out int index, out _))
         {
             Node node = _nodes[index];
@@ -184,7 +196,7 @@ public sealed class GroundNavigation : IGroundPaths
             }
 
             int polygon = index == 0 ? start.Polygon : node.Crossing.Polygon;
-            if (polygon == goal.Polygon)
+            if (polygon == goal.Polygon && !OverGap(polygon, node.Position, goal.Position))
             {
                 for (; index != 0; index = _nodes[index].Parent)
                 {
@@ -211,8 +223,13 @@ public sealed class GroundNavigation : IGroundPaths
 
                 Double3 leaves = crossing.IsLink ? crossing.Left : Enter(crossing, node.Position, goal.Position);
                 Double3 enters = crossing.IsLink ? crossing.Right : leaves;
+                if (OverGap(polygon, node.Position, leaves))
+                {
+                    continue;
+                }
+
                 double cost = node.Cost + (leaves - node.Position).Length() + (enters - leaves).Length();
-                Visit(crossing.Polygon, new Node(enters, cost, index, crossing, false), goal.Position);
+                Visit(crossing.Polygon, polygon, new Node(enters, cost, index, crossing, false), goal.Position);
             }
         }
 
@@ -220,12 +237,13 @@ public sealed class GroundNavigation : IGroundPaths
     }
 
     // Keeps a way to a polygon when it is the first or a shorter one.
-    private void Visit(int polygon, Node node, Double3 goal)
+    private void Visit(int polygon, int from, Node node, Double3 goal)
     {
-        if (!_nodeOfPolygon.TryGetValue(polygon, out int index))
+        (int, int) key = (polygon, Bridges is { } bridges && bridges.Decks.LiesOn(polygon) ? from : Anywhere);
+        if (!_nodeOfPolygon.TryGetValue(key, out int index))
         {
             index = _nodes.Count;
-            _nodeOfPolygon[polygon] = index;
+            _nodeOfPolygon[key] = index;
             _nodes.Add(node);
         }
         else if (!_nodes[index].Closed && node.Cost < _nodes[index].Cost)

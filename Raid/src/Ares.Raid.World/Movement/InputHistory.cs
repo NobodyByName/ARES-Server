@@ -33,6 +33,10 @@ public sealed class InputHistory
 
     private const uint KeptFrames = 64;
 
+    // How long (frames) the movement keys a press found down may stay down before they count as movement. In recorded runs the
+    // client let go of them 1 to 4 frames after a press.
+    private const uint KeysDownFrames = 15;
+
     private static readonly IReadOnlyList<PendulumField> s_claimFields =
         PendulumRegistry.Descriptors[PendulumInput.SlotDescriptors[PendulumInput.InteractionSlot]].Fields;
 
@@ -42,6 +46,8 @@ public sealed class InputHistory
     private static readonly PendulumScalarField s_positionX = (PendulumScalarField)s_positionFields[PendulumInput.PositionXField];
     private static readonly PendulumScalarField s_positionY = (PendulumScalarField)s_positionFields[PendulumInput.PositionYField];
     private static readonly PendulumScalarField s_positionZ = (PendulumScalarField)s_positionFields[PendulumInput.PositionZField];
+
+    private static readonly PendulumQuaternionField s_cameraRotationField = (PendulumQuaternionField)s_positionFields[PendulumInput.CameraRotationField];
 
     private static readonly PendulumQuaternionField s_rotationField = (PendulumQuaternionField)
         PendulumRegistry.Descriptors[PendulumInput.SlotDescriptors[PendulumInput.ControlRotationSlot]].Fields[PendulumInput.ControlRotationField];
@@ -135,6 +141,19 @@ public sealed class InputHistory
             ? new CameraView(WeaponAim.CameraPlace(feet, camera, yaw), new Rotator(double.RadiansToDegrees(pitch), double.RadiansToDegrees(yaw), 0))
             : null;
 
+    /// <summary>What a photo taken in a frame the client sent looks at, which need not be where the player aims: a selfie looks at them.</summary>
+    /// <param name="frame">Input frame.</param>
+    /// <returns>The view, or null when the frame is unknown or carries no position yet.</returns>
+    public CameraView? PhotoView(uint frame) =>
+        View(frame) is not { } view || PositionInput(frame) is not { } slot ? null
+        : PendulumCodec.Quaternion(s_cameraRotationField, slot.Value) is { NamesThreeComponents: true } rotation
+            ? view with
+            {
+                Aim = new Rotator(double.RadiansToDegrees(PendulumRotations.Pitch(rotation, s_cameraRotationField)),
+                    double.RadiansToDegrees(PendulumRotations.Yaw(rotation, s_cameraRotationField)), double.RadiansToDegrees(PendulumRotations.Roll(rotation, s_cameraRotationField))),
+            }
+            : view;
+
     /// <summary>Where the item in hand shoots from and what it points at in a frame the client sent.</summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>The aim, or null when the frame is unknown or carries no position yet.</returns>
@@ -215,10 +234,14 @@ public sealed class InputHistory
     /// <returns>The pitch in radians, or null when the frame is unknown or carries no rotation.</returns>
     public double? Pitch(uint frame) => ControlRotation(frame) is { } rotation ? PendulumRotations.Pitch(rotation, s_rotationField) : null;
 
-    /// <summary>Whether the client gave movement input after a frame, in the frames still kept.</summary>
-    /// <param name="frame">Input frame.</param>
+    /// <summary>
+    /// Whether the client gave movement input after the press that started a use, in the frames still kept. The movement keys
+    /// the player had down at the press only count once they stay down: the client lets go of them by itself when the use
+    /// holds its character in place, a few frames after the press.
+    /// </summary>
+    /// <param name="press">Input frame of the press.</param>
     /// <returns>True when a later frame moves the character.</returns>
-    public bool MovedSince(uint frame) => _frames.Keys.Any(later => later > frame && Movement(later) is { Forward: not 0 } or { Right: not 0 });
+    public bool MovedSince(uint press) => _frames.Keys.Any(later => later > press && Moves(later) && !DownSince(press, later));
 
     /// <summary>The movement axes and buttons of a frame the client sent.</summary>
     /// <param name="frame">Input frame.</param>
@@ -329,6 +352,13 @@ public sealed class InputHistory
         _frames = _frames.Where(entry => entry.Key == 0 || entry.Key + KeptFrames >= Latest || needed?.Invoke(entry.Key) == true).ToDictionary();
         return (header.Latest, requests, inventory);
     }
+
+    // Whether a frame has a movement key down.
+    private bool Moves(uint frame) => Movement(frame) is { Forward: not 0 } or { Right: not 0 };
+
+    // Whether a movement key is still down from a press shortly before.
+    private bool DownSince(uint press, uint frame) =>
+        frame - press <= KeysDownFrames && _frames.Keys.Where(between => between >= press && between < frame).All(Moves);
 
     private static InteractionRequest? Request(uint number, Dictionary<int, PendulumSlot> frame)
     {

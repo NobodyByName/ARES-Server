@@ -37,10 +37,12 @@ public sealed class InventoryStoreTests : IDisposable
     {
         InventoryStore store = Create();
         InventorySnapshot snapshot = store.Snapshot;
-        // 229 inventory nodes (the Bonus stash slot and its empty first tier among them), 127 customization nodes, 11 workshop nodes
-        // (its root, room slot, room, seven station slots and first station), Scrappy and 23 unlock items.
-        Assert.Equal(391, snapshot.Items.Count);
-        Assert.Equal(123, snapshot.Items.Count(item => item.GameAssetId == TestCatalog.StashContentSlot));
+        // 832 inventory nodes (the Bonus stash slot and its empty first tier among them, and every augment frame the menu
+        // keeps present), 127 customization nodes, 11 workshop nodes (its root, room slot, room, seven station slots and
+        // first station), Scrappy and 23 unlock items.
+        Assert.Equal(994, snapshot.Items.Count);
+        // The stash's content slot is also every augment frame's backpack slot, so all of them count here.
+        Assert.Equal(365, snapshot.Items.Count(item => item.GameAssetId == TestCatalog.StashContentSlot));
         Assert.Equal(1, store.Inventory.ItemCount);
         BsonDocument saved = _database.Account["inventory"].AsBsonDocument;
         Assert.False(saved.Contains("snapshot"));
@@ -69,17 +71,17 @@ public sealed class InventoryStoreTests : IDisposable
     }
 
     [Fact]
-    public void Saved_loadout_has_four_single_equipment_slots_and_three_item_containers()
+    public void Saved_loadout_has_four_single_equipment_slots_and_four_item_containers()
     {
         InventoryStore store = Create();
         BsonDocument loadout = _database.Account["inventory"]["loadout"].AsBsonDocument;
-        Assert.Equal(["augment", "backpack", "mainWeapon", "quickUse", "safePockets", "secondaryWeapon", "shield"], loadout.Names.Order(StringComparer.Ordinal));
+        Assert.Equal(["augment", "auxiliary", "backpack", "mainWeapon", "quickUse", "safePockets", "secondaryWeapon", "shield"], loadout.Names.Order(StringComparer.Ordinal));
         foreach (string slot in new[] { "augment", "shield", "mainWeapon", "secondaryWeapon" })
         {
             Assert.True(loadout[slot].IsBsonNull);
         }
 
-        foreach (string container in new[] { "backpack", "quickUse", "safePockets" })
+        foreach (string container in new[] { "backpack", "quickUse", "safePockets", "auxiliary" })
         {
             Assert.Equal(["items"], loadout[container].AsBsonDocument.Names.Order(StringComparer.Ordinal));
             Assert.Empty(loadout[container]["items"].AsBsonArray);

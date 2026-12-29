@@ -3,6 +3,7 @@ using Ares.Common.Game.Content;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Loot;
 using Ares.Common.Game.Players;
+using Ares.Common.Game.Quests;
 using Ares.Common.Game.Raids;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
@@ -12,6 +13,7 @@ using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Navigation;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Quests;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
@@ -31,9 +33,11 @@ public sealed class RaidGameData
     /// <param name="content">The ARES content.</param>
     /// <param name="settings">The plain raid values; <see cref="RaidSettings.Default"/> by default.</param>
     /// <param name="appliedSkills">A tag of each character skill the raids act on; <see cref="AppliedSkills.Tags"/> by default.</param>
+    /// <param name="questTargets">What the numbers in the goals of quests stand for; the game data's by default.</param>
     /// <exception cref="AresContentException">The content does not fit the game data.</exception>
     /// <exception cref="GameDataException">The game data has no damage model for an ARC the servers spawn, lacks an experience category, or lacks a skill the raids act on.</exception>
-    public RaidGameData(GameDataSet data, MapData map, AresContent content, RaidSettings? settings = null, IReadOnlyList<string>? appliedSkills = null)
+    public RaidGameData(GameDataSet data, MapData map, AresContent content, RaidSettings? settings = null, IReadOnlyList<string>? appliedSkills = null,
+        QuestTargets? questTargets = null)
     {
         Data = data ?? throw new ArgumentNullException(nameof(data));
         Map = map ?? throw new ArgumentNullException(nameof(map));
@@ -47,8 +51,16 @@ public sealed class RaidGameData
         LootRules = content.LootRules(data, Items.Definitions);
         ArcLoot = content.ArcLoot(data, Items.Definitions);
         BreachItems = content.BreachItems;
+        Quests = content.Quests.ToDictionary(quest => quest.Id);
+        QuestMap = data.RaidMaps.FirstOrDefault(known => known.World == map.WorldName)?.LocationAssetId;
+        QuestTargets = questTargets ?? data.QuestTargets;
+        QuestPlaces = QuestPlaces.Of(QuestTargets, map);
+        PhotoTargets = PhotoTargets.Of(QuestTargets, map);
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
-        Dictionary<ArcClass, ArcProfile> arcs = content.ArcProfiles.ToDictionary(pair => pair.Key,
+        // Game data from before ARES read the Frigate's cannon does not know that ARC. Raids do without it.
+        IEnumerable<KeyValuePair<ArcClass, ArcProfile>> known = content.ArcProfiles
+            .Where(pair => pair.Key != FrigateCannonArc.Class || data.ArcDamage.ByClass.ContainsKey(pair.Key.Class.Class));
+        Dictionary<ArcClass, ArcProfile> arcs = known.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
         ArcBuilds = arcs.ToDictionary(pair => pair.Key, pair => ArcBuild.From(data, pair.Key, pair.Value));
         MissingWalkers = [.. arcs.Where(pair => pair.Value.Movement is null && content.ArcProfiles[pair.Key].Movement is not null
@@ -67,12 +79,18 @@ public sealed class RaidGameData
         content.CheckCarrying(data);
         Carrying = content.Carrying;
         Mines = content.Mines;
+        StormSenses = content.StormSenses;
         BullRush = content.BullRush;
+        AugmentSkills = content.AugmentSkills;
+        GrapplingHook = content.GrapplingHook;
         DistantLandings = content.DistantLandings;
         ExtractionCapsules = content.ExtractionCapsules;
         HiddenBunker = content.HiddenBunker;
         LandedExtractors = content.LandedExtractors;
+        ArcProbes = content.ArcProbes;
         EmperorBeacons = content.EmperorBeacons;
+        FlashFreezes = content.FlashFreezes;
+        Bridges = content.Bridges;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
         Experience = new ExperienceData(data.Experience, content.Experience);
@@ -110,12 +128,27 @@ public sealed class RaidGameData
     /// <summary>How a breach gives a raider with the skill for it items.</summary>
     public BreachItemSettings BreachItems { get; }
 
+    /// <summary>The quests raiders may be on, by id.</summary>
+    public IReadOnlyDictionary<int, QuestDefinition> Quests { get; }
+
+    /// <summary>The number goals of quests have for the map; null for a map the game starts no raids on.</summary>
+    public long? QuestMap { get; }
+
+    /// <summary>What the numbers in the goals of quests stand for.</summary>
+    public QuestTargets QuestTargets { get; }
+
+    /// <summary>The areas of the map that goals of quests name.</summary>
+    public QuestPlaces QuestPlaces { get; }
+
+    /// <summary>What photos for quests have to show on the map.</summary>
+    public PhotoTargets PhotoTargets { get; }
+
     /// <summary>The ARC spawners of the map.</summary>
     public IReadOnlyList<ArcSpawner> ArcSpawners { get; }
 
     /// <summary>
     /// What each ARC the servers spawn is built from. One that walks on legs has no movement where the game data does not have
-    /// its body or the map has no ways for it.
+    /// its body or the map has no ways for it. The Frigate's cannon is missing when the game data is older than it.
     /// </summary>
     public IReadOnlyDictionary<ArcClass, ArcBuild> ArcBuilds { get; }
 
@@ -138,9 +171,13 @@ public sealed class RaidGameData
     public IReadOnlyList<ArcClass> MissingWalkers { get; }
 
     /// <summary>What finds ways over the map's ground for each body size, for one raid.</summary>
+    /// <param name="decks">The bridges that move on the ground of each body size, or null when the raid has none.</param>
+    /// <param name="isFlat">Whether the bridges of a group lie flat; asked for only with <paramref name="decks"/>.</param>
     /// <returns>The searches, by body size.</returns>
-    public IReadOnlyDictionary<string, IGroundPaths> GroundPaths() =>
-        GroundMeshes.ToDictionary(mesh => mesh.Key, IGroundPaths (mesh) => new GroundNavigation(mesh.Value), StringComparer.Ordinal);
+    public IReadOnlyDictionary<string, IGroundPaths> GroundPaths(IReadOnlyDictionary<string, GroundDecks>? decks = null, Func<int, bool>? isFlat = null) =>
+        GroundMeshes.ToDictionary(mesh => mesh.Key,
+            IGroundPaths (mesh) => new GroundNavigation(mesh.Value) { Bridges = isFlat is not null && decks?.GetValueOrDefault(mesh.Key) is { } on ? (on, isFlat) : null },
+            StringComparer.Ordinal);
 
     /// <summary>Whether raids under a map condition have launch towers to power but no boxes on their roofs, because the game data is older than those.</summary>
     /// <param name="condition">The map condition, or null for regular raids.</param>
@@ -148,6 +185,51 @@ public sealed class RaidGameData
     public bool LacksTowerBoxes(RoundConfiguration? condition) => condition is not null && Map.LaunchTowerBoxes is null
         && Map.DataLayers.Where(layer => condition.DataLayers.Any(brought => layer.Asset.StartsWith(brought.Package + '.', StringComparison.Ordinal)))
             .Any(layer => Map.PowerGenerators.Any(generator => generator.DataLayer == layer.Name));
+
+    /// <summary>Whether raids under a map condition have a Frigate but no cannon on it, because the game data is older than that.</summary>
+    /// <param name="condition">The map condition, or null for regular raids.</param>
+    /// <returns>True when the cannon is missing.</returns>
+    public bool LacksFrigateCannon(RoundConfiguration? condition) => condition?.Frigate is { } ship && !Map.FrigatePoses.IsEmpty
+        && (ship.CannonMount is null || ArcBuilds.GetValueOrDefault(FrigateCannonArc.Class)?.Barrage is null);
+
+    /// <summary>Whether the map is the one with flash freezes and the operator wants them, but the game data is older than those.</summary>
+    public bool LacksFlashFreezes => FlashFreezes.Enabled && Map is { WorldName: GameNames.Maps.PendolaPass, FlashFreezes: null };
+
+    /// <summary>Whether no spawner puts wrecks of Rocketeers and Wasps on the map, because the game data is older than those.</summary>
+    public bool LacksSpawnedHusks => !Data.CrashedArcs.Keys.Any(type => type.StartsWith($"{HuskClasses.Wasp}.", StringComparison.Ordinal));
+
+    /// <summary>Whether Powered Descenders can only be carried, because the game data is older than their thrust.</summary>
+    public bool LacksDescenderThrust => Data.Items.GadgetItems.All(gadget => gadget.Descender is null);
+
+    /// <summary>Whether the map has fruit trees that bear nothing, because the game data is older than the places their fruit falls from.</summary>
+    public bool LacksFruitPlaces
+    {
+        get
+        {
+            HashSet<string> lacking = [.. Data.Loot.ContainerClasses.Where(LootSocketClasses.LacksPlaces).Select(type => type.Container.Class)];
+            return lacking.Count > 0 && Map.LootSockets.Any(socket => LootSocketClasses.Candidates(Data.Loot, socket, Map.LootSocketMeshes).Any(candidate => lacking.Contains(candidate.Class)));
+        }
+    }
+
+    /// <summary>Whether no wind blows on the Frigate of a raid under a map condition, because the game data is older than its wind.</summary>
+    /// <param name="condition">The map condition, or null for a regular raid.</param>
+    /// <returns>True when a Frigate comes to the map without its wind.</returns>
+    public bool LacksFrigateWind(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.Winds: null };
+
+    /// <summary>Whether the Frigate of a raid under a map condition leaves no hole in the clouds, because the game data is older than that.</summary>
+    /// <param name="condition">The map condition, or null for a regular raid.</param>
+    /// <returns>True when a Frigate comes to the map without it.</returns>
+    public bool LacksFrigateCloudHole(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.CloudHole: null };
+
+    /// <summary>Whether the Frigate of a raid under a map condition comes without its power cores, because the game data is older than those.</summary>
+    /// <param name="condition">The map condition, or null for a regular raid.</param>
+    /// <returns>True when a Frigate comes to the map without them.</returns>
+    public bool LacksFrigateDevices(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.Devices: null };
+
+    /// <summary>Whether nobody can search the containers aboard the Frigate of a raid under a map condition, because the game data is older than them.</summary>
+    /// <param name="condition">The map condition, or null for a regular raid.</param>
+    /// <returns>True when a Frigate comes to the map without them.</returns>
+    public bool LacksFrigateContainers(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.Containers: null };
 
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)
@@ -191,8 +273,17 @@ public sealed class RaidGameData
     /// <summary>The rules of the mines raiders put down (operator content).</summary>
     public MineRules Mines { get; }
 
+    /// <summary>What the strong wind of a storm leaves ARCs of their senses (operator content).</summary>
+    public StormSenses StormSenses { get; }
+
     /// <summary>How hard the Bull Rush skill pushes (operator content).</summary>
     public BullRushRules BullRush { get; }
+
+    /// <summary>Server-side tunables for augment skills (operator content).</summary>
+    public AugmentSkillRules AugmentSkills { get; }
+
+    /// <summary>What using the Grappling Hook costs (operator content).</summary>
+    public GrapplingHookRules GrapplingHook { get; }
 
     /// <summary>What the raids show of the distant ARC activity (operator content).</summary>
     public DistantLandingRules DistantLandings { get; }
@@ -206,8 +297,17 @@ public sealed class RaidGameData
     /// <summary>The rules of the extractors ARCs bring down (operator content).</summary>
     public LandedExtractorRules LandedExtractors { get; }
 
+    /// <summary>The rules of the ARC Probes that land or lie crashed (operator content).</summary>
+    public ArcProbeRules ArcProbes { get; }
+
     /// <summary>The rules of the Emperor Beacons and their panels (operator content).</summary>
     public EmperorBeaconRules EmperorBeacons { get; }
+
+    /// <summary>The rules of the flash freezes (operator content).</summary>
+    public FlashFreezeRules FlashFreezes { get; }
+
+    /// <summary>The rules of the bridges that raiders move with levers (operator content).</summary>
+    public BridgeRules Bridges { get; }
 
     /// <summary>How a hit on a player's capsule lands: its zone and the zone's damage multiplier.</summary>
     public PlayerHitZones PlayerHitZones { get; }

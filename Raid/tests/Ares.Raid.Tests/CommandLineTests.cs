@@ -40,11 +40,16 @@ public sealed class CommandLineTests
             Assert.Equal(Path.GetFullPath("gamedata"), RaidConfiguration.Parse([.. required, "--game-data-dir", "gamedata"]).GameDataDirectory);
             Assert.Null(RaidConfiguration.Parse(required).ContentDirectory);
             Assert.Equal(Path.GetFullPath("content"), RaidConfiguration.Parse([.. required, "--content-dir", "content"]).ContentDirectory);
+            Assert.Null(RaidConfiguration.Parse(required).PluginsDirectory);
+            Assert.Equal(Path.GetFullPath("plugins"), RaidConfiguration.Parse([.. required, "--plugins-dir", "plugins"]).PluginsDirectory);
+            Assert.False(RaidConfiguration.Parse([.. required, "--plugins-dir", "plugins"]).CheckPlugins);
+            Assert.True(RaidConfiguration.Parse([.. required, "--plugins-dir", "plugins", "--check-plugins"]).CheckPlugins);
+            Assert.Throws<CommandLineException>(() => RaidConfiguration.Parse([.. required, "--check-plugins"]));
             Assert.Null(RaidConfiguration.Parse(required).MapCondition);
             Assert.Equal("NightRaid", RaidConfiguration.Parse([.. required, "--map-condition", "NightRaid"]).MapCondition);
             Assert.Equal(RaidSettings.Default, RaidConfiguration.Parse(required).Settings);
-            Assert.Equal(new RaidSettings(5000, 60, 10, RaidSettings.DefaultExploitTrapResetSeconds, 30), RaidConfiguration.Parse(
-                [.. required, "--loot-cull-distance", "5000", "--extraction-seconds", "60", "--extraction-ready-seconds", "10", "--hatch-open-seconds", "30"]).Settings);
+            Assert.Equal(new RaidSettings(5000, 60, 10, RaidSettings.DefaultExploitTrapResetSeconds, 30) { GearWearRate = 0.5 }, RaidConfiguration.Parse(
+                [.. required, "--loot-cull-distance", "5000", "--extraction-seconds", "60", "--extraction-ready-seconds", "10", "--hatch-open-seconds", "30", "--gear-wear-rate", "0.5"]).Settings);
         }
         finally
         {
@@ -67,8 +72,8 @@ public sealed class CommandLineTests
 
     [Theory]
     [InlineData("-1")]
-    [InlineData("601")]
-    public void Fill_seconds_must_be_from_zero_to_ten_minutes(string value)
+    [InlineData("1801")]
+    public void Fill_seconds_must_be_from_zero_to_thirty_minutes(string value)
     {
         Assert.Contains("--fill-seconds", Assert.Throws<CommandLineException>(() => RaidConfiguration.Parse(["--fill-seconds", value])).Message,
             StringComparison.Ordinal);
@@ -84,6 +89,10 @@ public sealed class CommandLineTests
     [InlineData("--overweight-slowdown-percent", "91")]
     [InlineData("--shield-skill-slowdown-percent", "-1")]
     [InlineData("--shield-skill-slowdown-percent", "101")]
+    [InlineData("--gear-wear-rate", "-0.1")]
+    [InlineData("--gear-wear-rate", "101")]
+    [InlineData("--gear-wear-rate", "0,5")]
+    [InlineData("--gear-wear-rate", "NaN")]
     [InlineData("--start-elapsed-seconds", "-1")]
     [InlineData("--start-elapsed-seconds", "1801")]
     public void Raid_settings_out_of_range_are_rejected(string option, string value)

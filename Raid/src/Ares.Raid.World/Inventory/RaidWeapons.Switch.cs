@@ -16,6 +16,8 @@ public sealed partial class RaidWeapons
     private readonly List<ItemNode> _nodes = [];
     private readonly InventorySlots _slots = new();
     private Guid? _queued;
+    private bool _reequipsGun;
+    private uint _gunReturnedAt;
 
     /// <summary>
     /// A quick-use item's node in the character state: its layout, slot (the item's handle), lifetime in frames and the
@@ -27,9 +29,19 @@ public sealed partial class RaidWeapons
         internal int Asset { get; } = asset;
         internal QuickItemNodeLayout Layout { get; } = layout;
         internal List<NodeUse> Uses { get; } = [];
+
+        /// <summary>The uses of its secondary control; empty for an item without one.</summary>
+        internal List<NodeUse> SecondaryUses { get; } = [];
+
         internal int Slot { get; } = slot;
         internal uint From { get; } = from;
         internal uint? To { get; set; }
+
+        /// <summary>The frame from which the item in hand counts as gone from the belt; null while it is there.</summary>
+        internal uint? InvalidFrom { get; set; }
+
+        /// <summary>The camera the item is; null for other items.</summary>
+        internal CameraNode? Camera { get; init; }
 
         internal bool Live(uint frame) => frame >= From && (To is not { } end || frame < end);
     }
@@ -113,6 +125,38 @@ public sealed partial class RaidWeapons
         Version++;
     }
 
+    /// <summary>
+    /// The interaction the gun in hand was put away for is over: the gun comes back into the hands with the next input frame,
+    /// also when nothing may be equipped then (as with an object in the hands), unless another choice waits to be drawn.
+    /// </summary>
+    public void ReequipGun() => _reequipsGun = true;
+
+    /// <summary>Whether the gun that comes back (<see cref="ReequipGun"/>) had yet to do so after an input frame.</summary>
+    /// <param name="frame">The input frame.</param>
+    /// <returns>Whether it comes back with a later frame.</returns>
+    public bool GunReturnsAfter(uint frame) => _reequipsGun || frame < _gunReturnedAt;
+
+    /// <summary>Draws the gun put away last again when it is still carried (<see cref="ReequipGun"/>); it answers no equip request.</summary>
+    private void DrawPutAwayGun(uint frame)
+    {
+        if (!_reequipsGun)
+        {
+            return;
+        }
+
+        _reequipsGun = false;
+        _gunReturnedAt = frame;
+        if (_queued is { } queued && queued != Hand(InventoryBlackboard.MeleeSlot)?.Id)
+        {
+            return;
+        }
+
+        if (State(frame).PutAway is { Node: null, Item: { } gun } && InSlot(gun) is not null)
+        {
+            Request(gun, frame);
+        }
+    }
+
     /// <summary>Starts a switch, retargets one that is still putting a plain item away, or queues the request behind it.</summary>
     private void Request(Guid wanted, uint frame)
     {
@@ -168,7 +212,7 @@ public sealed partial class RaidWeapons
         List<Leg> legs = [];
         switch (now.Current.Node)
         {
-            case { } from when now.Offhand is not null && Belt(wanted) is { } quick && _items.Traits.Of(quick.AssetIndex).QuickUse is { } times:
+            case { } from when now.Offhand is not null && Belt(wanted) is { } quick && QuickUseOf(quick.AssetIndex) is { } times:
             {
                 if (quick.AssetIndex == from.Asset)
                 {
@@ -250,7 +294,7 @@ public sealed partial class RaidWeapons
     /// <summary>One leg from a firearm or hand item to the wanted item; a quick-use item gets a new node.</summary>
     private Leg Draw(Guid from, Guid wanted, uint start)
     {
-        if (Belt(wanted) is not { } quick || _items.Traits.Of(quick.AssetIndex).QuickUse is not { } times)
+        if (Belt(wanted) is not { } quick || QuickUseOf(quick.AssetIndex) is not { } times)
         {
             return new Leg(start, new Held(from), new Held(wanted), new Held(wanted), Units(Times(from).Unequip), Units(Times(wanted).Equip), null, null, from);
         }
@@ -263,17 +307,22 @@ public sealed partial class RaidWeapons
     /// <summary>A new node for a quick-use item, in a slot no other node holds (<see cref="InventorySlots.Allocate"/>).</summary>
     private ItemNode Allocate(Guid item, int asset, uint frame)
     {
-        QuickItemNodeLayout layout = asset == _items.SnapHookIndex ? QuickItemNodes.SnapHookNode : QuickItemNodes.PlainItemNode;
+        CameraNode? camera = DrawnCamera(item, asset);
+        QuickItemNodeLayout layout = camera is not null ? QuickItemNodes.CameraNode
+            : asset == _items.SnapHookIndex ? QuickItemNodes.SnapHookNode
+            : asset == _items.GrapplingHookIndex ? QuickItemNodes.GrapplingHookNode
+            : _items.Traits.Of(asset).Detector is not null ? QuickItemNodes.MetalDetectorNode
+            : QuickItemNodes.PlainItemNode;
         int slot = Slots().Allocate(layout.Pages, frame, slot => _nodes.Any(node => node.Slot == slot && (node.To is null || node.Live(frame))));
         _nodes.RemoveAll(node => node.To is { } end && end + 64 < frame);
-        ItemNode created = new(item, asset, layout, slot, frame);
+        ItemNode created = new(item, asset, layout, slot, frame) { Camera = camera };
         _nodes.Add(created);
         return created;
     }
 
     /// <summary>
-    /// A quick-use item that left the belt ends whatever named it: in hand it leaves empty hands; put away or being drawn,
-    /// the item in hand stays. Its node is gone from this frame.
+    /// What becomes of a quick-use item that left the belt, used up or moved out of it. In hand, it stays until its use and any
+    /// switch are over (<see cref="ReplaceItemInHand"/>); put away, its node is gone from this frame.
     /// </summary>
     private void DropQuickItemsOutsideTheBelt(uint frame)
     {
@@ -282,27 +331,111 @@ public sealed partial class RaidWeapons
             _queued = null;
         }
 
-        List<ItemNode> gone = [.. _nodes.Where(node => (node.To is null || node.Live(frame)) && Belt(node.Item) is null)];
+        HandState now = State(frame);
+        ItemNode? left = now.Current.Node is { } held && Belt(held.Item) is null ? held : null;
+        if (left is { InvalidFrom: null } && _using != left && now.Target is null)
+        {
+            left.InvalidFrom = frame;
+            Version++;
+        }
+
+        if (frame < Latest.LastLeg?.End)
+        {
+            return;
+        }
+
+        if (left is not null)
+        {
+            if (_using != left && _queued is null)
+            {
+                ReplaceItemInHand(now, left, frame);
+            }
+
+            return;
+        }
+
+        List<ItemNode> gone = [.. _nodes.Where(node => node.Live(frame) && Belt(node.Item) is null)];
         if (gone.Count == 0)
         {
             return;
         }
 
-        HandState now = State(frame);
-        Held current = now.Current.Node is { } held && gone.Contains(held) ? new Held(DefaultUnarmed()) : now.Current;
-        Held putAway = now.PutAway.Node is { } away && gone.Contains(away) ? current : now.PutAway;
-        HandState settled = new(current, null, putAway, current.Node is null ? null : now.Offhand, now.LastWanted, WeaponProtocol.EquipPhaseIdle, 0);
-        foreach (ItemNode node in _nodes.Where(node => node.To is null || node.To > frame))
+        foreach (ItemNode node in gone)
         {
-            if (node != settled.Current.Node && node != settled.PutAway.Node)
-            {
-                node.To = frame;
-            }
+            node.To = frame;
         }
 
-        _eras.Add(new Era(frame, settled, []));
+        AddEra(new Era(frame, now with { PutAway = now.PutAway.Node is { } away && gone.Contains(away) ? now.Current : now.PutAway }, []));
         Version++;
     }
+
+    /// <summary>
+    /// Replaces a quick-use item in hand that left the belt: another stack of the same item is in hand at once. Without one, the
+    /// firearm or hand item held before is wanted again on this frame, and the switch to it starts with the next one: the item is
+    /// put away over its own put-away time like any other.
+    /// </summary>
+    private void ReplaceItemInHand(HandState now, ItemNode left, uint frame)
+    {
+        if (inventory.Containers[inventory.Belt].Items.Concat(inventory.Containers[inventory.Auxiliary].Items)
+            .FirstOrDefault(item => item?.AssetIndex == left.Asset) is { } another)
+        {
+            Swap(now, left, new Held(another.Id, Allocate(another.Id, left.Asset, frame)), frame);
+        }
+        else
+        {
+            Guid wanted = now.LastWanted is { } last && last != left.Item ? last : DefaultUnarmed();
+            AddEra(new Era(frame, now with { Target = new Held(wanted) }, []));
+            Plan(now, wanted, frame + 1);
+        }
+
+        Version++;
+    }
+
+    /// <summary>
+    /// A firearm that left the loadout's two weapon slots ends whatever named it: a queued switch to it is cleared, and a
+    /// hand state or running switch that names it settles to the remaining carried firearm or empty hands from this frame.
+    /// </summary>
+    private void DropFirearmsOutsideTheLoadout(uint frame)
+    {
+        if (_queued is { } queued && IsDroppedFirearm(queued))
+        {
+            _queued = null;
+        }
+
+        HandState now = State(frame);
+        bool currentGone = now.Current.Node is null && IsDroppedFirearm(now.Current.Item);
+        bool targetGone = now.Target is { Node: null } target && IsDroppedFirearm(target.Item);
+        bool putAwayGone = now.PutAway.Node is null && IsDroppedFirearm(now.PutAway.Item);
+        bool offhandGone = IsDroppedFirearm(now.Offhand);
+        bool lastWantedGone = IsDroppedFirearm(now.LastWanted);
+        bool legGone = Latest.Legs.Any(leg => leg.Start <= frame && frame < leg.End
+            && ((leg.From.Node is null && IsDroppedFirearm(leg.From.Item))
+                || (leg.To.Node is null && IsDroppedFirearm(leg.To.Item))
+                || (leg.Target.Node is null && IsDroppedFirearm(leg.Target.Item))
+                || IsDroppedFirearm(leg.OffhandPuttingAway)
+                || IsDroppedFirearm(leg.OffhandAfter)
+                || IsDroppedFirearm(leg.LastWanted)));
+        if (!currentGone && !targetGone && !putAwayGone && !offhandGone && !lastWantedGone && !legGone)
+        {
+            return;
+        }
+
+        Guid fallback = DefaultItem();
+        Held current = currentGone ? new Held(fallback) : now.Current;
+        Held putAway = putAwayGone ? current : now.PutAway;
+        Guid? offhand = offhandGone ? (current.Node is null ? null : fallback) : now.Offhand;
+        Guid? lastWanted = lastWantedGone ? current.Item : now.LastWanted;
+        HandState settled = new(current, null, putAway, offhand, lastWanted, WeaponProtocol.EquipPhaseIdle, 0);
+        AddEra(new Era(frame, settled, []));
+        Version++;
+    }
+
+    private bool IsDroppedFirearm(Guid? item) =>
+        item is { } id
+        && InSlot(id) is null
+        && Hand(InventoryBlackboard.MeleeSlot)?.Id != id
+        && Hand(InventoryBlackboard.UnarmedSlot)?.Id != id
+        && _nodes.All(node => node.Item != id);
 
     /// <summary>A request that arrived during a switch starts the frame after that switch is over.</summary>
     private void StartQueuedSwitch(uint frame)
@@ -328,7 +461,7 @@ public sealed partial class RaidWeapons
     {
         HandItemFields.RaiderToolHandle => (_items.RaiderTool.UnequipSeconds, _items.RaiderTool.EquipSeconds),
         WeaponProtocol.UnarmedHandle => (_items.Unarmed.UnequipSeconds, _items.Unarmed.EquipSeconds),
-        _ => (Stats(Gun(item)).UnequipSeconds(GunItem(item).UnequipSeconds), Stats(Gun(item)).EquipSeconds(GunItem(item).EquipSeconds)),
+        _ => (Stats(Gun(item)).UnequipSeconds(GunItem(item).UnequipSeconds), EquipSeconds(GunItem(item), Stats(Gun(item)))),
     };
 
     /// <summary>Time to put a firearm or hand item away for a quick-use item (a firearm's from its node's offhand unequip time).</summary>
@@ -347,5 +480,13 @@ public sealed partial class RaidWeapons
         _ => Stats(Gun(item)).EquipSeconds(GunItem(item).ReEquipFromItemSeconds),
     };
 
-    private QuickUseTimes QuickUse(int asset) => _items.Traits.Of(asset).QuickUse ?? throw new InvalidOperationException("Not a quick-use item");
+    private QuickUseTimes QuickUse(int asset) => QuickUseOf(asset) ?? throw new InvalidOperationException("Not a quick-use item");
+
+    private QuickUseTimes? QuickUseOf(int asset) =>
+        _items.Traits.Of(asset).QuickUse
+        ?? (asset is >= 0 and <= ushort.MaxValue
+            && _items.Gadgets.ContainsKey((ushort)asset)
+            && _items.Carried.TryGetValue((ushort)asset, out ItemDefinition? item)
+                ? new QuickUseTimes(item.UnequipSeconds, item.EquipSeconds)
+                : null);
 }

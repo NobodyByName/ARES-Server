@@ -330,7 +330,7 @@ public sealed class GadgetTests
     [Theory]
     [InlineData(50u)]
     [InlineData(80u)]
-    public void Moving_the_snap_hook_out_of_the_belt_while_it_is_drawn_or_in_hand_leaves_empty_hands(uint movedAt)
+    public void Moving_the_snap_hook_out_of_the_belt_while_it_is_drawn_or_in_hand_brings_the_gun_back(uint movedAt)
     {
         (RaidInventory inventory, RaidWeapons weapons, Dictionary<Guid, ulong> objects) = Prepare();
         weapons.Apply(new WeaponInput(30, 0, 0, 0), objects);
@@ -341,10 +341,14 @@ public sealed class GadgetTests
         Assert.True(inventory.Apply(ShieldTests.Swap(inventory.Belt, 0, inventory.Backpack, 6)));
         weapons.Apply(new WeaponInput(movedAt, 0, Hook, 1), objects);
         Assert.NotEqual(version, weapons.Version);
-        weapons.Apply(new WeaponInput(120, 0, Hook, 1), objects);
-        Assert.False(weapons.Armed);
+        for (uint frame = movedAt + 1; frame <= 120; frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, 0, Hook, 1), objects);
+        }
+
+        Assert.True(weapons.Armed);
         Assert.False(weapons.HoldsFrames(120));
-        Assert.Equal((WeaponProtocol.EquipPhaseIdle, WeaponProtocol.UnarmedHandle, WeaponProtocol.NoItemHandle, WeaponProtocol.FirstWeaponSlot),
+        Assert.Equal((WeaponProtocol.EquipPhaseIdle, WeaponProtocol.FirstWeaponSlot, WeaponProtocol.NoItemHandle, WeaponProtocol.FirstWeaponSlot),
             Switch(weapons.Variables(120, objects)));
         Assert.DoesNotContain(weapons.Variables(120, objects), variable => variable.DescriptorId == QuickItemProtocol.ItemNodeDescriptor);
         Assert.Equal(12, Assert.Single(weapons.EmptyItemSlots(120)).Slot);
@@ -484,6 +488,47 @@ public sealed class GadgetTests
         return string.Join(' ', [.. values.Select(value => value.ToString(CultureInfo.InvariantCulture)), items.Length == 0 ? "-" : items]);
     }
 
+    [Fact]
+    public void Switching_from_snap_hook_to_another_quick_use_item_releases_the_hook_and_refunds_power()
+    {
+        PlayerLoadout loadout = AddSnapHook(WeaponTests.WithWeapons(), 0, durability: 100);
+        long bandageAsset = TestGameData.Data.Items.ByTechnicalName[TestGameData.Items.HealingItems.First().Value.TechnicalName].AssetId;
+        loadout = AddGadget(loadout, bandageAsset, 1, durability: 100);
+        RaidInventory inventory = new(TestGameData.Items, loadout);
+        const ulong Bandage = 500;
+        Dictionary<Guid, ulong> objects = new()
+        {
+            [inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!.Id] = Ferro,
+            [inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.UnarmedSlot]!.Id] = Unarmed,
+            [inventory.Containers[inventory.Belt].Items[0]!.Id] = Hook,
+            [inventory.Containers[inventory.Belt].Items[1]!.Id] = Bandage,
+        };
+        RaidWeapons weapons = new(inventory, TestGameData.Data);
+
+        // Equip Snap Hook.
+        uint frame = 100;
+        byte change = 1;
+        for (; frame < 160; frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, 1UL << WeaponProtocol.AllowPrimaryBit, Hook, change), objects);
+        }
+
+        // Throw the Snap Hook on frame 160 (power drops from max).
+        weapons.Apply(new WeaponInput(frame++, (1UL << WeaponProtocol.AllowPrimaryBit) | (1UL << WeaponProtocol.FireDownBit) | (1UL << WeaponProtocol.FirePressedBit), Hook, change), objects);
+        Assert.True(weapons.GadgetPower < SnapHookParameters.PowerMaximum);
+        Assert.True(weapons.HoldsFrames(frame - 1));
+
+        // Immediately switch to the other quick-use item (with AllowPrimary cleared, so only !itemInHand can release the hook).
+        change++;
+        for (int i = 0; i < 60; i++, frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, 0, Bandage, change), objects);
+        }
+
+        Assert.False(weapons.HoldsFrames(frame - 1));
+        Assert.Equal(SnapHookParameters.PowerMaximum, weapons.GadgetPower);
+    }
+
     private static (RaidInventory Inventory, RaidWeapons Weapons, Dictionary<Guid, ulong> Objects) Prepare(long durability = 50)
     {
         RaidInventory inventory = new(TestGameData.Items, AddSnapHook(WeaponTests.WithWeapons(), 0, durability));
@@ -516,12 +561,15 @@ public sealed class GadgetTests
 
     private static PlayerLoadout WithSnapHook(long? augment, int slot) => AddSnapHook(InventoryTests.StandardLoadout(augment), slot);
 
-    internal static PlayerLoadout AddSnapHook(PlayerLoadout loadout, int slot, long durability = 50)
+    internal static PlayerLoadout AddSnapHook(PlayerLoadout loadout, int slot, long durability = 50) =>
+        AddGadget(loadout, TestGameData.Items.SnapHook.AssetId, slot, durability);
+
+    internal static PlayerLoadout AddGadget(PlayerLoadout loadout, long asset, int slot, long durability = 50)
     {
         InventoryItem branch = loadout.Items.Single(item => TestGameData.Items.Definitions.StandardBranch(item.GameAssetId) == TestGameData.Loadout.Branches.QuickUse);
         InventoryItem container = loadout.Items.Single(item => item.InstanceId == branch.Slots[0]);
         string target = container.Slots[slot];
-        InventoryItem hook = new(Guid.NewGuid().ToString("D"), TestGameData.Items.SnapHook.AssetId, 1, [], durability, 100, "", "hook", 0);
+        InventoryItem hook = new(Guid.NewGuid().ToString("D"), asset, 1, [], durability, 100, "", "hook", 0);
         return loadout with { Items = [.. loadout.Items.Select(item => item.InstanceId == target ? item with { Slots = [hook.InstanceId] } : item), hook] };
     }
 }

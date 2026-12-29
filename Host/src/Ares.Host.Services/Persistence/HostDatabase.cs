@@ -1,9 +1,11 @@
 using System.Globalization;
 using System.Text.Json;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Quests;
 using Ares.Common.Game.Skills;
 using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
+using Ares.Structs.Backend.Progression;
 using MongoDB.Bson;
 using MongoDB.Bson.IO;
 using MongoDB.Driver;
@@ -18,6 +20,9 @@ public sealed class PersistenceException(string message, Exception cause) : Inva
 
 /// <summary>The skills a raid reservation holds, as its record stores them.</summary>
 internal sealed record ReservedSkills(IReadOnlyList<SkillRank> Ranks);
+
+/// <summary>The accepted quests a raid reservation holds, with the items for them in the stash, as its record stores them.</summary>
+internal sealed record ReservedQuests(IReadOnlyList<AcceptedQuest> Accepted, IReadOnlyList<ItemAssetAmount> ItemsInStash);
 
 /// <summary>
 /// One operator-owned MongoDB database per Host. Each account is one document: its sign-in fields
@@ -77,21 +82,14 @@ public sealed partial class HostDatabase : IDisposable
             new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("launchKey.hash"), new CreateIndexOptions { Sparse = true }),
         ]));
         InitializeSocial();
+        InitializeInvites();
     }
 
     /// <summary>Stores a new account with empty game settings and inventory.</summary>
     /// <returns>False when the user id or the account name is already taken.</returns>
     internal bool InsertAccount(long userId, AccountRecord account)
     {
-        BsonDocument document = Encode(account, AccountDirectory.SerializationOptions);
-        document.InsertAt(0, new BsonElement("_id", PlayerId(userId)));
-        document.AddRange(new BsonDocument
-        {
-            ["settingsVersion"] = 0L,
-            ["inventoryVersion"] = 0L,
-            ["settings"] = Encode(AccountStateDocument.Empty, AccountStore.SerializationOptions),
-            ["inventory"] = Encode(PlayerInventory.Empty, InventoryStore.SerializationOptions),
-        });
+        BsonDocument document = NewAccountDocument(userId, account);
         return Execute(() =>
         {
             try
@@ -106,7 +104,21 @@ public sealed partial class HostDatabase : IDisposable
         });
     }
 
-    /// <summary>Removes an account with its game data and raid reservations.</summary>
+    private static BsonDocument NewAccountDocument(long userId, AccountRecord account)
+    {
+        BsonDocument document = Encode(account, AccountDirectory.SerializationOptions);
+        document.InsertAt(0, new BsonElement("_id", PlayerId(userId)));
+        document.AddRange(new BsonDocument
+        {
+            ["settingsVersion"] = 0L,
+            ["inventoryVersion"] = 0L,
+            ["settings"] = Encode(AccountStateDocument.Empty, AccountStore.SerializationOptions),
+            ["inventory"] = Encode(PlayerInventory.Empty, InventoryStore.SerializationOptions),
+        });
+        return document;
+    }
+
+    /// <summary>Removes an account with its game data, its raid reservations and what plugins keep for it.</summary>
     internal bool DeleteAccount(long userId)
     {
         string id = PlayerId(userId);
@@ -118,6 +130,7 @@ public sealed partial class HostDatabase : IDisposable
                 bool deleted = _accounts.DeleteOne(transaction, new BsonDocument("_id", id), cancellationToken: cancellationToken).DeletedCount == 1;
                 _reservations.DeleteMany(transaction, new BsonDocument("playerId", id), cancellationToken: cancellationToken);
                 DeleteSocial(transaction, id, cancellationToken);
+                DeletePluginPlayerData(transaction, id, cancellationToken);
                 return deleted;
             });
         });
@@ -203,7 +216,8 @@ public sealed partial class HostDatabase : IDisposable
 
         BsonDocument record = Execute(() => _reservations.Find(new BsonDocument("_id", ReservationId(ticketId, userId))).FirstOrDefault())
             ?? throw new InvalidDataException("Referenced raid reservation is missing");
-        return new InventoryReservation(ticketId, ReservationLoadout(catalog, userId, record));
+        bool isFreeLoadout = record.TryGetValue("isFreeLoadout", out BsonValue? flag) && flag.IsBoolean && flag.AsBoolean;
+        return new InventoryReservation(ticketId, ReservationLoadout(catalog, userId, record), isFreeLoadout);
     }
 
     private static PlayerLoadout ReservationLoadout(InventoryCatalog catalog, long userId, BsonDocument record)
@@ -215,17 +229,24 @@ public sealed partial class HostDatabase : IDisposable
 
         PlayerLoadoutState loadout = Decode<PlayerLoadoutState>(record["loadout"], InventoryStore.SerializationOptions);
         PlayerInventory inventory = new(record["inventoryRevision"].AsInt64, new PlayerStash(0, []), loadout);
-        // A player without skills or recipe unlocks has none in the record either.
+        // A player without skills, recipe unlocks or accepted quests has none in the record either.
         IReadOnlyList<SkillRank> skills = record.TryGetValue("skills", out BsonValue? ranks) ? Decode<ReservedSkills>(ranks, InventoryStore.SerializationOptions).Ranks : [];
         IReadOnlyList<long> unlocks = record.TryGetValue("recipeUnlocks", out BsonValue? recipes) ? [.. recipes.AsBsonArray.Select(recipe => recipe.AsInt64)] : [];
-        return InventorySnapshots.Loadout(InventoryProjection.Create(catalog, userId, inventory).Snapshot, skills, unlocks);
+        ReservedQuests quests = record.TryGetValue("quests", out BsonValue? accepted) ? Decode<ReservedQuests>(accepted, InventoryStore.SerializationOptions) : new ReservedQuests([], []);
+        return InventorySnapshots.Loadout(InventoryProjection.Create(catalog, userId, inventory).Snapshot, skills, unlocks) with
+        {
+            Quests = quests.Accepted,
+            QuestItemsInStash = quests.ItemsInStash,
+        };
     }
 
-    internal void SaveInventory(InventoryCatalog catalog, long userId, PlayerInventory inventory, long version, InventoryReservation? reservation, string? previousTicket)
+    internal void SaveInventory(InventoryCatalog catalog, long userId, PlayerInventory inventory, long version, InventoryReservation? reservation, string? previousTicket,
+        JsonElement? encodedInventory = null)
     {
+        BsonDocument document = encodedInventory is { } element ? EncodeValue(element).AsBsonDocument : Encode(inventory, InventoryStore.SerializationOptions);
         if (inventory.RaidTicketId == previousTicket)
         {
-            Save(userId, "inventory", inventory, version, InventoryStore.SerializationOptions);
+            SaveDocument(userId, "inventory", document, version);
             return;
         }
 
@@ -242,7 +263,7 @@ public sealed partial class HostDatabase : IDisposable
 
                 FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", playerId)
                     & Builders<BsonDocument>.Filter.Eq("inventoryVersion", version);
-                UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Set("inventory", Encode(inventory, InventoryStore.SerializationOptions))
+                UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Set("inventory", document)
                     .Set("inventoryVersion", checked(version + 1));
                 if (_accounts.UpdateOne(transaction, filter, update, cancellationToken: cancellationToken).MatchedCount != 1)
                 {
@@ -281,8 +302,12 @@ public sealed partial class HostDatabase : IDisposable
             ["ticketId"] = reservation.TicketId,
             ["playerId"] = playerId,
             ["inventoryRevision"] = inventory.Revision,
-            ["loadout"] = Encode(inventory.Loadout, InventoryStore.SerializationOptions),
+            ["loadout"] = Encode(reservation.FreeLoadoutState ?? inventory.Loadout, InventoryStore.SerializationOptions),
         };
+        if (reservation.IsFreeLoadout)
+        {
+            document["isFreeLoadout"] = true;
+        }
         if (reservation.Loadout.Skills is [_, ..] skills)
         {
             document["skills"] = Encode(new ReservedSkills(skills), InventoryStore.SerializationOptions);
@@ -293,6 +318,11 @@ public sealed partial class HostDatabase : IDisposable
             document["recipeUnlocks"] = new BsonArray(unlocks);
         }
 
+        if (reservation.Loadout.Quests is [_, ..] quests)
+        {
+            document["quests"] = Encode(new ReservedQuests(quests, reservation.Loadout.QuestItemsInStash), InventoryStore.SerializationOptions);
+        }
+
         _reservations.InsertOne(session, document, cancellationToken: cancellationToken);
     }
 
@@ -301,9 +331,10 @@ public sealed partial class HostDatabase : IDisposable
 
     internal (T State, long Version) Read<T>(long userId, string section, JsonSerializerOptions options)
     {
-        BsonDocument document = Execute(() => _accounts.Find(new BsonDocument("_id", PlayerId(userId))).FirstOrDefault())
+        ProjectionDefinition<BsonDocument, BsonDocument> projection = Builders<BsonDocument>.Projection.Include(section).Include(section + "Version");
+        BsonDocument document = Execute(() => _accounts.Find(new BsonDocument("_id", PlayerId(userId))).Project(projection).FirstOrDefault())
             ?? throw new InvalidDataException("Account document is missing");
-        ValidateEnvelope(document);
+        ValidateSection(document, section);
         BsonValue value = document[section];
         return (Decode<T>(value, options), document[section + "Version"].AsInt64);
     }
@@ -326,9 +357,11 @@ public sealed partial class HostDatabase : IDisposable
         }
     }
 
-    internal void Save<T>(long userId, string section, T state, long expectedVersion, JsonSerializerOptions options)
+    internal void Save<T>(long userId, string section, T state, long expectedVersion, JsonSerializerOptions options) =>
+        SaveDocument(userId, section, Encode(state, options), expectedVersion);
+
+    private void SaveDocument(long userId, string section, BsonDocument encoded, long expectedVersion)
     {
-        BsonDocument encoded = Encode(state, options);
         FilterDefinition<BsonDocument> filter = Builders<BsonDocument>.Filter.Eq("_id", PlayerId(userId))
             & Builders<BsonDocument>.Filter.Eq(section + "Version", expectedVersion);
         UpdateDefinition<BsonDocument> update = Builders<BsonDocument>.Update.Set(section, encoded)
@@ -381,11 +414,10 @@ public sealed partial class HostDatabase : IDisposable
 
     private static string PlayerId(long userId) => userId.ToString(CultureInfo.InvariantCulture);
 
-    private static void ValidateEnvelope(BsonDocument document)
+    private static void ValidateSection(BsonDocument document, string section)
     {
-        if (!document.TryGetValue("settingsVersion", out BsonValue? settings) || !settings.IsInt64 || settings.AsInt64 < 0
-            || !document.TryGetValue("inventoryVersion", out BsonValue? inventory) || !inventory.IsInt64 || inventory.AsInt64 < 0
-            || !document.Contains("settings") || !document.Contains("inventory"))
+        if (!document.TryGetValue(section + "Version", out BsonValue? version) || !version.IsInt64 || version.AsInt64 < 0
+            || !document.Contains(section))
         {
             throw new InvalidDataException("Unsupported or malformed Host database schema");
         }

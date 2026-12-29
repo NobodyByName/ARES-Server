@@ -1,3 +1,6 @@
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Net.Replication;
+
 namespace Ares.Structs.Game.World;
 
 /// <summary>
@@ -20,6 +23,7 @@ public enum PointOfInterestLootValue
 }
 
 /// <summary>A named area of a map: a point-of-interest volume the map places.</summary>
+/// <param name="Cell">Package that places the volume: a World Partition cell's, or the map's for the persistent level.</param>
 /// <param name="Actor">The volume actor.</param>
 /// <param name="Name">String-table key of the area's name (<c>ST_Location</c>), or null when it has none.</param>
 /// <param name="Parent">The enclosing point of interest's actor, or null for a top-level area.</param>
@@ -31,6 +35,7 @@ public enum PointOfInterestLootValue
 /// then the value of an area no active group picked.
 /// </param>
 public sealed record PointOfInterest(
+    string Cell,
     string Actor,
     string? Name,
     string? Parent,
@@ -38,6 +43,25 @@ public sealed record PointOfInterest(
     IReadOnlyList<string> LootThemes,
     IReadOnlyList<LootVolumeHull> Hulls,
     bool DynamicLootValue = false);
+
+/// <summary>
+/// How a raid tells clients the loot values it gave the areas (<see cref="PointOfInterest.DynamicLootValue"/>): one actor lists the
+/// areas' markers with their values, which the client's map then shows instead of the map's own.
+/// </summary>
+public static class PointOfInterestClasses
+{
+    /// <summary>Class of the actor (<c>ADynamicThreatLevelReplicator</c>).</summary>
+    public const string LootValues = ClassPaths.DynamicThreatLevelReplicator;
+
+    /// <summary>Name of an area's marker component.</summary>
+    public const string Marker = "MapMarkerComponent";
+
+    /// <summary>Class of an area's marker component.</summary>
+    public const string MarkerClass = ClassPaths.PoiMapMarkerComponent;
+
+    /// <summary>The loot value enum (<see cref="PointOfInterestLootValue"/>) as replication needs it.</summary>
+    public static EnumDefinition LootValueEnum { get; } = new(EnumPaths.EPointOfInterestEnemyThreatLevel, 4, Enum.GetNames<PointOfInterestLootValue>());
+}
 
 /// <summary>An area a group can pick and the loot value the pick gives it.</summary>
 /// <param name="Actor">The point of interest's actor (<see cref="PointOfInterest.Actor"/>).</param>

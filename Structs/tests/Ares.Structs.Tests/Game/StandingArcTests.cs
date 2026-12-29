@@ -36,11 +36,31 @@ public sealed class StandingArcTests
     }
 
     [Fact]
-    public void A_turret_dies_with_its_arm_and_a_broken_head_takes_the_arm_along()
+    public void A_turret_dies_with_its_arm_a_broken_head_takes_the_arm_along_and_a_sentinel_dies_with_its_canister()
     {
         Assert.Equal([TurretArc.BodyPartId], Arcs.Turret.ChainedParts[TurretArc.ArmPartId]);
         Assert.Equal([TurretArc.BodyPartId, TurretArc.ArmPartId], Arcs.Turret.ChainedParts[TurretArc.HeadPartId]);
+        Assert.Equal([SentinelArc.BodyPartId], Arcs.Sentinel.ChainedParts[SentinelArc.CanisterPartId]);
         Assert.NotNull(Arcs.Turret.WreckBody);
-        Assert.Null(Arcs.Sentinel.WreckBody);
+    }
+
+    [Fact]
+    public void A_dead_sentinel_s_body_falls_and_stands_on_the_ground_as_it_stood()
+    {
+        ArcPieceBody body = Assert.IsType<ArcPieceBody>(Arcs.Sentinel.WreckBody);
+        Assert.Equal(body.Center.Z, body.Radius);
+    }
+
+    [Fact]
+    public void A_part_is_held_until_the_last_part_on_it_goes()
+    {
+        Random random = new(1);
+        ArcPieceHold hold = new(2, 0.5, 0.2, 3.3);
+        double?[] held = [.. Enumerable.Range(0, 1000).Select(_ => hold.Draw(random))];
+
+        // Both go at once one time in four.
+        Assert.InRange(held.Count(static seconds => seconds is null), 200, 300);
+        Assert.All(held.OfType<double>(), static seconds => Assert.InRange(seconds, 0.2, 3.3));
+        Assert.Equal(0, new ArcPieceHold(1, 1, 0, 0).Draw(random));
     }
 }

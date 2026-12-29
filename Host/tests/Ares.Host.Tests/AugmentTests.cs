@@ -181,14 +181,14 @@ public sealed class AugmentTests : IDisposable
     }
 
     [Fact]
-    public void Invalid_items_slots_and_unsupported_tiers_leave_inventory_unchanged()
+    public void Invalid_items_and_slots_leave_inventory_unchanged()
     {
         InventoryStore store = Create(ItemTechnicalNames.CombatMk1);
         OwnedItem duck = store.Inventory.Stash.Items.Single(item => item.Type == ItemTechnicalNames.RubberDuck);
         string saved = _database.InventoryJson;
         Assert.Equal(400, store.Commit(Move(duck.InstanceId, AugmentSlot(store), "duck"), DateTimeOffset.UnixEpoch).StatusCode);
         Assert.Equal(saved, _database.InventoryJson);
-        OwnedItem unsupported = duck with { Type = "DA_Item_Augment_Combat_T2" };
+        OwnedItem unsupported = duck with { Type = "DA_Item_Augment_Unknown" };
         Assert.Throws<InvalidDataException>(() => store.Import(store.Inventory with { Loadout = store.Inventory.Loadout with { Augment = unsupported } }, store.Inventory.Revision));
         Assert.Equal(saved, _database.InventoryJson);
     }

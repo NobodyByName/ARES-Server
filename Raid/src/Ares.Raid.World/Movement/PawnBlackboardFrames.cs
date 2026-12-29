@@ -20,8 +20,17 @@ public readonly record struct PawnMotion(Vector3D Position, Vector3D Velocity = 
     /// <summary>How cold the character is under a round's cold, or null to keep the initial values.</summary>
     public ColdLevels? Cold { get; init; }
 
+    /// <summary>Where ARCs hold on to the character.</summary>
+    public GrabSides Grabbed { get; init; }
+
     /// <summary>The wind on the character under a round's storm, or null in a raid without one.</summary>
     public CharacterWind? Wind { get; init; } = Character?.Wind;
+
+    /// <summary>Whether the raid's Frigate has come down, whose wind then moves the character.</summary>
+    public bool OnFrigateRound { get; init; } = Character?.ShipWind is not null;
+
+    /// <summary>The rotation of a character that does not turn with its player's look (in the seat of a capsule), or null to face <see cref="Yaw"/>.</summary>
+    public Quaternion? Held { get; init; }
 }
 
 /// <summary>
@@ -217,6 +226,11 @@ public static class PawnBlackboardFrames
                         Replace(values, ActionShare(PawnBlackboard.ActionWindIntensityField, wind.Blows ? 1 / PawnBlackboard.ActionWindIntensityRange : 0));
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionMapConditionField, PawnBlackboard.WindStormMapCondition));
                     }
+                    else if (motion.OnFrigateRound)
+                    {
+                        // From then on the client works out the wind on the ship itself.
+                        Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionMapConditionField, PawnBlackboard.FrigateMapCondition));
+                    }
 
                     if (mood is { } feeling)
                     {
@@ -227,6 +241,9 @@ public static class PawnBlackboardFrames
                         Replace(values, new PendulumIntegerValue(MoodStateParameters.AlertnessField, feeling.AlertnessValue));
                     }
 
+                    actionFlags |= (motion.Grabbed.HasFlag(GrabSides.Front) ? PawnBlackboard.TickFrontActionFlag : 0)
+                        | (motion.Grabbed.HasFlag(GrabSides.Left) ? PawnBlackboard.TickLeftActionFlag : 0)
+                        | (motion.Grabbed.HasFlag(GrabSides.Right) ? PawnBlackboard.TickRightActionFlag : 0);
                     Replace(values, new PendulumIntegerValue(PawnBlackboard.ActionFlagsField, actionFlags));
 
                     break;
@@ -272,9 +289,13 @@ public static class PawnBlackboardFrames
                         }
                     }
 
-                    if (motion.Yaw is { } yaw)
+                    PendulumQuaternionField facing = (PendulumQuaternionField)s_movementFields[PawnBlackboard.FacingField];
+                    if (motion.Held is { } seat)
                     {
-                        PendulumQuaternionField facing = (PendulumQuaternionField)s_movementFields[PawnBlackboard.FacingField];
+                        Replace(values, new PendulumQuaternionValue(PawnBlackboard.FacingField, PendulumRotations.FromComponents(seat.X, seat.Y, seat.Z, seat.W, facing)));
+                    }
+                    else if (motion.Yaw is { } yaw)
+                    {
                         Replace(values, new PendulumQuaternionValue(PawnBlackboard.FacingField, PendulumRotations.FromYaw(yaw, facing)));
                     }
 
@@ -286,9 +307,11 @@ public static class PawnBlackboardFrames
                     }
 
                     // A character busy with an interaction cannot use the focused one.
-                    if (focus != 0 && interaction is not { Event: LastInteractionEvent.Started or LastInteractionEvent.Restaged })
+                    ulong interactorFlags = (focus != 0 && interaction is not { Event: LastInteractionEvent.Started or LastInteractionEvent.Restaged } ? PawnBlackboard.CanAccessFocusedInteractionFlag : 0)
+                        | (interaction is { ReequipsGun: true } ? PawnBlackboard.ReequipWeaponFlag : 0);
+                    if (interactorFlags != 0)
                     {
-                        values.Add(new PendulumIntegerValue(PawnBlackboard.InteractorFlagsField, PawnBlackboard.CanAccessFocusedInteractionFlag));
+                        values.Add(new PendulumIntegerValue(PawnBlackboard.InteractorFlagsField, interactorFlags));
                     }
 
                     if (interaction is { } current)
@@ -458,7 +481,8 @@ public static class PawnBlackboardFrames
     }
 
     // While an immobilizing interaction lines up or runs, the persistent action layer holds the interaction tags; while the
-    // interact node holds the character, the node's own tags.
+    // interact node holds the character, the node's own tags. A character that was down gives up the downed node's once the
+    // interact node has taken over.
     private static void HoldInteractionTags(List<PendulumValue> values, GameDataSet data, PawnInteraction? interaction, NodeLayout? nodes)
     {
         GraphStateFlags graphFlags = data.Names.GraphFlags;
@@ -470,7 +494,8 @@ public static class PawnBlackboardFrames
         }
 
         ulong flags = IntegerOf(values, PawnBlackboard.GraphTagsField) ?? 0;
-        Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphTagsField, flags | nodeTags | (immobilized ? graphFlags.InteractionTags : 0)));
+        ulong ended = nodes is { Interact: { EnteredDowned: true, Entry: < 0, Exit: < 0 } } ? graphFlags.DownedNodeTags | graphFlags.DownedKnockbackBlock : 0;
+        Replace(values, new PendulumIntegerValue(PawnBlackboard.GraphTagsField, (flags & ~ended) | nodeTags | (immobilized ? graphFlags.InteractionTags : 0)));
         if (!immobilized)
         {
             return;
@@ -713,7 +738,11 @@ public static class PawnBlackboardFrames
 /// runs, as for a search or a breach.
 /// </param>
 public readonly record struct PawnInteraction(ulong Current, LastInteractionEvent Event, double RequestedAt, double AlignedAt, double StartedAt, uint Sequence,
-    Vector3D Location = default, ulong Animation = 0, bool Immobilizes = false);
+    Vector3D Location = default, ulong Animation = 0, bool Immobilizes = false)
+{
+    /// <summary>Whether the gun that was put away for the interaction comes back into the hands when it is over.</summary>
+    public bool ReequipsGun { get; init; }
+}
 
 /// <summary>
 /// How the client numbers the movement nodes' slots: the ground node's initial slot, then the slots after every other

@@ -25,6 +25,10 @@ public sealed class ArcStrideTests
     // At rest a foot is this near to where it belongs, in centimetres.
     private const double Astray = 30;
 
+    // Half the size of what lands in its way, in centimetres.
+    private const int LandedHalfLength = 300;
+    private const int LandedHalfWidth = 1500;
+
     private static ArcWalkingProfile Profile => (ArcWalkingProfile)ShippedContent.Value.ArcProfiles[Arcs.Leaper].Movement!;
 
     [Fact]
@@ -110,6 +114,47 @@ public sealed class ArcStrideTests
         Assert.True(stride.Still);
         Assert.InRange(Double3.Dot(stride.Ahead, new Double3(cosine, sine, 0)), Math.Cos(3 * Math.PI / 180), 1);
         Assert.InRange((stride.Location with { Z = 0 }).Length(), 0, 10);
+    }
+
+    [Theory]
+    [InlineData(1)]
+    [InlineData(-1)]
+    public void It_leans_to_the_outside_of_a_turn_and_stands_level_after_it(int side)
+    {
+        ArcWalkingProfile profile = Profile with { Lean = 0.06 };
+        ArcStride stride = Place(profile);
+        Double3 behind = new(-5000, side * 1000, 0);
+
+        Run(stride, 1, ArcStrideOrder.Stand(behind));
+
+        // Turning at its fastest, to the right for a place on its right: its top points the other way.
+        Double3 up = ArcHoverMath.Rotate(stride.Turn, ArcHoverMath.Up);
+        double lean = Math.Asin(Double3.Dot(up, Double3.Cross(ArcHoverMath.Up, stride.Ahead))) * 180 / Math.PI;
+        Assert.InRange(lean * -side, (profile.TurnRate * 0.06) - 0.2, (profile.TurnRate * 0.06) + 0.2);
+
+        Run(stride, 8, ArcStrideOrder.Stand(behind));
+        Assert.True(stride.Still);
+        Assert.InRange(stride.Tilt, 0, 0.1);
+    }
+
+    [Fact]
+    public void It_lowers_itself_to_walk_and_rises_again_once_it_stands()
+    {
+        ArcStride stride = Place(Profile with { Rise = 20 });
+        Assert.Equal(Profile.Height + 20, stride.Location.Z, 0.01);
+
+        (double least, double most) = (double.PositiveInfinity, 0);
+        for (int step = 0; step < 30 * 8; step++)
+        {
+            stride.Step(Step, Toward(new Double3(100000, 0, 0), 300));
+            (least, most) = step < 30 * 3 ? (least, most) : (Math.Min(least, stride.Location.Z), Math.Max(most, stride.Location.Z));
+        }
+
+        Assert.InRange((least + most) / 2, Profile.Height - 3, Profile.Height + 3);
+
+        Run(stride, 6, ArcStrideOrder.Stand());
+        Assert.True(stride.Still);
+        Assert.InRange(stride.Location.Z, Profile.Height + 18, Profile.Height + 21);
     }
 
     [Theory]
@@ -226,6 +271,32 @@ public sealed class ArcStrideTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void What_landed_in_its_way_stops_it_while_that_stands(bool stands)
+    {
+        ArcStride stride = Place(Landed(new Vector3(2000, 0, 0), () => stands), 0);
+        Run(stride, 20, Toward(new Double3(100000, 0, 0), 300));
+
+        const double Side = 2000 - LandedHalfLength;
+        Assert.Equal(stands, stride.Location.X < Side);
+        Assert.Equal(stands, stride.Location.X > Side - Profile.BodyRadius - 10 && stride.Blocked);
+    }
+
+    [Fact]
+    public void It_slides_along_what_landed_in_its_way()
+    {
+        ArcStride stride = Place(Landed(new Vector3(2000, 0, 0), () => true), 45);
+        for (int step = 0; step < 30 * 20; step++)
+        {
+            stride.Step(Step, Toward(stride.Location + new Double3(3000, 3000, 0), 300));
+            Assert.True(stride.Location.Y > LandedHalfWidth || stride.Location.X < 2000 - LandedHalfLength - Profile.BodyRadius + 1);
+        }
+
+        Assert.True(stride.Location.Y > LandedHalfWidth);
+    }
+
+    [Theory]
     [InlineData(0.2)]
     [InlineData(0.4)]
     [InlineData(0.6)]
@@ -334,6 +405,13 @@ public sealed class ArcStrideTests
         return stride;
     }
 
+    private static ArcStride Place(ArcWalkingProfile profile)
+    {
+        ArcStride stride = new(profile, WalkerShape.Walker, null);
+        stride.Place(default, 0);
+        return stride;
+    }
+
     private static Double3[] Feet(ArcStride stride) => [.. stride.Poses.Select(pose => pose.Foot)];
 
     private static void Run(ArcStride stride, double seconds, ArcStrideOrder order)
@@ -353,6 +431,22 @@ public sealed class ArcStrideTests
     }
 
     private static CollisionWorld Ramp(double slope) => World(slope, null);
+
+    // Level ground with a big box on it that came down there during the raid.
+    private static CollisionWorld Landed(Vector3 place, Func<bool> stands)
+    {
+        const string Box = "/Game/Test/Landed";
+        PlacementFlags blocks = CollisionChannelMask.Of(GameCollisionChannels.Minion);
+        MapCollisionBuilder ground = SyntheticMaps.Builder();
+        int slab = ground.AddBody(SyntheticMaps.Body("/Game/Test/SM_Slab.SM_Slab", boxes: [SyntheticMaps.Box(new Vector3(20000, 20000, 10))]));
+        ground.AddPlacement(slab, ground.AddCell("/Game/Cell", []), SyntheticMaps.At(0, 0, -10), blocks);
+        MapCollisionBuilder shapes = SyntheticMaps.Builder();
+        int box = shapes.AddBody(SyntheticMaps.Body("/Game/Test/SM_Landed.SM_Landed", boxes: [SyntheticMaps.Box(new Vector3(LandedHalfLength, LandedHalfWidth, 500))]));
+        shapes.AddPlacement(box, shapes.AddCell(Box, []), SyntheticMaps.At(0, 0, 500), blocks);
+        CollisionWorld world = new(new CollisionTrees(ground.Build(), shapes.Build()), arrivals: [new Arrival(Box, new Vector3D(place.X, place.Y, place.Z), default, stands)]);
+        world.TakeGone();
+        return world;
+    }
 
     // Ground that rises along X through the origin, with a block 3 m long at a place, if any, half as high as given.
     private static CollisionWorld World(double slope, Vector3? block, float halfHeight = 40)

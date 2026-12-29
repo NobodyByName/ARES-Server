@@ -25,7 +25,31 @@ internal sealed record ArcCrawlingDocument(
     [property: JsonPropertyName("hovers")] bool Hovers = false,
     [property: JsonPropertyName("brokenThrusterMultipliers")] IReadOnlyList<ArcCrawlingMultipliersDocument>? BrokenThrusterMultipliers = null,
     [property: JsonPropertyName("eyeHeight")] double EyeHeight = 0,
-    [property: JsonPropertyName("skirmish")] ArcSkirmishDocument? Skirmish = null);
+    [property: JsonPropertyName("skirmish")] ArcSkirmishDocument? Skirmish = null,
+    [property: JsonPropertyName("tilt")] ArcHoverTiltDocument? Tilt = null,
+    [property: JsonPropertyName("lean")] ArcHoverLeanDocument? Lean = null);
+
+/// <summary>How a hovering ARC leans ahead as it moves (see <see cref="ArcHoverLeanProfile"/>).</summary>
+internal sealed record ArcHoverLeanDocument(
+    [property: JsonPropertyName("slowest")] double Slowest,
+    [property: JsonPropertyName("fastest")] double Fastest,
+    [property: JsonPropertyName("settleSeconds")] double SettleSeconds,
+    [property: JsonPropertyName("rate")] double Rate);
+
+/// <summary>How the body of a hovering ARC tilts (see <see cref="ArcHoverTiltProfile"/>).</summary>
+internal sealed record ArcHoverTiltDocument(
+    [property: JsonPropertyName("thrusters")] IReadOnlyList<ArcThrusterPlaceDocument>? Thrusters,
+    [property: JsonPropertyName("reach")] double Reach,
+    [property: JsonPropertyName("settleSeconds")] double SettleSeconds,
+    [property: JsonPropertyName("rate")] double Rate,
+    [property: JsonPropertyName("play")] double Play,
+    [property: JsonPropertyName("lostThrusterLeans")] IReadOnlyList<double>? LostThrusterLeans,
+    [property: JsonPropertyName("groundedHeight")] double GroundedHeight);
+
+/// <summary>Where a thruster is (see <see cref="ArcThrusterPlace"/>).</summary>
+internal sealed record ArcThrusterPlaceDocument(
+    [property: JsonPropertyName("ahead")] double Ahead,
+    [property: JsonPropertyName("right")] double Right);
 
 /// <summary>How a hovering ARC slows down with broken thrusters (see <see cref="ArcCrawlingMultipliers"/>).</summary>
 internal sealed record ArcCrawlingMultipliersDocument(
@@ -111,7 +135,32 @@ internal static class ArcCrawlingContent
             BrokenThrusterMultipliers = [.. slower.Select(entry => new ArcCrawlingMultipliers(entry.Speed, entry.TurnRate))],
             EyeHeight = row.EyeHeight,
             Skirmish = row.Skirmish is { } skirmish ? ArcSkirmishContent.Skirmish(name, skirmish, invalid) : null,
+            Tilt = row.Tilt is { } tilt ? Tilt(name, tilt, row, invalid) : null,
+            Lean = row.Lean is { } lean ? Lean(name, lean, row, invalid) : null,
         };
+    }
+
+    private static ArcHoverLeanProfile Lean(string name, ArcHoverLeanDocument lean, ArcCrawlingDocument row, Func<string, AresContentException> invalid) =>
+        row is { Hovers: true, Tilt: null } && lean is { Slowest: >= 0 and <= 45, Fastest: >= 0 and <= 45 } && Positive([lean.SettleSeconds, lean.Rate])
+            ? new ArcHoverLeanProfile(lean.Slowest, lean.Fastest, lean.SettleSeconds, lean.Rate)
+            : throw invalid($"{name} lean needs hovers and no tilt, slowest and fastest from 0 to 45, and settleSeconds and rate positive");
+
+    private static ArcHoverTiltProfile Tilt(string name, ArcHoverTiltDocument tilt, ArcCrawlingDocument row, Func<string, AresContentException> invalid)
+    {
+        IReadOnlyList<ArcThrusterPlaceDocument> thrusters = tilt.Thrusters ?? [];
+        IReadOnlyList<double> leans = tilt.LostThrusterLeans ?? [];
+        bool spread = thrusters.Any(place => place is { Ahead: > 0, Right: > 0 }) && thrusters.Any(place => place is { Ahead: < 0, Right: > 0 })
+            && thrusters.Any(place => place is { Ahead: > 0, Right: < 0 }) && thrusters.Any(place => place is { Ahead: < 0, Right: < 0 });
+        if (!row.Hovers || !spread || !thrusters.All(place => double.IsFinite(place.Ahead) && double.IsFinite(place.Right)))
+        {
+            throw invalid($"{name} tilt needs hovers, and a thruster at each corner of the ARC");
+        }
+
+        return Positive([tilt.Reach, tilt.SettleSeconds, tilt.Rate]) && ZeroOrMore([tilt.Play]) && leans.All(lean => lean is >= 0 and <= 45)
+            && double.IsFinite(tilt.GroundedHeight) && tilt.GroundedHeight <= row.Height
+            ? new ArcHoverTiltProfile([.. thrusters.Select(place => new ArcThrusterPlace(place.Ahead, place.Right))], tilt.Reach, tilt.SettleSeconds, tilt.Rate, tilt.Play,
+                [.. leans], tilt.GroundedHeight)
+            : throw invalid($"{name} tilt: reach, settleSeconds and rate must be positive, play zero or more, lostThrusterLeans from 0 to 45, and groundedHeight at most height");
     }
 
     private static ArcPerchProfile Perch(string name, ArcPerchDocument perch, double height, Func<string, AresContentException> invalid)

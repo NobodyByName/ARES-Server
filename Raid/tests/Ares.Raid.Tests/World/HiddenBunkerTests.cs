@@ -3,7 +3,6 @@ using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
-using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -22,7 +21,7 @@ public sealed class HiddenBunkerTests
     private const string Condition = "HiddenBunker";
 
     private static readonly Lazy<RaidGameData?> s_raid = new(() => RealGameData.Data.Maps.FirstOrDefault(candidate => candidate.HiddenBunker is not null) is { } map
-        ? new RaidGameData(RealGameData.Data, map, ShippedContent.Value)
+        ? RealMaps.Game(map.WorldName)
         : null, LazyThreadSafetyMode.ExecutionAndPublication);
 
     /// <summary>What stops a player who holds an interaction.</summary>
@@ -503,7 +502,7 @@ public sealed class HiddenBunkerTests
             return new ScriptedPlayer(gameData: s_raid.Value, collision: solid ? Collision(s_raid.Value.Map.WorldName) : null, condition: condition ? RealGameData.Data.MapConditions[Condition] : null);
         }
 
-        private static MapCollision Collision(string map) => MapCollisionLoader.Load(RealGameData.Directory, map, out string? problem) ?? throw new InvalidOperationException(problem);
+        private static MapCollision Collision(string map) => RealMaps.Collision(map);
 
         // Has something happen to a player that ends what they do.
         public void Stop(ScriptedPlayer player, HoldEnding ending)

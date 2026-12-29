@@ -99,7 +99,7 @@ public sealed class PlayerHealingTests
         Assert.Equal(health + (item.Amount / 11), vitals.Health, 9);
 
         // The heal's effect follows the spawn-in effect's addition and removal in the active effect keys.
-        ulong effect = EffectDefault(session, WorldState.HealingEffectClass(item)!.Value);
+        ulong effect = EffectDefault(session, WorldState.EffectClass(item.EffectClass!));
         ActiveEffectKeys keys = (ActiveEffectKeys.Initial.Next with { LastId = 1 }).Next;
         (StableSubobjectContent added, ActiveEffectKeys afterAdd, int[] ids) = session.Raid.State.SelfEffectsAdded(session.Player,
             [new SelfEffect(effect, (float)run.Heal.Duration, (float)HealingRules.HealOverTimePeriod)], run.StartedAt, keys);
@@ -277,9 +277,9 @@ public sealed class PlayerHealingTests
         Assert.Equal(new ItemUseState(id, true, null), session.Member.Weapons.UseState);
     }
 
-    private static HealingItemDefinition Bandage() => TestGameData.Data.Items.HealingItemsByTechnicalName["DA_Item_HealingHoT_Small"];
+    internal static HealingItemDefinition Bandage() => TestGameData.Data.Items.HealingItemsByTechnicalName["DA_Item_HealingHoT_Small"];
 
-    private static (PlayerVitals Vitals, PlayerHealing Healing, PlayerHealingLog Log) Healing(PlayerLoadout loadout)
+    internal static (PlayerVitals Vitals, PlayerHealing Healing, PlayerHealingLog Log) Healing(PlayerLoadout loadout)
     {
         RaidInventory inventory = new(TestGameData.Items, loadout);
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage, inventory);
@@ -288,7 +288,7 @@ public sealed class PlayerHealingTests
     }
 
     // A possessed player with three of the item in the first belt slot.
-    private static (ScriptedPlayer Session, Guid Id, ulong ItemObject) Session(HealingItemDefinition item)
+    internal static (ScriptedPlayer Session, Guid Id, ulong ItemObject) Session(HealingItemDefinition item)
     {
         ScriptedPlayer session = new(loadout: HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, TestGameData.Data.Items.ByTechnicalName[item.TechnicalName].AssetId, 3));
         session.Possess();
@@ -298,7 +298,7 @@ public sealed class PlayerHealingTests
     }
 
     // The settled character draws the item; it is in hand by Start. The spawn-in effect has ended by then.
-    private static double Draw(ScriptedPlayer session, ulong itemObject)
+    internal static double Draw(ScriptedPlayer session, ulong itemObject)
     {
         double now = 100 + SpawnInEffect.Seconds;
         for (uint latest = 33; latest <= 39; latest += 3)
@@ -313,7 +313,7 @@ public sealed class PlayerHealingTests
     }
 
     // Input frames up to `to`, `step` frames per packet, each followed by a service.
-    private static double Run(ScriptedPlayer session, uint from, uint to, double now, uint step, Func<uint, ulong> flags)
+    internal static double Run(ScriptedPlayer session, uint from, uint to, double now, uint step, Func<uint, ulong> flags)
     {
         for (uint latest = from; latest <= to; latest += step)
         {
@@ -325,11 +325,11 @@ public sealed class PlayerHealingTests
         return now;
     }
 
-    private static ulong EffectDefault(ScriptedPlayer session, AbilityGrant effect) => session.Sent.Where(bunch => bunch.PackageExports)
+    internal static ulong EffectDefault(ScriptedPlayer session, AbilityGrant effect) => session.Sent.Where(bunch => bunch.PackageExports)
         .SelectMany(bunch => ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits)).Exports.Records.Values.OfType<StaticObjectExport>())
         .First(record => record.Path == $"Default__{effect.ClassName}").Guid;
 
-    private static int Count(ScriptedPlayer session, StableSubobjectContent content)
+    internal static int Count(ScriptedPlayer session, StableSubobjectContent content)
     {
         ChannelBunch expected = Bunches.Actor(ChannelLayout.Pawn, content.Write);
         return session.Sent.Count(bunch => bunch.Channel == ChannelLayout.Pawn && bunch.PayloadBits == expected.PayloadBits
@@ -347,5 +347,5 @@ public sealed class PlayerHealingTests
     private static List<double> Targets(ScriptedPlayer session) =>
         [.. HealthDeliveries(session).Where(values => values.ContainsKey(TargetKey)).Select(values => (double)values[TargetKey]!)];
 
-    private static uint Frames(double seconds) => (uint)Math.Ceiling(Math.Round(seconds * PawnBlackboard.TimePerTick / PawnBlackboard.TickSeconds) / PawnBlackboard.TimePerTick);
+    internal static uint Frames(double seconds) => (uint)Math.Ceiling(Math.Round(seconds * PawnBlackboard.TimePerTick / PawnBlackboard.TickSeconds) / PawnBlackboard.TimePerTick);
 }

@@ -159,7 +159,7 @@ public sealed class DoorCollisionTests
     public void Only_the_doors_that_start_barricaded_are_barricaded_when_a_raid_starts(string name)
     {
         MapData data = RealGameData.Require() is not null ? RealGameData.Data.Map(name) : throw new InvalidOperationException(name);
-        MapCollision map = Only(MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem), DoorPartKind.Barricade);
+        MapCollision map = Only(RealMaps.Collision(name), DoorPartKind.Barricade);
         string[] layers = [.. data.DataLayers.Select(layer => layer.Name)];
         CollisionWorld all = new(map);
         CollisionWorld world = new(map) { Doors = new DoorCollision(map, data.Doors, new DoorStates(data.Doors, layers)) };
@@ -192,7 +192,7 @@ public sealed class DoorCollisionTests
     public void The_doorways_of_doors_that_start_open_are_free(string name)
     {
         MapData data = RealGameData.Require() is not null ? RealGameData.Data.Map(name) : throw new InvalidOperationException(name);
-        MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem);
+        MapCollision map = RealMaps.Collision(name);
         CollisionTrees trees = new(map);
         ILookup<(string, string), BodyPlacement> barricades = map.DoorParts.Where(part => part.Kind == DoorPartKind.Barricade)
             .Select(part => (part.Door, Placement: map.Placements[part.Placement])).ToLookup(part => (map.Cells[part.Placement.CellIndex].PackageName, part.Door), part => part.Placement);
@@ -228,7 +228,7 @@ public sealed class DoorCollisionTests
     public void The_leaves_of_every_closed_door_are_in_its_doorway(string name)
     {
         MapData data = RealGameData.Require() is not null ? RealGameData.Data.Map(name) : throw new InvalidOperationException(name);
-        MapCollision map = MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem);
+        MapCollision map = RealMaps.Collision(name);
         ILookup<(string, string, DoorPartKind), BodyPlacement> parts = map.DoorParts
             .ToLookup(part => (map.Cells[map.Placements[part.Placement].CellIndex].PackageName, part.Door, part.Kind), part => map.Placements[part.Placement]);
         MapCollision leaves = Only(map, DoorPartKind.ClosedLeaf, DoorPartKind.OpenLeaf);
@@ -255,7 +255,9 @@ public sealed class DoorCollisionTests
                 states.SetRaised(index, raised: false);
             }
 
-            bool shut = IsIn(world, middle) || (IsIn(walls, middle) && closed.All(leaf => IsIn(world, Middle([leaf]))));
+            // The hatch of a gate that opens for good fills its doorway alone; what holds it is far behind it, with air between them.
+            bool shut = IsIn(world, middle) || (IsIn(walls, middle) && closed.All(leaf => IsIn(world, Middle([leaf]))))
+                || (door.OpensForGood && closed.Any(leaf => IsIn(world, Middle([leaf]))));
             if (!shut)
             {
                 open.Add($"{door.Actor} in {door.Cell}");

@@ -25,7 +25,7 @@ public sealed partial class InventoryStore
     /// <summary>
     /// Replaces the reserved loadout with what the player carried home (after <see cref="RaidOutcomes.Returned"/> only items of
     /// that loadout), adds the raid's experience whatever its outcome (up
-    /// to <see cref="LevelTracks.MaximumAmount"/> in total), counts the raid, gives Scrappy what he found meanwhile, keeps the stash and releases
+    /// to <see cref="LevelTracks.MaximumAmount"/> in total) and its progress on quests, counts the raid, gives Scrappy what he found meanwhile, keeps the stash and releases
     /// the reservation in one save. Brought items that are unchanged and in the same place keep their version, and so do
     /// mods still in the same slot of the same weapon; changed, moved and new items are stamped with the new revision.
     /// Releasing the reservation in the same save makes a repeated result a no-op. A returned loadout that holds more than the
@@ -52,9 +52,15 @@ public sealed partial class InventoryStore
                 throw new InvalidDataException("The raid result belongs to another player");
             }
 
-            if (result.Revision != _database.ReadReservation(Catalog, _userId, result.TicketId)!.Loadout.Revision)
+            InventoryReservation reservation = _database.ReadReservation(Catalog, _userId, result.TicketId)!;
+            if (result.Revision != reservation.Loadout.Revision)
             {
                 throw new InvalidDataException("The raid result does not match the reserved loadout revision");
+            }
+
+            if (reservation.IsFreeLoadout)
+            {
+                return SettleFreeLoadout(result, now);
             }
 
             HashSet<string> stashIds = _state.Stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
@@ -96,14 +102,16 @@ public sealed partial class InventoryStore
                 RaidTicketId = null,
                 Experience = _state.Experience + Math.Min(result.Experience, LevelTracks.MaximumAmount - _state.Experience),
                 RaidsPlayed = Math.Min(_state.KnownRaidsPlayed + 1, LevelTracks.MaximumAmount),
+                RaidsExtracted = result.Outcome == RaidOutcomes.Extracted ? Math.Min(_state.KnownRaidsExtracted + 1, LevelTracks.MaximumAmount) : _state.RaidsExtracted,
                 Scrappy = _state.Scrappy is { } scrappy ? _rules.AfterRaid(scrappy, result.Seconds, result.Outcome == RaidOutcomes.Extracted, now.ToUnixTimeSeconds()) : null,
+                Quests = Catalog.QuestBook.WithProgress(_state.Quests, result.Quests, etag, updatedAt),
             };
             foreach ((InventoryArea area, List<OwnedItem> items) in placed)
             {
                 candidate = InventoryAreas.WithItems(candidate, area, items);
             }
 
-            Save(candidate);
+            SaveSettled(WithFittingSafePockets(candidate, etag, updatedAt), result, now);
             return lost ? RaidSettlement.SavedAsLost : RaidSettlement.Saved;
 
             // A record that came home, in its slot and without mods; it keeps the version of the brought item it equals.
@@ -118,6 +126,131 @@ public sealed partial class InventoryStore
                     ? unchanged : settled;
             }
         }
+    }
+
+    // Safe Pocket items come home even from a lost raid, but the augment that gave the pockets does not, and the frame without
+    // it has fewer. Refusing the result would give back everything the player brought. Guess: an item without a pocket goes to
+    // a free one, then to the stash, and with a full stash to the backpack. One that fits nowhere stays for Save to refuse.
+    private PlayerInventory WithFittingSafePockets(PlayerInventory inventory, string etag, long updatedAt)
+    {
+        int pockets = Catalog.Capacity(inventory, InventoryArea.SafePockets);
+        List<OwnedItem> safe = [.. inventory.Loadout.SafePockets.Items.Where(item => item.Slot < pockets)];
+        OwnedItem[] homeless = [.. inventory.Loadout.SafePockets.Items.Where(item => item.Slot >= pockets).OrderBy(item => item.Slot)];
+        if (homeless.Length == 0)
+        {
+            return inventory;
+        }
+
+        List<OwnedItem> stash = [.. inventory.Stash.Items];
+        List<OwnedItem> backpack = [.. inventory.Loadout.Backpack.Items];
+        int stashSlots = Catalog.Capacity(inventory, InventoryArea.Stash);
+        int backpackSlots = Catalog.Capacity(inventory, InventoryArea.Backpack);
+        foreach (OwnedItem item in homeless)
+        {
+            OwnedItem moved = item with { Slot = null, ETag = etag, UpdatedAt = updatedAt };
+            if (FreeSlot(safe, pockets) is { } pocket)
+            {
+                safe.Add(moved with { Slot = pocket });
+            }
+            else if (stash.Count < stashSlots)
+            {
+                stash.Add(moved);
+            }
+            else if (FreeSlot(backpack, backpackSlots) is { } slot)
+            {
+                backpack.Add(moved with { Slot = slot });
+            }
+            else
+            {
+                safe.Add(item);
+            }
+        }
+
+        return inventory with
+        {
+            Stash = inventory.Stash with { Items = stash },
+            Loadout = inventory.Loadout with { SafePockets = new PlayerItemContainer(safe), Backpack = new PlayerItemContainer(backpack) },
+        };
+
+        static int? FreeSlot(List<OwnedItem> items, int slots) =>
+            Enumerable.Range(0, slots).Where(slot => items.All(item => item.Slot != slot)).Select(slot => (int?)slot).FirstOrDefault();
+    }
+
+    // Free-loadout settlement: never modifies or consumes the player's main equipped loadout.
+    // On death/loss/returned, the main stash is also left untouched.
+    // Guess: on extraction, carried items go to the stash while it has free slots, and the rest is lost.
+    private RaidSettlement SettleFreeLoadout(RaidResult result, DateTimeOffset now)
+    {
+        long revision = checked(_state.Revision + 1);
+        string etag = ItemETag(revision);
+        long updatedAt = now.ToUnixTimeMilliseconds();
+        PlayerStash stash = _state.Stash;
+
+        if (result is { Outcome: RaidOutcomes.Extracted, Items.Count: > 0 })
+        {
+            HashSet<string> stashIds = stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
+            int remaining = Math.Max(0, Catalog.Capacity(_state, InventoryArea.Stash) - stash.Items.Count);
+            List<OwnedItem> added = [];
+            foreach (CarriedItem carried in result.Items)
+            {
+                if (stashIds.Contains(carried.Item.InstanceId))
+                {
+                    throw new InvalidDataException("A carried item has the id of a stash item");
+                }
+
+                if (added.Count >= remaining)
+                {
+                    continue;
+                }
+
+                OwnedItem item = new OwnedItem(carried.Item.InstanceId, Catalog.TechnicalName(carried.Item.GameAssetId),
+                        carried.Item.Amount, carried.Item.Durability, carried.Item.MaxDurability, etag, updatedAt)
+                    .WithMods(carried.Mods.Select(mod =>
+                        new OwnedItem(mod.Item.InstanceId, Catalog.TechnicalName(mod.Item.GameAssetId),
+                            mod.Item.Amount, mod.Item.Durability, mod.Item.MaxDurability, etag, updatedAt)
+                        {
+                            Slot = mod.Slot,
+                        }));
+                added.Add(item);
+            }
+
+            stash = stash with { Items = [.. stash.Items, .. added] };
+        }
+
+        PlayerInventory candidate = _state with
+        {
+            Revision = revision,
+            Stash = stash,
+            RaidTicketId = null,
+            Experience = _state.Experience + Math.Min(result.Experience, LevelTracks.MaximumAmount - _state.Experience),
+            RaidsPlayed = Math.Min(_state.KnownRaidsPlayed + 1, LevelTracks.MaximumAmount),
+            RaidsExtracted = result.Outcome == RaidOutcomes.Extracted ? Math.Min(_state.KnownRaidsExtracted + 1, LevelTracks.MaximumAmount) : _state.RaidsExtracted,
+            Scrappy = _state.Scrappy is { } scrappy ? _rules.AfterRaid(scrappy, result.Seconds, result.Outcome == RaidOutcomes.Extracted, now.ToUnixTimeSeconds()) : null,
+            Quests = Catalog.QuestBook.WithProgress(_state.Quests, result.Quests, etag, updatedAt),
+        };
+        SaveSettled(candidate, result, now);
+        return RaidSettlement.Saved;
+    }
+
+    // Saves a settled inventory with what plugins change in it. A result that Host refuses is refused before they are asked, and a change of
+    // theirs that Host could not save is left out, so they never keep the player from getting the result.
+    private void SaveSettled(PlayerInventory inventory, RaidResult result, DateTimeOffset now)
+    {
+        InventoryProjection projection = InventoryProjection.Create(Catalog, _userId, inventory);
+        PlayerInventory settled = _plugins?.ChangeSettledInventory(inventory, result, changed =>
+        {
+            PlayerInventory complete = WithLayout(changed with
+            {
+                Revision = inventory.Revision,
+                RaidTicketId = null,
+                OperationReceipts = inventory.OperationReceipts,
+            }, now);
+            InventoryProjection changedProjection = InventoryProjection.Create(Catalog, _userId, complete);
+            _ = Serialize(complete);
+            projection = changedProjection;
+            return complete;
+        }) ?? inventory;
+        Save(settled, projection);
     }
 
     // Whether carried items hold more of any item type than the brought ones, mods included on both sides: a mod may have
@@ -160,6 +293,7 @@ public sealed partial class InventoryStore
         CarriedPlaces.Backpack => InventoryArea.Backpack,
         CarriedPlaces.QuickUse => InventoryArea.QuickUse,
         CarriedPlaces.SafePockets => InventoryArea.SafePockets,
+        CarriedPlaces.Auxiliary => InventoryArea.Auxiliary,
         _ => throw new InvalidDataException("Invalid carried item place"),
     };
 }

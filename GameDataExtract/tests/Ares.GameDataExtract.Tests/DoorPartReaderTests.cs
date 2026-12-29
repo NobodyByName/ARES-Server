@@ -34,12 +34,13 @@ public sealed class DoorPartReaderTests
 
     /// <summary>The curves end 50 cm along X and turned by 90°; the handle is 10 cm along the leaf's X, and the leaf at Y 100.</summary>
     [Theory]
-    [InlineData(M.Replaces, 0, 0, 10)]
-    [InlineData(Adds, 0, 100, 110)]
-    [InlineData(Adds, MirrorsZ, 100, 90)]
-    public void A_leaf_and_what_hangs_on_it_end_where_the_curves_of_the_animation_end(byte mode, byte mirrored, double leafY, double handleY)
+    [InlineData(M.ByPicker, M.Replaces, 0, 0, 10)]
+    [InlineData(M.ByPicker, Adds, 0, 100, 110)]
+    [InlineData(M.ByPicker, Adds, MirrorsZ, 100, 90)]
+    [InlineData(M.ByName, Adds, 0, 100, 110)]
+    public void A_leaf_and_what_hangs_on_it_end_where_the_curves_of_the_animation_end(byte identifiedBy, byte mode, byte mirrored, double leafY, double handleY)
     {
-        CookedPackage level = Level(Track(M.ByPicker, mode, mirrored));
+        CookedPackage level = Level(Track(identifiedBy, mode, mirrored));
 
         AssertAt(new Vector3D(1050, leafY, 0), Read(level, Leaf));
         AssertAt(new Vector3D(1050, handleY, 0), Read(level, Handle));
@@ -68,6 +69,78 @@ public sealed class DoorPartReaderTests
         Assert.Null(Read(level, Frame));
     }
 
+    /// <summary>The curves start at nothing and replace the place the level has the part at, which may be that of either end.</summary>
+    [Fact]
+    public void A_bridge_lies_flat_where_its_animation_starts_wherever_the_level_places_it()
+    {
+        CookedPackage level = Level(Track(M.ByPicker, M.Replaces, mirrored: 0), MovableBridgeClasses.Animation, MovableBridgeClasses.Bridges[0]);
+
+        PlacedDoorPart deck = Assert.NotNull(Read(level, Leaf));
+        Assert.Equal(("Door_1", DoorPartKind.FlatBridge), (deck.Door, deck.Kind));
+        Assert.Equal(new Vector3D(1000, 0, 0), deck.Placed.Translation);
+        Assert.Equal(1050, deck.Moved.Translation.X, 6);
+        Assert.Null(Read(level, Frame));
+    }
+
+    /// <summary>The curves of a lift start at nothing and add to the place the level has the part at.</summary>
+    [Fact]
+    public void A_lift_is_down_where_the_level_places_it_and_up_where_its_animation_ends()
+    {
+        CookedPackage level = Level(Track(M.ByPicker, Adds, mirrored: 0), MovableLiftClasses.Animation, MovableLiftClasses.Lifts[0]);
+
+        PlacedDoorPart platform = Assert.NotNull(Read(level, Leaf));
+        Assert.Equal(("Door_1", DoorPartKind.LoweredLift), (platform.Door, platform.Kind));
+        Assert.Equal((new Vector3D(1000, 100, 0), new Vector3D(1050, 100, 0)), (platform.Placed.Translation, platform.Moved.Translation));
+        Assert.Null(Read(level, Frame));
+    }
+
+    [Fact]
+    public void The_core_that_raiders_raise_goes_up_like_a_lift()
+    {
+        PlacedDoorPart core = Assert.NotNull(Read(Level(Track(M.ByPicker, Adds, mirrored: 0), FrigateDeviceMembers.RisingAnimation, FrigateDeviceMembers.RisingCoreBlueprints[0]), Leaf));
+        Assert.Equal(("Door_1", DoorPartKind.LoweredLift, null), (core.Door, core.Kind, core.MovedAs));
+        Assert.Equal((new Vector3D(1000, 100, 0), new Vector3D(1050, 100, 0)), (core.Placed.Translation, core.Moved.Translation));
+    }
+
+    /// <summary>The boxes of an ice wall stay where they are; which of them is in the way changes.</summary>
+    [Fact]
+    public void An_ice_wall_has_boxes_for_when_it_is_whole_and_for_when_it_is_damaged()
+    {
+        CookedPackage level = Level(Track(M.ByPicker, Adds, mirrored: 0), blueprint: IceBlockerClasses.Blueprints[0], renamed: new Dictionary<string, string>(StringComparer.Ordinal)
+        {
+            [Leaf] = IceBlockerClasses.WholeBox,
+            [Handle] = IceBlockerClasses.PanelBox,
+            [Frame] = IceBlockerClasses.HalfBox,
+        });
+
+        foreach ((string box, DoorPartKind kind) in ((string, DoorPartKind)[])[(Leaf, DoorPartKind.WholeIceWall), (Handle, DoorPartKind.WholeIceWall), (Frame, DoorPartKind.HalfIceWall)])
+        {
+            PlacedDoorPart part = Assert.NotNull(Read(level, box));
+            Assert.Equal(("Door_1", kind), (part.Door, part.Kind));
+            Assert.Equal(part.Placed, part.Moved);
+        }
+
+        Assert.Null(Read(level, "Mesh"));
+    }
+
+    /// <summary>The lids of the Frigate's hatches are leaves; each pair of its relay moves on its own, so it goes by a name of its own.</summary>
+    [Fact]
+    public void The_lids_of_the_Frigates_hatches_and_of_its_relay_open_with_their_animations()
+    {
+        byte[] track = Track(M.ByPicker, Adds, mirrored: 0);
+        AssertLid("Door_1", Level(track, FrigateDeviceMembers.HatchAnimation, FrigateDeviceMembers.HatchBlueprints[0]));
+        AssertLid(FrigateDeviceMembers.RelayPart("Door_1", 2), Level(track, FrigateDeviceMembers.RelayPairAnimation(2), FrigateDeviceMembers.RelayBlueprints[0]));
+        return;
+
+        static void AssertLid(string name, CookedPackage level)
+        {
+            PlacedDoorPart lid = Assert.NotNull(Read(level, Leaf));
+            Assert.Equal((name, DoorPartKind.ClosedLeaf), (lid.Door, lid.Kind));
+            Assert.Equal((new Vector3D(1000, 100, 0), new Vector3D(1050, 100, 0)), (lid.Placed.Translation, lid.Moved.Translation));
+            Assert.Null(Read(level, Frame));
+        }
+    }
+
     /// <summary>The scale curves end at 2, 1 and 0.5.</summary>
     [Fact]
     public void A_leaf_that_changes_its_size_takes_what_hangs_on_it_along()
@@ -94,7 +167,7 @@ public sealed class DoorPartReaderTests
         Assert.Null(Seconds(Level(Track(M.ByPicker, Adds, mirrored: 0), "OtherAnimation")));
         return;
 
-        static double? Seconds(CookedPackage level) => DoorPartReader.OpeningSeconds(new MapRuleSources(Packages(level), ScriptLayouts.Current), level, level.Exports[Array.IndexOf(s_exports, "Door_1")]);
+        static double? Seconds(CookedPackage level) => DoorPartReader.MoveSeconds(new MapRuleSources(Packages(level), ScriptLayouts.Current), level, level.Exports[Array.IndexOf(s_exports, "Door_1")]);
     }
 
     private static PlacedDoorPart? Read(CookedPackage level, string component)
@@ -108,10 +181,10 @@ public sealed class DoorPartReaderTests
     private static PackageCache Packages(CookedPackage level) =>
         new(path => path == level.Name ? level : null, s_scripts.ToDictionary(PackageObjectIndex.FromScriptPath).GetValueOrDefault);
 
-    /// <summary>A level with one door: its mesh at X 1000, on that the leaf and a frame, and on the leaf a handle.</summary>
-    private static CookedPackage Level(byte[] track, string animation = M.Component)
+    /// <summary>A level with one door, or an actor of a Blueprint: its mesh at X 1000, on that the leaf and a frame, and on the leaf a handle.</summary>
+    private static CookedPackage Level(byte[] track, string animation = M.Component, string? blueprint = null, Dictionary<string, string>? renamed = null)
     {
-        IEnumerable<string> names = s_exports.Select(name => name == M.Component ? animation : name);
+        IEnumerable<string> names = s_exports.Select(name => name == M.Component ? animation : renamed?.GetValueOrDefault(name) ?? name);
         PackageObjectIndex level = PackageObjectIndex.FromExport(1);
         PackageObjectIndex door = PackageObjectIndex.FromExport(2);
         PackageObjectIndex button = PackageObjectIndex.FromScriptPath(DoorClasses.InteractionClass);
@@ -120,7 +193,7 @@ public sealed class DoorPartReaderTests
         [
             (PackageObjectIndex.Null, PackageObjectIndex.FromScriptPath(MapWorldClasses.World), []),
             (PackageObjectIndex.FromExport(0), PackageObjectIndex.FromScriptPath(MapWorldClasses.Level), []),
-            (level, PackageObjectIndex.FromScriptPath(ActorClass), []),
+            (level, blueprint is null ? PackageObjectIndex.FromScriptPath(ActorClass) : SyntheticLevels.Import(0), []),
             (door, button, []),
             (door, button, []),
             (door, scene, Component(null, 1000, 0)),
@@ -132,6 +205,7 @@ public sealed class DoorPartReaderTests
             (PackageObjectIndex.Null, PackageObjectIndex.Null, [.. PropertyBlocks.Header(0, 1, 2), .. Curve(2), .. Curve(1), .. Curve(0.5f), 0, 0, 0, 0]),
         ];
         return CookedPackage.Parse(SyntheticArchives.Package("/Game/Map/Cell", [.. exports.Zip(names, (export, name) => (name, export.Outer, export.Class, 0UL, export.Block))],
+            importedPackages: blueprint is null ? [] : [blueprint], importedHashes: [1],
             templates: new Dictionary<int, PackageObjectIndex>
             {
                 [Array.IndexOf(s_exports, M.Component)] = PackageObjectIndex.FromScriptPath(AnimationClass.Replace(".", ".Default__", StringComparison.Ordinal)),
@@ -161,8 +235,10 @@ public sealed class DoorPartReaderTests
         string[] members = [.. ScriptTypes.ByName["FSimpleAnimationSequenceTrack"].Members.Select(member => member.Name)];
         (string Member, byte[] Value)[] stored =
         [
+            // What does not count names another component.
             (M.IdentifiedBy, [identifiedBy]),
-            (M.Picker, [.. PropertyBlocks.Header(1), .. PropertyBlocks.Name(Array.IndexOf(s_exports, Leaf) + 1)]),
+            (M.NamedComponent, PropertyBlocks.Name(Array.IndexOf(s_exports, identifiedBy == M.ByName ? Leaf : Frame) + 1)),
+            (M.Picker, [.. PropertyBlocks.Header(1), .. PropertyBlocks.Name(Array.IndexOf(s_exports, identifiedBy == M.ByName ? Frame : Leaf) + 1)]),
             (M.Curve, Reference("Curve")),
             (M.ScaleCurve, scales ? Reference("Size") : new byte[sizeof(int)]),
             (M.MirroredRotation, [mirrored]),

@@ -472,16 +472,15 @@ public sealed class InventoryTests
     }
 
     [Fact]
-    public void Picking_up_with_a_full_backpack_takes_only_what_tops_up_stacks()
+    public void Picking_up_with_a_full_inventory_takes_only_what_tops_up_stacks()
     {
         RaidInventory inventory = new(TestGameData.Items, new PlayerLoadout(43, 0, []));
         int maximum = checked((int)TestGameData.Items.Definitions.ByAsset[TestGameData.RubberDuck.AssetId].MaxAmount);
-        int slots = inventory.Containers[inventory.Backpack].Items.Count;
-        for (int slot = 0; slot < slots; slot++)
+        for (int pick = 0; pick < 200 && inventory.PickUp(LootDuck(maximum)) == maximum; pick++)
         {
-            Assert.Equal(maximum, inventory.PickUp(LootDuck(maximum)));
         }
 
+        Assert.All(inventory.Containers[inventory.Backpack].Items, Assert.NotNull);
         uint version = inventory.Version;
         Assert.Equal(0, inventory.PickUp(LootDuck(4)));
         Assert.Equal(version, inventory.Version);
@@ -547,6 +546,48 @@ public sealed class InventoryTests
         Assert.Equal(inventory.FrameAssetId, properties[PropertyNames.EquippedLoadoutFrameItemAssetId]);
         Assert.True(inventory.Apply(Swap(inventory.Backpack, 3, inventory.Backpack, checked((ushort)(backpack - 1)))));
         Assert.Equal(s_duckId, inventory.Containers[inventory.Backpack].Items[backpack - 1]!.Id);
+    }
+
+    [Fact]
+    public void The_auxiliary_slots_a_higher_augment_tier_adds_are_sized_and_hold_allowed_items()
+    {
+        long asset = TestGameData.AssetId("DA_Item_Augment_Combat_T2")!.Value;
+        RaidInventory inventory = new(TestGameData.Items, StandardLoadout(asset));
+        Assert.Equal(TestGameData.Data.Menu.Augments.FrameAssetIds[asset], inventory.FrameAssetId);
+        long auxBranch = TestGameData.Items.Definitions.ExtraBranches(inventory.FrameAssetId)[0];
+        ItemSlotArray auxLayout = TestGameData.Items.Definitions.Container(inventory.FrameAssetId, auxBranch);
+        Assert.Equal((int)auxLayout.NumberOfSlots, inventory.Containers[inventory.Auxiliary].Items.Count);
+        Assert.All(inventory.Containers[inventory.Auxiliary].Items, Assert.Null);
+
+        // Only an item of the slot's own list moves into Auxiliary, and it comes home on extraction.
+        SingleItemSlot auxSlot = (SingleItemSlot)TestGameData.Items.Definitions.ByAsset[auxLayout.SlotAssetId].SlotConfig!;
+        long allowedAsset = auxSlot.AllowedSlotAssetIds.First(TestGameData.Items.Definitions.SupportsCarriedItem);
+        ushort allowedIndex = checked((ushort)TestGameData.Items.Definitions.UsableIndex(allowedAsset));
+        Guid grenadeId = Guid.NewGuid();
+        ContainerItem grenade = new(allowedIndex, grenadeId, 1, 1);
+        long metalAsset = TestGameData.AssetId("DA_Item_Salvage_ScrapMetal")!.Value;
+        Assert.DoesNotContain(metalAsset, auxSlot.AllowedSlotAssetIds);
+        ContainerItem metal = new(checked((ushort)TestGameData.Items.Definitions.UsableIndex(metalAsset)), Guid.NewGuid(), 1, 1);
+        int loot = inventory.OpenWorldContainer([grenade, metal], TestGameData.Items.UnitWeights);
+        Assert.False(inventory.Apply(Swap(loot, 1, inventory.Auxiliary, 0)));
+        Assert.Null(inventory.Containers[inventory.Auxiliary].Items[0]);
+        Assert.True(inventory.Apply(Swap(loot, 0, inventory.Auxiliary, 0)));
+        Assert.Equal(grenadeId, inventory.Containers[inventory.Auxiliary].Items[0]!.Id);
+
+        IReadOnlyList<CarriedItem> extracted = CarriedHome(inventory, RaidOutcomes.Extracted);
+        Assert.Contains(extracted, item => item is { Place: CarriedPlaces.Auxiliary, Slot: 0 } && item.Item.InstanceId == grenadeId.ToString("D"));
+        IReadOnlyList<CarriedItem> lost = CarriedHome(inventory, RaidOutcomes.Lost);
+        Assert.DoesNotContain(lost, item => item.Place == CarriedPlaces.Auxiliary);
+    }
+
+    [Fact]
+    public void A_frame_without_a_safe_pocket_carries_nothing_in_it()
+    {
+        long asset = TestGameData.AssetId("DA_Item_Augment_Looting_FreeLoadout")!.Value;
+        RaidInventory inventory = new(TestGameData.Items, StandardLoadout(asset));
+        Assert.Equal(TestGameData.Data.Menu.Augments.FrameAssetIds[asset], inventory.FrameAssetId);
+        Assert.Empty(inventory.Containers[inventory.SafePouch].Items);
+        Assert.Empty(inventory.Containers[inventory.Auxiliary].Items);
     }
 
     [Fact]
@@ -732,6 +773,18 @@ public sealed class InventoryTests
         {
         }
 
+        // Only the backpack's stacks count here.
+        foreach (int container in (int[])[inventory.Belt, inventory.SafePouch])
+        {
+            for (int slot = 0; slot < inventory.Containers[container].Items.Count; slot++)
+            {
+                if (inventory.Containers[container].Items[slot] is not null)
+                {
+                    Assert.True(inventory.Apply(Drop(container, checked((ushort)slot))));
+                }
+            }
+        }
+
         Assert.DoesNotContain(null, inventory.Containers[inventory.Backpack].Items);
         IReadOnlyList<CarriedItem> carried = CarriedHome(inventory, RaidOutcomes.Extracted, out int lost);
         Assert.Equal(1, lost);
@@ -739,7 +792,9 @@ public sealed class InventoryTests
         Assert.DoesNotContain(carried, item => item.Place is CarriedPlaces.QuickUse or CarriedPlaces.SafePockets);
 
         Assert.True(inventory.Apply(Split(inventory.Backpack, 5, inventory.SafePouch, 0, 1)));
-        Assert.Equal(1, inventory.PickUp(LootAmmo(1)));
+        int loot = inventory.OpenWorldContainer([LootAmmo(1)], TestGameData.Items.UnitWeights);
+        Assert.True(inventory.Apply(Split(loot, 0, inventory.Backpack, 5, 1)));
+        Assert.Null(inventory.CloseWorldContainer()[0]);
         carried = CarriedHome(inventory, RaidOutcomes.Extracted, out lost);
         Assert.Equal(0, lost);
         Assert.Equal(2, Ammo(carried).Single(item => item.Place == CarriedPlaces.SafePockets).Item.Amount);

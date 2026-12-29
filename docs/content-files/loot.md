@@ -11,7 +11,8 @@ which tables fill which container, so three files decide that:
 | [`loot-contents.json`](#what-it-holds) | What it holds. |
 | [`loot-rules.json`](#rules-for-chosen-containers) | Exceptions for the containers you choose. **Start here for small changes.** |
 
-[ARES-Editor](https://github.com/NobodyByName/ARES-Editor) edits all three and shows the result on a 3D map.
+[ARES-Editor](https://github.com/NobodyByName/ARES-Editor) edits all three and shows the result on a 3D map. It saves into
+[`my-changes/`](my-changes.md).
 
 A **loose item socket** is a spot where a single item can lie in the open, such as on a table.
 
@@ -93,7 +94,9 @@ filled doors:
 ```
 
 Here 2 filled doors is the most common result (9 in 19), then none (6 in 19), then 1 (4 in 19). Which doors are filled is
-random. The shipped rules use this for server racks, locker racks, filing cabinets and electrical transformers.
+random. The shipped rules use this for server racks, locker racks, filing cabinets and electrical transformers, and for
+the cellar of the Blue Gate's Ancient Fort: the room the fuel cells open always has 2 to 4 drawers and doors to search. That
+number is our guess, the game files don't say it.
 
 - With `tags`, each prop is its own group. With `containers`, all the listed ones form a single group.
 - Placed containers and dynamic spawners ignore it.
@@ -110,13 +113,14 @@ random. The shipped rules use this for server racks, locker racks, filing cabine
 | `chances` | Spawn chance per container tag. A tag that isn't listed uses its nearest parent's. |
 | `conditionChances` | Chances that replace those of `chances` in raids under a [map condition](map-conditions.md), by the condition's name. Optional. |
 | `looseChances` | The same as `chances` for loose item sockets. |
-| `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. Containers that the map places with a loot type of their own, such as the code printers, keep their chance everywhere. |
+| `areaMultipliers` | Multiplies the chance by the area's loot value. `Unknown` is anywhere outside a valued area. Some areas of Pendola Pass draw their value in every raid; the players' map shows it. Containers that the map places with a loot type of their own, such as the code printers, keep their chance everywhere. |
 | `groupCaps` | `true` applies the game's limit on containers per group. |
 | `maxPerGroup` | That limit for container types that don't set one. |
 | `limiters` | `true` applies the map's placement limiters, which cap the loot in a zone. |
 | `limiterDefaults` | What a limiter uses for values its map leaves out: `shape`, `radius`, `unlimited` and `limit`. |
 | `spawnerClasses` | Container classes that dynamic spawners may place. |
 | `spawnerCount` | How many containers a dynamic spawner places when it sets no number. |
+| `allBuriedLoot` | [Map conditions](map-conditions.md) whose raids have [buried loot](#buried-loot) at every place the map has for some, instead of at a few of them. Optional. |
 
 ## What it holds
 
@@ -155,18 +159,97 @@ Loot files of your own can leave a raid without printers, or without a code. The
 has a warning that names the missing codes. Add the chance `Loot.Container.CodePrinter` to `loot-spawn.json` and the pools of
 the four tags to `loot-contents.json`, as in the files ARES comes with.
 
-### Snow piles, candleberries and bird nests
+### Snow piles, plants, fruit trees and bird nests
 
-Snow piles and candleberry bushes have no loot screen. What they hold goes into the backpack when the raider has finished
-collecting, and what doesn't fit stays for the next search.
+Snow piles and plants have no loot screen. What they hold goes into the backpack when the raider has finished collecting, and
+what doesn't fit stays for the next search. Fruit falls off its tree instead.
 
 - **Snow piles** are where the map places them, in Cold Snap (`Loot.Container.SnowPile`) and Snowblind
   (`Loot.Container.SnowPileBlizzard`). Frozen Trail has some in every raid. The game files set two or three stacks. What is in
-  them is ARES's guess. The key of the Storm Huts is not among it: raiders can't carry that key yet, so don't add it.
+  them is ARES's guess. The key of the Storm Huts is not among it: it doesn't open them yet, so don't add it. An emptied
+  pile fills up again with new contents, after 3 seconds in Cold Snap and on Frozen Trail and 10 in Snowblind, as the game
+  files say.
 - **Candleberries** grow in Cold Snap, and on Frozen Trail in every raid. A bush gives one to three, as the game files say.
-  How many bushes there are is a guess.
+  How many bushes there are is a guess. Picked berries disappear for everyone, and the bare bush stays.
+- **Torch ginger, agave, mushrooms, moss and resin** grow in every raid. A plant gives one, and is gone for everyone once it was
+  picked.
+- **Apricot, lemon and olive trees** stand on the Dam (apricots only), the Buried City, the Spaceport, the Blue Gate and Riven
+  Tides (apricots only). Olives grow only at the Blue Gate. A raider kicks the tree, and the fruit falls to the ground, where
+  anyone can pick it up. The game files say where on each tree it falls from, and that a tree bears nothing more in the raid. How
+  many trees bear fruit (one in four, the tags `Socket.LootContainer.Nature.Apricot`, `.Lemon` and `.Olive` in
+  `loot-spawn.json`) and how much falls (one to three, in `typePools`) are guesses. Game data extracted before ARES read those
+  places leaves the trees bare, with a warning in the raid's log.
+- **Prickly pears** are loose items at the cacti of the Dam, the Buried City, the Spaceport and Riven Tides, which is the only
+  place the game files give them. Some fruit also lies loose under the fruit trees. `profiles` keeps other items away from those
+  places, which is a guess, and so is how many there are (`Socket.Loot.Nature` in `looseChances`).
 - **Bird nests** are in every raid on the Buried City and the Blue Gate. They hold the trinkets that the game files mark for
   nests. Bird City has more of them; how many more is a guess, set in `conditionChances`.
+
+### Buried loot
+
+Every map but Stella Montis has loot under the ground in every raid. The game files say where, how much and what it looks like.
+A raider finds it with a metal detector, the Dockmaster's or the Mountaineer's, by holding fire: the detector beeps faster the
+nearer the next find is. Within 2 metres they can dig it up, which takes 6 seconds and goes on where they stopped. Nobody else
+gets the prompt before their own detector found the place. A detector that is on takes gadget power and wears.
+
+- **Ammo boxes, medical bags, weapon cases and suitcases** come up and are searched like others. Each has a pool of `typePools`
+  by its class. What is in a suitcase is a guess.
+- **Single items** come to lie on the ground. The game files have a table for them: a trinket, a worn common weapon, a material
+  or red coral jewelry. In Snowblind, some places are only for the key of the Storm Huts, and give nothing yet.
+- Three in ten (fewer in Snowblind) also bring up a Tick or a mine, as the game files say. The mine starts to count down once a raider stands on it, for
+  10 seconds, and goes off at the end or as soon as they step off. Anyone can disarm it in 3 seconds, or shoot it.
+
+How the signal grows with the distance is a guess, and so is that a Tick or a mine comes on top of the loot instead of in its
+place. To leave buried loot out, take its classes (`BP_BuriedDetectableItem_…`) out of `spawnerClasses`.
+
+### ARC husks
+
+The maps place wrecks of ARCs, called husks, which have nothing to do with the ARCs raiders destroy (see
+[Destroyed ARCs](#destroyed-arcs)). Each has a pool of `typePools`. The game files don't say what is in them, so all three
+pools are a guess.
+
+| Tag | Husks | Where |
+| --- | --- | --- |
+| `Loot.Activity.Husk.Rocketeer` | Rocketeers | Frozen Trail, and the piles of ARC Frigate raids |
+| `Loot.Activity.Husk.Wasp` | Wasps | Frozen Trail, the Dam, the Spaceport, and the piles of ARC Frigate raids |
+| `Loot.Activity.Husk` | Barons, and every husk without a pool of its own | The Dam, the Spaceport and the Blue Gate |
+
+A pile has six husks, each with contents of its own. A Baron's hatch must be breached before anyone can search it.
+
+### Crashed ARC Couriers and Probes
+
+ARC Couriers and Probes lie crashed under a plume of smoke on every map but Stella Montis; Frozen Trail has only Couriers.
+The game files say where they can lie and how many a raid has, which depends on the map condition: about 20 to 25 in a
+regular raid on the Dam or the Spaceport, and 5 to 10 on the Buried City. Raiders breach the hatch, 10 seconds for a Courier
+and 15 for a Probe, then anyone can search the wreck.
+
+| Tag | Wrecks |
+| --- | --- |
+| `Loot.Activity.CourierWreckage` | ARC Couriers |
+| `Loot.Activity.ARCProbeCrashed` | ARC Probes |
+
+Each has a pool of `typePools`. The game files don't say what is in them, so both are a guess, with ARC Alloy, Powercells
+and, in a Courier, Spotter Relays.
+
+Other [ARC Probes](arc-probes.md) land during the raid. They have pools of their own, which are guesses too:
+
+| Tag | Probes |
+| --- | --- |
+| `Loot.Activity.ARCProbeLanded` | Those that land in most raids |
+| `Loot.Activity.ARCProbeLandedHighTier` | Those with better loot |
+
+### Containers aboard the ARC Frigate
+
+The Frigate has 65 containers to search once it has come down. The game files split them in two kinds, each with a pool of
+`typePools`:
+
+| Tag | Containers |
+| --- | --- |
+| `Loot.Activity.Frigate.Hatches` | 33 of them |
+| `Loot.Activity.Frigate.HatchesLow` | The other 32, with poorer loot |
+
+The game files don't say what is in them, so both pools are a guess: ARC parts, and now and then an item the game files tie to
+the Frigate.
 
 ### Loose items
 
@@ -217,10 +300,12 @@ A list has these fields:
 | `guaranteed` | Items that are always there. |
 | `extraStacks` | How many more stacks: a random number from `min` to `max`. |
 | `extra` | The items those stacks are drawn from, each at most once. `weight` (1 when left out) makes one more or less likely. |
-| `otherParts` | Only for an ARC whose wreck is searched part by part, such as the Bastion with 17: the list each part gets but the first, its head. Left out, they get `default`. |
+| `otherParts` | Only for an ARC whose wreck is searched part by part, such as the Bastion with 17 or the Rocketeer with its four thrusters: the list each part gets but the first, its head, core or frame. Left out, they get `default`. |
 
 Each item has an `item` (technical name) and an `amount`, a random number from `min` to `max` (1 when left out).
 Two players can search two parts of the same wreck at once, and the wreck goes once all of its parts are empty.
+A part that breaks off such an ARC, a leg for example, can be searched where it lies while the ARC lives on. It holds what it would in the wreck, and what
+was taken from it is gone from the wreck too.
 
 ## Breaches
 
@@ -230,7 +315,7 @@ items each door and container can give, and the odds. `breach-items.json` decide
 | Field | Meaning |
 | --- | --- |
 | `draws` | How many stacks a breach gives: a random number from `min` to `max`, up to 10. With 1, a breach gives the 1 or 2 materials of the official game. |
-| `placement` | `ground` drops them in front of the player. `backpack` puts them in the backpack and drops what doesn't fit. The game files don't say which, so `ground` is a guess. |
+| `placement` | `ground` drops them in front of the player. `backpack` puts them in the player's inventory, like items picked up, and drops what doesn't fit. The game files don't say which, so `ground` is a guess. |
 
 ## Checking your changes
 

@@ -150,8 +150,8 @@ public sealed class PlayerColdTests
         Assert.NotNull(session.Member.Cold!.FreezingSince);
         Assert.Equal(shield, session.Member.Vitals.Shield.Health);
         Assert.NotEmpty(session.Raid.PlayerDamage.Events);
-        Assert.Equal(health - (FreezingEffect.Damage * session.Raid.PlayerDamage.Events.Count), session.Member.Vitals.Health, Precision);
-        AbilityGrant grant = WorldState.EffectClass(FreezingEffect.Definition.EffectClass);
+        Assert.Equal(health - (FreezingEffect.MapCondition.Damage * session.Raid.PlayerDamage.Events.Count), session.Member.Vitals.Health, Precision);
+        AbilityGrant grant = WorldState.EffectClass(FreezingEffect.MapCondition.Definition.EffectClass);
         Assert.Contains(session.Sent.Where(bunch => bunch.PackageExports)
             .SelectMany(bunch => ObjectExports.Read(new BitReader(bunch.Payload, bunch.PayloadBits)).Exports.Records.Values.OfType<StaticObjectExport>()),
             record => record.Path == $"Default__{grant.ClassName}");
@@ -278,7 +278,7 @@ public sealed class PlayerColdTests
     public void Snow_and_wetness_are_shown_until_they_are_gone_though_the_raider_is_warm_before()
     {
         // Warm again in 2 s, while most of the snow takes 8 s to melt.
-        PlayerCold cold = new(s_exposure with { WarmSeconds = 5 }, new ScriptedPlayer().Member.Vitals);
+        PlayerCold cold = new(s_exposure with { WarmSeconds = 5 }, new ScriptedPlayer().Member.Vitals, FreezingEffect.MapCondition, false);
         _ = Outdoors(cold, 0, 50);
         ColdLevels shown = cold.Levels;
         ColdLevels warm = default;
@@ -309,7 +309,7 @@ public sealed class PlayerColdTests
     private static PlayerCold Cold(out PlayerVitals vitals)
     {
         vitals = new ScriptedPlayer().Member.Vitals;
-        return new PlayerCold(s_exposure, vitals);
+        return new PlayerCold(s_exposure, vitals, FreezingEffect.MapCondition, false);
     }
 
     // Stands outdoors, advanced ten times a second; returns how many times the cold hurt.

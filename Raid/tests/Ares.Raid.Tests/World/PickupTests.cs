@@ -276,6 +276,57 @@ public sealed class PickupTests
         Assert.True(session.Channels.HasPickup(pickup.Index));
     }
 
+    /// <summary>The client lets the gun fly to its character as soon as it fits anywhere, so a refusal would show a pickup that comes back.</summary>
+    [Fact]
+    public void With_a_full_backpack_a_gun_goes_into_a_free_weapon_slot()
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        RaidInventory inventory = session.Member.Inventory;
+        Assert.Null(inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]);
+        (uint frame, double time) = Ready(session, at);
+        for (int pick = 0; pick < 200 && inventory.PickUp(Ducks(s_maxDucks.Value)) > 0; pick++)
+        {
+        }
+
+        Assert.DoesNotContain(null, inventory.Containers[inventory.Backpack].Items);
+        ContainerItem gun = new(TestGameData.Items.FerroIIndex, Guid.NewGuid(), 1, 0.5);
+        WorldPickup pickup = session.Raid.Pickups.Drop(1, 0, gun, At(at), 1);
+        (frame, time) = Stand(session, frame, time, at, 3);
+        Assert.True(session.Channels.HasPickup(pickup.Index));
+
+        session.Input(frame, frame + 3, pickup.Interaction, pickup.Interaction, at);
+        Assert.Equal(1, session.Channels.PickupsTaken);
+        Assert.Equal(session.Player.Pawn, session.Raid.Pickups.All[pickup.Index].PickedUpBy);
+        Assert.Equal(gun.Id, inventory.Containers[inventory.Loadout].Items[InventoryBlackboard.Firearm1Slot]!.Id);
+        // Its client gets the gun's object, to draw it with.
+        Stand(session, frame + 3, time, at, 3);
+        Assert.Single(session.ItemObjectBlocks(), block => block.Item.ClassGuid == session.Raid.Imports.Classes[TestGameData.Items.FerroI.ItemClass]);
+    }
+
+    /// <summary>The client sees the durability in steps, or nothing for full; the raid keeps it exactly.</summary>
+    [Theory]
+    [InlineData(0, -128)]
+    [InlineData(0.123456789, -97)]
+    [InlineData(1, null)]
+    public void A_worn_gun_on_the_ground_shows_its_durability_and_keeps_it_when_picked_up(double durability, int? shown)
+    {
+        ScriptedPlayer session = new();
+        Vector3D at = session.Member.Spawn.Location;
+        RaidInventory inventory = session.Member.Inventory;
+        (uint frame, double time) = Ready(session, at);
+        session.Sent.Clear();
+        ContainerItem gun = new(TestGameData.Items.FerroIIndex, Guid.NewGuid(), 1, durability);
+        WorldPickup pickup = session.Raid.Pickups.Drop(1, 0, gun, At(at), 1);
+        (frame, _) = Stand(session, frame, time, at, 3);
+        PickupProperties opened = OpenProperties(session, session.Sent.First(bunch => Spawns(bunch, pickup)), pickup);
+        Assert.Equal(shown, opened.Item!.QuantizedDurability);
+
+        session.Input(frame, frame + 3, pickup.Interaction, pickup.Interaction, at);
+        ContainerItem taken = Assert.Single(inventory.Containers.SelectMany(container => container.Items).OfType<ContainerItem>(), item => item.Id == gun.Id);
+        Assert.Equal(durability, taken.Durability);
+    }
+
     [Fact]
     public void The_first_of_two_players_grabbing_a_pickup_gets_it_and_the_other_sees_it_destroyed()
     {

@@ -363,6 +363,62 @@ public sealed class SnapHookUseTests
         Assert.Equal(Bit(QuickItemProtocol.HookCancelledBit), Value(states[Cancel].SnapHook, QuickItemProtocol.HookStateField, Start));
     }
 
+    /// <summary>Tells a character's movement, before one packet, that the fall it landed from on a frame downed it.</summary>
+    internal static void TellFatal(PlayerMovement movement, uint packet, uint at, uint landed)
+    {
+        if (packet == at)
+        {
+            movement.SetVitals(landed, new VitalInput(VitalStatus.Downed, KilledByFall: true));
+        }
+    }
+
+    /// <summary>The first half second of a pull still measures a landing; from then on the hook has caught the raider.</summary>
+    [Theory]
+    [InlineData(8, true)]
+    [InlineData(22, false)]
+    public void A_raider_who_falls_onto_the_ground_as_the_hook_starts_to_pull_lands_heavily(int pulled, bool heavy)
+    {
+        // The raider falls from the start, throws at a high wall on the way down and reaches the ground some ticks into the pull.
+        const uint PullFirst = Throw + 25;
+        double height = Fallen(PullFirst + (uint)pulled);
+        List<CharacterState> states = Fall(Falling());
+
+        CharacterState last = states.Last(state => state.Position.Z > 100);
+        Assert.NotNull(last.SnapHook.Pull);
+        CharacterState? landed = states.Where(state => state.Landing is not null).Select(state => (CharacterState?)state).FirstOrDefault();
+        Assert.Equal(heavy, landed is not null);
+        if (landed is not { Landing: { } landing } hit)
+        {
+            return;
+        }
+
+        Assert.InRange(landing.FallHeight, height - 100, height + 200);
+        Assert.InRange(hit.Frame, last.Frame + 1, last.Frame + 2);
+        Assert.Null(hit.SnapHook.Pull);
+        Assert.InRange(states.Count(state => state.Landing is not null), 10, 80);
+
+        // Told a little later that the fall was fatal, the same landing plays out with the raider down and no hook out.
+        PlayerMovement told = Falling();
+        List<CharacterState> fatal = Fall(told, packet => TellFatal(told, packet, hit.Frame + 3, hit.Frame));
+        CharacterState down = fatal.Single(state => state.Frame == hit.Frame);
+        Assert.True(down.Landing is { Fatal: true });
+        Assert.Equal((CharacterStance.Dbno, false), (down.Stance, down.SnapHook.Busy));
+        Assert.All(fatal.Where(state => state.Frame > hit.Frame), state => Assert.False(state.SnapHook.Busy));
+        Assert.DoesNotContain(fatal, state => state.Downed?.Stage == DownedStage.Dying);
+        return;
+
+        PlayerMovement Falling() => new(TestGameData.Data, TestGameData.Dam, Start, new Vector3D(0, 0, height), 0,
+            ScriptedClient.World((new Vector3D(0, 0, -10), new Vector3(3000, 3000, 10)), (new Vector3D(WallFace + 10, 0, 3000), new Vector3(10, 1000, 3000))));
+
+        List<CharacterState> Fall(PlayerMovement movement, Action<uint>? delivered = null) => ScriptedClient.Deliver(movement,
+            frame => Script(frame, cancelAt: null) with { Position = new Vector3D(0, 0, height - Math.Min(height, Fallen(frame))) },
+            ScriptedClient.InOrder(Start + 3, Throw + 80), delivered, s_ready);
+
+        // How far a free fall from the start got before a frame's tick.
+        static double Fallen(uint frame) =>
+            AirMovementParameters.FallAcceleration * PawnBlackboard.TickSeconds * PawnBlackboard.TickSeconds * (frame - Start) * (frame - Start + 1) / 2;
+    }
+
     [Fact]
     public void A_throw_whose_frames_arrive_late_is_simulated_again_into_the_same_states()
     {

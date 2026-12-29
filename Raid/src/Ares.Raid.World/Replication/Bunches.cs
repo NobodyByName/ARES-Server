@@ -22,12 +22,13 @@ public static class Bunches
     /// <summary>Object exports on the control channel.</summary>
     /// <param name="exports">The export records.</param>
     /// <param name="roots">Ids to export with their outers.</param>
+    /// <param name="packages">Packages the client has under another name, by the name the raid knows; null when there are none.</param>
     /// <returns>The bunch.</returns>
-    public static ChannelBunch Exports(ObjectExports exports, IReadOnlyList<ulong> roots)
+    public static ChannelBunch Exports(ObjectExports exports, IReadOnlyList<ulong> roots, IReadOnlyDictionary<string, string>? packages = null)
     {
         ArgumentNullException.ThrowIfNull(exports);
         BitWriter writer = new();
-        exports.Write(writer, roots);
+        exports.Write(writer, roots, packages);
         return new ChannelBunch(0, writer.ToArray(), writer.Length) { Name = ChannelName.Control, PackageExports = true };
     }
 

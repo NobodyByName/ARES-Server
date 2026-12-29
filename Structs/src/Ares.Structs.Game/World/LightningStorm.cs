@@ -92,7 +92,7 @@ public sealed record LightningStorm(LightningImpact Impact)
 
     /// <summary>
     /// How far from a strike players get its effect (<c>LightningStrikeStunRadius</c>), which for them is only shown; by the
-    /// member's name ARCs are stunned there, which ARES does not do.
+    /// member's name ARCs are stunned there.
     /// </summary>
     public double ShockRadius { get; init; } = 400;
 
@@ -103,6 +103,13 @@ public sealed record LightningStorm(LightningImpact Impact)
     /// <summary>Data asset path of the item a strike leaves now and then, Fossilized Lightning (<c>FossilizedItemDataAsset</c>), or null for none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Fossil { get; init; }
+
+    /// <summary>
+    /// Class path of the component attached to a Fossilized Lightning pickup so it glows
+    /// (<c>FossilizedLightningComponentClass</c>), or null for none.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? FossilGlow { get; init; }
 
     /// <summary>Seconds between two strikes that leave one (<c>FossilizedLightningSpawnInterval</c>).</summary>
     public double FossilEverySeconds { get; init; } = 120;

@@ -5,9 +5,11 @@ using Ares.Common.CommandLine;
 using Ares.Common.Endpoints;
 using Ares.Common.Game;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Plugins;
 using Ares.Common.Ipfs;
 using Ares.Common.Security;
 using Ares.Host.Services;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Persistence;
 using Ares.Structs.Core;
@@ -50,8 +52,20 @@ public sealed record HostConfiguration
     /// </summary>
     public string? GameDataDirectory { get; private init; }
 
-    /// <summary>The ARES content Host serves, from the content folder (<c>content-dir</c>).</summary>
+    /// <summary>The ARES content Host serves, from the content folder (<c>content-dir</c>) with the plugins' and the operator's changes (<c>my-changes-dir</c>) on top.</summary>
     public required AresContent Content { get; init; }
+
+    /// <summary>How <see cref="Content"/> was merged, or null when it was loaded as it is.</summary>
+    public ContentLayers? ContentLayers { get; init; }
+
+    /// <summary>
+    /// The operator's plugins (<c>plugins-dir</c>, <c>plugins-off</c>). Their content is part of <see cref="Content"/>. When one has code,
+    /// these are the copies in the <see cref="RunFolder"/>.
+    /// </summary>
+    public InstalledPlugins Plugins { get; init; } = new([], []);
+
+    /// <summary>The folder with the merged content and the copies of the plugins. Host keeps it for itself until it is disposed.</summary>
+    public RunFolder? RunFolder { get; private init; }
 
     /// <summary>Optional structured log file, independent of terminal output.</summary>
     public string? LogFile { get; private init; }
@@ -84,6 +98,20 @@ public sealed record HostConfiguration
         }
 
         HostConfigurationFile file = HostConfigurationFile.Load(arguments, workingDirectory ?? Environment.CurrentDirectory);
+        RunFolder runFolder = new(file.Path);
+        try
+        {
+            return Read(file, runFolder, archiveKeysSha256);
+        }
+        catch
+        {
+            runFolder.Dispose();
+            throw;
+        }
+    }
+
+    private static HostConfiguration Read(HostConfigurationFile file, RunFolder runFolder, string archiveKeysSha256)
+    {
         int port = file.GetInt32(HostOptions.Port);
         string bindText = file.GetString(HostOptions.Bind)!;
         bool allowNetwork = file.GetBoolean(HostOptions.AllowNetworkClients);
@@ -95,7 +123,7 @@ public sealed record HostConfiguration
         string? raidExecutable = file.GetPath(HostOptions.RaidExecutable);
         string? controlTokenFile = file.GetPath(HostOptions.SessionControlTokenFile);
         int raidPlayers = file.GetInt32(HostOptions.RaidPlayers);
-        int raidFillSeconds = file.GetInt32(HostOptions.RaidFillSeconds);
+        int? raidFillSeconds = EmptyToNull(file.GetString(HostOptions.RaidFillSeconds)) is null ? null : file.GetInt32(HostOptions.RaidFillSeconds);
         int raidStartAttempts = file.GetInt32(HostOptions.RaidStartAttempts);
         int raidPort = file.GetInt32(HostOptions.RaidPort);
         int raidControlPort = file.GetInt32(HostOptions.RaidControlPort);
@@ -110,9 +138,13 @@ public sealed record HostConfiguration
         int hatchOpenSeconds = file.GetInt32(HostOptions.HatchOpenSeconds);
         int overweightSlowdownPercent = file.GetInt32(HostOptions.OverweightSlowdownPercent);
         int shieldSkillSlowdownPercent = file.GetInt32(HostOptions.ShieldSkillSlowdownPercent);
+        double gearWearRate = file.GetDouble(HostOptions.GearWearRate);
         int raidStartElapsedSeconds = file.GetInt32(HostOptions.RaidStartElapsedSeconds);
         string? gameDataDirectory = file.GetPath(HostOptions.GameDataDirectory);
         string? contentDirectory = file.GetPath(HostOptions.ContentDirectory);
+        string? changesDirectory = OperatorFolder(file, HostOptions.ChangesDirectory);
+        string? pluginsDirectory = OperatorFolder(file, HostOptions.PluginsDirectory);
+        string[] pluginsOff = (file.GetString(HostOptions.PluginsOff) ?? "").Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries);
         string? authKeyFile = file.GetPath(HostOptions.AuthKeyFile);
         IReadOnlyList<string> archiveKeySources = file.GetSources(HostOptions.ArchiveKeysFile) is { Count: > 0 } sources
             ? sources
@@ -182,10 +214,22 @@ public sealed record HostConfiguration
             throw new CommandLineException("--party-confirm-seconds must be 5-600");
         }
 
+        int offlineAfterSeconds = file.GetInt32(HostOptions.OfflineAfterSeconds);
+        if (offlineAfterSeconds is < 15 or > 600)
+        {
+            throw new CommandLineException("--offline-after-seconds must be 15-600");
+        }
+
         int maxBlockedPlayers = file.GetInt32(HostOptions.MaxBlockedPlayers);
         if (maxBlockedPlayers is < 0 or > 10000)
         {
             throw new CommandLineException("--max-blocked-players must be 0-10000");
+        }
+
+        string registrationText = file.GetString(HostOptions.Registration)!;
+        if (!RegistrationModes.TryParse(registrationText, out RegistrationMode registration))
+        {
+            throw new CommandLineException("--registration must be off, invite or open");
         }
 
         string consoleMode = file.GetString(HostOptions.Console)!;
@@ -201,7 +245,7 @@ public sealed record HostConfiguration
             throw new CommandLineException("--port must be 1-65535");
         }
 
-        if (adminPort is < 0 or > 65535 || adminPort == port || adminPort >= raidControlPort && adminPort < raidControlPort + Math.Max(raidCapacity, 1))
+        if (adminPort is < 0 or > 65535 || adminPort == port || adminPort >= raidControlPort && adminPort < (long)raidControlPort + Math.Max(raidCapacity, 1))
         {
             throw new CommandLineException("--admin-port must be 0-65535, not --port and not in the --raid-control-port range");
         }
@@ -244,11 +288,22 @@ public sealed record HostConfiguration
             throw new CommandLineException("A non-loopback --public-origin requires --allow-network-clients");
         }
 
-        AresContent content = AresContent.Load(contentDirectory);
+        (InstalledPlugins plugins, ContentLayers layers) = ReadLayers(contentDirectory, pluginsDirectory, pluginsOff, changesDirectory, runFolder);
+        AresContent content = layers.Load();
         RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds,
-            overweightSlowdownPercent, shieldSkillSlowdownPercent, raidStartElapsedSeconds);
+            overweightSlowdownPercent, shieldSkillSlowdownPercent, gearWearRate, raidStartElapsedSeconds);
         RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
+        if (plugins.On.Any(plugin => plugin.Manifest.HasSource))
+        {
+            plugins = PluginCompiler.Compile(plugins, Path.GetDirectoryName(raids?.Executable));
+        }
+
+        if (raids is not null && plugins.On.Any(plugin => plugin.Manifest.Raid is not null))
+        {
+            raids = raids with { PluginsDirectory = runFolder.Plugins, HasPatches = plugins.On.Any(HarmonyUse.InRaids) };
+        }
+
         StashUpgradePrices stashUpgrades = ReadStashUpgrades(content.Stash, stashUpgradeCoins, bonusStashUpgradeValue);
         EnvoyRotation envoyRotation = ReadEnvoyRotation(envoyRotationStart, envoyRotationDays);
         byte[]? identityKey = authKeyFile is null ? null : ReadIdentityKey(authKeyFile);
@@ -286,7 +341,9 @@ public sealed record HostConfiguration
                 },
                 PartyMaxSize = partyMaxSize,
                 PartyConfirmSeconds = partyConfirmSeconds,
+                OfflineAfterSeconds = offlineAfterSeconds,
                 MaxBlockedPlayers = maxBlockedPlayers,
+                Registration = registration,
             },
             ConsoleMode = consoleMode,
             LogFile = logFile,
@@ -297,10 +354,43 @@ public sealed record HostConfiguration
             Raids = raids,
             GameDataDirectory = gameDataDirectory is null ? null : Path.GetFullPath(gameDataDirectory),
             Content = content,
+            ContentLayers = layers,
+            Plugins = plugins,
+            RunFolder = runFolder,
         };
     }
 
+    // Finds the plugins and copies those to run, and lists what is merged into the content. Takes the run folder if one of the two writes to it.
+    private static (InstalledPlugins Plugins, ContentLayers Layers) ReadLayers(string? contentDirectory, string? pluginsDirectory, string[] pluginsOff,
+        string? changesDirectory, RunFolder runFolder)
+    {
+        InstalledPlugins installed = InstalledPlugins.Load(pluginsDirectory, pluginsOff);
+        ContentLayer? own = changesDirectory is null ? null : new ContentLayer("my-changes", changesDirectory) { OtherFolder = PluginCopies.ChangesFolder };
+        List<ContentLayer> changes = [.. installed.On.Select(plugin => plugin.Content)];
+        if (own is not null)
+        {
+            changes.Add(own);
+        }
+
+        runFolder.Take(installed.On.Any(plugin => plugin.Manifest.HasCode)
+            || changes.Any(layer => Directory.Exists(layer.Directory) && Directory.EnumerateFiles(layer.Directory, "*.json", SearchOption.AllDirectories).Any()));
+        return (PluginCopies.Write(installed, own, runFolder.Plugins), new ContentLayers(contentDirectory, changes, runFolder.Content));
+    }
+
     private static string? EmptyToNull(string? value) => value == "" ? null : value;
+
+    // A folder of the operator's. At its default place it may be missing, but one somebody named and that is not there is a mistake.
+    private static string? OperatorFolder(HostConfigurationFile file, HostOption option)
+    {
+        if (file.GetPath(option) is not { } path)
+        {
+            return null;
+        }
+
+        string folder = Path.GetFullPath(path);
+        return Directory.Exists(folder) || file.GetString(option) == option.Default ? folder
+            : throw new AresContentException($"The folder {folder} ({option.Key}) does not exist.");
+    }
 
     // An IPv4 literal, or a name resolved once at startup.
     private static IPAddress ReadVoiceAddress(string host)
@@ -379,8 +469,13 @@ public sealed record HostConfiguration
     }
 
     private static RaidSettings ReadRaidSettings(int lootCullDistance, int extractionSeconds, int extractionReadySeconds, int exploitTrapResetSeconds,
-        int hatchOpenSeconds, int overweightSlowdownPercent, int shieldSkillSlowdownPercent, int startElapsedSeconds)
+        int hatchOpenSeconds, int overweightSlowdownPercent, int shieldSkillSlowdownPercent, double gearWearRate, int startElapsedSeconds)
     {
+        if (gearWearRate is < 0 or > RaidSettings.MaxGearWearRate)
+        {
+            throw new CommandLineException($"--{HostOptions.GearWearRate.Key} must be from 0 to {RaidSettings.MaxGearWearRate}");
+        }
+
         if (startElapsedSeconds is < 0 or > RaidSettings.MaxStartElapsedSeconds)
         {
             throw new CommandLineException($"--{HostOptions.RaidStartElapsedSeconds.Key} must be from 0 to {RaidSettings.MaxStartElapsedSeconds}");
@@ -416,12 +511,13 @@ public sealed record HostConfiguration
             {
                 OverweightSlowdownPercent = overweightSlowdownPercent,
                 ShieldSkillSlowdownPercent = shieldSkillSlowdownPercent,
+                GearWearRate = gearWearRate,
                 StartElapsedSeconds = startElapsedSeconds,
             }
             : throw new CommandLineException("--extraction-seconds and --extraction-ready-seconds must be 0 or more");
     }
 
-    private static RaidLaunch? ReadRaidLaunch(string? executable, string? tokenFile, int capacity, int players, int fillSeconds, int gamePort,
+    private static RaidLaunch? ReadRaidLaunch(string? executable, string? tokenFile, int capacity, int players, int? fillSeconds, int gamePort,
         int controlPort, string? lighting, RaidSettings settings, string? gameDataDirectory, string contentDirectory, IPAddress bind, string advertiseHost, int hostPort)
     {
         if (players < 1)
@@ -429,18 +525,18 @@ public sealed record HostConfiguration
             throw new CommandLineException("--raid-players must be at least 1");
         }
 
-        if (fillSeconds is < 0 or > 600)
+        if (fillSeconds is < 0 or > RaidSettings.MaxStartElapsedSeconds)
         {
-            throw new CommandLineException("--raid-fill-seconds must be from 0 to 600");
+            throw new CommandLineException($"--raid-fill-seconds must be from 0 to {RaidSettings.MaxStartElapsedSeconds}");
         }
 
         int last = Math.Max(capacity, 1) - 1;
-        if (gamePort < 1 || gamePort + last > 65535 || controlPort < 1 || controlPort + last > 65535)
+        if (gamePort < 1 || (long)gamePort + last > 65535 || controlPort < 1 || (long)controlPort + last > 65535)
         {
             throw new CommandLineException("--raid-port and --raid-control-port must leave one port from 1 to 65535 for each raid of --raid-capacity");
         }
 
-        if (hostPort >= controlPort && hostPort <= controlPort + last)
+        if (hostPort >= controlPort && hostPort <= (long)controlPort + last)
         {
             throw new CommandLineException("--raid-control-port range must not include the Host --port");
         }

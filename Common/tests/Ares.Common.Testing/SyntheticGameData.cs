@@ -53,7 +53,7 @@ public sealed class SyntheticGameData
     [
         GameNames.Items.Unarmed, GameNames.Items.RaiderTool, GameNames.Items.FerroI, GameNames.Items.HeavyAmmo, GameNames.Items.SnapHook,
         GameNames.Items.LightShield, GameNames.Items.Coins, GameNames.Items.CombatMk1, GameNames.Items.LootingMk1, GameNames.Items.TacticalMk1,
-        GameNames.Items.Zipline, GameNames.Items.SkillPoints,
+        GameNames.Items.Zipline, GameNames.Items.SkillPoints, GameNames.Items.GrapplingHook,
     ];
 
     private readonly List<(string Name, Func<ItemDefinition, ItemDefinition> Configure)> _items =

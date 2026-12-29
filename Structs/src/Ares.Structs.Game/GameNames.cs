@@ -58,6 +58,9 @@ public static partial class GameNames
         /// <summary>The Snap Hook mobility gadget.</summary>
         public const string SnapHook = "DA_Item_SnapHook";
 
+        /// <summary>The Grappling Hook, the mobility gadget with a rope to climb and swing on.</summary>
+        public const string GrapplingHook = "DA_Item_GrapplingHook";
+
         /// <summary>The Light Shield.</summary>
         public const string LightShield = "DA_Item_Armor_LightBody";
 
@@ -78,11 +81,17 @@ public static partial class GameNames
 
         /// <summary>The Zipline deployable.</summary>
         public const string Zipline = "DA_Item_Zipline";
+
+        /// <summary>The Crash Mat (<c>DA_Item_CrashPad</c>), which turns into a landable mat rather than detonating as a grenade.</summary>
+        public const string CrashMat = "DA_Item_CrashPad";
     }
 
     /// <summary>Inventory structures of the menu item tables and loadout frames, by technical name.</summary>
     public static class ItemStructures
     {
+        /// <summary>The folder of the assets of a firearm's mod slots, each named by its technical name.</summary>
+        public const string ModSlotFolder = "/Game/Pioneer/Items/Firearms/Shared/ModSlots";
+
         /// <summary>A firearm's muzzle mod slot.</summary>
         public const string MuzzleModSlot = "DA_ModSlot_Firearm_Muzzle";
 
@@ -218,6 +227,9 @@ public static partial class GameNames
         /// <summary>The skill that lets stamina recharge faster above the carrying limit (Stubborn Mule).</summary>
         public const string StaminaRegenWeightBuffer = "CharacterSkillData.StaminaRegenWeightBuffer";
 
+        /// <summary>The skill that lets stamina recharge faster while crouched (Crouched Stamina Regen).</summary>
+        public const string CrouchedStaminaRegenMultiplier = "CharacterSkillData.CrouchedStaminaRegenMultiplier";
+
         /// <summary>The skill that ends exhaustion at less stamina (Three Deep Breaths).</summary>
         public const string ExhaustedStateExitThreshold = "CharacterSkillData.ExhaustedStateExitThreshold";
 
@@ -323,6 +335,27 @@ public static partial class GameNames
         /// <summary>The skill that brings back a little health of a badly hurt character (Back On Your Feet).</summary>
         public const string HealthRegeneration = "CharacterSkillData.HealthRegenCeiling";
 
+        /// <summary>The augment skill that brings back health each period (Health Regen).</summary>
+        public const string HealthRegenerationBasic = "CharacterSkillData.HealthRegenMagnitudePerPeriod";
+
+        /// <summary>The augment skill that brings back more health each period (Health Regen++).</summary>
+        public const string HealthRegenerationAdvanced = "CharacterSkillData.HealthRegenMagnitudePerPeriodAdvanced";
+
+        /// <summary>The augment skill that regenerates downed health while stationary up to 75% (Emergency Tourniquet).</summary>
+        public const string FullBodyTourniquet = "CharacterSkillEffect.FullBodyTourniquet";
+
+        /// <summary>The augment skill that automatically detaches grabbing Ticks (Anti-Tick Field).</summary>
+        public const string AutomaticTickDetach = "CharacterSkillEffect.AutomaticTickDetach";
+
+        /// <summary>The augment skill that grants a burst of stamina when the shield breaks (Emergency Adrenaline).</summary>
+        public const string ArmorBreakAdrenalineShot = "CharacterSkillEffect.ArmorBreakAdrenalineShot";
+
+        /// <summary>The augment skill that speeds up equipping pistols and hand cannons (Quickdraw).</summary>
+        public const string Quickdraw = "CharacterSkillEffect.Quickdraw";
+
+        /// <summary>The augment skill that releases a healing cloud when its raider is revived (Cloud of Renewal).</summary>
+        public const string RevivalTopUp = "CharacterSkillEffect.RevivalTopUp";
+
         /// <summary>The skill that makes melee hits stronger against flying ARCs (Sky-Clearing Swing).</summary>
         public const string MeleeDamageToDrones = "CharacterSkillData.MeleeDamageToDronesMultiplier";
 
@@ -337,6 +370,9 @@ public static partial class GameNames
 
         /// <summary>The skill that lets a character disarm the mines of others (Minesweeper).</summary>
         public const string MineDisarm = "CharacterSkillEffect.MineDisarm";
+
+        /// <summary>The augment skill that allows Shield Rechargers to be used while running (Running Repair).</summary>
+        public const string MobileRepair = "CharacterSkillEffect.MobileRepair";
     }
 
     /// <summary>Gameplay tags the character graph tracks that a server reads or sets, by tag name.</summary>
@@ -476,6 +512,9 @@ public static partial class GameNames
 
         /// <summary>Tag <c>Attribute.Movement.SuperHeavy</c>.</summary>
         public const string AttributeMovementSuperHeavy = "Attribute.Movement.SuperHeavy";
+
+        /// <summary>Tag <c>Attribute.Power.BlockRecharge.PendulumItem</c>.</summary>
+        public const string AttributePowerBlockRechargePendulumItem = "Attribute.Power.BlockRecharge.PendulumItem";
 
         /// <summary>Tag <c>Attribute.Stamina.BlockDrain.ForrestRun</c>.</summary>
         public const string AttributeStaminaBlockDrainForrestRun = "Attribute.Stamina.BlockDrain.ForrestRun";

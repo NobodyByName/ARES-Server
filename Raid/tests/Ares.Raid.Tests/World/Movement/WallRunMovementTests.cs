@@ -377,7 +377,7 @@ public sealed class WallRunMovementTests
             reported is null ? double.PositiveInfinity : 3, skills);
         if (grab is { } grabbed)
         {
-            movement.Ride(grabbed, 0);
+            movement.Ride(grabbed, ZiplineLine.From(TestGameData.Data, TestGameData.Dam.ZiplineLines[0]));
         }
 
         if (down is { } hit)

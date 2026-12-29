@@ -45,12 +45,16 @@ internal sealed class GameplayEffectReader
 
     /// <summary>The script path of the class <paramref name="effectClass"/> (a Blueprint class export) derives from.</summary>
     /// <exception cref="InvalidDataException">The class derives from no class of <see cref="GameplayEffectBaseClass.ByPath"/> directly.</exception>
-    public string BaseClass(ExportRef effectClass)
+    public string BaseClass(ExportRef effectClass) =>
+        KnownBase(effectClass) ?? throw new InvalidDataException($"{effectClass.Path} does not derive from a known gameplay effect class itself");
+
+    /// <summary>Whether <see cref="Read"/> knows the class <paramref name="effectClass"/> derives from: one that derives from another Blueprint effect is not read.</summary>
+    public bool Knows(ExportRef effectClass) => KnownBase(effectClass) is not null;
+
+    private string? KnownBase(ExportRef effectClass)
     {
         string? super = effectClass.Export.Super.Kind == PackageObjectKind.ScriptImport ? _sources.Packages.ScriptPath(effectClass.Export.Super) : null;
-        return super is not null && GameplayEffectBaseClass.ByPath.ContainsKey(super)
-            ? super
-            : throw new InvalidDataException($"{effectClass.Path} does not derive from a known gameplay effect class itself");
+        return super is not null && GameplayEffectBaseClass.ByPath.ContainsKey(super) ? super : null;
     }
 
     /// <summary>The members <paramref name="names"/> the class default object of <paramref name="effectClass"/> stores.</summary>

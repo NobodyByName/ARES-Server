@@ -184,7 +184,7 @@ public sealed class SurveyorTests
     [RealDataFact]
     public void A_broken_armor_part_falls_off_it()
     {
-        ScriptedPlayer session = new(gameData: new RaidGameData(RealGameData.Data, RealGameData.Dam, ShippedContent.Value));
+        ScriptedPlayer session = new(gameData: TestGameData.Raid);
         WorldArc surveyor = session.Raid.Arcs.Spawn(Arcs.Surveyor, s_place, default)!;
         Assert.NotNull(session.Raid.Arcs.Break(surveyor, "3"));
         ArcDebrisEntry piece = Assert.Single(ArcDebrisList.FromValue(session.Raid.Arcs.State(surveyor)[Arcs.Surveyor.Blackboard.DebrisSlot].Value).Entries);
@@ -196,8 +196,8 @@ public sealed class SurveyorTests
     [RealDataFact]
     public void At_its_spawners_on_the_dam_it_rolls_opens_and_hunts()
     {
-        RaidGameData game = new(RealGameData.Data, RealGameData.Dam, ShippedContent.Value);
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, game.Map.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        RaidGameData game = TestGameData.Raid;
+        CollisionWorld world = new(RealMaps.Trees(game.Map.WorldName));
         GroundNavigation ways = new(game.GroundMeshes[GroundAgents.Small]);
         List<ArcSensedPlayer> players = [];
         List<ArcRamLanding> rams = [];

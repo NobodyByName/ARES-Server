@@ -13,7 +13,7 @@ namespace Ares.Raid.World.Players;
 internal sealed class ArcGrabs(RaidWorld raid) : IArcGrabs
 {
     /// <inheritdoc/>
-    public bool Grab(WorldArc arc, ulong target) => raid.PlayerOf(target) is { } player && player.Grabs.Grab(arc.Index, Now);
+    public bool Grab(WorldArc arc, ulong target) => raid.PlayerOf(target) is { } player && player.Grabs.Grab(arc.Index, Now, HeadingTo(arc, player));
 
     /// <inheritdoc/>
     public bool Holds(WorldArc arc, ulong target) => raid.PlayerOf(target) is { } player && player.Grabs.HeldBy(arc.Index);
@@ -38,4 +38,9 @@ internal sealed class ArcGrabs(RaidWorld raid) : IArcGrabs
     }
 
     private double Now => raid.WorldSeconds(raid.Clock());
+
+    // The heading an ARC is in, seen from a player and relative to where their character faces.
+    private static double HeadingTo(WorldArc arc, RaidPlayer player) => player.Motion?.Motion is { Position: var stands, Yaw: { } faces }
+        ? Math.Atan2(arc.Location.Y - stands.Y, arc.Location.X - stands.X) - faces
+        : 0;
 }

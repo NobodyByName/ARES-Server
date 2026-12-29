@@ -71,6 +71,9 @@ public sealed partial class WorldArcs
     /// <summary>Where the bullets that fly into a player land; without, they land nowhere.</summary>
     public Action<ArcBulletHit>? BulletLanded { get; init; }
 
+    /// <summary>Where the bullets that hit the world land, once they get there.</summary>
+    public Action<ArcWeapon, ArcBulletImpact>? WorldStruck { get; init; }
+
     /// <summary>The raid's fire patterns to log, each once its firing ended.</summary>
     public EventLog<ArcShotLogEntry> ShotEvents { get; } = [];
 
@@ -177,6 +180,16 @@ public sealed partial class WorldArcs
             return SelfDestructAim(arc, selfDestruct);
         }
 
+        if (_motions[arc.Index].Lasers?.Aim is { } laser)
+        {
+            return LaserAim(arc, laser);
+        }
+
+        if (_motions[arc.Index] is { Ground: ArcStanding { Shells: { } next } } shelling && shelling.Abilities.OfType<ArcBarraging>().FirstOrDefault() is { } barrage)
+        {
+            return IsWreck(arc) ? ArcTurretAim.None : BarrageAim(arc, barrage, next);
+        }
+
         if (_motions[arc.Index].Gun is not { Fires: true, Control: var control })
         {
             return _motions[arc.Index] is { Ground: ArcStanding standing, Gun: { } resting } && !IsWreck(arc) ? RestingAim(arc, standing, resting.Control) : ArcTurretAim.None;
@@ -186,6 +199,22 @@ public sealed partial class WorldArcs
         int mode = control.Locked ? ArcTurretAim.Locked : ArcTurretAim.Tracking;
         return new ArcTurretAim([.. control.Weapon.PartIds.Select(part => new ArcGunAim(part, mode, control.AimPoint,
             (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), control.Stamp, target, arc.Class.TurretAimKind))]);
+    }
+
+    // Its gun turns to the next place of its barrage, and stays on the last one afterwards.
+    private ArcTurretAim BarrageAim(WorldArc arc, ArcBarraging barrage, Vector3D place)
+    {
+        int stamp = AimStamp(ArcPartFacing.StampsPerSecond, rests: barrage.Idle);
+        return new ArcTurretAim([new ArcGunAim(arc.Class.BarrageAimPartId, ArcTurretAim.Locked, place,
+            (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), stamp, 0, arc.Class.TurretAimKind)]);
+    }
+
+    // Its laser follows the target by itself, or points at the place the beam is to go.
+    private ArcTurretAim LaserAim(WorldArc arc, ArcLaserAim laser)
+    {
+        int stamp = AimStamp(_builds[arc.Class].Profile.Shooting?.AimStampPerSecond ?? 0, rests: false);
+        return new ArcTurretAim([new ArcGunAim(laser.PartId, laser.Tracks ? ArcTurretAim.Tracking : ArcTurretAim.Locked, laser.Place,
+            (ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset, ArcTurretAim.NeutralOffset), stamp, laser.Target == AiState(arc).Target ? laser.Target : 0, arc.Class.TurretAimKind)]);
     }
 
     // Where a standing ARC's gun points while it does not fire: at its guard point or where it noticed something, or after
@@ -227,6 +256,7 @@ public sealed partial class WorldArcs
             else if (flight is { Ended: true, Impact: { } impact })
             {
                 _motions[arc.Index].FireLog.Add(new ArcImpactMessage(firedAt + impact.Seconds, impact, weapon.Ability.ProjectileClass));
+                WorldStruck?.Invoke(weapon, impact);
             }
         }
 

@@ -9,7 +9,7 @@ namespace Ares.Raid.World.Loot;
 /// What each loot container of a raid holds, shared by its players: a container starts with the contents drawn at its
 /// creation and keeps what the players who opened it left inside, and the time it was first opened. One player at a
 /// time holds a container, from the press of a search until they close it; its sound is what everyone near it hears.
-/// A container whose class says so (<see cref="LootContainerClass.ResetSeconds"/>) gets its contents again
+/// A container whose class says so (<see cref="LootContainerClass.ResetSeconds"/>) gets new contents
 /// some time after a player emptied it, and then shows as never opened.
 /// </summary>
 /// <param name="catalog">The raid's containers.</param>
@@ -21,6 +21,7 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
 
     private readonly Dictionary<int, IReadOnlyList<ContainerItem?>> _items = [];
     private readonly Dictionary<int, double> _openedAt = [];
+    private readonly HashSet<int> _opened = [];
     private readonly List<int> _openings = [];
     private readonly List<string> _events = [];
     private readonly Dictionary<int, LootHold> _holds = [];
@@ -34,7 +35,7 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
     public IReadOnlyList<int> Openings => _openings;
 
     /// <summary>
-    /// Containers in the order their holder or sound changed (one entry per change): every player's view of them changed then.
+    /// Containers in the order their holder, their sound or anything else changed (one entry per change): every player's view of them changed then.
     /// </summary>
     public IReadOnlyList<int> Changes => _changes;
 
@@ -103,14 +104,15 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
 
         foreach ((int index, double? due) in _refills.ToArray())
         {
+            LootContainer container = catalog.Containers[index];
             if (due is not { } at)
             {
-                _refills[index] = world + catalog.Containers[index].Class.ResetSeconds;
+                _refills[index] = world + container.Class.ResetSeconds;
             }
             else if (world >= at && !_holds.ContainsKey(index))
             {
                 _refills.Remove(index);
-                _items.Remove(index);
+                _items[index] = LootSlots.Of(catalog.Draw(container).Stacks, container.Class.SlotCount, raidItems);
                 _openedAt.Remove(index);
                 _changes.Add(index);
             }
@@ -123,13 +125,23 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
     public double? OpenedAt(int index) => _openedAt.TryGetValue(index, out double at) ? at : null;
 
     /// <summary>
-    /// Whether a container that puts its contents straight into the backpack (<see cref="LootAcquisitionMethod.AutoFill"/>) has
-    /// given everything, so that nobody can use it any more.
+    /// Whether a container without a loot screen (<see cref="LootAcquisitionMethod.AutoFill"/>, <see cref="LootAcquisitionMethod.Dispenser"/>)
+    /// has given everything, so that nobody can use it any more.
     /// </summary>
     /// <param name="index">Container index.</param>
     /// <returns>True once it is spent.</returns>
     public bool IsSpent(int index) =>
-        _openedAt.ContainsKey(index) && catalog.Containers[index].Class.Acquisition == LootAcquisitionMethod.AutoFill && Items(index).All(item => item is null);
+        _openedAt.ContainsKey(index) && catalog.Containers[index].Class.Acquisition != LootAcquisitionMethod.LootUi && Items(index).All(item => item is null);
+
+    /// <summary>Whether a container is gone: it was collected, and its class disappears then (<see cref="LootContainerClass.HiddenOnceCollected"/>).</summary>
+    /// <param name="index">Container index.</param>
+    /// <returns>True once nobody sees it any more.</returns>
+    public bool IsHidden(int index) => catalog.Containers[index].Class.HiddenOnceCollected && IsSpent(index);
+
+    /// <summary>Whether anyone ever opened a container, also when it was filled again since.</summary>
+    /// <param name="index">Container index.</param>
+    /// <returns>True from its first opening on.</returns>
+    public bool WasOpened(int index) => _opened.Contains(index);
 
     /// <summary>Marks a container opened; opening it again keeps the first time.</summary>
     /// <param name="index">Container index.</param>
@@ -141,6 +153,7 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
             return;
         }
 
+        _opened.Add(index);
         _openings.Add(index);
         _events.Add($"open {Describe(index)}");
     }
@@ -205,6 +218,10 @@ public sealed class LootStates(LootCatalog catalog, RaidItems raidItems)
             Release(index, player);
         }
     }
+
+    /// <summary>Something else about a container changed that every player's view of it shows, such as that it was dug up.</summary>
+    /// <param name="index">Container index.</param>
+    public void Changed(int index) => _changes.Add(index);
 
     /// <summary>Whether one reveal of a search shows two items at once.</summary>
     /// <param name="chance">The searching player's chance of a double reveal.</param>

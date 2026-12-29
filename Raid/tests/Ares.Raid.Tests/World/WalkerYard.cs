@@ -79,10 +79,12 @@ internal sealed class WalkerYard
             Collision = floor,
             Ways = shutIn ? new Dictionary<string, IGroundPaths> { [type.GroundAgent!] = new NoWay() } : ways,
             Players = () => Players,
+            PlayerLocations = () => [.. Players.Select(static player => player.Location), .. Vanished],
             BulletLanded = Bullets.Add,
             BlastLanded = Blasts.Add,
             BumpLanded = Bumps.Add,
             BurnLanded = Burns.Add,
+            LaserLanded = Lasers.Add,
             Change = change,
         }.Build();
         Arc = shutIn
@@ -95,6 +97,14 @@ internal sealed class WalkerYard
     /// <param name="build">The ARC.</param>
     /// <returns>It without its charge.</returns>
     public static ArcBuild NeverCharges(ArcBuild build) => build with { Profile = build.Profile with { Ram = null } };
+
+    /// <summary>An ARC that never charges and only stops near its target, for its weapons at one distance.</summary>
+    /// <param name="build">The ARC, one that walks.</param>
+    /// <returns>It without its charge and its maneuvers.</returns>
+    public static ArcBuild StaysThere(ArcBuild build) => build with
+    {
+        Profile = build.Profile with { Ram = null, Movement = build.Profile.Movement is ArcWalkingProfile walking ? walking with { Maneuvers = null } : build.Profile.Movement },
+    };
 
     /// <summary>An ARC that calls no others to its side, for its attacks.</summary>
     /// <param name="build">The ARC.</param>
@@ -109,6 +119,9 @@ internal sealed class WalkerYard
 
     public List<ArcSensedPlayer> Players { get; } = [];
 
+    /// <summary>Where players are that no ARC notices.</summary>
+    public List<Vector3D> Vanished { get; } = [];
+
     public List<ArcBlastLanding> Blasts { get; } = [];
 
     public List<ArcBulletHit> Bullets { get; } = [];
@@ -117,9 +130,14 @@ internal sealed class WalkerYard
 
     public List<ArcBurnLanding> Burns { get; } = [];
 
+    public List<ArcLaserLanding> Lasers { get; } = [];
+
     public double Now => _frame * Step;
 
     public ArcPose Pose => Arcs.Pose(Arc);
+
+    /// <summary>The animations clients are told to play, none for a class without.</summary>
+    public IReadOnlyList<ArcAnimation> Animations => ArcAnimations.Read(Arcs.State(Arc)[BastionArc.AnimationsSlot].Value).Animations;
 
     // How high its middle is above the floor.
     public double Height => Pose.Location.Z - FloorHeight;

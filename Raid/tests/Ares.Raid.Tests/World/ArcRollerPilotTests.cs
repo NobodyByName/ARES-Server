@@ -292,7 +292,7 @@ public sealed class ArcRollerPilotTests
     public void On_the_dam_they_roam_around_their_spawners_and_stay_cheap()
     {
         MapData dam = RealGameData.Dam;
-        CollisionWorld world = new(MapCollisionLoader.Load(RealGameData.Directory, dam.WorldName, out string? problem) ?? throw new InvalidOperationException(problem));
+        CollisionWorld world = new(RealMaps.Trees(dam.WorldName));
         RoamAround(world, [.. ShippedContent.Value.ArcSpawners(RealGameData.Data)[dam.WorldName].Where(spawner => spawner.EnemyTypes.Contains(PopType))]);
     }
 

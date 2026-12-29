@@ -28,7 +28,10 @@ public static class PawnKnockbackState
     /// <summary>Field holding the knockback's start: <see cref="PawnSlideState.TimeBias"/> plus the simulation time of its first tick.</summary>
     public const int StartTimeField = 3;
 
-    /// <summary>Field holding the slot of the knockback's clip node variable.</summary>
+    /// <summary>
+    /// Field holding the slot of the knockback's clip node variable; a <see cref="ForceMagnitude.Custom"/> push plays no clip
+    /// and leaves it unwritten.
+    /// </summary>
     public const int ClipSlotField = 4;
 
     /// <summary>Field holding the push's strength (<see cref="ForceMagnitude"/>, <c>LatestKnockbackMagnitude</c>).</summary>

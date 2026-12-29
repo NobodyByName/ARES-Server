@@ -3,11 +3,13 @@
     "bodyRadius": 200,
     "mass": 2000,
     "height": 127,
+    "rise": 20,
     "idleSpeed": 220,
     "alertSpeed": 220,
     "chaseSpeed": 220,
     "acceleration": 300,
     "turnRate": 70,
+    "lean": 0.06,
     "stopDistance": 1600,
     "replanSeconds": 1,
     "stance": [
@@ -19,8 +21,8 @@
       { "bone": "LowerLeg_01_R_03", "forward": -307, "right": 152, "phase": 0.9 }
     ],
     "strides": [
-      { "speed": 100, "seconds": 1.4, "standing": 0.6, "lift": 35, "bob": 3, "sway": 1 },
-      { "speed": 220, "seconds": 1, "standing": 0.55, "lift": 45, "bob": 4, "sway": 1 }
+      { "speed": 100, "seconds": 1.4, "standing": 0.6, "lift": 35, "bob": 3, "sway": -2 },
+      { "speed": 220, "seconds": 1, "standing": 0.55, "lift": 45, "bob": 4, "sway": -3 }
     ],
     "climbs": [
       { "slope": -35, "share": 1.1 },
@@ -38,7 +40,14 @@
       { "speed": 0.15, "height": 0.7, "sag": 20 },
       { "speed": 0, "height": 0.6, "sag": 0 }
     ],
-    "head": { "bone": "Head_01", "turnRate": 130, "gunTilt": 45 }
+    "head": { "bone": "Head_01", "turnRate": 130, "gunTilt": 45, "slumpDegrees": 20 },
+    "maneuvers": {
+      "minDistance": 1100,
+      "maxDistance": 1800,
+      "targetHeights": [90, 150],
+      "unseenSeconds": 0.75,
+      "weights": { "inSight": 3, "nearTarget": 1, "nearSelf": 1 }
+    }
   },
   "shooting": {
     "start": {
@@ -50,12 +59,22 @@
     },
     "timing": { "windUpExtraSeconds": 0.15, "windDownExtraSeconds": 0.35 },
     "interrupt": { "onSightLossInWindUp": true, "onSightLossInBurst": true, "sightLossGraceSeconds": 2 },
-    "aim": { "height": 100, "spreadDegrees": 1.5, "trackInBurst": true, "stampPerSecond": 32 },
+    "aim": { "height": 100, "spreadDegrees": 1.5, "trackInBurst": true, "stampPerSecond": 30 },
     "target": { "radius": 35, "halfHeight": 90 },
     "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 }
   },
   "bodyHits": {
     "touchDistance": 5
+  },
+  "throwOff": {
+    "onTopSeconds": 5,
+    "forgetSeconds": 0.5,
+    "combatOnly": true,
+    "waitsForGun": true,
+    "windUpSeconds": 0.1,
+    "windDownSeconds": 2,
+    "reach": 300,
+    "shake": { "delaySeconds": 0.5, "seconds": 2, "degrees": 25, "throwSpeed": 500, "throwRise": 500 }
   },
   "awareness": {
     "sightRange": 789,
@@ -103,9 +122,13 @@
       "targetStickiness": 1.42
     },
     "groupShare": { "interval": 1, "range": 8000, "fillPerSecond": 80, "maxAge": 5 },
-    "distress": { "range": 5000, "awareness": 53 },
-    "dormantDistance": 20000
+    "distress": { "range": 5000, "awareness": 53 }
   },
+  "staggers": [
+    { "partTags": ["Part.Decorator.Group.Weakpoint"], "seconds": 8, "again": true },
+    { "partTags": ["Part.Decorator.ID.Joint"], "seconds": 6 },
+    { "partTags": ["Part.Decorator.Group.Upper", "Part.Decorator.ID.Leg"], "seconds": 3 }
+  ],
   "damage": {
     "collisionDamage": { "verySmall": 0, "small": 0, "medium": 0, "heavy": 0, "veryHeavy": 0 },
     "stuckSelfDestructSeconds": 5,

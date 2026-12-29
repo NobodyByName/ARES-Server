@@ -4,7 +4,6 @@ using System.Globalization;
 using System.Numerics;
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
-using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
@@ -224,14 +223,13 @@ public sealed class WalkerMapTests
     // The raid's own world: some spawners are on ground of a data layer.
     private static (CollisionWorld World, RaidGameData Game) Map(string name)
     {
-        RaidGameData game = new(RealGameData.Require(), RealGameData.Data.Map(name), ShippedContent.Value);
+        RaidGameData game = RealMaps.Game(name);
         if (game.Data.ArcWalkers.All.IsEmpty)
         {
             Assert.Skip("The game data was extracted before it had walkers");
         }
 
-        return (new ScriptedPlayer(gameData: game, collision: MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem)
-            ?? throw new InvalidOperationException(problem)).Raid.Collision!, game);
+        return (new ScriptedPlayer(gameData: game, collision: RealMaps.Collision(name)).Raid.Collision!, game);
     }
 
     private static IEnumerable<(ArcClass Type, ArcWalkingProfile Profile, ArcWalker Body, GroundNavigation Paths)> Walkers(RaidGameData game) =>

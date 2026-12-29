@@ -1,4 +1,5 @@
 using System.Collections.ObjectModel;
+using Ares.Common.Game;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Structs.Backend.Progression;
@@ -32,10 +33,12 @@ public sealed partial class RaidInventory
     /// <param name="items">The raid's item rules.</param>
     /// <param name="loadout">The frozen loadout accepted by this raid.</param>
     /// <param name="lighterWeapons">Whether the player has the skill that halves the weight of the weapons in hand.</param>
-    public RaidInventory(RaidItems items, PlayerLoadout loadout, bool lighterWeapons = false)
+    /// <param name="wearRate">How fast gear wears: 1 as on the official servers, 0 never.</param>
+    public RaidInventory(RaidItems items, PlayerLoadout loadout, bool lighterWeapons = false, double wearRate = RaidSettings.DefaultGearWearRate)
     {
         Items = items ?? throw new ArgumentNullException(nameof(items));
         _lighterWeapons = lighterWeapons;
+        _wearRate = wearRate;
         ArgumentNullException.ThrowIfNull(loadout);
         LoadoutDefinitions rules = items.Definitions;
         IReadOnlyDictionary<long, ItemDescription> definitions = rules.ByAsset;
@@ -86,7 +89,9 @@ public sealed partial class RaidInventory
         Add(nameof(Backpack), Branch(places.Backpack), places.Backpack);
         Add(nameof(Belt), Branch(places.QuickUse), places.QuickUse);
         Add(nameof(SafePouch), Branch(places.SafePockets), places.SafePockets);
-        Add(nameof(Auxiliary), []);
+        // The Auxiliary slot of the augment tiers above 1 is sized and allowed like the frame has it.
+        IReadOnlyList<long> extra = rules.ExtraBranches(FrameAssetId);
+        Add(nameof(Auxiliary), extra.Count > 0 ? Branch(extra[0]) : [], extra.Count > 0 ? extra[0] : null);
         for (int container = 0, count = containers.Count; container < count; container++)
         {
             ContainerItem?[] contents = [.. containers[container].Items.Select(item => item is null ? null : Equip(item))];
@@ -128,6 +133,7 @@ public sealed partial class RaidInventory
             throw new WorldPreparationException(error.Message);
         }
 
+        StartWeight = Weight;
         return;
 
         void Add(string name, IReadOnlyList<ContainerItem?> contents, long? branchAsset = null)
@@ -152,13 +158,10 @@ public sealed partial class RaidInventory
 
         IReadOnlyList<ContainerItem?> Branch(long asset)
         {
-            if (branches.TryGetValue(asset, out ReadOnlyCollection<ContainerItem?>? contents))
-            {
-                return contents;
-            }
-
-            ItemSlotArray slots = rules.Container(FrameAssetId, asset);
-            return Array.AsReadOnly(new ContainerItem?[checked((int)slots.NumberOfSlots)]);
+            // A frame without this place carries nothing in it: the Free Loadout frame has no safe pocket.
+            return branches.TryGetValue(asset, out ReadOnlyCollection<ContainerItem?>? contents)
+                ? contents
+                : Array.AsReadOnly(new ContainerItem?[rules.ContainerSlots(FrameAssetId, asset)]);
         }
 
         // An item with its mod container, when it has one, holding its installed mods in the slots the loadout names.
@@ -227,6 +230,9 @@ public sealed partial class RaidInventory
         }
     }
 
+    /// <summary><see cref="Weight"/> as the raid began for the player.</summary>
+    public double StartWeight { get; }
+
     // What a carried item weighs with its installed mods and chambered rounds.
     private double WeightOf(ContainerItem carried) => InstalledMods(carried).Prepend(carried)
         .Sum(item => (_unitWeights[item.AssetIndex] * item.Amount)
@@ -282,6 +288,13 @@ public sealed partial class RaidInventory
     {
         ArgumentNullException.ThrowIfNull(command);
         command = Resolve(command);
+
+        // The slot of the open world container of a move between it and the player's own.
+        ItemContainerSlot? world = command.Type is not (InventoryCommandType.SwapItems or InventoryCommandType.SplitItems) || command.From.Parent == command.To.Parent ? null
+            : command.From.Parent.Id == OpenLoot ? command.From
+            : command.To.Parent.Id == OpenLoot ? command.To
+            : null;
+        ContainerItem? offered = world is { } there && Valid(there) ? Containers[there.Parent.Id].Items[there.Index] : null;
         rejection = command.Type switch
         {
             InventoryCommandType.SwapItems => Swap(command),
@@ -289,10 +302,24 @@ public sealed partial class RaidInventory
             InventoryCommandType.DropItem or InventoryCommandType.DropPartialItem => Drop(command),
             _ => "unsupported command",
         };
+        if (rejection is null)
+        {
+            UnloadExcessRounds(command.From.Parent.Id);
+            UnloadExcessRounds(command.To.Parent.Id);
+            if (offered is not null && Containers[world!.Value.Parent.Id].Items[world.Value.Index] is var left
+                && offered.Amount - (left?.Id == offered.Id ? left.Amount : 0) is > 0 and var taken)
+            {
+                Taken?.Invoke(offered, taken);
+            }
+        }
+
         Version++;
         Blackboard = EncodeContainers(Version);
         return rejection is null;
     }
+
+    /// <summary>Called when the player took an amount of an item from the world: out of the open container, or picked up.</summary>
+    internal Action<ContainerItem, int>? Taken { get; set; }
 
     /// <summary>The searched world container the player has open, as an extra container after the player's own.</summary>
     public int? OpenLoot { get; private set; }
@@ -368,95 +395,6 @@ public sealed partial class RaidInventory
     /// <returns>Whether an item was available.</returns>
     public bool TryTakeDropped(out ContainerItem item) => _dropped.TryDequeue(out item!);
 
-    /// <summary>Adds an item picked up from the world: tops up carried stacks of the same item, then uses the first empty backpack slot.</summary>
-    /// <param name="item">The picked-up item.</param>
-    /// <returns>The amount taken; less than the item's amount when the rest did not fit and stays in the world.</returns>
-    public int PickUp(ContainerItem item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        if (item.Amount <= 0)
-        {
-            return 0;
-        }
-
-        List<ItemContainerState> updated = [.. Containers];
-        int taken = item.Amount - Give(updated, item);
-        if (taken > 0)
-        {
-            Commit([.. updated]);
-        }
-
-        return taken;
-    }
-
-    // Puts an item into the carried containers of a set as a pickup does: onto carried stacks of the same item, then into
-    // the first empty backpack slot. Returns the amount that did not fit.
-    private int Give(List<ItemContainerState> containers, ContainerItem item)
-    {
-        // The item can be of a type this inventory never held (loose loot, another player's drop, a crafted item), and so can its mods.
-        foreach (ContainerItem held in (item.Mods ?? []).OfType<ContainerItem>().Prepend(item))
-        {
-            _unitWeights.TryAdd(held.AssetIndex, Items.UnitWeights.GetValueOrDefault(held.AssetIndex));
-        }
-
-        int remaining = item.Amount;
-        int maximum = Items.MaxAmounts.GetValueOrDefault(item.AssetIndex);
-        foreach (int handle in (int[])[Backpack, Belt, SafePouch])
-        {
-            ContainerItem?[] contents = [.. containers[handle].Items];
-            bool changed = false;
-            for (int slot = 0; slot < contents.Length && remaining > 0; slot++)
-            {
-                if (contents[slot] is not { } stack || stack.AssetIndex != item.AssetIndex || stack.Amount >= maximum)
-                {
-                    continue;
-                }
-
-                int added = Math.Min(remaining, maximum - stack.Amount);
-                contents[slot] = stack with { Amount = stack.Amount + added };
-                remaining -= added;
-                changed = true;
-            }
-
-            if (changed)
-            {
-                containers[handle] = containers[handle] with { Items = Array.AsReadOnly(contents) };
-            }
-        }
-
-        if (remaining == 0)
-        {
-            return 0;
-        }
-
-        ContainerItem?[] backpack = [.. containers[Backpack].Items];
-        int empty = Array.FindIndex(backpack, slot => slot is null);
-        List<int> free = FreeModContainers(containers);
-        List<ItemContainerState> withMods = [.. containers];
-        ContainerItem placed = WithModContainer(item with { Amount = remaining }, withMods, [.. free]);
-        if (OpenLoot is null && !ItemContainerState.Fit(withMods))
-        {
-            // The empty mod containers, such as those of dropped weapons, make room.
-            int inUse = CountInUse(containers, free);
-            withMods = [.. containers.Take(inUse)];
-            placed = WithModContainer(item with { Amount = remaining }, withMods, [.. free.Where(id => id < inUse)], crowded: true);
-        }
-
-        // A new mod container cannot follow an open world container, which must stay last.
-        if (empty < 0 || !Allows(new ItemContainerSlot(new ItemContainerHandle(Backpack, 0), (ushort)empty), item)
-            || (OpenLoot is not null && withMods.Count != containers.Count) || !ItemContainerState.Fit(withMods))
-        {
-            return remaining;
-        }
-
-        // The mod container may be a new one or a free one that now holds the item's mods.
-        containers.Clear();
-        containers.AddRange(withMods);
-        backpack[empty] = placed;
-        containers[Backpack] = containers[Backpack] with { Items = Array.AsReadOnly(backpack) };
-        return 0;
-    }
-
     /// <summary>Lists what the player carries home at the end of the raid, as Host item records placed in Host's loadout.</summary>
     /// <remarks>
     /// Only the player's own containers count: items in an open world container or dropped into the world stay behind,
@@ -500,11 +438,6 @@ public sealed partial class RaidInventory
             RaidOutcomes.Lost => false,
             _ => throw new ArgumentException("Unknown raid outcome", nameof(outcome)),
         };
-        if (Containers[Auxiliary].Items.Any(item => item is not null))
-        {
-            throw new InvalidOperationException("Auxiliary items cannot be carried home");
-        }
-
         List<CarriedItem> carried = [];
         Dictionary<ushort, int> unloaded = [];
         if (wholeLoadout)
@@ -519,6 +452,7 @@ public sealed partial class RaidInventory
             Equipped(CarriedPlaces.SecondaryWeapon, InventoryBlackboard.Firearm2Slot);
             Listed(CarriedPlaces.Backpack, Backpack);
             Listed(CarriedPlaces.QuickUse, Belt);
+            Listed(CarriedPlaces.Auxiliary, Auxiliary);
         }
 
         Listed(CarriedPlaces.SafePockets, SafePouch);
@@ -582,6 +516,8 @@ public sealed partial class RaidInventory
             left[item.Item.GameAssetId] = Math.Max(0, left[item.Item.GameAssetId] - item.Item.Amount);
         }
 
+        // Brought mods on a gun that stays behind come off it, as long as there is a free slot for them.
+        List<InventoryItem> loose = [];
         List<CarriedItem> brought = [];
         foreach (CarriedItem item in carried)
         {
@@ -592,16 +528,45 @@ public sealed partial class RaidInventory
             }
 
             long amount = Math.Min(item.Item.Amount, left.GetValueOrDefault(item.Item.GameAssetId));
+            CarriedMod[] mods = [.. item.Mods.Where(mod => IsBrought(mod.Item))];
             if (amount == 0 || !(IsBrought(item.Item) || Items.MaxAmount(checked((ushort)Items.Definitions.UsableIndex(item.Item.GameAssetId))) > 1))
             {
+                loose.AddRange(mods.Select(mod => mod.Item));
                 continue;
             }
 
             left[item.Item.GameAssetId] -= amount;
-            brought.Add(item with { Item = item.Item with { Amount = amount }, Mods = [.. item.Mods.Where(mod => IsBrought(mod.Item))] });
+            brought.Add(item with { Item = item.Item with { Amount = amount }, Mods = mods });
+        }
+
+        foreach (InventoryItem mod in loose)
+        {
+            if (FreeSlot(brought, checked((ushort)Items.Definitions.UsableIndex(mod.GameAssetId))) is { } free)
+            {
+                brought.Add(new CarriedItem(free.Place, free.Slot, mod));
+            }
         }
 
         return brought;
+    }
+
+    // The first backpack or quick-use slot a list of carried items leaves free that takes an item.
+    private (string Place, int Slot)? FreeSlot(List<CarriedItem> carried, ushort item)
+    {
+        ContainerItem probe = new(item, Guid.Empty, 1, 1);
+        foreach ((string place, int container) in ((string Place, int Container)[])[(CarriedPlaces.Backpack, Backpack), (CarriedPlaces.QuickUse, Belt)])
+        {
+            for (int slot = 0; slot < Containers[container].Items.Count; slot++)
+            {
+                if (carried.All(other => other.Place != place || other.Slot != slot)
+                    && Allows(new ItemContainerSlot(new ItemContainerHandle(container, 0), checked((ushort)slot)), probe))
+                {
+                    return (place, slot);
+                }
+            }
+        }
+
+        return null;
     }
 
     private bool IsBrought(InventoryItem item) => _brought.ContainsKey(Guid.Parse(item.InstanceId));
@@ -780,27 +745,18 @@ public sealed partial class RaidInventory
             }
         }
 
-        ContainerItem probe = new(ammo, Guid.Empty, 1, 1);
-        foreach ((string place, int container) in ((string Place, int Container)[])[(CarriedPlaces.Backpack, Backpack), (CarriedPlaces.QuickUse, Belt)])
+        while (rounds > 0 && FreeSlot(carried, ammo) is { } free)
         {
-            for (int slot = 0; slot < Containers[container].Items.Count && rounds > 0; slot++)
-            {
-                if (carried.Any(item => item.Place == place && item.Slot == slot)
-                    || !Allows(new ItemContainerSlot(new ItemContainerHandle(container, 0), checked((ushort)slot)), probe))
-                {
-                    continue;
-                }
-
-                ContainerItem stack = probe with { Id = Guid.NewGuid(), Amount = Math.Min(rounds, maximum) };
-                carried.Add(new CarriedItem(place, slot, Record(stack)));
-                rounds -= stack.Amount;
-            }
+            ContainerItem stack = new(ammo, Guid.NewGuid(), Math.Min(rounds, maximum), 1);
+            carried.Add(new CarriedItem(free.Place, free.Slot, Record(stack)));
+            rounds -= stack.Amount;
         }
 
         return rounds;
     }
 
-    private static double DurabilityFraction(InventoryItem item) => item.MaxDurability == 0 ? 1 : item.Durability / item.MaxDurability;
+    // Durability as the client has it: a share of the item's maximum, 1 for an item that has none.
+    internal static double DurabilityFraction(InventoryItem item) => item.MaxDurability == 0 ? 1 : item.Durability / item.MaxDurability;
 
     // The client indexes the container list with every weapon's and armor item's mod container and stops its whole
     // character tick when the index is invalid. An item entering the set with mod slots gets a mod container of its own
@@ -870,9 +826,9 @@ public sealed partial class RaidInventory
     }
 
     private bool Valid(ItemContainerSlot slot) => slot.Parent is { Revision: 0, Id: >= 0 }
-        && slot.Parent.Id < Containers.Count && slot.Index < Containers[slot.Parent.Id].Items.Count;
+        && slot.Parent.Id < Containers.Count && slot.Index < Containers[slot.Parent.Id].Items.Count && Accessible(slot.Parent.Id);
 
     private bool Allows(ItemContainerSlot slot, ContainerItem item) => slot.Parent.Id == OpenLoot
         ? !_takeOnly
-        : _allowedSlots.TryGetValue((slot.Parent.Id, slot.Index), out HashSet<int>? allowed) && allowed.Contains(item.AssetIndex);
+        : _allowedSlots.TryGetValue((slot.Parent.Id, slot.Index), out HashSet<int>? allowed) ? allowed.Contains(item.AssetIndex) : TakesMod(slot, item);
 }

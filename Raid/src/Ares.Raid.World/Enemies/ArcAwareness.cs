@@ -24,11 +24,27 @@ public readonly record struct ArcSensedPlayer(ulong Target, Vector3D Location, V
     /// <summary>Its life state: up, downed or dead.</summary>
     public PlayerStateStatus Status { get; init; }
 
+    /// <summary>Whether something hides it from ARCs: it is in the seat of an extraction capsule.</summary>
+    public bool Covered { get; init; }
+
+    /// <summary>Whether it stands on something that can move, such as an ARC, as its client says.</summary>
+    public bool OnMovingObject { get; init; }
+
+    /// <summary>Network id of the character, which damage names; 0 when unknown.</summary>
+    public uint Pawn { get; init; }
+
+    /// <summary>Whether the player has an active sight-suppressing gadget (such as Photoelectric Cloak).</summary>
+    public bool Cloaked { get; init; }
+
+    /// <summary>Whether ARCs go on at it while it is downed, as they do in a raid of the players against the ARCs only.</summary>
+    public bool HuntedDowned { get; init; }
+
     /// <summary>
-    /// Whether ARCs can perceive it: only while it is up (it has health left). A downed or dead character is out of the
-    /// fight at once: ARCs neither see, hear nor shoot it, and forget it.
+    /// Whether ARCs can perceive it and their shots reach it: only while it is up (it has health left), or downed where ARCs
+    /// go on at downed players (<see cref="HuntedDowned"/>), and nothing hides it. ARCs neither see, hear nor shoot any other
+    /// character.
     /// </summary>
-    public bool Perceivable => Status == PlayerStateStatus.Alive;
+    public bool Perceivable => (Status == PlayerStateStatus.Alive || (HuntedDowned && Status == PlayerStateStatus.Dbno)) && !Covered;
 }
 
 /// <summary>An alert an ARC passes to the other ARCs of its spawner.</summary>
@@ -53,8 +69,11 @@ public readonly record struct ArcGroupAlert(ulong Target, Vector3D LastKnownLoca
 /// player, then drains; draining ends the identification, so combat falls back to alert. Once every awareness is gone it
 /// is idle, and it drops its target a little later. It picks a target at once when it has none, and then at the
 /// target interval: an identified player first (the nearest), else the one it is most aware of, its current target keeping
-/// an advantage. Each change of its alertness or target is reported once, with its cause (<see cref="Changed"/>). It is
-/// driven from the thread that advances the ARCs.
+/// an advantage. A player who goes down is out of the fight, in a raid against the ARCs only once they lie still (see
+/// <see cref="ArcDownedTargets"/>): it stops fighting them at once and senses nothing more of them, but what it was aware of
+/// them holds and drains like that of a player it lost, only slower (<see cref="ArcDownedProfile"/>). Each change of its
+/// alertness or target is reported once, with its cause (<see cref="Changed"/>). It is driven from the thread that advances
+/// the ARCs.
 /// </summary>
 public sealed class ArcAwareness
 {
@@ -137,14 +156,16 @@ public sealed class ArcAwareness
 
     /// <summary>
     /// Looks at and listens to every player: sight and steps, then the drain of what it no longer senses and the fill of
-    /// alerts its group shared; then its alertness and target. Players no longer listed, and downed or dead ones (see
-    /// <see cref="ArcSensedPlayer.Perceivable"/>), are forgotten.
+    /// alerts its group shared; then its alertness and target. Players no longer listed, and dead or hidden ones, are
+    /// forgotten.
     /// </summary>
     /// <param name="pose">Where it is and where it faces.</param>
     /// <param name="players">The players in the raid.</param>
     /// <param name="lines">What blocks and conceals its sight lines; null when nothing does.</param>
     /// <param name="now">Raid clock, in seconds.</param>
-    public void Look(ArcPose pose, IReadOnlyList<ArcSensedPlayer> players, SightLines? lines, double now)
+    /// <param name="sightScale">Share of its normal sight range it keeps now (1 for clear weather).</param>
+    /// <param name="hearingScale">Share of its normal hearing range it keeps now (1 for calm weather).</param>
+    public void Look(ArcPose pose, IReadOnlyList<ArcSensedPlayer> players, SightLines? lines, double now, double sightScale = 1, double hearingScale = 1)
     {
         ArgumentNullException.ThrowIfNull(players);
         double interval = Profile.Sight.Interval;
@@ -161,12 +182,12 @@ public sealed class ArcAwareness
             known.Present = false;
         }
 
-        // A downed or dead player is out of the fight: unsensed, it is forgotten below like a player no longer listed.
+        // A dead or hidden player is forgotten below like one no longer listed, and of one out of the fight it senses nothing.
         foreach (ArcSensedPlayer player in players)
         {
-            if (player.Perceivable)
+            if (player is { Covered: false, Status: PlayerStateStatus.Alive or PlayerStateStatus.Dbno } && InFight(player, elapsed))
             {
-                Sense(pose, player, lines, now, elapsed);
+                Sense(pose, player, lines, now, elapsed, sightScale, hearingScale);
             }
         }
 
@@ -185,10 +206,11 @@ public sealed class ArcAwareness
                 known.Cause = known.SharedCause ?? known.Cause;
             }
 
-            if (!known.Visible && now - known.LastStimulus > alertness.HoldSeconds)
+            (double hold, double decay) = known.OutOfFight ? (alertness.Downed.HoldSeconds, alertness.Downed.DecayPerSecond) : (alertness.HoldSeconds, alertness.DecayPerSecond);
+            if (!known.Visible && now - known.LastStimulus > hold)
             {
                 known.Identified = false;
-                known.Awareness = Math.Max(0, known.Awareness - (alertness.DecayPerSecond * elapsed));
+                known.Awareness = Math.Max(0, known.Awareness - (decay * elapsed));
                 // Drained, it has lost the player: what it hears next places the player again.
                 known.Seen &= known.Awareness > 0;
             }
@@ -227,7 +249,7 @@ public sealed class ArcAwareness
         Report(now);
     }
 
-    /// <summary>A hit from a player: it identifies the player at once and targets it.</summary>
+    /// <summary>A hit from a player: it identifies the player at once and targets it, unless the player is out of the fight.</summary>
     /// <param name="target">The shooter; 0 for an unknown shooter, which changes nothing.</param>
     /// <param name="source">Where the shooter was, in world centimetres; null when unknown.</param>
     /// <param name="pose">Where the ARC is and where it faces.</param>
@@ -251,9 +273,13 @@ public sealed class ArcAwareness
 
         Identify(known);
         _emptySince = null;
-        Target = target;
-        _pickedAt = now;
-        _repick = false;
+        if (known.Identified || Target == 0)
+        {
+            Target = target;
+            _pickedAt = now;
+            _repick = false;
+        }
+
         Report(now);
     }
 
@@ -297,10 +323,11 @@ public sealed class ArcAwareness
     /// <param name="source">Where it is, in world centimetres.</param>
     /// <param name="pose">Where the ARC is and where it faces.</param>
     /// <param name="now">Raid clock, in seconds.</param>
-    public void HearWorld(ArcWorldNoise noise, Vector3D source, ArcPose pose, double now)
+    /// <param name="hearingScale">Share of its normal hearing range it keeps now (1 for calm weather).</param>
+    public void HearWorld(ArcWorldNoise noise, Vector3D source, ArcPose pose, double now, double hearingScale = 1)
     {
         double distance = DistanceBetween(pose.Location, source);
-        if (!(distance <= Profile.Hearing.WorldNoises.Of(noise)))
+        if (!(distance <= Profile.Hearing.WorldNoises.Of(noise) * hearingScale))
         {
             return;
         }
@@ -329,13 +356,16 @@ public sealed class ArcAwareness
         Report(now);
     }
 
-    /// <summary>The alert it passes to its group: at most once per share interval, while what it knows of its target is fresh and it is alert to it.</summary>
+    /// <summary>
+    /// The alert it passes to its group: at most once per share interval, while what it knows of its target is fresh, it is
+    /// alert to it and the target is in the fight.
+    /// </summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <returns>The alert, or null when it has none to pass now.</returns>
     public ArcGroupAlert? Share(double now)
     {
         ArcGroupShareProfile share = Profile.GroupShare;
-        if (!(share.Range > 0) || now - _sharedAt < share.Interval - DueTolerance || Known(Target) is not { LastKnown: { } location } known
+        if (!(share.Range > 0) || now - _sharedAt < share.Interval - DueTolerance || Known(Target) is not { OutOfFight: false, LastKnown: { } location } known
             || !(known.Identified || known.Awareness >= Profile.Alertness.AlertAwareness) || now - known.LastStimulus > share.MaxAge)
         {
             return null;
@@ -394,11 +424,44 @@ public sealed class ArcAwareness
         return known;
     }
 
+    // Whether a player takes part in the fight: one who is up does, and a downed one only where ARCs go on at downed players
+    // and while they move. One who drops out is no longer identified, but the ARC keeps what it was aware of them.
+    private bool InFight(ArcSensedPlayer player, double elapsed)
+    {
+        bool downed = player.Status == PlayerStateStatus.Dbno;
+        Knowledge? known = downed && !player.HuntedDowned ? Known(player.Target) : Entry(player.Target);
+        if (known is null)
+        {
+            return false;
+        }
+
+        known.Present = true;
+        known.DownedSpeed = downed ? DownedSpeed(known.DownedSpeed, player.Velocity, elapsed) : null;
+        bool fights = !downed || (player.HuntedDowned && known.DownedSpeed >= (known.Identified ? ArcDownedTargets.IdentifiedSpeed : ArcDownedTargets.UnidentifiedSpeed));
+        if (fights != known.OutOfFight)
+        {
+            return fights;
+        }
+
+        known.OutOfFight = !fights;
+        known.Identified = false;
+        _repick = true;
+        // Back in the fight, a player is no better known than one it heard: it has to see them to identify them.
+        known.Awareness = fights ? Math.Min(known.Awareness, Profile.Hearing.MaxAwareness) : known.Awareness;
+        return fights;
+    }
+
+    // The average speed of a downed player after another look at them. How fast they fell does not count.
+    private double DownedSpeed(double? average, Vector3D velocity, double elapsed)
+    {
+        double speed = Math.Min(DistanceBetween(default, velocity), DownedMovementParameters.CrawlSpeed);
+        return average is { } before ? double.Lerp(speed, before, Math.Exp(-elapsed / Profile.Alertness.Downed.SpeedSeconds)) : speed;
+    }
+
     // Steps, then sight, of one player.
-    private void Sense(ArcPose pose, ArcSensedPlayer player, SightLines? lines, double now, double elapsed)
+    private void Sense(ArcPose pose, ArcSensedPlayer player, SightLines? lines, double now, double elapsed, double sightScale, double hearingScale)
     {
         Knowledge known = Entry(player.Target);
-        known.Present = true;
         ArcSightProfile sight = Profile.Sight;
         bool low = player.Crouched || player.Stance is CharacterStance.Slide or CharacterStance.Dbno;
         Vector3D eye = pose.Location;
@@ -407,10 +470,16 @@ public sealed class ArcAwareness
         double off = Gaze is { } gaze ? OffGaze(pose.Location, gaze, point) : OffHeading(pose, point);
         known.Distance = distance;
         known.Angle = off;
-        Listen(pose, player, known, now);
+        Listen(pose, player, known, now, hearingScale);
+        if (player.Cloaked)
+        {
+            return;
+        }
+
+        double scaledDistance = sightScale > 0 ? distance / sightScale : double.PositiveInfinity;
         int alertness = Alertness;
-        double band = sight.Gain(distance);
-        bool tracked = !(band > 0) && distance <= sight.TrackRange && player.Target == Target && alertness > ArcAiState.Idle;
+        double band = sight.Gain(scaledDistance);
+        bool tracked = !(band > 0) && scaledDistance <= sight.TrackRange && player.Target == Target && alertness > ArcAiState.Idle;
         double halfAngle = Profile.SightHalfAngle(alertness);
         double angle = off <= sight.FrontHalfAngle ? 1 : off <= halfAngle ? sight.PeripheralFactor : 0;
         if (!(band > 0 || tracked) || !(angle > 0))
@@ -426,7 +495,7 @@ public sealed class ArcAwareness
             return;
         }
 
-        bool instant = distance <= sight.InstantRadius && off <= halfAngle;
+        bool instant = scaledDistance <= sight.InstantRadius && off <= halfAngle;
         double before = known.Awareness;
         known.Awareness = Math.Min(ArcAiState.FullAwareness, known.Awareness + (band * angle * visibility * clearness * elapsed));
         Saw(known, player.Location, player.Velocity, now);
@@ -442,18 +511,18 @@ public sealed class ArcAwareness
     }
 
     // The steps, slide or landing of one player within earshot.
-    private void Listen(ArcPose pose, ArcSensedPlayer player, Knowledge known, double now)
+    private void Listen(ArcPose pose, ArcSensedPlayer player, Knowledge known, double now, double hearingScale)
     {
         ArcHearingProfile hearing = Profile.Hearing;
         double heard = DistanceBetween(pose.Location, player.Location);
         (ArcSense noise, double range) = Steps(hearing, player);
-        if (range > 0 && heard <= range && now - known.SteppedAt >= hearing.StepInterval - DueTolerance)
+        if (range > 0 && heard <= range * hearingScale && now - known.SteppedAt >= hearing.StepInterval - DueTolerance)
         {
             known.SteppedAt = now;
             Heard(known, player.Location, pose, noise, now);
         }
 
-        if (player.Landed && heard <= hearing.LandingRange)
+        if (player.Landed && heard <= hearing.LandingRange * hearingScale)
         {
             Heard(known, player.Location, pose, ArcSense.Landing, now);
         }
@@ -544,10 +613,10 @@ public sealed class ArcAwareness
     private static ArcSensing Noise(ArcSense sense, ulong target, Vector3D source, ArcPose pose) =>
         new(sense, target, DistanceBetween(pose.Location, source), OffHeading(pose, source), null);
 
-    // Full awareness identifies the player, and the alert awareness makes the ARC alert.
+    // Full awareness identifies a player in the fight, and the alert awareness makes the ARC alert.
     private void Rise(Knowledge known)
     {
-        if (known.Awareness >= ArcAiState.FullAwareness)
+        if (known is { OutOfFight: false, Awareness: >= ArcAiState.FullAwareness })
         {
             Identify(known);
         }
@@ -559,7 +628,7 @@ public sealed class ArcAwareness
 
     private void Identify(Knowledge known)
     {
-        known.Identified = true;
+        known.Identified = !known.OutOfFight;
         known.Awareness = ArcAiState.FullAwareness;
         Alarm(known.Cause);
         _repick |= known.Target != Target;
@@ -664,8 +733,9 @@ public sealed class ArcAwareness
 
     private static bool Candidate(Knowledge known) => known.Awareness > 0 || known.Identified;
 
-    // Identified first, the nearest of them; else the most aware, then the nearest. The current target's awareness counts
-    // the stickiness times more and its distance that many times less.
+    // Identified first, those who are up before the downed ones, the nearest of them; else the most aware, then the nearest.
+    // The current target's awareness counts the stickiness times more and its distance that many times less, and the
+    // awareness of a downed player counts little.
     private bool Better(Knowledge challenger, Knowledge holder, bool current)
     {
         double sticky = current ? Profile.Alertness.TargetStickiness : 1;
@@ -674,15 +744,22 @@ public sealed class ArcAwareness
             return challenger.Identified;
         }
 
-        double held = holder.Awareness * sticky;
+        if (challenger.Identified && challenger.Downed != holder.Downed)
+        {
+            return holder.Downed;
+        }
+
+        double held = Weight(holder) * sticky;
         bool nearer = challenger.Distance < holder.Distance / sticky;
-        return challenger.Identified ? nearer : challenger.Awareness.CompareTo(held) switch
+        return challenger.Identified ? nearer : Weight(challenger).CompareTo(held) switch
         {
             > 0 => true,
             < 0 => false,
             _ => nearer,
         };
     }
+
+    private static double Weight(Knowledge known) => known.Downed ? known.Awareness * ArcDownedTargets.AwarenessFactor : known.Awareness;
 
     // Degrees, measured level, between the ARC's heading and the way to a point; 0 for a point straight above or below.
     private static double OffHeading(ArcPose pose, Vector3D point)
@@ -729,6 +806,14 @@ public sealed class ArcAwareness
 
         // Listed among the players at its latest look.
         public bool Present { get; set; }
+
+        // How fast the player has moved on average since they went down; null while they are up.
+        public double? DownedSpeed { get; set; }
+
+        public bool Downed => DownedSpeed is not null;
+
+        // Down, and no longer someone it fights.
+        public bool OutOfFight { get; set; }
 
         // Seen since it last lost track of the player (its awareness drained to nothing).
         public bool Seen { get; set; }

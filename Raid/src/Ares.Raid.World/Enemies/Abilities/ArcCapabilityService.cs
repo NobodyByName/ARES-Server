@@ -1,13 +1,12 @@
-using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Net.Replication;
-using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.World.Enemies.Abilities;
 
 /// <summary>
-/// An ARC's capability service (<see cref="CapabilityService"/>) as clients see it: named inside the ARC the first time it
-/// is used, then a reliable bunch per moment of fire carrying its calls, one content block per call, in order.
+/// An ARC's capability service (<see cref="CapabilityService"/>) as clients see it: named with the ARC's other components
+/// while its channel opens (<see cref="WorldArcs.ComponentExportBunch"/>), so that no call has to wait for the name, then a
+/// reliable bunch per moment of fire carrying its calls, one content block per call, in order.
 /// </summary>
 public static class ArcCapabilityService
 {
@@ -23,42 +22,31 @@ public static class ArcCapabilityService
         return arc.Guid + GuidOffset;
     }
 
-    /// <summary>Names the service inside the ARC.</summary>
+    /// <summary>The service's name inside the ARC.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <returns>The bunch.</returns>
-    public static ChannelBunch ExportBunch(WorldArc arc)
+    /// <returns>The export record.</returns>
+    public static StableSubobjectExport Export(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        ObjectExports exports = new([
-            new DynamicActorExport(arc.Guid),
-            new StableSubobjectExport(Guid(arc), arc.Guid, CapabilityService.ComponentName, CapabilityService.ExportChecksum),
-        ]);
-        return Bunches.Exports(exports, [Guid(arc)]);
+        return new StableSubobjectExport(Guid(arc), arc.Guid, CapabilityService.ComponentName, CapabilityService.ExportChecksum);
     }
 
-    /// <summary>The calls of one moment of fire, each in a content block of its own, in order.</summary>
+    /// <summary>A call on the service.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <param name="channel">The ARC's channel.</param>
-    /// <param name="messages">The capability messages (events, states, activations).</param>
-    /// <returns>The bunch.</returns>
-    public static ChannelBunch CallBunch(WorldArc arc, int channel, IReadOnlyList<ArcFireMessage> messages)
+    /// <param name="message">The capability message (an event, states, an activation or a target location).</param>
+    /// <returns>The service's content.</returns>
+    public static StableSubobjectContent CallContent(WorldArc arc, ArcFireMessage message)
     {
-        ArgumentNullException.ThrowIfNull(messages);
-        ulong guid = Guid(arc);
-        return Bunches.Actor(channel, writer =>
-        {
-            foreach (ArcFireMessage message in messages)
-            {
-                new StableSubobjectContent(guid, CapabilityService.Block(Call(message))).Write(writer);
-            }
-        });
+        ArgumentNullException.ThrowIfNull(message);
+        return new StableSubobjectContent(Guid(arc), CapabilityService.Block(Call(message)));
     }
 
     /// <summary>Whether a message is a call on the capability service (the shots go as bullet effects instead).</summary>
     /// <param name="message">The message.</param>
-    /// <returns>True for events, states and activations.</returns>
+    /// <returns>True for events, states, activations, target locations and what a barrage tells of its places.</returns>
     public static bool IsCall(ArcFireMessage message) =>
-        message is ArcCapabilityEventMessage or ArcCapabilityStatesMessage or ArcActivationMessage or ArcCustomActivationMessage;
+        message is ArcCapabilityEventMessage or ArcCapabilityStatesMessage or ArcActivationMessage or ArcCustomActivationMessage or ArcTargetLocationMessage
+            or ArcEffectCentreMessage or ArcTargetEventMessage or ArcWarningsOverMessage;
 
     private static ActorFieldPayload Call(ArcFireMessage message) => message switch
     {
@@ -66,6 +54,10 @@ public static class ArcCapabilityService
         ArcCapabilityStatesMessage states => CapabilityService.States(states.States),
         ArcActivationMessage activation => CapabilityService.Activation(activation.Activation),
         ArcCustomActivationMessage activation => CapabilityService.CustomActivation(activation.CapabilityId),
+        ArcTargetLocationMessage place => CapabilityService.TargetLocation(place.CapabilityId, place.Location),
+        ArcEffectCentreMessage centre => CapabilityService.EffectCentre(centre.CapabilityId, centre.Location),
+        ArcTargetEventMessage told => CapabilityService.TargetEvent(told.CapabilityId, told.Type, told.Location),
+        ArcWarningsOverMessage over => CapabilityService.WarningsOver(over.CapabilityId),
         _ => throw new ArgumentException("Not a capability service call", nameof(message)),
     };
 }

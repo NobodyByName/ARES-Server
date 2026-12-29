@@ -30,11 +30,17 @@ public sealed partial class WorldArcs : IArcSurroundings
     /// <summary>Called for each player an ARC's charge hits.</summary>
     public Action<ArcRamLanding>? RamLanded { get; init; }
 
+    /// <summary>Called each time an ARC's laser hurts a player.</summary>
+    public Action<ArcLaserLanding>? LaserLanded { get; init; }
+
     /// <summary>Called in every tick for each player a walking ARC's body or leg touches.</summary>
     public Action<ArcBumpLanding>? BumpLanded { get; init; }
 
     /// <summary>Called in every tick for each player a charging ARC burns.</summary>
     public Action<ArcBurnLanding>? BurnLanded { get; init; }
+
+    /// <summary>Called for each player an ARC throws off its back.</summary>
+    public Action<ArcThrowLanding>? ThrowLanded { get; init; }
 
     /// <summary>The players ARCs can hold on to; without, they hold on to no one.</summary>
     public IArcGrabs? Grabs { get; init; }
@@ -75,6 +81,12 @@ public sealed partial class WorldArcs : IArcSurroundings
             ? new ArcShrapnelBlast(shrapnel, ability, profile, sequence, log, seed)
             : null;
 
+    // The barrage of a new ARC; none for one that does not shell the ground.
+    private ArcBarraging? BarrageOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log, int seed) =>
+        ground is ArcStanding standing && arc.Barrage is { } ability && _builds[arc] is { Barrage: { Barrage: { } barrage } weapon, Profile.Barrage: { } profile }
+            ? new ArcBarraging(weapon, barrage, ability, profile, standing, sequence, log, seed)
+            : null;
+
     // The self-destruct of a new ARC; none for one that does not blow itself up.
     private ArcSelfDestruct? SelfDestructOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log) =>
         _builds[arc] is { SelfDestruct: { } explosion, Profile.SelfDestruct: { } profile }
@@ -102,9 +114,36 @@ public sealed partial class WorldArcs : IArcSurroundings
             ? new ArcStomping(blow, stomp, ability, profile, walking.Stride, sequence, log)
             : null;
 
+    // The lasers of a new ARC it has a capability, game data and a profile for; none for one without any.
+    private ArcLasers? LasersOf(ArcClass arc, ArcGround? ground, ArcGun? gun, ArcCapabilitySequence sequence, ArcFireLog log, int seed)
+    {
+        if (ground is null || _builds[arc] is not { Lasers: { Count: > 0 } lasers, Profile: { Lasers: { } profile, Shooting: { } shooting } })
+        {
+            return null;
+        }
+
+        ArcTargetBody body = new(shooting.AimHeight, shooting.TargetRadius, shooting.TargetHalfHeight);
+        ArcLaserOption[] options =
+        [
+            .. from ability in arc.Lasers
+               join laser in lasers on ability.CapabilityId equals laser.CapabilityId
+               join choice in profile.Choices on laser.CapabilityId equals choice.CapabilityId
+               select new ArcLaserOption(laser, ability, choice, body, sequence, log),
+        ];
+        return options.Length == 0 ? null : new ArcLasers(options, profile, body, gun, ground, log, seed);
+    }
+
+    // The dome of a new ARC; none for one without.
+    private ArcShield? ShieldOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) =>
+        arc.Shield is { } ability && _builds[arc].Profile.Shield is { } profile ? new ArcShield(ability, profile, sequence, log) : null;
+
     // The feet of a new ARC that hurt; none for one whose feet do not.
     private ArcTrampling? TramplingOf(ArcClass arc, ArcGround? ground) =>
         ground is ArcWalking walking && _builds[arc] is { Walker.Trample: { } trample, Profile.Trample: { } profile } ? new ArcTrampling(trample, profile, walking.Stride) : null;
+
+    // What throws players off a new ARC they stand on; none for one that does not.
+    private ArcThrowingOff? ThrowingOffOf(ArcClass arc, ArcGround? ground, ArcGun? gun, ArcCapabilitySequence sequence, ArcFireLog log) =>
+        arc.ThrowOff is { } ability && _builds[arc].Profile.ThrowOff is { } profile ? new ArcThrowingOff(ability, profile, ground, gun, sequence, log) : null;
 
     // The pounce of a new ARC; none for one that does not crawl.
     private ArcPounce? PounceOf(ArcClass arc, ArcGround? ground, IArcMovement? movement, ArcFireLog log) =>
@@ -146,7 +185,7 @@ public sealed partial class WorldArcs : IArcSurroundings
                     else if (!(motion.Dormant && ability.Idle))
                     {
                         ArcSituation situation = SituationOf(arc) with { Held = AnotherHolds(arc.Class, motion, ability) };
-                        ability.Update(now, arc, motion.Stunned ? StunnedIn(motion, situation) : situation, this);
+                        ability.Update(now, arc, motion.Helpless ? HelplessIn(motion, situation) : situation, this);
                     }
                 }
             }
@@ -168,7 +207,7 @@ public sealed partial class WorldArcs : IArcSurroundings
     // Whether another ability of an ARC is in the way of one: for an ARC with one attack at a time, any attack that has not
     // wound down yet.
     private static bool AnotherHolds(ArcClass arc, ArcMotion motion, IArcAbility ability) =>
-        motion.Abilities.Any(other => other != ability && (other.HoldsOthers || (arc.OneAttackAtATime && other is { Kind: ArcAbilityKind.Gun or ArcAbilityKind.Stomp or ArcAbilityKind.ShockwavesAndJumps, Idle: false })));
+        motion.Abilities.Any(other => other != ability && (other.HoldsOthers || (arc.OneAttackAtATime && other is { Kind: ArcAbilityKind.Gun or ArcAbilityKind.Stomp or ArcAbilityKind.ShockwavesAndJumps or ArcAbilityKind.Laser, Idle: false })));
 
     // Whether an ability keeps an ARC where it is.
     private static bool AbilityHoldsStill(ArcMotion motion) => motion.Abilities.Any(ability => ability.HoldsStill);
@@ -194,6 +233,9 @@ public sealed partial class WorldArcs : IArcSurroundings
 
     ArcBlastHits? IArcSurroundings.Reach(WorldArc arc, ArcExplosion explosion, Vector3D origin) => Reach(arc, explosion, origin);
 
+    ArcBlastHits? IArcSurroundings.WouldReach(WorldArc arc, ArcExplosion explosion, Vector3D origin) =>
+        Blast?.Resolve(explosion, origin, Players?.Invoke() ?? [], Bodies.Where(other => other.Index != arc.Index));
+
     void IArcSurroundings.Hurt(WorldArc arc, ArcExplosion explosion, Vector3D origin, ArcBlastHits? hits, double now, ArcDamageType type) =>
         Hurt(arc, explosion, origin, hits, now, type);
 
@@ -213,15 +255,21 @@ public sealed partial class WorldArcs : IArcSurroundings
 
     double IArcSurroundings.Tilt(WorldArc arc) => _motions[arc.Index].Hit?.Tilt ?? 0;
 
+    void IArcSurroundings.Kick(WorldArc arc, int muzzle) => _motions[arc.Index].Animator?.Kick(muzzle);
+
     void IArcSurroundings.BurnLast(ArcFlameHit hit) => _burning.Add(hit);
 
     void IArcSurroundings.LogPattern(WorldArc arc, ArcPatternSummary pattern) => ShotEvents.Add(new ArcShotLogEntry(arc.Index, arc.Class, pattern));
 
     void IArcSurroundings.Land(ArcRamLanding landing) => RamLanded?.Invoke(landing);
 
+    void IArcSurroundings.Land(ArcLaserLanding landing) => LaserLanded?.Invoke(landing);
+
     void IArcSurroundings.Land(ArcBumpLanding landing) => BumpLanded?.Invoke(landing);
 
     void IArcSurroundings.Land(ArcBurnLanding landing) => BurnLanded?.Invoke(landing);
+
+    void IArcSurroundings.Land(ArcThrowLanding landing) => ThrowLanded?.Invoke(landing);
 
     void IArcSurroundings.Log(string name, WorldArc arc, string what, double now) =>
         DamageEvents.Add(new ArcDamageLogEntry(name, string.Create(CultureInfo.InvariantCulture, $"{Describe(arc)} {what} (clock {now:0.00})")));

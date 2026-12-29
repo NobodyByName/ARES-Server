@@ -2,12 +2,14 @@ using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 using static Ares.Raid.Tests.World.FirearmRig;
 
@@ -16,7 +18,7 @@ namespace Ares.Raid.Tests.World;
 /// <summary>The launchers, whose rounds the raid flies itself: they explode on ARCs and hit anything else as duds.</summary>
 public sealed class LauncherTests
 {
-    private const string Hullcracker = "DA_Item_Launcher_AntiArc_Medium_01";
+    internal const string Hullcracker = "DA_Item_Launcher_AntiArc_Medium_01";
     private const string Rascal = "DA_Item_Launcher_AntiArc_SingleShot_01";
     private const uint Press = Drawn + 1;
     private const int ControllerChannel = 2;
@@ -138,6 +140,25 @@ public sealed class LauncherTests
     }
 
     [Fact]
+    public void Each_round_says_once_where_it_ended_even_when_nothing_was_there()
+    {
+        ScriptedPlayer session = Raid();
+        FiredShot shot = Shot(Hullcracker);
+        Vector3D muzzle = High(session);
+        LaunchedRounds rounds = new(session.Raid.Arcs, null, PlayerStartCapsule.Group, TestGameData.Raid.PlayerHitZones, () => [], static _ => { });
+
+        rounds.Launch(Shooter(session), shot, new WeaponAim(muzzle, muzzle, new Vector3D(1, 0, 0)), 0);
+        rounds.Advance(1);
+        Assert.Empty(rounds.Events);
+        rounds.Advance(1000);
+        rounds.Advance(1001);
+
+        Assert.Contains("met nothing within its range", Assert.Single(rounds.Events.Take()), StringComparison.Ordinal);
+        Assert.Empty(rounds.Events);
+        Assert.DoesNotContain(rounds.Feed.Since(0), message => message is ArcImpactMessage);
+    }
+
+    [Fact]
     public void A_round_shows_the_others_its_flight_and_everyone_where_it_hit()
     {
         ScriptedPlayer shooter = Raid();
@@ -186,7 +207,7 @@ public sealed class LauncherTests
         new(session.Member.Id, checked((uint)session.Player.Pawn), session.Player.AiTarget, session.Member.Spawn.Location, Vanished: false);
 
     // A shot fired from the launcher in hand.
-    private static FiredShot Shot(string name)
+    internal static FiredShot Shot(string name)
     {
         (_, RaidWeapons weapons, _) = Armed(name, Rounds);
         FiredShot? shot = null;

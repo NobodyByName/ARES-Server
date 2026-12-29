@@ -19,6 +19,8 @@ public sealed class MapData
             : throw Malformed($"its level script class '{levelScriptClass}' is not an object path");
         GameMode = content.GameMode;
         StreamingCells = content.StreamingCells;
+        PlacedLevels = GameDataIndex.Unique(content.PlacedLevels.Select(level => (level.Package, level)), $"placed level of {WorldName}");
+        CellLevels = content.CellLevels;
         DataLayers = content.DataLayers;
         LootSocketMeshes = content.LootSocketMeshes;
         LootSockets = content.LootSockets;
@@ -45,6 +47,8 @@ public sealed class MapData
         DynamicLootGroups = Resolved(content.DynamicLootGroups, DynamicLootSpawners);
         CarryableSpawners = content.CarryableSpawners;
         CarryableGroups = Resolved(content.CarryableGroups, CarryableSpawners);
+        CrashedArcSpawners = content.CrashedArcSpawners;
+        CrashedArcGroups = Resolved(content.CrashedArcGroups, CrashedArcSpawners);
         HashSet<string> areas = [.. PointsOfInterest.Select(area => area.Actor)];
         if (content.DynamicLootValues.FirstOrDefault(group => group.Areas.Any(area => !areas.Contains(area.Actor))) is { } groupWithoutArea)
         {
@@ -63,10 +67,31 @@ public sealed class MapData
         HiddenBunker = content.HiddenBunker;
         PowerCircuits = content.PowerCircuits;
         PowerGenerators = content.PowerGenerators;
+        PowerStations = content.PowerStations;
+        SignalCircuits = content.SignalCircuits;
         Harvesters = content.Harvesters;
         LandedExtractors = content.LandedExtractors;
+        ProbeLandings = content.ProbeLandings;
         BeaconPanels = content.BeaconPanels;
         LaunchTowerBoxes = content.LaunchTowerBoxes;
+        Husks = content.Husks;
+        SupplyDepots = content.SupplyDepots;
+        FlashFreezes = content.FlashFreezes;
+        IceBlockers = content.IceBlockers;
+        QuestUses = content.QuestObjects;
+        QuestObjects =
+        [
+            .. from item in QuestUses
+               let limited = item.Interactions.Where(interaction => interaction.Limited).ToImmutableArray()
+               where !limited.IsEmpty
+               select item with { Interactions = limited },
+        ];
+        QuestAreas = MapQuestAreas.Of(content.QuestAreas, PointsOfInterest)
+            ?? throw Malformed("a quest area without a shape is no point of interest");
+        QuestPhotoTargets = content.QuestPhotoTargets;
+        Bridges = content.Bridges;
+        Lifts = content.Lifts;
+        BirdFlocks = content.BirdFlocks;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
         LightingScenarios = content.LightingScenarios;
@@ -74,6 +99,7 @@ public sealed class MapData
         // Gameplay tags ignore case, and maps do spell a group differently from the round configuration that names it.
         RoundLightingGroups = GameDataIndex.Unique(content.RoundLightingGroups.Select(group => (group.Tag, group.Choices)), $"round lighting group of {WorldName}",
             StringComparer.OrdinalIgnoreCase);
+        SelectableLightings = [.. LightingScenarios.Where(row => row.Weight > 0 || !RoundLightingGroups.Values.Any(group => group.Any(choice => choice.Tag == row.Tag)))];
         ExtractionModels = GameDataIndex.Unique(content.ExtractionModels.Select(model => (model.Kind, model)), $"kind of extraction point of {WorldName}");
         ExtractionPoints = content.ExtractionPoints;
         if (ExtractionPoints.Where(point => !ExtractionModels.ContainsKey(point.Kind)).Select(point => point.Actor).FirstOrDefault() is { } unknown)
@@ -130,6 +156,12 @@ public sealed class MapData
     /// <summary>The generated World Partition cell packages, in ordinal order.</summary>
     public ImmutableArray<string> StreamingCells { get; }
 
+    /// <summary>The levels the map places as a whole, by package: each client has one under a package name of its own. Empty on most maps.</summary>
+    public IReadOnlyDictionary<string, PlacedLevel> PlacedLevels { get; }
+
+    /// <summary>The levels the map's cells place as a whole, which clients have only in a raid that turns their data layer on: the Frigate's.</summary>
+    public ImmutableArray<PlacedLevel> CellLevels { get; }
+
     /// <summary>The runtime data layers: the parts of the map a raid turns on, by its lighting and its round.</summary>
     public ImmutableArray<DataLayer> DataLayers { get; }
 
@@ -178,6 +210,12 @@ public sealed class MapData
     /// <summary>The groups that pick which of those run, with their spawners resolved.</summary>
     public ImmutableArray<DynamicLootGroup> CarryableGroups { get; }
 
+    /// <summary>The spawners of crashed ARCs; none in game data older than them.</summary>
+    public ImmutableArray<DynamicLootSpawner> CrashedArcSpawners { get; }
+
+    /// <summary>The groups that pick which of those run, with their spawners resolved.</summary>
+    public ImmutableArray<DynamicLootGroup> CrashedArcGroups { get; }
+
     /// <summary>The groups that pick which points of interest get another loot value for a raid.</summary>
     public ImmutableArray<DynamicLootValueGroup> DynamicLootValues { get; }
 
@@ -220,8 +258,25 @@ public sealed class MapData
     /// <summary>The scenes a regular raid draws its lighting from by weight, in lookup order: those with a weight.</summary>
     public ImmutableArray<LightingScenario> RaidLightings { get; }
 
+    /// <summary>
+    /// The scenes an operator can set for a regular raid, in lookup order: <see cref="RaidLightings"/> and those nothing draws.
+    /// A scene that only comes with a map condition, such as Night Raid's, is none of them.
+    /// </summary>
+    public ImmutableArray<LightingScenario> SelectableLightings { get; }
+
     /// <summary>The lighting choices of each round lighting group, in asset order.</summary>
     public IReadOnlyDictionary<string, IReadOnlyList<WeightedLighting>> RoundLightingGroups { get; }
+
+    /// <summary>Whether a round configuration specifies lighting choices of its own on this map.</summary>
+    /// <param name="round">The raid's round configuration.</param>
+    /// <returns>True when <paramref name="round"/> names a lighting group with at least one valid weighted choice on this map.</returns>
+    public bool HasRoundLightings(RoundConfiguration round)
+    {
+        ArgumentNullException.ThrowIfNull(round);
+        return round.LightingGroup is { } group
+            && RoundLightingGroups.TryGetValue(group, out IReadOnlyList<WeightedLighting>? choices)
+            && choices.Any(choice => choice.Weight > 0 && LightingScenarios.Any(row => row.Tag == choice.Tag));
+    }
 
     /// <summary>
     /// What a raid under a round configuration draws its lighting from: the choices of its lighting group, or the map's
@@ -259,17 +314,62 @@ public sealed class MapData
     /// <summary>The generators players start with an object they carry, and the doors they power; most belong to one map condition.</summary>
     public ImmutableArray<PowerGenerator> PowerGenerators { get; }
 
+    /// <summary>The power stations that take carried objects directly and power doors; empty in game data older than them.</summary>
+    public ImmutableArray<PowerStation> PowerStations { get; }
+
+    /// <summary>The circuits of signal drop zones or buttons that power doors directly or through a relay; empty in game data older than them.</summary>
+    public ImmutableArray<SignalCircuit> SignalCircuits { get; }
+
     /// <summary>The Harvesters raiders can enter; a round has one at most.</summary>
     public ImmutableArray<Harvester> Harvesters { get; }
 
     /// <summary>The extractors ARCs bring down to the map, for each data layer with places for them; a round has one of these layers at most.</summary>
     public ImmutableArray<ExtractorLandings> LandedExtractors { get; }
 
+    /// <summary>When and where ARC Probes land during raids, for each activity that brings them; none on a map without any.</summary>
+    public ImmutableArray<ProbeLandings> ProbeLandings { get; }
+
     /// <summary>The panels that hold an Emperor Beacon in rounds with the Redirection condition; null on a map without any.</summary>
     public BeaconPanels? BeaconPanels { get; }
 
     /// <summary>The boxes on the launch towers in rounds with the Launch Tower Loot condition; null on a map without any, and in game data older than them.</summary>
     public LaunchTowerBoxes? LaunchTowerBoxes { get; }
+
+    /// <summary>The wrecks of ARCs the map places; null on a map without any, and in game data older than them.</summary>
+    public Husks? Husks { get; }
+
+    /// <summary>The supply depots, which take field crates; null on a map without any, and in game data older than them.</summary>
+    public SupplyDepots? SupplyDepots { get; }
+
+    /// <summary>The blizzards that come and go in raids on the map; null on a map without any, and in game data older than them.</summary>
+    public FlashFreezes? FlashFreezes { get; }
+
+    /// <summary>The ice blocker walls placed on the map; empty on a map without any, and in game data older than them.</summary>
+    public ImmutableArray<IceBlocker> IceBlockers { get; }
+
+    /// <summary>The placed objects only players on a quest may use, with those interactions alone; none in game data older than them.</summary>
+    public ImmutableArray<QuestObject> QuestObjects { get; }
+
+    /// <summary>
+    /// Every placed object whose use counts for a quest, <see cref="QuestObjects"/> and those everyone may use; only the former in
+    /// game data older than the others.
+    /// </summary>
+    public ImmutableArray<QuestObject> QuestUses { get; }
+
+    /// <summary>The areas quests refer to; none in game data older than them.</summary>
+    public MapQuestAreas QuestAreas { get; }
+
+    /// <summary>What photos for quests have to show; none in game data older than them.</summary>
+    public ImmutableArray<QuestPhotoTarget> QuestPhotoTargets { get; }
+
+    /// <summary>The bridges that move, with their levers; none on most maps, and in game data older than them.</summary>
+    public ImmutableArray<BridgeGroup> Bridges { get; }
+
+    /// <summary>The lifts, with their buttons; none in game data older than them.</summary>
+    public ImmutableArray<MovableLift> Lifts { get; }
+
+    /// <summary>The flocks of birds; empty on a map without any, and in game data older than them.</summary>
+    public ImmutableArray<BirdFlock> BirdFlocks { get; }
 
     /// <summary>What the MultiProbe extraction points share, or null on a map without any.</summary>
     public MultiProbeModel? MultiProbeModel { get; }

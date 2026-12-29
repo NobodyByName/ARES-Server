@@ -26,10 +26,23 @@ internal abstract class ArcGround
     /// <summary>Where its feet are and how it steps, for an ARC whose legs clients work out from that (<see cref="ArcClass.Feet"/>); null for any other.</summary>
     public virtual (ArcFeet Feet, ArcStepCycle Cycle)? Steps => null;
 
+    /// <summary>How the legs of a hovering ARC are turned to the ground (<see cref="ArcClass.LegAnglesSlot"/>); null for any other.</summary>
+    public virtual ArcLegAngles? LegAngles => null;
+
     /// <summary>Where one of its parts is, when the server knows it apart from the body.</summary>
     /// <param name="partId">The part.</param>
     /// <returns>The place, or null.</returns>
     public virtual Vector3D? PartLocation(int partId) => null;
+
+    /// <summary>Whether one of its parts fell off it and lies still.</summary>
+    /// <param name="partId">The part.</param>
+    /// <returns>Whether it does.</returns>
+    public virtual bool Lies(int partId) => false;
+
+    /// <summary>Where the middle of one of its parts is: a leg's place is the joint it starts at, up to 10 m from its other end.</summary>
+    /// <param name="partId">The part.</param>
+    /// <returns>The place, or null when the server doesn't know the part apart from the body.</returns>
+    public virtual Vector3D? PartMiddle(int partId) => PartLocation(partId);
 
     /// <summary>Whether it lies still, for a wreck.</summary>
     public abstract bool AtRest { get; }
@@ -92,6 +105,19 @@ internal abstract class ArcGround
     /// <returns>Whether that moved it.</returns>
     public abstract bool Hit(Vector3D direction, ForceMagnitude magnitude);
 
+    /// <summary>Makes it shake its head from side to side: once to its left, once to its right. An ARC whose head does not turn on its body does nothing.</summary>
+    /// <param name="degrees">How far the head leans to each side.</param>
+    /// <param name="seconds">How long that takes.</param>
+    public virtual void ShakeHead(double degrees, double seconds)
+    {
+    }
+
+    /// <summary>Lets its head hang, or hold itself up again. An ARC whose head does not hang does nothing.</summary>
+    /// <param name="hangs">Whether it hangs.</param>
+    public virtual void Slump(bool hangs)
+    {
+    }
+
     /// <summary>Tells it which of its thrusters still push, after a part of it broke.</summary>
     /// <param name="working">Whether each of them does, in the order of their parts.</param>
     /// <returns>Whether that slows it down; false for an ARC that does not hover.</returns>
@@ -99,7 +125,8 @@ internal abstract class ArcGround
 
     /// <summary>Tells it that a part of it broke, so it can go on without what is gone.</summary>
     /// <param name="attached">Whether a part is still on it.</param>
-    public virtual void Broke(Func<int, bool> attached)
+    /// <param name="broken">Whether a part broke itself; one that did not may still be gone with what it sat on.</param>
+    public virtual void Broke(Func<int, bool> attached, Func<int, bool> broken)
     {
     }
 

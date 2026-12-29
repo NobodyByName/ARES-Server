@@ -3,8 +3,8 @@
 [Back to ARES-Server](../../README.md) · [Game data](../game-data.md) · [Content map](../content-map/README.md) (what works)
 
 Some data ARES needs isn't in the installed game: trader offers, loot odds, ARC behaviour, experience and more. ARES
-ships it as JSON files in `content/`, next to ARES-Host, as close to the official game as known. Edit those files to
-change your server.
+ships it as JSON files in `content/`, next to ARES-Host, as close to the official game as known. To change your server, put
+the values that differ in [`my-changes/`](my-changes.md), a folder of your own that no update touches.
 
 ## I want to change…
 
@@ -27,16 +27,21 @@ change your server.
 | What Scrappy finds and eats, and his upgrades | `scrappy.json` | [Workshop](workshop.md#scrappy) |
 | Stash size and upgrades | `stash.json` | [Stash and traders](stash-and-traders.md#stash) |
 | Loadout slots | `loadout.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
+| What a free loadout holds | `free-loadout.json` | [Stash and traders](stash-and-traders.md#free-loadout) |
 | What recycling an item gives | `item-recycling.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
 | Item quality levels in menus | `item-quality-levels.json` | [Stash and traders](stash-and-traders.md#other-item-files) |
 | Damage to players, going down, dying | `player-damage.json` | [Players](players.md#damage-and-death) |
 | Experience and player levels | `experience.json` | [Players](players.md#experience) |
 | Skill points and the skill tree | `skill-tree.json` | [Players](players.md#skill-tree) |
+| Quests: their goals, rewards and order | `quests.json` | [Quests](quests.md) |
+| What quests and their goals are called, in each language | `quest-texts.json` | [Quests](quests.md#texts) |
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |
 | The mines players put down | `mines.json` | [Players](players.md#mines) |
 | How hard the Bull Rush skill pushes | `bull-rush.json` | [Players](players.md#bull-rush) |
+| What the skills of some augments do | `augment-skills.json` | [Players](players.md#augment-skills) |
+| What using the Grappling Hook costs | `grappling-hook.json` | [Players](players.md#grappling-hook) |
 | Where ARCs spawn on a map | `maps/<map>/arc-spawners.json` | [ARC movement](arc-movement.md#spawners) |
 | How many ARCs a raid has, and whether they come back | `arc-population.json` | [ARC population](arc-population.md) |
 | Which map conditions (Night Raid…) a map offers, and when | `map-conditions.json` | [Map conditions](map-conditions.md) |
@@ -44,7 +49,10 @@ change your server.
 | When the extraction capsules of Pendola Pass leave, and what protects players in them | `extraction-capsules.json` | [Extraction capsules](extraction-capsules.md) |
 | How ARCs come for whoever uses an antenna of the Hidden Bunker or a box on a launch tower | `hidden-bunker.json` | [Hidden Bunker](hidden-bunker.md) |
 | How ARCs come for whoever breaches an extractor of Close Scrutiny | `landed-extractors.json` | [Landed extractors](landed-extractors.md) |
+| Whether ARC Probes land, and how ARCs come for whoever breaches one | `arc-probes.json` | [ARC Probes](arc-probes.md) |
 | When the panels of Redirection shut, and how long the ARCs they call follow | `emperor-beacons.json` | [Emperor Beacons](emperor-beacons.md) |
+| Whether blizzards come and go on Pendola Pass, and how long before one its shelters open | `flash-freezes.json` | [Flash freezes](flash-freezes.md) |
+| Whether the levers of the bridges also raise them, and how long a lever stays down | `bridges.json` | [Bridges and lifts](bridges.md) |
 | How an ARC flies, idle and in combat | `arcs/<name>.json`, `movement` | [ARC movement](arc-movement.md#movement) |
 | How an ARC sees and hears players | `arcs/<name>.json`, `awareness` | [ARC awareness](arc-awareness.md) |
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
@@ -58,12 +66,16 @@ change your server.
 | When a Pop or a Comet blows itself up | `arcs/pop.json`, `arcs/comet.json`, `selfDestruct` | [ARC combat](arc-combat.md#self-destruct) |
 | When a Comet, a Surveyor or a Bully charges | `arcs/comet.json`, `arcs/surveyor.json`, `arcs/bully.json`, `ram` | [ARC combat](arc-combat.md#charging) |
 | Whether walking ARCs hurt players they run into | `arcs/leaper.json`, `arcs/bastion.json`, `arcs/bombardier.json`, `arcs/bully.json`, `bodyHits` | [ARC combat](arc-combat.md#walking-into-players) |
+| When a Bully, a Skulker, a Bastion or a Bombardier throws off players who stand on it | `arcs/<name>.json`, `throwOff` | [ARC combat](arc-combat.md#throwing-players-off) |
+| Which broken parts make a Bastion, a Bombardier, a Bully, a Queen or a Matriarch stagger | `arcs/<name>.json`, `staggers` | [ARC combat](arc-combat.md#staggering) |
 | When a Bully fires its shotgun | `arcs/bully.json`, `shotgun` | [ARC combat](arc-combat.md#shotgun) |
 | When a Shredder throws shrapnel | `arcs/shredder.json`, `shrapnel` | [ARC combat](arc-combat.md#shrapnel) |
 | How a Snitch or a Spotter alerts others | `arcs/snitch.json`, `arcs/spotter.json`, `reinforcement` | [ARC combat](arc-combat.md#calling-others-in) |
 | Whom a Bombardier or a Matriarch calls to its side, and when | `arcs/bombardier.json`, `arcs/matriarch.json`, `backup` | [ARC combat](arc-combat.md#calling-others-in) |
 | When a Tick jumps, and how it holds on | `arcs/tick.json`, `pounce` | [ARC combat](arc-combat.md#jumping-at-players) |
 | When a Leaper jumps or lets out a shockwave | `arcs/leaper.json`, `jump` and `shockwaves` | [ARC combat](arc-combat.md#shockwaves-and-long-jumps) |
+| Which laser a Queen fires, and when | `arcs/queen.json`, `lasers` | [ARC combat](arc-combat.md#lasers) |
+| When a Matriarch shields herself | `arcs/matriarch.json`, `shield` | [ARC combat](arc-combat.md#shield) |
 | When a Queen or a Matriarch stomps | `arcs/queen.json`, `arcs/matriarch.json`, `stomp` | [ARC combat](arc-combat.md#stomping) |
 | How the feet of a Queen or a Matriarch hurt | `arcs/queen.json`, `arcs/matriarch.json`, `trample` | [ARC combat](arc-combat.md#trampling) |
 | What a crash does to an ARC | `arcs/<name>.json`, `damage` | [ARC combat](arc-combat.md#damage-to-arcs) |
@@ -73,7 +85,7 @@ change your server.
 Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `pop.json`, `firefly.json`,
 `rocketeer.json`, `snitch.json`, `turret.json`, `sentinel.json`, `fireball.json`, `tick.json`, `comet.json`, `surveyor.json`,
 `shredder.json`, `spotter.json`, `skulker.json`, `leaper.json`, `bastion.json`,
-`bombardier.json`, `queen.json`, `bully.json` and `matriarch.json`.
+`bombardier.json`, `queen.json`, `bully.json`, `matriarch.json` and `frigatecannon.json`.
 
 Each map has its own folder in `content/maps/`, by its world name:
 
@@ -89,19 +101,19 @@ Each map has its own folder in `content/maps/`, by its world name:
 
 ## Making a change
 
-1. Back up the file.
-2. Edit it.
-3. Restart Host. Host and every Raid read the files once, when they start.
+1. Make a file with the same name in `my-changes/` and write only the values that differ.
+   [Your changes](my-changes.md) shows how, with examples.
+2. Restart Host. Host and every Raid read the files once, when they start.
 
-To keep the files somewhere else, set `content-dir` in `ares-host.conf` (default `content`). Host passes the folder to
-every Raid it starts.
+Don't edit `content/` itself: the next update replaces it. If you keep a complete copy of your own, set `content-dir` in
+`ares-host.conf` to it (default `content`). You then have to bring it up to date with every update yourself.
 
 ## If Host refuses to start
 
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
-problem. The usual causes:
+problem; for one of your changes it names [your file](my-changes.md#when-host-refuses-to-start). The usual causes:
 
-- A file is missing: all 65 must be there, the 21 in `arcs/` and the seven in `maps/` included.
+- A file of `content/` is missing: all 69 must be there, the 21 in `arcs/` and the seven in `maps/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

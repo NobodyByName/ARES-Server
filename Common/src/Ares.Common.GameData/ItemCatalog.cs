@@ -39,13 +39,25 @@ public sealed class ItemCatalog
         ShieldsByClass = GameDataIndex.Unique(Shields.Select(shield => (shield.ItemClass, shield)), "shield class", StringComparer.Ordinal);
         HealingItems = content.HealingItems;
         HealingItemsByTechnicalName = GameDataIndex.Unique(HealingItems.Select(item => (item.TechnicalName, item)), "healing item", StringComparer.Ordinal);
+        GadgetItems = content.GadgetItems;
+        GadgetItemsByTechnicalName = GameDataIndex.Unique(GadgetItems.Select(item => (item.TechnicalName, item)), "gadget item", StringComparer.Ordinal);
+        Cameras = content.Cameras;
         JumpMines = content.JumpMines;
         JumpMinesByTechnicalName = GameDataIndex.Unique(JumpMines.Select(mine => (mine.TechnicalName, mine)), "mine", StringComparer.Ordinal);
+        Barricades = content.Barricades;
+        DeployableZiplines = content.DeployableZiplines;
+        DeployableTraps = content.DeployableTraps;
+        DeployableTrapsByTechnicalName = GameDataIndex.Unique(DeployableTraps.Select(trap => (trap.TechnicalName, trap)), "deployable trap", StringComparer.Ordinal);
+        Throwables = content.Throwables;
+        ThrowablesByTechnicalName = GameDataIndex.Unique(Throwables.Select(item => (item.TechnicalName, item)), "throwable", StringComparer.Ordinal);
+        HealthSprays = content.HealthSprays;
+        FlameSprays = content.FlameSprays;
         EmperorBeacons = content.EmperorBeacons;
         MeleeAttacksByClass = content.MeleeAttacks.GroupBy(attack => attack.ItemClass, StringComparer.Ordinal)
             .ToDictionary(attacks => attacks.Key, attacks => attacks.ToImmutableArray(), StringComparer.Ordinal);
         PickupBodies = GameDataIndex.Unique(content.PickupBodies.Select(body => (body.Item, body)), "pickup body of item", StringComparer.Ordinal);
         Augments = content.Augments;
+        AugmentsByAssetId = GameDataIndex.Unique(Augments.Select(augment => (augment.AssetId, augment)), "augment with asset id");
         AugmentsByTechnicalName = GameDataIndex.Unique(Augments.Select(augment => (augment.TechnicalName, augment)), "augment", StringComparer.Ordinal);
         LoadoutFrames = content.LoadoutFrames;
         LoadoutFramesByAssetId = GameDataIndex.Unique(LoadoutFrames.Select(frame => (frame.AssetId, frame)), "loadout frame with asset id");
@@ -107,11 +119,44 @@ public sealed class ItemCatalog
     /// <summary>Healing items by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
     public IReadOnlyDictionary<string, HealingItemDefinition> HealingItemsByTechnicalName { get; }
 
+    /// <summary>Every gadget item, ordered by technical name; empty for data without them.</summary>
+    public ImmutableArray<GadgetItemDefinition> GadgetItems { get; }
+
+    /// <summary>Gadget items by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
+    public IReadOnlyDictionary<string, GadgetItemDefinition> GadgetItemsByTechnicalName { get; }
+
+    /// <summary>The cameras raiders take photos with, ordered by technical name; empty for data without them.</summary>
+    public ImmutableArray<CameraItemDefinition> Cameras { get; }
+
+    /// <summary>The sprays that heal, ordered by technical name; empty for data without them.</summary>
+    public ImmutableArray<HealthSprayDefinition> HealthSprays { get; }
+
+    /// <summary>The sprays that burn, ordered by technical name; empty for data without them.</summary>
+    public ImmutableArray<FlameSprayDefinition> FlameSprays { get; }
+
     /// <summary>The mines that jump at who comes near, ordered by technical name.</summary>
     public ImmutableArray<JumpMineDefinition> JumpMines { get; }
 
     /// <summary>The mines that jump at who comes near, by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
     public IReadOnlyDictionary<string, JumpMineDefinition> JumpMinesByTechnicalName { get; }
+
+    /// <summary>The barricades raiders put up, ordered by technical name; empty for data extracted before they were read.</summary>
+    public ImmutableArray<BarricadeDefinition> Barricades { get; }
+
+    /// <summary>The ziplines raiders put up, ordered by technical name; empty for data extracted before they were read.</summary>
+    public ImmutableArray<DeployableZiplineDefinition> DeployableZiplines { get; }
+
+    /// <summary>The remaining deployable traps, ordered by technical name; empty for data extracted before they were read.</summary>
+    public ImmutableArray<DeployableTrapDefinition> DeployableTraps { get; }
+
+    /// <summary>The remaining deployable traps, by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
+    public IReadOnlyDictionary<string, DeployableTrapDefinition> DeployableTrapsByTechnicalName { get; }
+
+    /// <summary>The throwable items, ordered by technical name; empty for data extracted before they were read.</summary>
+    public ImmutableArray<ThrowableDefinition> Throwables { get; }
+
+    /// <summary>The throwable items, by technical name (<see cref="ItemDefinition.TechnicalName"/>).</summary>
+    public IReadOnlyDictionary<string, ThrowableDefinition> ThrowablesByTechnicalName { get; }
 
     /// <summary>The items that call a drop out of the sky, ordered by technical name; empty for data without them.</summary>
     public ImmutableArray<EmperorBeaconDefinition> EmperorBeacons { get; }
@@ -124,6 +169,9 @@ public sealed class ItemCatalog
 
     /// <summary>Every augment, by usable index.</summary>
     public ImmutableArray<AugmentDefinition> Augments { get; }
+
+    /// <summary>Augments by asset id.</summary>
+    public IReadOnlyDictionary<long, AugmentDefinition> AugmentsByAssetId { get; }
 
     /// <summary>Augments by technical name.</summary>
     public IReadOnlyDictionary<string, AugmentDefinition> AugmentsByTechnicalName { get; }

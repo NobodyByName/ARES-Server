@@ -1,7 +1,10 @@
 {
   "chances": {
     "Socket.LootContainer": 0.1,
+    "Socket.LootContainer.Nature.Apricot": 0.25,
     "Socket.LootContainer.Nature.Candleberries": 0.25,
+    "Socket.LootContainer.Nature.Lemon": 0.25,
+    "Socket.LootContainer.Nature.Olive": 0.25,
     "Loot.Container.CodePrinter": 1,
     "Loot.Container.SnowPile": 1,
     "Loot.Container.SnowPileBlizzard": 1
@@ -30,9 +33,24 @@
     "/Game/Pioneer/Environment/Props/Raider/WeaponCase_01/BP_SocketContainer_Raider_WeaponCase_01_Lid_A_01_DynamicHigh.BP_SocketContainer_Raider_WeaponCase_01_Lid_A_01_DynamicHigh_C",
     "/Game/Pioneer/Environment/Props/Research/WeaponsRack_01/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic.BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C",
     "/Game/Pioneer/Environment/Props/_Generic/FruitBasket_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic.BP_SocketContainer_Raider_FruitBasket_01_Dynamic_C",
-    "/Game/Pioneer/Environment/Props/_Generic/FruitBasket_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_WinterEvent.BP_SocketContainer_Raider_FruitBasket_01_Dynamic_WinterEvent_C"
+    "/Game/Pioneer/Environment/Props/_Generic/FruitBasket_01/BP_SocketContainer_Raider_FruitBasket_01_Dynamic_WinterEvent.BP_SocketContainer_Raider_FruitBasket_01_Dynamic_WinterEvent_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_AmmoBox.BP_BuriedDetectableItem_AmmoBox_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_AmmoBox_Frozen.BP_BuriedDetectableItem_AmmoBox_Frozen_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_MedicalBag.BP_BuriedDetectableItem_MedicalBag_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_MedicalBag_Frozen.BP_BuriedDetectableItem_MedicalBag_Frozen_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_SpawnItem.BP_BuriedDetectableItem_SpawnItem_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_SpawnItem_Blizzard.BP_BuriedDetectableItem_SpawnItem_Blizzard_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_SpawnItem_Blizzard_Key.BP_BuriedDetectableItem_SpawnItem_Blizzard_Key_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_SpawnItem_Frozen.BP_BuriedDetectableItem_SpawnItem_Frozen_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_Suitcase.BP_BuriedDetectableItem_Suitcase_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_Suitcase_Frozen.BP_BuriedDetectableItem_Suitcase_Frozen_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_WeaponCase.BP_BuriedDetectableItem_WeaponCase_C",
+    "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_WeaponCase_Frozen.BP_BuriedDetectableItem_WeaponCase_Frozen_C"
   ],
   "spawnerCount": 1,
+  "allBuriedLoot": [
+    "BuriedTreasure"
+  ],
   "looseChances": {
     "Socket.Loot": 0.082,
     "Socket.Loot.Nature": 0.004

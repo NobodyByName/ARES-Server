@@ -40,6 +40,9 @@ public static class HealingItemDefaults
     /// <summary><c>UDualUseItem.bStopWhenAtMax</c>.</summary>
     public const bool StopWhenAtMax = true;
 
+    /// <summary><c>UDualUseItem.bBlockUseWhileStaminaRegenBlockedByForrestRun</c>.</summary>
+    public const bool BlockUseWhileStaminaRechargeBlocked = false;
+
     /// <summary><c>UHealingDualUseItem.Healing</c>.</summary>
     public const double Healing = 10;
 

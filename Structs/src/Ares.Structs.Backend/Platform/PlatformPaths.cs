@@ -24,7 +24,7 @@ public static class PlatformPaths
     /// <summary><c>GET</c>; reply <see cref="GameSettingsResponse"/>.</summary>
     public const string GameSettings = "/v1/shared/game-settings";
 
-    /// <summary><c>POST</c>; reply <see cref="EntriesResponse"/>.</summary>
+    /// <summary><c>POST</c>; body <see cref="LocalizationRequest"/>, reply <see cref="LocalizationResponse"/>.</summary>
     public const string Localizations = "/v1/shared/localizations";
 
     /// <summary><c>POST</c>; reply format not decoded yet.</summary>
@@ -32,6 +32,12 @@ public static class PlatformPaths
 
     /// <summary><c>POST</c>; reply format not decoded yet.</summary>
     public const string Heartbeat = "/v1/shared/heartbeat";
+
+    /// <summary><c>POST</c>; reply format not decoded yet.</summary>
+    public const string DistributionPlatformAchievements = "/v1/shared/distribution-platform-achievements/get";
+
+    /// <summary><c>POST</c>; reply format not decoded yet.</summary>
+    public const string Tweakables = "/v1/shared/tweakables";
 
     /// <summary><c>GET</c>; reply format not decoded yet.</summary>
     public const string Proxy = "/v1/shared/proxy";

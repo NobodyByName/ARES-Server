@@ -4,7 +4,7 @@ using Ares.Structs.Game.Characters;
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// What the raid's map condition does to the character, for its own client: an entry of its active effects from when it
+/// What the raid's map condition or a flash freeze does to the character, for its own client: an entry of its active effects from when it
 /// starts to freeze until it finds shelter, dies or leaves, and one for a moment after lightning struck close to it. The
 /// client shows each by the entry's class.
 /// </summary>
@@ -17,13 +17,19 @@ public sealed partial class PlayerChannels
     // The classes of the effects the raid's map condition can have.
     private string[] ConditionEffectClasses =>
     [
-        .. _member.Cold is null ? Array.Empty<string>() : [FreezingEffect.Definition.EffectClass],
+        .. _member.Cold is { } cold ? [cold.Effect.Definition.EffectClass] : Array.Empty<string>(),
         .. _raid.Lightning is null ? Array.Empty<string>() : [LightningEffect.Definition.EffectClass],
         .. _raid.CoreFire is null ? Array.Empty<string>() : [BurningEffects.HarvesterVenting.Definition.EffectClass],
     ];
 
     // Shows the client that the character started or stopped freezing since the last call.
-    private void ServiceFreezing(ReliableSender sender) => ShowSince(sender, FreezingEffect.Definition, _member.Cold?.FreezingSince, ref _freezingShown);
+    private void ServiceFreezing(ReliableSender sender)
+    {
+        if (_member.Cold is { } cold)
+        {
+            ShowSince(sender, cold.Effect.Definition, cold.FreezingSince, ref _freezingShown);
+        }
+    }
 
     // Shows the client that lightning struck close to the character, for as long as the effect lasts and the character is up.
     private void ServiceLightningEffect(ReliableSender sender, double now)

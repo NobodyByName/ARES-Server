@@ -19,8 +19,8 @@ internal sealed class PlayerHarvesterLockers : ILootingFamily, ISearchedContaine
     private PlacedDeviceChannels<HarvesterLockerView> _lockers;
     private ContainerSearch<int> _search = new();
 
-    // The locker this player breaches, and the input frame up to which they stood still.
-    private (int Locker, uint Checked)? _breach;
+    // The locker this player breaches, and the input frame of the press.
+    private (int Locker, uint Press)? _breach;
     private int _cancelledBreaches;
 
     /// <summary>Creates the lockers of a connection that has none of them yet.</summary>
@@ -129,14 +129,10 @@ internal sealed class PlayerHarvesterLockers : ILootingFamily, ISearchedContaine
             player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
             player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
         }
-        else if (player.MovedSince(breach.Checked))
+        else if (player.MovedSince(breach.Press))
         {
             LetGo(player);
             _cancelledBreaches++;
-        }
-        else
-        {
-            _breach = breach with { Checked = Math.Max(breach.Checked, player.InputFrame ?? breach.Checked) };
         }
     }
 

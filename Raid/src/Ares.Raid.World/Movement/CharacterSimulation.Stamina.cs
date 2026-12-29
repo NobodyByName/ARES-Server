@@ -16,11 +16,13 @@ public sealed partial class CharacterSimulation
     /// <param name="given">Stamina the character is given on the tick, apart from its recharge.</param>
     /// <param name="melee">The attack of the melee item in hand, or null; what it blocks, it blocks from the next tick on.</param>
     /// <param name="bash">The bash of the gun in hand, or null; it blocks from the next tick on too.</param>
+    /// <param name="descender">The Powered Descender in use, or null; what it blocks, it blocks from the next tick on.</param>
     /// <returns>The resulting character state.</returns>
     public CharacterState StepStamina(CharacterState before, MovementInput movement, VaultState? vaulted, StaminaProfile profile, float given = 0,
-        MeleeMovement? melee = null, BashMovement? bash = null)
+        MeleeMovement? melee = null, BashMovement? bash = null, DescenderUse? descender = null)
     {
         ArgumentNullException.ThrowIfNull(profile);
+        DescenderUse? working = descender?.Works(State.Frame) == true ? descender : null;
         double flow = FlowState.Drained(before);
         // A zipline's rider holds on to the line: neither falling nor hanging on a rope, it recharges nothing.
         CharacterStance stance = State.Zipline is not null ? CharacterStance.Uncontrolled : State.Stance;
@@ -28,7 +30,7 @@ public sealed partial class CharacterSimulation
         StaminaCosts costs = Costs(before, vaulted, profile) with { Melee = melee?.StaminaCost ?? 0, Bash = bash?.StaminaCost ?? 0 };
         StaminaInput input = new(stance, State.Locomotion, Drain(before), costs,
             AimMoving: State.HeldItem is { } held && (held.ForceWalk || held.Zoom),
-            Hanging: stance == CharacterStance.Ladder && !climbing,
+            Hanging: (stance == CharacterStance.Ladder && !climbing) || State.GrapplingHook.Swing is not null,
             RechargeBlocked: (State.GraphFlags(_data) & _data.Names.GraphTags.AttributeStaminaBlockRechargePendulumMove.Mask) != 0,
             Given: given, FlowCostMultiplier: FlowState.CostMultiplier(flow));
         bool chained = _skills.KeepsFlow
@@ -40,6 +42,8 @@ public sealed partial class CharacterSimulation
             MeleeAttacking = melee is { BlocksActions: true } || bash is { Running: true },
             Bashing = bash is { Running: true },
             BashAvailable = bash is { Available: true },
+            DescenderWorks = working is not null,
+            DescenderBlocksVaults = working is { } use && DescenderBlocksVaults(use, before),
         };
         return State;
     }
@@ -63,7 +67,7 @@ public sealed partial class CharacterSimulation
 
     // Whether something other than the ground movement moves the character, whose locomotion is then an old one.
     private static bool HeldElsewhere(CharacterState state) =>
-        state is { Ladder: not null } or { SnapHook.Pull: not null } or { Zipline: not null } or { Downed: not null };
+        state is { Ladder: not null } or { SnapHook.Pull: not null } or { GrapplingHook.Swing: not null } or { Zipline: not null } or { Downed: not null };
 
     // The costs of the moves that started on this tick. A vault the simulation did not find costs nothing: it does not
     // know what the client crosses. That is an assumption, not the game's rule.
@@ -74,7 +78,7 @@ public sealed partial class CharacterSimulation
         double roll = State.Roll is { Ticks: 0 } rolling ? _data.Movement.DodgeRoll(rolling.Kind).StaminaCost : 0;
         double slide = State.Slide is { Ticks: 0 } sliding && sliding.StartFrame == State.Frame ? StaminaParameters.SlideCost : 0;
         double ram = State.Ram is { Ticks: 0 } ? RamParameters.StaminaCost : 0;
-        return new StaminaCosts(jump + vault, roll, slide) { Ram = ram };
+        return new StaminaCosts(jump + vault, roll, slide) { Ram = ram, Swing = State.GrapplingHook.StaminaCost };
     }
 
     // Whether a jump takes off: it acts, and costs, on the last tick on the ground after its press; a character that has

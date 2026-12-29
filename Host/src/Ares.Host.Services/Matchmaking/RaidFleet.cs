@@ -193,7 +193,10 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
     }
 
     /// <summary>Stops the server started for a cancelled ticket that has no raid yet and forgets its failed starts.</summary>
-    public async Task CancelAsync(string ticketId, CancellationToken cancellationToken)
+    /// <param name="ticketId">The cancelled ticket.</param>
+    /// <param name="cancellationToken">Cancels the call.</param>
+    /// <returns>Whether no running raid holds the ticket, so its loadout can be released.</returns>
+    public async Task<bool> CancelAsync(string ticketId, CancellationToken cancellationToken)
     {
         await _lock.WaitAsync(cancellationToken).ConfigureAwait(false);
         try
@@ -204,6 +207,10 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
             {
                 Stop(index);
             }
+
+            RemoveExited();
+            (_, Slot? running) = Find(item => item.Tickets.ContainsKey(ticketId));
+            return running is null;
         }
         finally
         {
@@ -381,8 +388,13 @@ public sealed class RaidFleet(IRaidStarter starter, int capacity, int players, T
 
             if (allocation?.MatchId != slot.MatchId)
             {
-                // Full, its fill window closed, or it failed this request: it takes no more parties.
-                slot.Full = true;
+                // Only close the slot permanently if a solo ticket was rejected (window closed or raid stopped taking
+                // players). A larger squad rejection shouldn't block smaller backfills.
+                if (request.PartyMemberIds.Count == 1)
+                {
+                    slot.Full = true;
+                }
+
                 continue;
             }
 

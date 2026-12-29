@@ -7,14 +7,19 @@
 - [Self-destruct](#self-destruct): when a Pop or a Comet blows itself up
 - [Charging](#charging): when a Comet or a Surveyor rams its target
 - [Shrapnel](#shrapnel): when a Shredder throws its fragments
+- [Barrage](#barrage): how the Frigate's cannon shells the ground
 - [Shotgun](#shotgun): when a Bully fires the shotgun it has next to its launcher
 - [Walking into players](#walking-into-players): what the bodies and legs of walking ARCs do to players in their way
+- [Throwing players off](#throwing-players-off): how some ARCs get rid of players who stand on them
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
+- [Lasers](#lasers): which laser a Queen fires, and when
+- [Shield](#shield): when a Matriarch puts up her dome
 - [Stomping](#stomping): when a Queen or a Matriarch stomps at a player
 - [Trampling](#trampling): how the feet of a Queen and a Matriarch hurt
 - [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, how a Spotter alerts, and whom a Bombardier and a Matriarch call
 - [Damage to ARCs](#damage-to-arcs)
+- [Staggering](#staggering): which broken parts stop a large ARC for a moment
 - [Bullet force](#bullet-force): how hard your bullets push them
 
 Each ARC ARES can spawn has its own file in `arcs/`, such as `arcs/wasp.json`. Wasps, Hornets, Rocketeers, Turrets, Sentinels,
@@ -22,8 +27,9 @@ Skulkers, Bastions, Bombardiers, Bullies, Queens and Matriarchs shoot. The other
 a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws shrapnel](#shrapnel), a Tick
 [jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
 [calls others in](#calling-others-in) and a Spotter alerts them. A Queen and a Matriarch also [stomp](#stomping) at players and
-[trample](#trampling) whoever is near their feet, and a Queen [lets out a shockwave](#shockwaves-and-long-jumps). The other weapons of
-these two are not in yet.
+[trample](#trampling) whoever is near their feet, a Queen [lets out a shockwave](#shockwaves-and-long-jumps)
+and fires [lasers](#lasers), and a Matriarch [shields herself](#shield). Her gas, flashbangs and smoke are not in yet. The Frigate's cannon
+[shells the ground](#barrage) below the ship.
 
 ## Shooting
 
@@ -39,6 +45,8 @@ speed and range) comes from the game data. To change how much damage players tak
 | `start.reengageSeconds` | Wait between bursts. |
 | `start.sightRequired` | `true`: only starts a burst while it sees its target. |
 | `start.maxTiltDegrees` | Doesn't start a burst while tilted more than this. |
+| `start.maxFacingDegrees` | Only for a Wasp, a Hornet or a Rocketeer: doesn't fire while it faces further away from its target than this, to either side. 180, any direction, when left out. |
+| `start.minPitchDegrees`, `start.maxPitchDegrees` | Only for a Wasp, a Hornet or a Rocketeer: how far down and up its gun reaches, in degrees from its body; negative is down. Doesn't fire at a target outside this. -90 and 90, any height, when left out. The Rocketeer's launcher hangs below it and reaches from 60 down to 10 up. |
 | `start.minDistance`, `start.maxDistance` | Only starts a burst on a target in this range. The nearest is 0 when left out. |
 | `start.holdsPosition` | `true`: stops where it can fire at its target and stays there until it no longer can, instead of going nearer between its bursts. `false` when left out. |
 | `timing.windUpExtraSeconds` | Added to the weapon's wind-up. |
@@ -46,7 +54,7 @@ speed and range) comes from the game data. To change how much damage players tak
 | `aim.height` | Height above the target's feet it aims at. |
 | `aim.spreadDegrees` | How far bullets stray from the aim. 0 is perfect. |
 | `aim.trackInBurst` | `true`: aims every shot anew. `false`: the whole burst goes where it first aimed. |
-| `aim.stampPerSecond` | Technical: rate of the turret aim's time stamp. Leave it. |
+| `aim.stampPerSecond` | Technical: rate of the turret aim's time stamp. It must be 30, the game's own: at any other rate the aim's time runs away from the raid's. |
 | `target.radius`, `target.halfHeight` | Size of the capsule around the target that counts as a hit. |
 | `audience.bulletEffectRange` | Players this close to the muzzle see the bullets. |
 | `audience.impactEffectRange` | Players this close to an impact see it. |
@@ -71,7 +79,7 @@ on for it. `start.reengageSeconds` is then its wait after it was stopped.
 A Skulker fires slower the farther its target is, which comes from the game data. Where it shoots from is in
 [Shooting and hiding](arc-movement.md#shooting-and-hiding).
 
-A Bastion walks on toward its target while it fires, up to `walking.stopDistance`. It stands while its gun winds down, and
+A Bastion walks on toward its target while it fires, up to `walking.stopDistance`, or [to where it sees it](arc-movement.md#near-its-target). It stands while its gun winds down, and
 starts the next burst `start.reengageSeconds` later. Its gun follows its [head](arc-movement.md#walking), and it fires only
 while that points at its target. Its barrel ends three meters ahead of its middle, so it can't hit anyone under it or right
 beside it. Once its target is out of sight, or its gun couldn't point at it, for `interrupt.sightLossGraceSeconds`, it stops at
@@ -85,7 +93,8 @@ it is pushed away by its [shockwave](#shockwaves-and-long-jumps) instead.
 
 A Bully lobs one shell at a time as well, which bursts in the air into eight small grenades. They bounce and roll before they
 go off. How far away its target has to be, how long it waits between two shells and how its grenades bounce come from the
-game. That it stands still to fire, its first delay and how fast it notices players are guesses.
+game. It fires while it runs as well as while it stands, and [draws back](arc-movement.md#near-its-target) from players near it, whom
+its shells don't reach. That it fires on the run, its first delay and how fast it notices players are guesses.
 
 A Queen lobs three grenades in a row from the launcher on her head, or six when she has four targets or more. They go off
 where they land. The first goes to her target, the next ones to her other targets in turn, and each may come down farther off
@@ -135,7 +144,7 @@ burns. How many there are and how long they burn is fixed.
 | `timing.sightLossSeconds` | Stops the attack once it has not seen its target for this long. Left out: never. |
 | `aim.height` | Height above the target's feet it aims at. |
 | `aim.turnRate` | How fast the flame follows its target, in degrees per second. An estimate. |
-| `aim.stampPerSecond` | Technical: rate of the turret aim's time stamp. Leave it. |
+| `aim.stampPerSecond` | Technical: rate of the turret aim's time stamp. It must be 30, the game's own: at any other rate the aim's time runs away from the raid's. |
 | `target.radius`, `target.halfHeight` | Size of the capsule around a player that a flame must touch. |
 | `burn.shieldBypass` | Extra damage each tick of the burn deals past the shield, ten times a second. An estimate, off at 0. |
 | `groundFire.ballRadius` | Radius of the balls that spread the fire a dead Fireball leaves, in centimetres. An estimate. |
@@ -205,6 +214,23 @@ with a shockwave that hurts whoever is close. Timing, fragments and damage come 
 
 Raid logs each throw as a `raid_arc_shrapnel` event.
 
+## Barrage
+
+`arcs/frigatecannon.json` is the cannon of the Frigate, which the ARC Frigate map condition brings. Once the ship has come
+down, the cannon lays a grid of 16 places over the players it finds below, marks them one after the other, then fires a shell at
+each. It finds players who are 15 to 60 degrees below it and at most 200 m away, outdoors and in its sight; it needs no
+awareness of them, so its `awareness` is empty. The grid stays where it was laid: whoever leaves it gets away. Places, timing,
+range and damage come from the game data.
+
+Which players it fires at when several groups are in the open isn't known. ARES takes the largest, and of two that are as
+large the nearer.
+
+| Field | Meaning |
+| --- | --- |
+| `barrage.target.middleHeight`, `barrage.target.radius`, `barrage.target.halfHeight` | The capsule around a player that a shell bursts on when it hits them on its way: height of its middle above their feet, and its size. |
+
+Raid logs each barrage as a `raid_arc_barrage` event, and each shell that explodes as a `raid_arc_missile` event.
+
 ## Shotgun
 
 `shotgun` in `arcs/bully.json` sets when a Bully fires the shotgun on its head, which it has next to its launcher. It does so
@@ -234,6 +260,35 @@ hits nobody on its way is a guess, and so is that an ARC leaves a player who sta
 | Field | Meaning |
 | --- | --- |
 | `touchDistance` | How near a player counts as touched, in centimetres. A guess. |
+
+## Throwing players off
+
+`throwOff` in `arcs/bully.json`, `arcs/skulker.json`, `arcs/bastion.json` and `arcs/bombardier.json`: a player who stays on
+top of one of these for long enough is thrown off. A Bully and a Skulker push everyone on them away at once. A Bastion and a
+Bombardier shake their head and fling them off to its right halfway through; they only do so in a fight, and not while their
+gun cools down. It does no damage by itself, but the fall may. Players who are down stay where they are.
+
+The times, the push, the shake and how hard it flings come from the game data. How ARES knows that a player stands on an ARC,
+with `reach`, is a guess, so it may miss one or take one beside it for one on it. The Queen and the Matriarch don't throw
+players off yet.
+
+**To let players ride along:** leave `throwOff` out.
+
+| Field | Meaning |
+| --- | --- |
+| `onTopSeconds` | How long a player is on it before it throws them off. |
+| `onTopDamage` | Optional: it also does once a player on it did this much damage to its body. |
+| `forgetSeconds` | A player who is off it for this long starts anew. |
+| `combatOnly` | `true`: only while it fights a target. `false` when left out. |
+| `waitsForGun` | `true`: not while its gun cools down. `false` when left out. |
+| `windUpSeconds`, `windDownSeconds` | Time before it, and after. |
+| `reach` | How far from its middle a player can be, seen from above, and still be on it, in centimetres. A guess. |
+| `push` | How hard it pushes everyone on it away: `verySmall`, `small`, `medium`, `heavy` or `veryHeavy`. It needs either this or `shake`. |
+| `shake.delaySeconds`, `shake.seconds` | How long after its wind-up its head starts to shake, and for how long. |
+| `shake.degrees` | How far its head rolls to each side. |
+| `shake.throwSpeed`, `shake.throwRise` | How fast it flings players to the side and up, in centimetres per second. Together at most 2500. |
+
+Raid logs each time as a `raid_arc_throw_off` event.
 
 ## Jumping at players
 
@@ -301,6 +356,60 @@ by itself:
 **To make Leapers easier to fight:** lower `attack.maxDistance`, or raise `combatSeconds`.
 
 Raid logs each shockwave as a `raid_arc_shockwave` event and each landing as a `raid_arc_jump` event.
+
+## Lasers
+
+A Queen has three lasers in her head and uses one at a time, instead of her grenades. She aims for a while first, and then a
+beam comes out for a few seconds:
+
+- one that follows its target, slower than a player sprints,
+- one that sweeps from one side of its target to the other,
+- one that fires eight short beams in a row, each a little off its target.
+
+A beam that follows or sweeps hurts whoever it touches ten times a second, and the ground it runs over glows and burns for a few
+seconds: whoever stands there catches fire. Each short beam hits a player once. A beam ends at the first thing in its way, so
+cover helps, and the cover of her core opens for a laser.
+Aiming, damage, width, reach and speed come from the game data. When she uses which is set by `lasers` in `arcs/queen.json`,
+derived from how the original game weighs her attacks: each laser and her grenades get a score, and the highest wins.
+
+**To take one of her lasers away:** delete its entry in `choices`.
+
+| Field | Meaning |
+| --- | --- |
+| `leastScore` | She fires no laser with a lower score. A guess. |
+| `combatSeconds` | The scores reach their full height once she has fought for this long. |
+| `againSeconds` | The score of an attack reaches its full height this long after she last used it. |
+| `aimDegrees` | She only starts a laser while her head points this near to her target. A guess. |
+| `spreadDegrees` | How far off its target each of the eight short beams may go. A guess. |
+| `grenades` | The score of her grenades by the distance of her target: a list of `distance` and `score`, from 0 to 1. Between two entries it changes evenly. |
+| `choices.….capability` | The game's number for the laser: 0 follows, 3 sweeps, 5 is the one with eight beams. |
+| `choices.….scores` | Its score by distance, as for the grenades. |
+| `choices.….maxUpAngle` | Optional: she doesn't use it on a target this far above her head, in degrees. |
+
+Raid logs each laser as a `raid_arc_laser` event.
+
+## Shield
+
+While she fights, a Matriarch puts up a dome around herself for 20 seconds, over and over. What players shoot or launch at it
+from outside ends there. It doesn't stop players: whoever walks in shoots her from inside, where the cover of her core is open
+as long as the dome is up. She walks and attacks on meanwhile. An electric shock takes it down at once, and so
+does a leg that breaks.
+
+`shield` in `arcs/matriarch.json` sets when and for how long. All of it comes from the game except `combatSeconds` and
+`sensedSeconds`, which are estimates.
+
+**To fight her without it:** leave `shield` out. Her core then only opens while she is stunned.
+
+| Field | Meaning |
+| --- | --- |
+| `windUpSeconds` | Time from her warning until the dome is up. |
+| `seconds` | How long it stays. |
+| `windDownSeconds` | Time after it before she can put it up again. |
+| `combatSeconds` | She fights this long before she does it for the first time. |
+| `sensedSeconds` | Only while she sensed her target at most this long ago. |
+| `radius`, `height` | Size of the dome, and how far above her body its middle is, in centimetres. Players see the original size whatever is set here. |
+
+Raid logs each time it goes up or down as a `raid_arc_shield` event.
 
 ## Stomping
 
@@ -433,7 +542,7 @@ alert, call and arrival as a `raid_arc_call` event.
 | `preferParentPropagation` | The same, for parts the game marks as preferring their parent. Armor keeps its own values. |
 | `ineffectiveShare` | A hit counts as ineffective when at most this share of its damage gets through. |
 | `maxFalloff` | Highest multiplier a firearm's distance curve can give. |
-| `largeArcBlastShare` | Share of a launcher round's damage that an ARC larger than the blast takes, on its frame. An estimate: at 0.7, a Rocketeer takes 10 Hullcracker rounds. Smaller ARCs take the full damage on every part. |
+| `largeArcBlastShare` | Share of a launcher round's damage that an ARC larger than the blast takes, on its frame. An estimate: at 0.7, a Rocketeer takes 10 Hullcracker rounds. Smaller ARCs take the full damage on every part. On a walking ARC the part the round hits takes its full damage instead. |
 | `meleeFrameShare` | Share of a melee hit's damage that an ARC's frame takes, before its `melee` resistance. An estimate: the server does not know which part the weapon struck. |
 
 Per ARC, `damage` in its own file:
@@ -443,6 +552,29 @@ Per ARC, `damage` in its own file:
 | `collisionDamage` | Frame damage from crashing, by how hard: `verySmall` to `veryHeavy`. |
 | `stuckSelfDestructSeconds` | A broken ARC stuck on the ground destroys itself after this long. |
 | `upsideDownSelfDestructSeconds` | The same for an ARC lying upside down. |
+
+## Staggering
+
+`staggers` in `arcs/bastion.json`, `arcs/bombardier.json`, `arcs/bully.json`, `arcs/queen.json` and `arcs/matriarch.json`: when
+a player breaks one of these parts, the ARC staggers. It stands still, drops the attack it was in and starts no other until it
+is over. It keeps its target meanwhile. The heads of a Bastion, a Bombardier and a Bully hang to one side, and a Queen and a
+Matriarch have an animation for it.
+
+A Bastion and a Bombardier stagger for 8 seconds when the weak point of the head breaks, for 6 when a leg's joint does and
+for 3 when the upper half of a leg does. A Bully staggers for a second when it loses any half of a leg, a Queen and a Matriarch for 5
+seconds in a fight. The parts and the times come from the game's own files. A shot at the open core of a Queen or a Matriarch
+doesn't make her stagger yet.
+
+**To make them never stagger:** leave `staggers` out.
+
+The first entry that fits the part counts.
+
+| Field | Meaning |
+| --- | --- |
+| `partTags` | Which parts: those with all of these tags in the game data. |
+| `seconds` | How long it staggers. |
+| `again` | `true`: also while it staggers already, from the start. `false`, the default: such a part changes nothing then. |
+| `combatOnly` | `true`: only while it fights. `false` when left out. |
 
 ## Bullet force
 

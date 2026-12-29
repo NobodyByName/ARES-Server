@@ -32,7 +32,11 @@ internal static class SyntheticLootScripts
         Enum(enums, StaticValueLootTableMembers.DistributionEnum, "None", "RoundRobin", "MixAllPlacements");
         Enum(enums, SkillLootTableMembers.EntryTypeEnum, "Nothing", SkillLootTableMembers.ItemEntry);
         Class(types, ItemContainerComponentMembers.ScriptClass, "UItemContainerComponentBase", (ItemContainerComponentMembers.ItemLimit, ScriptMemberType.Int32));
-        Class(types, B.InteractionScriptClass, "UStandardInteractionComponent", (B.WaitDelayOnFirstOpen, ScriptMemberType.Double));
+        Enum(enums, "ELootAcquisitionMethod", "LootUI", "AutoFill", "Dispenser");
+        Class(types, B.InteractionScriptClass, "UStandardInteractionComponent",
+            (B.WaitDelayOnFirstOpen, ScriptMemberType.Double),
+            (B.AcquisitionMethod, ScriptMemberType.Enum("ELootAcquisitionMethod")),
+            (B.DispenserLocations, ScriptMemberType.ArrayOf(ScriptMemberType.Struct("FVector"))));
         Class(types, "UStandardInteractionComponent", "UBaseInteractionComponent",
             (B.InteractionType, ScriptMemberType.Int32),
             (B.HoldDuration, ScriptMemberType.Float),
@@ -43,7 +47,7 @@ internal static class SyntheticLootScripts
         Class(types, "UBaseInteractionComponent", "USceneComponent", (B.ForceImmobilize, ScriptMemberType.Bool), (B.PromptDistancePreset, ScriptMemberType.Int32));
         Enum(enums, B.InteractionTypeEnum, "Press", "Hold", B.ContinuousInteraction);
         Enum(enums, B.PromptDistancePresetEnum, B.StandardPreset, "Custom");
-        Class(types, B.ScriptActor, "ALootContainerSingle", ("Unused", ScriptMemberType.Bool));
+        Class(types, B.ScriptActor, "ALootContainerSingle", (B.InstantLoot, ScriptMemberType.Bool));
         Class(types, "ALootContainerSingle", "ALootContainer",
             ("ReplicatedState", ScriptMemberType.Int32),
             (B.UseLidAnimationForOpenDelay, ScriptMemberType.Bool),

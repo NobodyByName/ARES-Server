@@ -77,10 +77,22 @@ public sealed class RaidFleetTests : IAsyncLifetime
         using RaidFleet fleet = new(_starter, 1, 1, _time);
         _starter.SetReady(false);
         Assert.Null(await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
-        await fleet.CancelAsync(Ticket, TestContext.Current.CancellationToken);
+        Assert.True(await fleet.CancelAsync(Ticket, TestContext.Current.CancellationToken));
         Assert.Equal(1, _starter.Stopped);
         Assert.Null(await fleet.ReserveAsync(Request(OtherTicket), TestContext.Current.CancellationToken));
         Assert.Equal([0, 0], _starter.Started);
+    }
+
+    [Fact]
+    public async Task Cancelling_a_ticket_a_running_raid_holds_keeps_its_loadout_reserved()
+    {
+        using RaidFleet fleet = new(_starter, 1, 1, _time);
+        Assert.NotNull(await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+        Assert.False(await fleet.CancelAsync(Ticket, TestContext.Current.CancellationToken));
+        Assert.Equal(0, _starter.Stopped);
+
+        _starter.Exited = true;
+        Assert.True(await fleet.CancelAsync(Ticket, TestContext.Current.CancellationToken));
     }
 
     [Fact]
@@ -205,6 +217,24 @@ public sealed class RaidFleetTests : IAsyncLifetime
         // ThrowsAsync matches the exact type: the second failed start does not give up yet.
         await Assert.ThrowsAsync<AllocationUnavailableException>(() => fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
         await Assert.ThrowsAsync<RaidStartFailedException>(() => fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken));
+    }
+
+    [Fact]
+    public async Task A_party_too_large_for_remaining_slots_does_not_block_smaller_backfills()
+    {
+        _starter.SetMaxPlayers(3);
+        using RaidFleet fleet = new(_starter, 2, 3, _time);
+        Allocation first = (await fleet.ReserveAsync(Request(Ticket), TestContext.Current.CancellationToken))!;
+
+        // A 3-player squad does not fit into the remaining 2 slots, so it starts a second raid.
+        AllocationRequest largeSquad = new(OtherTicket, "TheDam", [43, 44, 45]);
+        Allocation second = (await fleet.ReserveAsync(largeSquad, TestContext.Current.CancellationToken))!;
+        Assert.NotEqual(first.MatchId, second.MatchId);
+
+        // A solo ticket can still backfill into the first raid because the slot was not marked permanently full.
+        Allocation third = (await fleet.ReserveAsync(Request(ThirdTicket, 46), TestContext.Current.CancellationToken))!;
+        Assert.Equal(first.MatchId, third.MatchId);
+        Assert.Equal([0, 1], _starter.Started);
     }
 
     private static AllocationRequest Request(string ticket, long player = 42) => new(ticket, "TheDam", [player]);

@@ -196,6 +196,38 @@ public sealed class ExperienceTests : IDisposable
         Assert.Equal(first, players.Find(TestDatabase.UserId)!.Inventory.Inventory.Experience);
     }
 
+    [Fact]
+    public void The_console_shows_and_replaces_a_players_level()
+    {
+        using StringWriter output = new();
+        using HostConsole console = new("plain", output);
+        AccountDirectory accounts = new(_database.Store, TimeProvider.System);
+        using PlayerRegistry players = new(_database.Store, accounts, _catalog, new RaidScenarios([]), null, new JsonEventLog(TextWriter.Null), TimeProvider.System);
+        console.Attach(new HostServices(accounts, players, null));
+        IReadOnlyList<long> totals = ShippedLevels().Totals;
+        InventoryStore inventory = players.Find(TestDatabase.UserId)!.Inventory;
+
+        console.ExecuteCommand($"level tester set {totals.Count}", () => { });
+        Assert.Equal(totals[^1], inventory.Inventory.Experience);
+        console.ExecuteCommand($"level tester set {totals.Count + 1}", () => { });
+        console.ExecuteCommand("level tester set -1", () => { });
+        console.ExecuteCommand("level nobody", () => { });
+        Assert.Equal(totals[^1], inventory.Inventory.Experience);
+
+        // Back down again, to a level's first point and to nothing.
+        console.ExecuteCommand("level tester set 2", () => { });
+        Assert.Equal(totals[1], inventory.Inventory.Experience);
+        console.ExecuteCommand("level tester", () => { });
+        console.ExecuteCommand("level tester set 0", () => { });
+        Assert.Equal(0, inventory.Inventory.Experience);
+
+        string log = output.ToString();
+        Assert.Contains($"tester now has {totals[^1]} experience, level {totals.Count} (the last).", log, StringComparison.Ordinal);
+        Assert.Contains($"tester has {totals[1]} experience, level 2 ({totals[2] - totals[1]} more for level 3).", log, StringComparison.Ordinal);
+        Assert.Contains($"Use level <account> [set <0 to {totals.Count}>].", log, StringComparison.Ordinal);
+        Assert.Contains("No account nobody.", log, StringComparison.Ordinal);
+    }
+
     private static ExperienceLevels ShippedLevels() => TestCatalog.Content.Experience.Levels;
 
     private InventoryStore Create()

@@ -79,7 +79,7 @@ public readonly record struct ZiplinePlacement(
 /// <summary>
 /// An activatable zipline placed in a map's persistent level or in the level of a World Partition cell
 /// (<c>AActivatableStaticZipline</c>): a launcher whose activation interaction makes the server deploy an anchor at
-/// <see cref="AnchorLocation"/> and spawn its line.
+/// <see cref="AnchorLocation"/> and spawn its line. The line then stays for the raid.
 /// </summary>
 /// <param name="Cell">Generated cell package, or the map package for a launcher of the persistent level.</param>
 /// <param name="Actor">Launcher actor name in the cell.</param>
@@ -87,8 +87,18 @@ public readonly record struct ZiplinePlacement(
 /// <param name="Rotation">World rotation of the launcher.</param>
 /// <param name="AnchorLocation">The launcher's <c>AnchorLocation</c> setting, in the launcher's space.</param>
 /// <param name="StartDeployed">Whether the launcher starts deployed (<c>bStartDeployed</c>).</param>
-/// <param name="TwoSideActivation">Whether the launcher is activated from both ends (<c>bTwoSideActivation</c>).</param>
-/// <param name="LineClass">Line class package the launcher spawns, or <see langword="null"/> for the launcher class default.</param>
+/// <param name="TwoSideActivation">
+/// Whether the anchor shows before the launcher is activated (<c>bTwoSideActivation</c>). By its name it was meant to let raiders
+/// activate the launcher from both ends; its only interaction is at the launcher.
+/// </param>
+/// <param name="LineClass">
+/// Line class package the launcher spawns, or <see langword="null"/> for the launcher class default
+/// (<see cref="ZiplineClasses.LauncherLinePackage"/>).
+/// </param>
+/// <param name="LineStart">World location of the line's start: the cannon of the deployed launcher.</param>
+/// <param name="LineEnd">World location of the line's end: the anchor.</param>
+/// <param name="Interaction">World location of the activation interaction.</param>
+/// <param name="Activation">The activation interaction.</param>
 public readonly record struct ActivatableZiplinePlacement(
     string Cell,
     string Actor,
@@ -97,7 +107,11 @@ public readonly record struct ActivatableZiplinePlacement(
     Vector3D AnchorLocation,
     bool StartDeployed,
     bool TwoSideActivation,
-    string? LineClass)
+    string? LineClass,
+    Vector3D LineStart,
+    Vector3D LineEnd,
+    Vector3D Interaction,
+    BunkerInteraction Activation)
 {
     /// <summary>Data layer that streams the launcher, or <see langword="null"/> (left out of the table) when it is always present.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]

@@ -46,7 +46,8 @@ public sealed partial class WorldState
     /// <param name="itemObject">Network id of the item's object.</param>
     /// <param name="itemClass">Static id of the object's class.</param>
     /// <param name="state">
-    /// The use state; only whether the use runs is sent, and for an item that puts something down since when and where.
+    /// The use state; only whether the use runs is sent, the same for the secondary use of an item that has one, and for an item that
+    /// puts something down since when and where.
     /// </param>
     /// <returns>The item object's content.</returns>
     public DynamicSubobjectContent ItemBeingUsedContent(WorldPlayer player, ulong itemObject, ulong itemClass, ItemUseState state)
@@ -56,6 +57,11 @@ public sealed partial class WorldState
         {
             [$"{PropertyNames.BeingUsedData}.{PropertyNames.IsBeingUsed}"] = state.BeingUsed,
         };
+        if (state.SecondaryBeingUsed is { } secondary)
+        {
+            values[$"{PropertyNames.SecondaryBeingUsedData}.{PropertyNames.IsBeingUsed}"] = secondary;
+        }
+
         if (state.PutsDown)
         {
             values[PropertyNames.StartDeploymentTimestamp] = state.Placing?.StartedAt ?? JumpMineDefaults.NotPlacing;
@@ -65,15 +71,6 @@ public sealed partial class WorldState
 
         string layout = state.PutsDown ? ClassPaths.DeployableItem : ClassPaths.ItemBase;
         return new DynamicSubobjectContent(itemObject, itemClass, Replication.Encode(layout, values, Objects([])), player.Pawn);
-    }
-
-    /// <summary>The class default a healing item's gameplay effect is exported as, or null for an item without one.</summary>
-    /// <param name="item">The healing item.</param>
-    /// <returns>The effect's class.</returns>
-    public static AbilityGrant? HealingEffectClass(HealingItemDefinition item)
-    {
-        ArgumentNullException.ThrowIfNull(item);
-        return item.EffectClass is { } path ? EffectClass(path) : null;
     }
 
     /// <summary>The class default a gameplay effect class is exported as.</summary>
@@ -170,4 +167,13 @@ public sealed partial class WorldState
             }, RpcDirection.Multicast);
         return new StableSubobjectContent(player.Inventory, call);
     }
+
+    /// <summary>The character playing its Cloud of Renewal healing cloud effect (<c>MulticastPlayHealingCloudEffect</c>).</summary>
+    /// <param name="duration">Seconds the cloud effect lasts.</param>
+    /// <returns>The pawn's content block.</returns>
+    public ActorContentBlock HealingCloudEffectCall(double duration) => Replication.Calls(Objects([])).Call(
+        ClassPaths.PioneerPlayerCharacter,
+        FunctionNames.MulticastPlayHealingCloudEffect,
+        new Dictionary<string, object?> { [PropertyNames.Duration] = duration },
+        RpcDirection.Multicast);
 }

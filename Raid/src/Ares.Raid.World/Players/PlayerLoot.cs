@@ -29,10 +29,14 @@ internal sealed class PlayerLoot : ILootingFamily
     private const int RequestLog = 40;
     private const int FailureLog = 16;
 
+    /// <summary>Containers in a page of what the client knows of them.</summary>
+    internal const int KnownPageSize = 32;
+
     private readonly ChannelRange _channels;
     // The last state each container's client copy got, or null while the client does not have it. Immutable, so that the
-    // copy made for a packet shares it: it covers the whole map and rarely changes.
-    private ImmutableArray<LootView?> _known = [];
+    // copy made for a packet shares it: it covers the whole map. In pages of KnownPageSize containers, unset until the client
+    // gets one of them, so that a change copies one page instead of the map.
+    private ImmutableArray<ImmutableArray<LootView?>> _known = [];
     private ActorChannelPool<LootLink> _links;
     private Dictionary<ulong, ReliableKey> _classExports = [];
     private HashSet<int> _dirty = [];
@@ -61,7 +65,7 @@ internal sealed class PlayerLoot : ILootingFamily
     }
 
     /// <summary>Loot containers whose actor and search interaction this client has.</summary>
-    public int Ready => _known.Count(known => known is not null);
+    public int Ready => _known.Where(page => !page.IsDefault).Sum(page => page.Count(known => known is not null));
 
     /// <summary>Loot channels open now (or on the way): containers being delivered or updated.</summary>
     public int ChannelsInUse => _links.Count;
@@ -282,13 +286,7 @@ internal sealed class PlayerLoot : ILootingFamily
         // its class, spawn it at its socket, name its components and send its state, then closes dormant while the
         // client keeps the actor. A later change (a first opening by anyone, this player's search) opens a channel
         // again for a client that has the container, wherever the player is, and sends the new state.
-        // Containers spawned during the raid extend the list; what the player knows of the others stays.
         RaidWorld raid = player.Raid;
-        if (_known.Length != raid.Loot.Containers.Count)
-        {
-            _known = _known.AddRange(new LootView?[raid.Loot.Containers.Count - _known.Length]);
-        }
-
         IReadOnlyList<int> openings = raid.LootStates.Openings;
         for (; _openings < openings.Count; _openings++)
         {
@@ -377,7 +375,8 @@ internal sealed class PlayerLoot : ILootingFamily
         RaidWorld raid = player.Raid;
         LootStates states = raid.LootStates;
         player.ExportInteractor(sender);
-        if (_press is { } press && _search is null && _open is null && HasRoom(player, press.Container))
+        // Another player may have collected all of it since the press.
+        if (_press is { } press && _search is null && _open is null && !states.IsSpent(press.Container.Index) && HasRoom(player, press.Container))
         {
             (LootContainer pressed, bool drawsTool) = press;
             LootContainerClass type = pressed.Class;
@@ -399,7 +398,7 @@ internal sealed class PlayerLoot : ILootingFamily
                 // A first search of a pried or kicked container plays it in the interact node.
                 InteractNodeSource? node = held
                     ? InteractNodeSource.Of(raid.GameData.Data, type.SearchAnimation, Offset(pressed.Location, pressed.Rotation.Rotate(type.SearchLocation)),
-                        pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, hold, restages: type.Acquisition != LootAcquisitionMethod.AutoFill)
+                        pressed.Rotation.Yaw * Math.PI / 180, type.AlignmentSeconds, hold, restages: type.Acquisition == LootAcquisitionMethod.LootUi)
                     : null;
                 player.ShowInteraction(new PawnInteraction(pressed.Interaction, LastInteractionEvent.AlignmentStarted, requested, requested,
                     requested + type.AlignmentSeconds, 0, type.SearchLocation, pressed.SearchAnimation, Immobilizes: true), null, node);
@@ -418,21 +417,18 @@ internal sealed class PlayerLoot : ILootingFamily
             }
             else if (now >= opensAt && player.InteractorExported)
             {
-                if (container.Class.Acquisition == LootAcquisitionMethod.AutoFill)
+                if (container.Class.Acquisition == LootAcquisitionMethod.LootUi)
                 {
-                    // A loot screen closes for a player who is away; what is collected has no screen.
-                    if (InReach(player, container))
-                    {
-                        Collect(player, sender, container, now);
-                    }
-                    else
-                    {
-                        CancelSearch(player, sender, container);
-                    }
+                    Open(player, sender, container, requestedAt, now);
+                }
+                else if (InReach(player, container))
+                {
+                    Collect(player, sender, container, now);
                 }
                 else
                 {
-                    Open(player, sender, container, requestedAt, now);
+                    // A loot screen closes for a player who is away; what is collected has no screen.
+                    CancelSearch(player, sender, container);
                 }
             }
             else if (raid.WorldSeconds(now) >= holdStartsAt)
@@ -443,11 +439,7 @@ internal sealed class PlayerLoot : ILootingFamily
 
         if (_open is { } open)
         {
-            Vector3D prompt = open.Container.Prompt;
-            bool away = player.InputPosition is { } position
-                && Math.Sqrt(Math.Pow(position.X - prompt.X, 2) + Math.Pow(position.Y - prompt.Y, 2) + Math.Pow(position.Z - prompt.Z, 2))
-                    > open.Container.CloseDistance;
-            if (away || _closeRequested)
+            if (_closeRequested || PromptReach.Leaves(player, open.Container.Prompt, open.Container.CloseDistance))
             {
                 Close(player, open.Container);
                 Push(sender, raid, open.Container);
@@ -468,9 +460,9 @@ internal sealed class PlayerLoot : ILootingFamily
     private static Vector3D Offset(Vector3D location, Vector3D offset) => new(location.X + offset.X, location.Y + offset.Y, location.Z + offset.Z);
 
     // Whether the player's client can take the container's loot screen now; one without a screen only needs no other to be open.
-    private static bool HasRoom(IPlayerChannelsContext player, LootContainer container) => container.Class.Acquisition == LootAcquisitionMethod.AutoFill
-        ? player.Member.Inventory.OpenLoot is null
-        : player.Member.Inventory.CanOpen(player.Raid.LootStates.Items(container.Index));
+    private static bool HasRoom(IPlayerChannelsContext player, LootContainer container) => container.Class.Acquisition == LootAcquisitionMethod.LootUi
+        ? player.Member.Inventory.CanOpen(player.Raid.LootStates.Items(container.Index))
+        : player.Member.Inventory.OpenLoot is null;
 
     // Whether the player is still where they could press the container; one whose client reports no place counts as there.
     private bool InReach(IPlayerChannelsContext player, LootContainer container) =>
@@ -486,36 +478,51 @@ internal sealed class PlayerLoot : ILootingFamily
         player.ShownInteractionEvent(LastInteractionEvent.Failed);
     }
 
-    // Puts what the container holds into the backpack at the end of its hold. What does not fit stays inside, for a next
-    // search; when nothing fits, the search was for nothing.
+    // Gives what the container holds at the end of its hold: a tree drops its fruit, any other's contents go into the inventory. When none of it
+    // fits there, the search was for nothing.
     private void Collect(IPlayerChannelsContext player, ReliableSender sender, LootContainer container, double now)
     {
         RaidWorld raid = player.Raid;
         LootStates states = raid.LootStates;
-        int taken = 0;
-        List<ContainerItem?> left = [];
-        foreach (ContainerItem? item in states.Items(container.Index))
-        {
-            int carried = item is null ? 0 : player.Member.Inventory.PickUp(item);
-            taken += carried;
-            left.Add(item is null || carried == item.Amount ? null : item with { Amount = item.Amount - carried });
-        }
-
-        if (taken == 0)
+        bool dispenses = container.Class.Acquisition == LootAcquisitionMethod.Dispenser;
+        if ((dispenses ? [] : PickUp(player, states.Items(container.Index))) is not { } left)
         {
             CancelSearch(player, sender, container);
             return;
         }
 
-        raid.Experience.Interacted(player.Member, container.Interaction, container.Class.Interactions, states.OpenedAt(container.Index) is null);
+        raid.Searched(player.Member, container.Class, container.Interaction, !states.WasOpened(container.Index));
         states.Open(container.Index, raid.WorldSeconds(now));
-        states.Store(container.Index, left);
+        if (dispenses)
+        {
+            raid.Dispense(container, player.Member.Id, raid.WorldSeconds(now));
+        }
+        else
+        {
+            states.Store(container.Index, left);
+        }
+
         states.Release(container.Index, player.Member.Id);
         _search = null;
         Opens++;
         Push(sender, raid, container);
         player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
         player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
+    }
+
+    // Puts items into the inventory as pickups go there; returns what does not fit, which stays for a next search, or null when nothing fits.
+    private static List<ContainerItem?>? PickUp(IPlayerChannelsContext player, IReadOnlyList<ContainerItem?> items)
+    {
+        int taken = 0;
+        List<ContainerItem?> left = [];
+        foreach (ContainerItem? item in items)
+        {
+            int carried = item is null ? 0 : player.Member.Inventory.PickUp(item);
+            taken += carried;
+            left.Add(item is null || carried == item.Amount ? null : item with { Amount = item.Amount - carried });
+        }
+
+        return taken == 0 ? null : left;
     }
 
     // Opens the container at the end of its hold, its unseen items hidden.
@@ -527,7 +534,7 @@ internal sealed class PlayerLoot : ILootingFamily
             player.Member.LootReveal.DurationMultiplier);
         int id = player.Member.Inventory.OpenWorldContainer(items, raid.GameData.Items.UnitWeights, statuses, revealTime: _reveal.Interval, takeOnly: container.Class.TakeOnly);
         bool first = raid.LootStates.OpenedAt(container.Index) is null;
-        raid.Experience.Interacted(player.Member, container.Interaction, container.Class.Interactions, first);
+        raid.Searched(player.Member, container.Class, container.Interaction, first);
         raid.LootStates.Open(container.Index, raid.WorldSeconds(now));
         raid.LootStates.SetSound(container.Index, _reveal.Sound(now));
         _search = null;
@@ -595,7 +602,7 @@ internal sealed class PlayerLoot : ILootingFamily
         sender.Queue(OpenBunch(sender, raid, container, channel));
         LootView view = ViewOf(raid, container);
         _links.Set(container.Index, new LootLink(ActorChannelStage.Open, channel, sender.Queue(raid.Loot.StateBunch(container, channel, view, known)), view));
-        _known = _known.SetItem(container.Index, view);
+        SetKnown(container.Index, view);
         return true;
     }
 
@@ -608,19 +615,21 @@ internal sealed class PlayerLoot : ILootingFamily
             return link;
         }
 
-        _known = _known.SetItem(container.Index, view);
+        SetKnown(container.Index, view);
         return link with { Key = sender.Queue(raid.Loot.StateBunch(container, link.Channel, view, link.Sent)), Sent = view };
     }
 
     private ChannelBunch OpenBunch(ReliableSender sender, RaidWorld raid, LootContainer container, int channel)
     {
         ChannelOpens++;
-        return raid.Loot.OpenBunch(container, channel, sender.NextSequence(channel), raid.LootStates.OpenedAt(container.Index));
+        return raid.Loot.OpenBunch(container, channel, sender.NextSequence(channel), raid.LootStates.OpenedAt(container.Index), raid.LootStates.IsHidden(container.Index));
     }
 
     // What this player's client should show of a container: this player's search or open container, else another
     // player's hold of it (their search shows on every client), else the raid's state of it. Its sound is the same for all.
-    private LootView ViewOf(RaidWorld raid, LootContainer container)
+    private LootView ViewOf(RaidWorld raid, LootContainer container) => raid.Buried.Show(container, SearchOf(raid, container));
+
+    private LootView SearchOf(RaidWorld raid, LootContainer container)
     {
         double? opened = raid.LootStates.OpenedAt(container.Index);
         LootHold? hold = raid.LootStates.HoldOf(container.Index);
@@ -643,10 +652,24 @@ internal sealed class PlayerLoot : ILootingFamily
         CurrentInteractionState free = opened is null ? CurrentInteractionState.Idle
             : raid.LootStates.IsSpent(container.Index) ? CurrentInteractionState.SuccessDisabled
             : CurrentInteractionState.SuccessIdle;
-        return new LootView(free, null, opened, null);
+        return new LootView(free, null, opened, null) { Hidden = raid.LootStates.IsHidden(container.Index) };
     }
 
-    private LootView? Known(int index) => index < _known.Length ? _known[index] : null;
+    private LootView? Known(int index) =>
+        index / KnownPageSize < _known.Length && _known[index / KnownPageSize] is { IsDefault: false } page ? page[index % KnownPageSize] : null;
+
+    // Keeps what the client's copy of a container shows now; null once the client does not have it any more.
+    private void SetKnown(int index, LootView? view)
+    {
+        (int number, int place) = Math.DivRem(index, KnownPageSize);
+        if (number >= _known.Length)
+        {
+            _known = _known.AddRange(new ImmutableArray<LootView?>[number + 1 - _known.Length]);
+        }
+
+        ImmutableArray<LootView?> page = _known[number].IsDefault ? [.. new LootView?[KnownPageSize]] : _known[number];
+        _known = _known.SetItem(number, page.SetItem(place, view));
+    }
 
     // Whether this player searches the container or has it open: its channel stays open meanwhile.
     private bool Held(LootContainer container) => _search?.Container == container || _open?.Container == container;
@@ -655,10 +678,10 @@ internal sealed class PlayerLoot : ILootingFamily
     private LootContainer? Delivered(RaidWorld raid, ulong interaction) =>
         raid.Loot.ByInteraction(interaction) is { } container && Known(container.Index) is not null && !_failed.Contains(container.Index) ? container : null;
 
-    // The loot container of a search interaction the player may use: the client has it, it is not spent, and the character has
-    // the skill it needs.
+    // The loot container of a search interaction the player may use: the client has it, it is not spent, it does not lie buried
+    // and gave no single item, and the character has the skill it needs.
     private LootContainer? Searchable(IPlayerChannelsContext player, ulong interaction) =>
-        Delivered(player.Raid, interaction) is { } container && !player.Raid.LootStates.IsSpent(container.Index)
+        Delivered(player.Raid, interaction) is { GivesOneItem: false } container && !player.Raid.LootStates.IsSpent(container.Index) && !player.Raid.Buried.IsBuried(container)
         && SkilledCharacter.MaySearch(player.Member.Skills, player.Raid.GameData.Data.Skills, container.Class.RequiredSkill) ? container : null;
 
     // A loot container's channel on this connection: its stage, the bunch it waits for and the state last sent.
@@ -683,7 +706,7 @@ internal sealed class PlayerLoot : ILootingFamily
             LootContainer container = raid.Loot.Containers[index];
             LootView first = loot.ViewOf(raid, container);
             link = link with { Stage = ActorChannelStage.Open, Key = sender.Queue(raid.Loot.StateBunch(container, link.Channel, first)), Sent = first };
-            loot._known = loot._known.SetItem(index, first);
+            loot.SetKnown(index, first);
             return link;
         }
 
@@ -706,7 +729,7 @@ internal sealed class PlayerLoot : ILootingFamily
         {
             if (loot._failed.Contains(index))
             {
-                loot._known = loot._known.SetItem(index, null);
+                loot.SetKnown(index, null);
             }
             else if (loot.ViewOf(raid, raid.Loot.Containers[index]) != link.Sent)
             {

@@ -8,7 +8,8 @@ namespace Ares.Common.Game.Players;
 /// <param name="LettingGoSeconds">How long an object stays in the hands of a raider who puts it down, in seconds.</param>
 /// <param name="CullDistance">Distance within which players see an object, in centimetres.</param>
 /// <param name="LeftOut">Names of the Blueprints that no raid spawns, whatever the case of their letters.</param>
-public sealed record CarryingRules(double LettingGoSeconds, double CullDistance, FrozenSet<string> LeftOut)
+/// <param name="DepotsRefill">Whether a supply depot takes another field crate, and gives loot for it, after its first.</param>
+public sealed record CarryingRules(double LettingGoSeconds, double CullDistance, FrozenSet<string> LeftOut, bool DepotsRefill = true)
 {
     /// <summary>Whether raids spawn the objects of a class.</summary>
     /// <param name="classPath">Path of the class (<c>/Game/Folder/Name.Name_C</c>).</param>

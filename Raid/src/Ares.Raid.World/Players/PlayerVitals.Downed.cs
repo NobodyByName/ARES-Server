@@ -13,7 +13,7 @@ public enum PlayerDeathCause : byte
     /// <summary>The bleed took the last downed health.</summary>
     BledOut = 1,
 
-    /// <summary>An operator killed the character.</summary>
+    /// <summary>An operator killed the character, outright or with damage.</summary>
     Operator = 2,
 
     /// <summary>The player left the raid without extracting: their character was killed where it stood.</summary>
@@ -35,6 +35,20 @@ public enum PlayerDeathCause : byte
     TimeExpired = 8,
 }
 
+/// <summary>What holds the bleed of a downed character; it runs again once nothing does.</summary>
+[Flags]
+public enum BleedHolds
+{
+    /// <summary>Nothing: a downed character bleeds.</summary>
+    None = 0,
+
+    /// <summary>The seat of an extraction capsule's pod.</summary>
+    Seat = 1,
+
+    /// <summary>An operator made the character invulnerable (<see cref="PlayerVitals.Invulnerable"/>).</summary>
+    Invulnerable = 2,
+}
+
 /// <summary>A character's death.</summary>
 /// <param name="At">The raid's world time of the death, in seconds.</param>
 /// <param name="Cause">What ended the character's life.</param>
@@ -54,6 +68,8 @@ public sealed partial class PlayerVitals
     private readonly DownedModifiers _downedModifiers;
     private readonly Func<double>? _clock;
     private PlayerDownedState? _downed;
+    private BleedHolds _bleedHolds;
+    private bool _dbnoBleedBlocked;
 
     /// <summary>Raised when the character's life state changed (it went down, died or was revived), after the change.</summary>
     public event Action<PlayerStateStatus>? StatusChanged;
@@ -63,6 +79,33 @@ public sealed partial class PlayerVitals
     /// player's round and their body) starts from it.
     /// </summary>
     public event Action<PlayerDeath>? Died;
+
+    /// <summary>Raised when the character becomes <see cref="Invulnerable"/>, which ends what stuns, gasses or holds it.</summary>
+    public event Action? MadeInvulnerable;
+
+    /// <summary>
+    /// The character is invulnerable: the raid's hits take nothing (<see cref="PlayerDamageLog"/>), nothing that affects it
+    /// besides damage starts (<see cref="CanBeAffected"/>), and downed it neither bleeds nor is knocked out.
+    /// </summary>
+    public bool Invulnerable
+    {
+        get => Volatile.Read(ref field);
+        internal set
+        {
+            Volatile.Write(ref field, value);
+            HoldBleed(BleedHolds.Invulnerable, value);
+            if (!value)
+            {
+                return;
+            }
+
+            Knockout = null;
+            MadeInvulnerable?.Invoke();
+        }
+    }
+
+    /// <summary>Whether something can stun, gas or grab the character: it is up and not <see cref="Invulnerable"/>.</summary>
+    public bool CanBeAffected => Status == PlayerStateStatus.Alive && !Invulnerable;
 
     /// <summary>The character's life state: <see cref="PlayerStateStatus.Alive"/>, <see cref="PlayerStateStatus.Dbno"/> or <see cref="PlayerStateStatus.Dead"/>.</summary>
     public PlayerStateStatus Status { get; private set; } = PlayerStateStatus.Alive;
@@ -127,10 +170,88 @@ public sealed partial class PlayerVitals
     {
         double now = Now();
         Advance(now);
-        if (IsDbno && _downed is { } downed)
+        if (!IsDbno || _downed is not { } downed)
         {
-            downed.SetCrawling(crawling, now);
+            return;
         }
+
+        if (crawling && _dbnoBleedBlocked)
+        {
+            downed.RemoveBleedBlock(now);
+            _dbnoBleedBlocked = false;
+        }
+
+        downed.SetCrawling(crawling, now);
+    }
+
+    /// <summary>
+    /// Holds the bleed of the character from now on while it is downed, also when it only goes down later, or stops holding
+    /// it: the bleed runs again once nothing else holds it.
+    /// </summary>
+    /// <param name="by">What holds the bleed.</param>
+    /// <param name="held">Whether it holds it.</param>
+    public void HoldBleed(BleedHolds by, bool held)
+    {
+        double now = Now();
+        Advance(now);
+        bool before = _bleedHolds != BleedHolds.None;
+        _bleedHolds = held ? _bleedHolds | by : _bleedHolds & ~by;
+        bool after = _bleedHolds != BleedHolds.None;
+        if (after == before || !IsDbno || _downed is not { } downed)
+        {
+            return;
+        }
+
+        if (after)
+        {
+            downed.AddBleedBlock(now);
+        }
+        else
+        {
+            downed.RemoveBleedBlock(now);
+        }
+    }
+
+    /// <summary>
+    /// Restores up to <paramref name="amount"/> downed health, stopping at <paramref name="ceiling"/>.
+    /// Does nothing if the character is not downed or has no downed health left.
+    /// </summary>
+    /// <param name="amount">Downed health to restore.</param>
+    /// <param name="ceiling">Maximum downed health this heal may reach.</param>
+    public void HealDbno(double amount, double ceiling)
+    {
+        double now = Now();
+        Advance(now);
+        if (Status != PlayerStateStatus.Dbno || _downed is not { } downed || DbnoHealth <= 0)
+        {
+            return;
+        }
+
+        _ = downed.Heal(amount, ceiling, now);
+        DbnoHealth = downed.DbnoHealth;
+    }
+
+    /// <summary>Pauses or resumes downed bleed-out (for example while Emergency Tourniquet stabilizes a stationary character).</summary>
+    /// <param name="blocked">Whether bleed-out is paused.</param>
+    public void SetDbnoBleedBlocked(bool blocked)
+    {
+        double now = Now();
+        Advance(now);
+        if (Status != PlayerStateStatus.Dbno || _downed is not { } downed || blocked == _dbnoBleedBlocked)
+        {
+            return;
+        }
+
+        if (blocked)
+        {
+            downed.AddBleedBlock(now);
+        }
+        else
+        {
+            downed.RemoveBleedBlock(now);
+        }
+
+        _dbnoBleedBlocked = blocked;
     }
 
     /// <summary>Downs the character now with its full downed health, whatever the damage rules (an operator's command).</summary>
@@ -191,7 +312,10 @@ public sealed partial class PlayerVitals
 
     /// <summary>Revives the downed character now: it gets up with <see cref="PlayerDowning.ReviveHealth"/> and its bleed ends.</summary>
     /// <returns>False when the character is not downed.</returns>
-    public bool Revive()
+    public bool Revive() => ReviveAt(PlayerDowning.ReviveHealth(MaxHealth));
+
+    // Revives the downed character now with `health` clamped to [0, MaxHealth] and ends its bleed.
+    private bool ReviveAt(double health)
     {
         Advance(Now());
         if (Status != PlayerStateStatus.Dbno)
@@ -200,7 +324,8 @@ public sealed partial class PlayerVitals
         }
 
         _downed = null;
-        Health = PlayerDowning.ReviveHealth(MaxHealth);
+        _dbnoBleedBlocked = false;
+        Health = Math.Min(MaxHealth, Math.Max(0, health));
         SetStatus(PlayerStateStatus.Alive);
         return true;
     }
@@ -246,6 +371,11 @@ public sealed partial class PlayerVitals
     private void GoDown(double at, double dbnoHealth, PlayerDeathCause cause, long? attacker = null)
     {
         _downed = new PlayerDownedState(_downedData!, _downedSettings, at, dbnoHealth, _downedModifiers.BleedRate);
+        if (_bleedHolds != BleedHolds.None)
+        {
+            _downed.AddBleedBlock(at);
+        }
+
         DbnoHealth = _downed.DbnoHealth;
         DownedAt = at;
         DownedCause = cause;
@@ -258,16 +388,19 @@ public sealed partial class PlayerVitals
 
     private void Die(double at, PlayerDeathCause cause, long? killer = null)
     {
+        _dbnoBleedBlocked = false;
         DbnoHealth = 0;
         Death = new PlayerDeath(at, cause, killer);
         SetStatus(PlayerStateStatus.Dead);
         Died?.Invoke(Death);
     }
 
-    // A change of the life state ends a knockout in progress: the character died or got up.
+    // A change of the life state ends any knockout, revive or defib in progress: the character died or got up.
     private void SetStatus(PlayerStateStatus status)
     {
         Knockout = null;
+        Reviving = null;
+        DefibInProgress = false;
         Status = status;
         StatusVersion++;
         StatusChanged?.Invoke(status);

@@ -3,6 +3,7 @@ using Ares.Common.Control;
 using Ares.Common.Control.Server;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Quests;
 using Ares.Common.Game.Skills;
 using Ares.Common.Logging;
 using Ares.Raid.Transport;
@@ -11,6 +12,7 @@ using Ares.Raid.World.Players;
 using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.Skills;
+using Ares.Structs.Game.World;
 using Ares.Structs.Net.Control;
 using Ares.Structs.Net.Replication;
 using ScenarioNames = Ares.Structs.Backend.Matchmaking.ScenarioNames;
@@ -371,6 +373,70 @@ public sealed class RaidAllocationTests
     }
 
     [Fact]
+    public void A_player_who_left_frees_their_slot_while_the_fill_window_is_open()
+    {
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2, fillWindow: 60);
+        Allocation first = allocations.Reserve(Request()).Allocation!;
+        Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
+        Assert.Equal(first.MatchId, second.MatchId);
+        Assert.Equal("session_capacity_reached", allocations.Reserve(Request(ThirdTicket, player: 44)).Error);
+
+        // Player 42 leaves while player 43 stays and the fill window is still open.
+        _worlds.Leave(first.MatchId, [42]);
+        _now[0] = 30;
+        Allocation third = allocations.Reserve(Request(ThirdTicket, player: 44)).Allocation!;
+        Assert.Equal(first.MatchId, third.MatchId);
+        Assert.Equal("session_capacity_reached", allocations.Reserve(Request("3b7f6c3e-9d0a-4c1b-8e2f-3a4b5c6d7e8f", player: 45)).Error);
+    }
+
+    [Fact]
+    public void Late_join_is_refused_after_the_fill_window_closes()
+    {
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2, fillWindow: 60);
+        Assert.Equal(200, allocations.Reserve(Request()).StatusCode);
+
+        _now[0] = 60;
+        Assert.Equal((409, "session_capacity_reached"), (allocations.Reserve(Request(OtherTicket, player: 43)).StatusCode,
+            allocations.Reserve(Request(OtherTicket, player: 43)).Error));
+    }
+
+    [Fact]
+    public void Without_a_fill_window_parties_join_for_as_long_as_the_game_lets_them()
+    {
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 3);
+        Allocation first = allocations.Reserve(Request()).Allocation!;
+        byte[] firstToken = Convert.FromBase64String(first.Routes[0].RoutingToken);
+
+        // The first player stays in the raid, or their seat would expire.
+        for (int now = 100; now < RoundSessionDefaults.LateJoinSeconds; now += 100)
+        {
+            _now[0] = now;
+            Assert.NotNull(allocations.Route(firstToken, renew: true));
+        }
+
+        _now[0] = RoundSessionDefaults.LateJoinSeconds - 1;
+        Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
+        Assert.Equal(first.MatchId, second.MatchId);
+
+        _now[0] = RoundSessionDefaults.LateJoinSeconds;
+        AllocationResult late = allocations.Reserve(Request(ThirdTicket, player: 44));
+        Assert.Equal((409, "session_capacity_reached"), (late.StatusCode, late.Error));
+    }
+
+    [Fact]
+    public void A_full_raid_takes_no_party_while_others_could_still_join()
+    {
+        RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
+        Allocation first = allocations.Reserve(Request()).Allocation!;
+        Allocation second = allocations.Reserve(Request(OtherTicket, player: 43)).Allocation!;
+        Assert.Equal(first.MatchId, second.MatchId);
+
+        _now[0] = 600;
+        AllocationResult full = allocations.Reserve(Request(ThirdTicket, player: 44));
+        Assert.Equal((409, "session_capacity_reached"), (full.StatusCode, full.Error));
+    }
+
+    [Fact]
     public void A_skill_the_games_data_does_not_have_is_refused()
     {
         PlayerLoadout loadout = World.InventoryTests.StandardLoadout();
@@ -566,11 +632,12 @@ public sealed class RaidAllocationTests
         RaidAllocations allocations = new(s_endpoint, ScenarioNames.TheDam, _worlds, () => _now[0], maxPlayers: 2);
         Allocation allocation = allocations.Reserve(Request() with { Loadouts = [new PlayerLoadout(42, 7, [])] }).Allocation!;
         Assert.Null(allocation.Results);
-        _worlds.Ends[42] = new PlayerRaidEnd(RaidOutcomes.Extracted, []) { Experience = 5200, Seconds = 610.5 };
+        QuestProgress[] quests = [new(1, 2, 3)];
+        _worlds.Ends[42] = new PlayerRaidEnd(RaidOutcomes.Extracted, []) { Experience = 5200, Seconds = 610.5, Quests = quests };
         _worlds.Left.Add(42);
 
         RaidResult result = Assert.Single(allocations.Status(new AllocationStatusRequest(null, Ticket)).Allocation!.Results!);
-        Assert.Equal(new RaidResult(Ticket, 42, 7, RaidOutcomes.Extracted, []) { Experience = 5200, Seconds = 610.5 }, result with { Items = [] });
+        Assert.Equal(new RaidResult(Ticket, 42, 7, RaidOutcomes.Extracted, []) { Experience = 5200, Seconds = 610.5, Quests = quests }, result with { Items = [] });
         Assert.Null(allocations.Route(Convert.FromBase64String(allocation.Routes[0].RoutingToken), renew: true));
         Assert.Equal("session_capacity_reached", allocations.Reserve(Request(OtherTicket, player: 43)).Error);
         Assert.False(allocations.Closed);
@@ -652,6 +719,31 @@ public sealed class RaidAllocationTests
         Assert.Equal([allocation.MatchId], _worlds.Released);
     }
 
+    [Fact]
+    public void A_result_waits_for_what_plugins_add_even_when_the_reservation_ends_meanwhile()
+    {
+        using JsonDocument value = JsonDocument.Parse("""{"cause": "Damage"}""");
+        RaidAllocations allocations = Allocations();
+        Allocation allocation = allocations.Reserve(Request()).Allocation!;
+        PlayerRaidEnd end = new(RaidOutcomes.Lost, []);
+        _worlds.Ends[42] = end;
+        _worlds.Unfinished.Add(42);
+        _worlds.Left.Add(42);
+        Assert.Null(allocations.Status(new AllocationStatusRequest(null, Ticket)).Allocation!.Results);
+        _now[0] = 500;
+        Assert.False(allocations.Closed);
+        Assert.Empty(_worlds.Released);
+
+        _worlds.Ends[42] = end with { Plugins = new Dictionary<string, JsonElement> { ["tested"] = value.RootElement } };
+        _worlds.Unfinished.Clear();
+        RaidResult result = Assert.Single(allocations.Status(new AllocationStatusRequest(null, Ticket)).Allocation!.Results!);
+
+        Assert.Equal("Damage", result.Plugins!["tested"].GetProperty("cause").GetString());
+        Assert.Equal(204, allocations.Settle(new AllocationSettleRequest(Ticket, allocation.MatchId, [42])).StatusCode);
+        Assert.True(allocations.Closed);
+        Assert.Equal([allocation.MatchId], _worlds.Released);
+    }
+
     private sealed class FakeWorlds : IWorldLifecycle
     {
         public List<string> Prepared { get; } = [];
@@ -717,6 +809,10 @@ public sealed class RaidAllocationTests
         public bool AcceptingPlayers(string matchId) => Prepared.Contains(matchId) && !Released.Contains(matchId);
 
         public bool HasLeft(string matchId, long player) => Left.Contains(player);
+
+        public HashSet<long> Unfinished { get; } = [];
+
+        public bool HasFinalResult(string matchId, long player) => !Unfinished.Contains(player);
 
         public Dictionary<long, PlayerRaidEnd> Ends { get; } = [];
 

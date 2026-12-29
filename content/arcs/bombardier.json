@@ -3,11 +3,13 @@
     "bodyRadius": 200,
     "mass": 2000,
     "height": 153,
+    "rise": 18,
     "idleSpeed": 205,
     "alertSpeed": 205,
     "chaseSpeed": 205,
     "acceleration": 300,
     "turnRate": 70,
+    "lean": 0.06,
     "stopDistance": 1500,
     "replanSeconds": 1,
     "stance": [
@@ -19,8 +21,8 @@
       { "bone": "LowerLeg_01_R_03", "forward": -360, "right": 160, "phase": 0.87 }
     ],
     "strides": [
-      { "speed": 100, "seconds": 1.6, "standing": 0.6, "lift": 35, "bob": 3, "sway": 1 },
-      { "speed": 205, "seconds": 1.25, "standing": 0.55, "lift": 45, "bob": 4, "sway": 1 }
+      { "speed": 100, "seconds": 1.6, "standing": 0.6, "lift": 35, "bob": 3, "sway": -1.5 },
+      { "speed": 205, "seconds": 1.25, "standing": 0.55, "lift": 45, "bob": 4, "sway": -2.3 }
     ],
     "climbs": [
       { "slope": 0, "share": 1 },
@@ -36,7 +38,7 @@
       { "speed": 0.15, "height": 0.7, "sag": 20 },
       { "speed": 0, "height": 0.6, "sag": 0 }
     ],
-    "head": { "bone": "Head_01", "turnRate": 150, "gunTilt": 90 }
+    "head": { "bone": "Head_01", "turnRate": 150, "gunTilt": 90, "slumpDegrees": 20 }
   },
   "shooting": {
     "start": {
@@ -50,7 +52,7 @@
     },
     "timing": { "windUpExtraSeconds": 0, "windDownExtraSeconds": 0 },
     "interrupt": { "onSightLossInWindUp": true, "onSightLossInBurst": true, "sightLossGraceSeconds": 1.5 },
-    "aim": { "height": 100, "spreadDegrees": 0, "trackInBurst": true, "stampPerSecond": 32 },
+    "aim": { "height": 100, "spreadDegrees": 0, "trackInBurst": true, "stampPerSecond": 30 },
     "target": { "radius": 35, "halfHeight": 90 },
     "audience": { "bulletEffectRange": 13000, "impactEffectRange": 5000 }
   },
@@ -80,6 +82,16 @@
   },
   "bodyHits": {
     "touchDistance": 5
+  },
+  "throwOff": {
+    "onTopSeconds": 5,
+    "forgetSeconds": 0.5,
+    "combatOnly": true,
+    "waitsForGun": true,
+    "windUpSeconds": 0.1,
+    "windDownSeconds": 2,
+    "reach": 300,
+    "shake": { "delaySeconds": 0.5, "seconds": 2, "degrees": 25, "throwSpeed": 500, "throwRise": 500 }
   },
   "awareness": {
     "sightRange": 4971,
@@ -127,9 +139,13 @@
       "targetStickiness": 1.42
     },
     "groupShare": { "interval": 1, "range": 8000, "fillPerSecond": 80, "maxAge": 5 },
-    "distress": { "range": 5000, "awareness": 53 },
-    "dormantDistance": 20000
+    "distress": { "range": 5000, "awareness": 53 }
   },
+  "staggers": [
+    { "partTags": ["Part.Decorator.Group.Weakpoint"], "seconds": 8, "again": true },
+    { "partTags": ["Part.Decorator.ID.Joint"], "seconds": 6 },
+    { "partTags": ["Part.Decorator.Group.Upper", "Part.Decorator.ID.Leg"], "seconds": 3 }
+  ],
   "damage": {
     "collisionDamage": { "verySmall": 0, "small": 0, "medium": 0, "heavy": 0, "veryHeavy": 0 },
     "stuckSelfDestructSeconds": 5,

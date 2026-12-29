@@ -31,6 +31,12 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The shockwaves it lets out around itself.</summary>
     public IReadOnlyList<ArcAbility> Shockwaves { get; init; } = [];
 
+    /// <summary>The lasers it fires from its head, of which it uses one at a time.</summary>
+    public IReadOnlyList<ArcAbility> Lasers { get; init; } = [];
+
+    /// <summary>The dome it shields itself with (<see cref="ArcDome"/>), or null for an ARC without one.</summary>
+    public ArcAbility? Shield { get; init; }
+
     /// <summary>Its stomp with one foot, or null for an ARC that does not stomp.</summary>
     public ArcAbility? Stomp { get; init; }
 
@@ -45,6 +51,15 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
 
     /// <summary>The shrapnel it throws around itself, or null for an ARC that throws none.</summary>
     public ArcAbility? Shrapnel { get; init; }
+
+    /// <summary>The shells it covers a piece of ground with, or null for an ARC that does not.</summary>
+    public ArcAbility? Barrage { get; init; }
+
+    /// <summary>The part whose aim (<see cref="ArcGunAim"/>) its gun follows during a <see cref="Barrage"/>.</summary>
+    public int BarrageAimPartId { get; init; }
+
+    /// <summary>How it throws players off who stand on it, or null for an ARC that does not.</summary>
+    public ArcThrowOff? ThrowOff { get; init; }
 
     /// <summary>Its scanner and its signals to other ARCs, or null for an ARC without them.</summary>
     public ArcSignals? Signals { get; init; }
@@ -96,9 +111,12 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
 
     /// <summary>
     /// Where it tells clients about its feet, for a giant walking ARC whose legs they work out themselves; null for any other. Its
-    /// <see cref="PartPosesSlot"/> then only holds its head, in the body's own space.
+    /// <see cref="PartPosesSlot"/> then only holds its head, in the body's own space, and the parts that fell off it.
     /// </summary>
     public ArcFeetSlots? Feet { get; init; }
+
+    /// <summary>Slot of the angles of its legs (<see cref="ArcLegAngles"/>), for a hovering ARC whose legs turn to the ground; null for any other.</summary>
+    public int? LegAnglesSlot { get; init; }
 
     /// <summary>The body size whose navigation mesh it finds its ways on (<see cref="GroundAgents"/>), or null for an ARC that does not walk or roll.</summary>
     public string? GroundAgent { get; init; }
@@ -180,9 +198,15 @@ public static class Arcs
     /// <summary>The Matriarch, a giant built like the Queen with a heavier armoured head.</summary>
     public static ArcClass Matriarch => MatriarchArc.Class;
 
+    /// <summary>The cannon under the Frigate, which shells the ground around the ship.</summary>
+    public static ArcClass FrigateCannon => FrigateCannonArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
-        [Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully, Matriarch];
+    [
+        Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully, Matriarch,
+        FrigateCannon,
+    ];
 
     /// <summary>
     /// Class whose replication layout the actor's properties use. An ARC is a pawn, and a layout numbers its parent's

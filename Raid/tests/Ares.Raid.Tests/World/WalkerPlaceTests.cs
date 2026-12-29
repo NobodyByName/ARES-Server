@@ -30,8 +30,8 @@ public sealed class WalkerPlaceTests
     [InlineData("BuriedCity_01_P", "107684 476961 -50614;71007 528780 -51403;83322 537550 -49688;101262 496434 -50655")]
     public void A_Leaper_gets_at_a_player_it_sees_or_blows_itself_up_wherever_it_is(string map, string places)
     {
-        RaidGameData game = new(RealGameData.Require(), RealGameData.Data.Map(map), ShippedContent.Value);
-        ScriptedPlayer session = new(gameData: game, collision: MapCollisionLoader.Load(RealGameData.Directory, map, out string? problem) ?? throw new InvalidOperationException(problem));
+        RaidGameData game = RealMaps.Game(map);
+        ScriptedPlayer session = new(gameData: game, collision: RealMaps.Collision(map));
         List<string> stood = [];
         foreach (string place in places.Split(';'))
         {

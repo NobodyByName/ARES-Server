@@ -31,6 +31,32 @@ public sealed class WorkshopRouteTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task The_offer_call_with_the_same_request_id_does_not_buy_twice()
+    {
+        Inventory.AddItem(ItemTechnicalNames.Coins, DateTimeOffset.UnixEpoch, 25);
+        long before = Inventory.Inventory.Stash.Items.Sum(item => item.Quantity);
+
+        await Post(ProgressionPaths.AcceptOffer, new { offerId = SyntheticHost.OfferId, itemsToConsume = Array.Empty<object>(), amount = 1, requestId = "offer-1" }, HttpStatusCode.OK);
+        await Post(ProgressionPaths.AcceptOffer, new { offerId = SyntheticHost.OfferId, itemsToConsume = Array.Empty<object>(), amount = 1, requestId = "offer-1" }, HttpStatusCode.OK);
+
+        Assert.Equal(15, Assert.Single(Inventory.Inventory.Wallet).Quantity);
+        Assert.Equal(before + 1, Inventory.Inventory.Stash.Items.Sum(item => item.Quantity));
+    }
+
+    [Fact]
+    public async Task The_offer_call_with_distinct_request_ids_buys_each_time()
+    {
+        Inventory.AddItem(ItemTechnicalNames.Coins, DateTimeOffset.UnixEpoch, 25);
+        long before = Inventory.Inventory.Stash.Items.Sum(item => item.Quantity);
+
+        await Post(ProgressionPaths.AcceptOffer, new { offerId = SyntheticHost.OfferId, itemsToConsume = Array.Empty<object>(), amount = 1, requestId = "offer-1" }, HttpStatusCode.OK);
+        await Post(ProgressionPaths.AcceptOffer, new { offerId = SyntheticHost.OfferId, itemsToConsume = Array.Empty<object>(), amount = 1, requestId = "offer-2" }, HttpStatusCode.OK);
+
+        Assert.Equal(5, Assert.Single(Inventory.Inventory.Wallet).Quantity);
+        Assert.Equal(before + 2, Inventory.Inventory.Stash.Items.Sum(item => item.Quantity));
+    }
+
+    [Fact]
     public async Task A_refused_upgrade_call_is_logged_with_its_item_and_the_reason()
     {
         Inventory.AddItem(ItemTechnicalNames.RubberDuck, DateTimeOffset.UnixEpoch);

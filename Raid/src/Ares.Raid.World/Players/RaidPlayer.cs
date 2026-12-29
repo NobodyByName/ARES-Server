@@ -1,9 +1,17 @@
+using System.Text.Json;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Quests;
+using Ares.Common.Game.Skills;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Journeys;
 using Ares.Raid.World.Movement;
+using Ares.Raid.World.Quests;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Net.Replication;
 
@@ -15,6 +23,7 @@ public sealed class RaidPlayer
     private const double SecondsHurtLately = 5;
 
     private bool _left;
+    private bool _hasPluginResults;
     private bool _departed;
     private bool _connected;
     private PlayerMotion? _motion;
@@ -34,9 +43,9 @@ public sealed class RaidPlayer
         Loadout = loadout;
         Profiles = profiles;
         Spawn = spawn;
-        Skills = new CharacterSkills(gameData.Data, gameData.Skills, loadout.Skills);
+        Skills = new CharacterSkills(gameData.Data, gameData.Skills, CombineSkills(loadout, gameData.Items.Definitions, gameData.Data.Items.AugmentsByAssetId));
         Observed = new ObservedStates(Skills.InFrames);
-        Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance));
+        Inventory = new RaidInventory(gameData.Items, loadout, Skills.Has(GameNames.SkillTags.ReducedWeaponEncumbrance), gameData.Settings.GearWearRate);
         Stamina = SkilledCharacter.Stamina(Skills);
         LootReveal = SkilledCharacter.Searches(Skills);
         Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime,
@@ -45,23 +54,44 @@ public sealed class RaidPlayer
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
         Gas = new PlayerGas(Vitals);
-        Grabs = new PlayerGrabs(Vitals);
+        Grabs = new PlayerGrabs(Vitals, Skills.Has(GameNames.SkillTags.AutomaticTickDetach) ? gameData.AugmentSkills.AntiTickDetachDelaySeconds : null);
         StaminaBoost = Skills.Value(GameNames.SkillTags.DamageStaminaBoost) is { } boost
             ? new DamageStaminaBoost(Vitals, boost, () => StaminaLeft is { RechargeBlockedByFumes: true })
             : null;
+        ShieldBreakBoost = Skills.Has(GameNames.SkillTags.ArmorBreakAdrenalineShot)
+            ? new ShieldBreakStaminaBoost(Vitals, gameData.AugmentSkills, () => StaminaLeft is { RechargeBlockedByFumes: true })
+            : null;
+        RevivalCloud = Skills.Has(GameNames.SkillTags.RevivalTopUp)
+            ? new RevivalHealingCloud(gameData.AugmentSkills)
+            : null;
         Vitals.Damaged += outcome => DamageTaken += outcome.RawDamage > 0 ? 1 : 0;
         Regeneration = Skills.Has(GameNames.SkillTags.HealthRegeneration) ? new HealthRegeneration(Vitals) : null;
+        AugmentRegeneration = (Skills.Value(GameNames.SkillTags.HealthRegenerationAdvanced) ?? Skills.Value(GameNames.SkillTags.HealthRegenerationBasic)) is { } health
+            ? new HealthRegeneration(Vitals, health, AugmentHealthRegeneration.PeriodSeconds, Vitals.MaxHealth)
+            : null;
+        DownedRegeneration = Skills.Has(GameNames.SkillTags.FullBodyTourniquet) ? new DownedHealthRegeneration(Vitals) : null;
         Healing = new PlayerHealing(id, Vitals, gameData.Data.Items, healingLog);
         bool canBash = Skills.Has(GameNames.SkillTags.FirearmBash);
-        Weapons = new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals) { CanBash = canBash };
-        _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, () => Healing.Vitals)
+        bool canMobileRepair = Skills.Has(GameNames.SkillTags.MobileRepair);
+        double equipMultiplier = Skills.Has(GameNames.SkillTags.Quickdraw) ? RaidWeapons.DefaultQuickdrawEquipMultiplier : 1;
+        Weapons = new RaidWeapons(Inventory, gameData.Data, ItemVitals)
         {
             CanBash = canBash,
+            CanMobileRepair = canMobileRepair,
+            EquipTimeMultiplier = equipMultiplier,
+        };
+        _newWeapons = last => new RaidWeapons(Inventory, gameData.Data, ItemVitals)
+        {
+            CanBash = canBash,
+            CanMobileRepair = canMobileRepair,
+            EquipTimeMultiplier = equipMultiplier,
+            DefibTargetVitals = last.DefibTargetVitals,
             Fired = last.Fired,
             Struck = last.Struck,
             Launched = last.Launched,
         };
         Experience = new PlayerExperience(gameData.Experience);
+        Quests = PlayerQuests.Of(gameData.Quests, loadout.Quests, item => Owned(item).Total, gameData.QuestMap);
         Vitals.Died += death => Die(gameData, death);
     }
 
@@ -117,9 +147,12 @@ public sealed class RaidPlayer
     // The hardest push since the character's movement last took one.
     private Push _push = Push.None;
 
-    /// <summary>Something pushes the character: an ARC's blast or charge, another player's ability. The hardest push of a tick counts.</summary>
+    /// <summary>
+    /// Something pushes the character: an ARC's blast or charge, another player's ability. The hardest push of a tick counts;
+    /// none moves an <see cref="Invulnerable"/> character.
+    /// </summary>
     /// <param name="push">The push.</param>
-    public void Shove(Push push) => _push = _push.Or(push);
+    public void Shove(Push push) => _push = Invulnerable ? Push.None : _push.Or(push);
 
     // Raid clock from which on the body of a walking ARC can hit the character again.
     private double _bumpedUntil = double.NegativeInfinity;
@@ -179,11 +212,29 @@ public sealed class RaidPlayer
     /// <summary>The stamina hits give the character; null without the skill for it.</summary>
     public DamageStaminaBoost? StaminaBoost { get; }
 
+    /// <summary>The stamina a character gets when its shield breaks (Emergency Adrenaline); null without the skill for it.</summary>
+    public ShieldBreakStaminaBoost? ShieldBreakBoost { get; }
+
+    /// <summary>The healing cloud a character releases when it is revived (Cloud of Renewal); null without the skill for it.</summary>
+    public RevivalHealingCloud? RevivalCloud { get; }
+
     /// <summary>The health that comes back to the badly hurt character on its own; null without the skill for it.</summary>
     public HealthRegeneration? Regeneration { get; }
 
+    /// <summary>The health that comes back to the character on its own, up to full health; null without an augment for it.</summary>
+    public HealthRegeneration? AugmentRegeneration { get; }
+
+    /// <summary>The downed health that comes back to the downed character while it lies still; null without an augment for it.</summary>
+    public DownedHealthRegeneration? DownedRegeneration { get; }
+
     /// <summary>The experience the player earns in the raid, until their raid ends (<see cref="End"/>).</summary>
     public PlayerExperience Experience { get; }
+
+    /// <summary>The quests the player is on, which the raid counts until the player's raid ends (<see cref="End"/>).</summary>
+    public PlayerQuests Quests { get; }
+
+    /// <summary>The player's way through the raid and what happened to them on it, for their end-of-round screen.</summary>
+    internal PlayerJourney Journey { get; } = new();
 
     /// <summary>How the player's character searches containers, from its skills.</summary>
     public LootRevealModifiers LootReveal { get; set; }
@@ -244,10 +295,35 @@ public sealed class RaidPlayer
     }
 
     /// <summary>
+    /// An operator made the character invulnerable (<see cref="PlayerVitals.Invulnerable"/>): no hit takes its health or wears
+    /// its shield, nothing pushes, stuns, gasses or grabs it, and downed it neither bleeds out nor can be knocked out. ARCs and
+    /// raiders still attack it, and an operator's own damage, down and kill still work.
+    /// </summary>
+    public bool Invulnerable
+    {
+        get => Vitals.Invulnerable;
+        internal set
+        {
+            Vitals.Invulnerable = value;
+            _push = value ? Push.None : _push;
+        }
+    }
+
+    /// <summary>
     /// The character is in a pod of a MultiProbe capsule, where nothing hurts it: guess 10
     /// (docs/content-files/extraction-capsules.md), which the operator can turn off.
     /// </summary>
     public bool Sheltered
+    {
+        get => Volatile.Read(ref field);
+        internal set => Volatile.Write(ref field, value);
+    }
+
+    /// <summary>
+    /// The character is in the seat of a MultiProbe capsule's pod (<see cref="Ares.Structs.Game.Characters.ExtractingEffects.Immobilized"/>):
+    /// it cannot move or act, and ARCs do not perceive it.
+    /// </summary>
+    public bool Seated
     {
         get => Volatile.Read(ref field);
         internal set => Volatile.Write(ref field, value);
@@ -286,7 +362,29 @@ public sealed class RaidPlayer
         Gas.Close();
         Grabs.Close();
         Cold?.Close();
+        if (!Left)
+        {
+            LeftAt = _clock();
+        }
+
         Volatile.Write(ref _left, true);
+    }
+
+    /// <summary>Raid clock at which the player left the raid; zero until they have (<see cref="Left"/>).</summary>
+    internal double LeftAt { get; private set; }
+
+    /// <summary>Whether the plugins were asked what they add to the player's result.</summary>
+    internal bool HasPluginResults => Volatile.Read(ref _hasPluginResults);
+
+    // Called once by the game loop, after the player left: nothing else changes the result then.
+    internal void AddPluginResults(IReadOnlyDictionary<string, JsonElement>? results)
+    {
+        if (results is not null && End is { } end)
+        {
+            Volatile.Write(ref _end, end with { Plugins = results });
+        }
+
+        Volatile.Write(ref _hasPluginResults, true);
     }
 
     // A server error dropped the player: unless their raid had ended before, what is left of the kit they brought comes home.
@@ -344,6 +442,11 @@ public sealed class RaidPlayer
         Healing.Rebase();
     }
 
+    // What decides whether the character may use a healing item: its vitals, and its stamina once its simulation has one.
+    private RaiderVitals ItemVitals() => StaminaLeft is { } stamina
+        ? Healing.Vitals with { Stamina = stamina.Stamina, MaxStamina = stamina.Maximum, StaminaRechargeBlocked = stamina.RechargeBlockedByFumes }
+        : Healing.Vitals;
+
     // Called once the player's channels have started.
     internal void Connect() => Volatile.Write(ref _connected, true);
 
@@ -369,13 +472,31 @@ public sealed class RaidPlayer
 
         double seconds = SpawnedAt is { } spawned ? _clock() - spawned : 0;
         ExperienceReport experience = Experience.Finish(seconds, outcome == RaidOutcomes.Extracted);
+        foreach (long item in Quests.Items)
+        {
+            (long total, long secured) = Owned(item, keepsItems);
+            Quests.Own(item, total, secured);
+        }
+
+        IReadOnlyList<QuestProgress> quests = Quests.Finish(outcome == RaidOutcomes.Extracted);
         try
         {
-            Interlocked.CompareExchange(ref _end, new PlayerRaidEnd(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []) { Experience = experience.Total, Seconds = seconds }, null);
+            PlayerRaidEnd end = new(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []) { Experience = experience.Total, Seconds = seconds, Quests = quests };
+            Interlocked.CompareExchange(ref _end, end, null);
         }
         catch (InvalidOperationException)
         {
         }
+    }
+
+    /// <summary>How many of an item the player owns, those in their stash included.</summary>
+    /// <param name="item">The item's id, one a quest of theirs asks for: of others the stash is not known.</param>
+    /// <param name="keepsSafePocket">Whether the player keeps the Safe Pocket's items when they lose the raid.</param>
+    /// <returns>All of them, and those the player keeps whatever happens.</returns>
+    internal (long Total, long Secured) Owned(long item, bool keepsSafePocket = true)
+    {
+        long stash = Loadout.QuestItemsInStash.Where(stashed => stashed.GameAssetId == item).Sum(stashed => stashed.Amount);
+        return (stash + Inventory.Carrying(item), stash + (keepsSafePocket ? Inventory.InSafePouch(item) : 0));
     }
 
     internal void Publish(PlayerMotion motion) => Volatile.Write(ref _motion, motion);
@@ -394,6 +515,31 @@ public sealed class RaidPlayer
             Volatile.Write(ref _spawnedAt, at);
         }
     }
+
+    // The skills of the skill tree, and those the worn augment brings.
+    internal static IReadOnlyList<SkillRank> CombineSkills(PlayerLoadout loadout, LoadoutDefinitions definitions,
+        IReadOnlyDictionary<long, AugmentDefinition> augments)
+    {
+        LoadoutContents parsed;
+        try
+        {
+            parsed = LoadoutTree.Parse(definitions, loadout);
+        }
+        catch (InvalidDataException error)
+        {
+            throw new WorldPreparationException(error.Message);
+        }
+
+        if (parsed.Augment is not { } augment
+            || !augments.TryGetValue(augment.GameAssetId, out AugmentDefinition? definition)
+            || definition.AttachedSkillAssetIds.Count == 0)
+        {
+            return loadout.Skills;
+        }
+
+        IEnumerable<long> brought = definition.AttachedSkillAssetIds.Except(loadout.Skills.Select(skill => skill.SkillAssetId));
+        return [.. loadout.Skills, .. brought.Select(skill => new SkillRank(skill, 1))];
+    }
 }
 
 /// <summary>A character's movement and held weapons at one of its simulation ticks.</summary>
@@ -411,6 +557,9 @@ public sealed record PlayerMotion(uint Tick, PawnMotion Motion, IReadOnlyList<Pe
 {
     /// <summary>Number of the player's client the tick belongs to: each one that connects to the raid counts its ticks anew.</summary>
     public int Client { get; init; }
+
+    /// <summary>Whether the client says that the character stands on something that can move (<see cref="ReportedGround"/>).</summary>
+    public bool OnMovingObject { get; init; }
 }
 
 /// <summary>How a player's raid ended and what they carry home.</summary>
@@ -426,4 +575,10 @@ public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> It
 
     /// <summary>Seconds between the player's spawn and the end of their raid; zero when they never spawned.</summary>
     public double Seconds { get; init; }
+
+    /// <summary>The goals of the player's quests that got further, as far as they keep it.</summary>
+    public IReadOnlyList<QuestProgress> Quests { get; init; } = [];
+
+    /// <summary>What plugins add for their halves in Host, by plugin id (<see cref="Ares.Raid.World.Plugins.RaidPlugin.ResultFor"/>); null for nothing.</summary>
+    public IReadOnlyDictionary<string, JsonElement>? Plugins { get; init; }
 }

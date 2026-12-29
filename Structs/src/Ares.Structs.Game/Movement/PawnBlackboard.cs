@@ -66,6 +66,9 @@ public static class PawnBlackboard
     /// </summary>
     public const ulong CanAccessFocusedInteractionFlag = 1;
 
+    /// <summary>Interactor flag: the gun put away for the interaction comes back into the hands when it is over.</summary>
+    public const ulong ReequipWeaponFlag = 2;
+
     /// <summary>Field of the interactor-state variable holding the focused interaction.</summary>
     public const int FocusedInteractionField = 12;
 
@@ -165,6 +168,9 @@ public static class PawnBlackboard
     /// <summary>Map condition (<see cref="ActionMapConditionField"/>) of a wind storm: the client lets its wind push the character.</summary>
     public const ulong WindStormMapCondition = 1;
 
+    /// <summary>Map condition (<see cref="ActionMapConditionField"/>) of a round with the Frigate: the client lets the wind on the ship push the character.</summary>
+    public const ulong FrigateMapCondition = 2;
+
     /// <summary>Packed flags of the action state (the persistent action layer's bools).</summary>
     public const int ActionFlagsField = 25;
 
@@ -198,6 +204,18 @@ public static class PawnBlackboard
     /// Likely <c>FPendulumMoodState.bLastEquipped</c>.
     /// </summary>
     public const ulong EquipPendingActionFlag = 1UL << 6;
+
+    /// <summary>
+    /// Action flag (<see cref="ActionFlagsField"/>) <c>bTickAttachedLeft</c>: a Tick holds on to the character's left
+    /// shoulder. Its place, like that of the two after it, is the one of the layer's bools in declaration order.
+    /// </summary>
+    public const ulong TickLeftActionFlag = 1UL << 7;
+
+    /// <summary>Action flag (<see cref="ActionFlagsField"/>) <c>bTickAttachedRight</c>: a Tick holds on to the character's right shoulder.</summary>
+    public const ulong TickRightActionFlag = 1UL << 8;
+
+    /// <summary>Action flag (<see cref="ActionFlagsField"/>) <c>bTickAttachedFront</c>: a Tick holds on to the character's face.</summary>
+    public const ulong TickFrontActionFlag = 1UL << 9;
 
     /// <summary>Strength of the movement input the action state keeps, over the field's range from zero to one.</summary>
     public const int ActionInputStrengthField = 17;

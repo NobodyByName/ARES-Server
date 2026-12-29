@@ -1,5 +1,6 @@
 using System.Collections.Immutable;
 using Ares.GameDataExtract.Packages;
+using Ares.Structs.Core.Geometry;
 
 namespace Ares.GameDataExtract.Blueprints;
 
@@ -80,16 +81,20 @@ internal sealed class BlueprintFunction
         {
             ScriptToken.LocalVariable or ScriptToken.InstanceVariable or ScriptToken.DefaultVariable or ScriptToken.LocalOutVariable => Of(Field()),
             ScriptToken.Return or ScriptToken.ComputedJump or ScriptToken.PopExecutionFlowIfNot => Of(null, Next()),
-            ScriptToken.Jump or ScriptToken.PushExecutionFlow or ScriptToken.IntConstant => Of(Int32()),
+            ScriptToken.Jump or ScriptToken.PushExecutionFlow or ScriptToken.IntConstant or ScriptToken.SkipOffsetConstant => Of(Int32()),
             ScriptToken.JumpIfNot => Of(Int32(), Next()),
             ScriptToken.Let => Of(Field(), Next(), Next()),
-            ScriptToken.LetBool or ScriptToken.LetObject or ScriptToken.ArrayElement => Of(null, Next(), Next()),
+            ScriptToken.LetBool or ScriptToken.LetObject or ScriptToken.ArrayElement or ScriptToken.AddMulticastDelegate => Of(null, Next(), Next()),
+            ScriptToken.BindDelegate => Of(Name(), Next(), Next()),
             ScriptToken.Context or ScriptToken.ContextFailSilent => Context(),
             ScriptToken.VirtualFunction or ScriptToken.LocalVirtualFunction => new ScriptExpression(token, offset, Name(), Until(ScriptToken.EndFunctionParameters)),
-            ScriptToken.FinalFunction or ScriptToken.LocalFinalFunction or ScriptToken.CallMath =>
+            ScriptToken.FinalFunction or ScriptToken.LocalFinalFunction or ScriptToken.CallMath or ScriptToken.CallMulticastDelegate =>
                 new ScriptExpression(token, offset, Object(), Until(ScriptToken.EndFunctionParameters)),
             ScriptToken.FloatConstant => Of((double)BitConverter.Int32BitsToSingle(Int32())),
             ScriptToken.DoubleConstant => Of(Double()),
+            ScriptToken.Int64Constant => Of(Int64()),
+            ScriptToken.RotationConstant => Of(new Rotator(Double(), Double(), Double())),
+            ScriptToken.VectorConstant => Of(new Vector3D(Double(), Double(), Double())),
             ScriptToken.ObjectConstant => Of(Object()),
             ScriptToken.NameConstant => Of(Name()),
             ScriptToken.ByteConstant or ScriptToken.IntConstantByte => Of((int)Byte()),
@@ -101,7 +106,7 @@ internal sealed class BlueprintFunction
             ScriptToken.SetArray => new ScriptExpression(token, offset, null, [Next(), .. Until(ScriptToken.EndArray)]),
             ScriptToken.ArrayConstant => Array(),
             ScriptToken.Cast => Of((int)Byte(), Next()),
-            ScriptToken.StructMember => Of(Field(), Next()),
+            ScriptToken.StructMember or ScriptToken.LetValueOnPersistentFrame => Of(Field(), Next()),
             ScriptToken.SwitchValue => Switch(),
             ScriptToken.Self or ScriptToken.Nothing or ScriptToken.NoObject or ScriptToken.PopExecutionFlow or ScriptToken.EndOfScript or ScriptToken.WireTracepoint
                 or ScriptToken.Tracepoint or ScriptToken.EndFunctionParameters or ScriptToken.EndStructConstant or ScriptToken.EndArray
@@ -181,6 +186,8 @@ internal sealed class BlueprintFunction
         Advance(sizeof(int), sizeof(int));
         return _package.ReadInt32(_at - sizeof(int));
     }
+
+    private long Int64() => (uint)Int32() | ((long)Int32() << 32);
 
     private double Double()
     {

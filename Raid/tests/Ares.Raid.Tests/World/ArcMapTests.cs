@@ -31,8 +31,8 @@ public sealed class ArcMapTests
     [MemberData(nameof(Maps))]
     public void Every_kind_of_ARC_comes_to_its_spawners_and_stays_on_the_ground_there(string name)
     {
-        RaidGameData game = new(RealGameData.Require(), RealGameData.Data.Map(name), ShippedContent.Value);
-        ScriptedPlayer session = new(gameData: game, collision: MapCollisionLoader.Load(RealGameData.Directory, name, out string? problem) ?? throw new InvalidOperationException(problem));
+        RaidGameData game = RealMaps.Game(name);
+        ScriptedPlayer session = new(gameData: game, collision: RealMaps.Collision(name));
 
         // The raid's own world: some spawners are on ground of a data layer.
         CollisionWorld world = session.Raid.Collision!;

@@ -45,14 +45,45 @@ public sealed class RaidItems
         FerroIIndex = checked((ushort)FerroI.UsableIndex);
         HeavyAmmoIndex = checked((ushort)HeavyAmmo.UsableIndex);
         SnapHookIndex = checked((ushort)SnapHook.UsableIndex);
+        GrapplingHookIndex = checked((ushort)names.GrapplingHook.UsableIndex);
         RubberDuckIndex = checked((ushort)Definitions.UsableIndex(Definitions.AssetIds[ItemTechnicalNames.RubberDuck]));
-        HeldItemClasses = Traits.All.Where(traits => traits.HeldClass is not null)
+        Gadgets = Definitions.CarriedItems
+            .Where(item => GadgetCatalog.KindsByTechnicalName.ContainsKey(item.TechnicalName)
+                && data.Items.GadgetItemsByTechnicalName.ContainsKey(item.TechnicalName))
+            .ToDictionary(item => checked((ushort)item.UsableIndex), item =>
+            {
+                GadgetItemDefinition extracted = data.Items.GadgetItemsByTechnicalName[item.TechnicalName];
+                GadgetKind kind = GadgetCatalog.KindsByTechnicalName[item.TechnicalName];
+                return new GadgetDefinition(
+                    item.TechnicalName,
+                    kind,
+                    extracted.ActivationCost,
+                    extracted.ContinuousCost,
+                    SuppressesArcSight: kind == GadgetKind.PhotoelectricCloak,
+                    extracted.GrantedAbility,
+                    extracted.UseDynamicActivationCost,
+                    extracted.UseActivationDelay,
+                    extracted.ActivationDelay,
+                    extracted.ShouldAutomaticallyConsumeActivationCost,
+                    extracted.CancelAbilityOnStopUse,
+                    extracted.StopUsingItemWhenAbilityEnds);
+            });
+        Dictionary<ushort, string> heldClasses = Traits.All.Where(traits => traits.HeldClass is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.HeldClass!);
+        foreach ((ushort index, _) in Gadgets)
+        {
+            heldClasses.TryAdd(index, data.Items.All[index].ItemClass);
+        }
+
+        HeldItemClasses = heldClasses;
         HealingItems = Traits.All.Where(traits => traits.Healing is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.Healing!);
         Mines = Traits.All.Where(traits => traits.Mine is not null)
             .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.Mine!);
+        Barricades = Traits.All.Where(traits => traits.Barricade is not null)
+            .ToDictionary(traits => checked((ushort)traits.UsableIndex), traits => traits.Barricade!);
         Carried = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex));
+        QuickSlotItems = Carried.Where(item => ItemDataRules.GoesToQuickSlotsFirst(item.Value.Category, item.Value.ItemTypeTags)).Select(item => item.Key).ToHashSet();
         UnitWeights = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.Weight);
         MaxAmounts = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => checked((int)Definitions.ByAsset[item.AssetId].MaxAmount));
         AssetIds = Definitions.CarriedItems.ToDictionary(item => checked((ushort)item.UsableIndex), item => item.AssetId);
@@ -115,6 +146,9 @@ public sealed class RaidItems
     /// <summary>The shield class of each shield item, by usable index.</summary>
     public IReadOnlyDictionary<ushort, ShieldDefinition> Shields { get; }
 
+    /// <summary>Supported server-side gadgets, by usable index.</summary>
+    public IReadOnlyDictionary<ushort, GadgetDefinition> Gadgets { get; }
+
     /// <summary>Usable index of the empty-handed item.</summary>
     public ushort UnarmedIndex { get; }
 
@@ -129,6 +163,9 @@ public sealed class RaidItems
 
     /// <summary>Usable index of the Snap Hook.</summary>
     public ushort SnapHookIndex { get; }
+
+    /// <summary>Usable index of the Grappling Hook.</summary>
+    public ushort GrapplingHookIndex { get; }
 
     /// <summary>Usable index of the rubber duck, the placeholder of a container that drew nothing.</summary>
     public ushort RubberDuckIndex { get; }
@@ -175,8 +212,14 @@ public sealed class RaidItems
     /// <summary>The mines raiders put down, by usable index.</summary>
     public IReadOnlyDictionary<ushort, JumpMineDefinition> Mines { get; }
 
+    /// <summary>The barricades raiders put down, by usable index.</summary>
+    public IReadOnlyDictionary<ushort, BarricadeDefinition> Barricades { get; }
+
     /// <summary>The items players can carry in a raid (and so drop), by usable index.</summary>
     public IReadOnlyDictionary<ushort, ItemDefinition> Carried { get; }
+
+    /// <summary>The carried items that go into a free quick-use slot before the backpack when picked up, by usable index.</summary>
+    public IReadOnlySet<ushort> QuickSlotItems { get; }
 
     /// <summary>Unit weight of each carried item, by usable index.</summary>
     public IReadOnlyDictionary<ushort, double> UnitWeights { get; }

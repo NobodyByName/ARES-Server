@@ -35,14 +35,19 @@ public sealed record ArcBuild
     public ArcWeapon? UnknownWeapon { get; private init; }
 
     /// <summary>
-    /// Whether its profile tells how it shoots or when it stomps or lets out a shockwave, but the game data has no such weapon, stomp
-    /// or shockwave: it was extracted by an older version, and the ARC does not use that attack.
+    /// Whether its profile tells how it shoots or when it stomps, lets out a shockwave, fires a laser or shells the ground, but the game
+    /// data has no such weapon, stomp, shockwave, laser or barrage: it was extracted by an older version, and the ARC does not use that attack.
     /// </summary>
     public bool LacksAttacks => (Profile.Shooting is not null && Weapon is null && UnknownWeapon is null) || (Profile.Stomp is not null && Stomp is null)
-        || Profile.Shockwaves.Any(tuned => Explosions.All(wave => wave.CapabilityId != tuned.CapabilityId));
+        || (Profile.Barrage is not null && Barrage is null)
+        || Profile.Shockwaves.Any(tuned => Explosions.All(wave => wave.CapabilityId != tuned.CapabilityId))
+        || Profile.Lasers?.Choices.Any(choice => Lasers.All(laser => laser.CapabilityId != choice.CapabilityId)) == true;
 
     /// <summary>The shotgun it has next to its weapon, or null for an ARC without one.</summary>
     public ArcWeapon? Shotgun { get; private init; }
+
+    /// <summary>The weapon it shells the ground with, or null for an ARC without one.</summary>
+    public ArcWeapon? Barrage { get; private init; }
 
     /// <summary>Its flamethrower, or null for an ARC without one.</summary>
     public ArcFlame? Flame { get; private init; }
@@ -52,6 +57,9 @@ public sealed record ArcBuild
 
     /// <summary>The ram it charges with, or null for an ARC that does not.</summary>
     public ArcRam? Ram { get; private init; }
+
+    /// <summary>Its lasers.</summary>
+    public IReadOnlyList<ArcLaser> Lasers { get; private init; } = [];
 
     /// <summary>The shrapnel blast it throws, or null for an ARC that throws none.</summary>
     public ArcShrapnel? Shrapnel { get; private init; }
@@ -66,7 +74,7 @@ public sealed record ArcBuild
     public IReadOnlyList<ArcJump> Jumps { get; private init; } = [];
 
     /// <summary>Its body and joints, or null for an ARC that does not walk on legs.</summary>
-    public ArcWalker? Walker { get; private init; }
+    public ArcWalker? Walker { get; init; }
 
     /// <summary>Finds an ARC's own game data.</summary>
     /// <param name="data">The game data.</param>
@@ -89,11 +97,15 @@ public sealed record ArcBuild
             Shotgun = arc.Shotgun is { } shotgun
                 ? data.ArcWeapons.ByClass.GetValueOrDefault(path)?.Weapons.FirstOrDefault(weapon => weapon.CapabilityId == shotgun.CapabilityId && weapon.Pellets is not null)
                 : null,
+            Barrage = arc.Barrage is { } shelling
+                ? data.ArcWeapons.ByClass.GetValueOrDefault(path)?.Weapons.FirstOrDefault(weapon => weapon.CapabilityId == shelling.CapabilityId && weapon is { Barrage: not null, Muzzles.Count: > 0 })
+                : null,
             Flame = arc.Flamethrower is { } thrower
                 ? data.ArcFlames.ByClass.GetValueOrDefault(path)?.Flames.FirstOrDefault(flame => flame.StateMachineClass == thrower.StateMachineClass)
                 : null,
             SelfDestruct = explosions.FirstOrDefault(explosion => arc.TurretStates.ContainsKey(explosion.StateMachineClass)),
             Ram = arc.Ram is { } charge ? data.ArcRams.ByClass.GetValueOrDefault(path)?.Rams.FirstOrDefault(ram => ram.CapabilityId == charge.CapabilityId) : null,
+            Lasers = data.ArcLasers.ByClass.GetValueOrDefault(path)?.Lasers ?? [],
             Shrapnel = arc.Shrapnel is { } burst
                 ? data.ArcShrapnel.ByClass.GetValueOrDefault(path)?.Blasts.FirstOrDefault(blast => blast.Weapon.CapabilityId == burst.CapabilityId)
                 : null,
@@ -104,7 +116,7 @@ public sealed record ArcBuild
         }.Armed(arc, data.ArcWeapons.ByClass.GetValueOrDefault(path)?.Weapons ?? []);
     }
 
-    /// <summary>The same ARC with other weapons: it fires the first it knows how to, of those with a muzzle that fire single shots, bursts or a procedural activation pattern. A shotgun is not one of them (<see cref="Shotgun"/>).</summary>
+    /// <summary>The same ARC with other weapons: it fires the first it knows how to, of those with a muzzle that fire single shots, bursts or a procedural activation pattern. A shotgun (<see cref="Shotgun"/>) and a barrage (<see cref="Barrage"/>) are not among them.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="weapons">Its weapons.</param>
     /// <returns>The ARC with <see cref="Weapon"/> or <see cref="UnknownWeapon"/> set, or neither when it has no such weapon.</returns>
@@ -115,6 +127,7 @@ public sealed record ArcBuild
             .. weapons.Where(static candidate => candidate is
             {
                 Pellets: null,
+                Barrage: null,
                 Pattern.Kind: ArcActivationPatternKind.Single or ArcActivationPatternKind.Burst or ArcActivationPatternKind.Procedural,
                 Muzzles.Count: > 0,
             }),

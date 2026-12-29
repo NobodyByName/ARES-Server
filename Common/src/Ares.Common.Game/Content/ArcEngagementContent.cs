@@ -51,7 +51,8 @@ internal sealed record ArcEngagementDocument(
     [property: JsonPropertyName("returnDistance")] double ReturnDistance,
     [property: JsonPropertyName("sightClearness")] double SightClearness,
     [property: JsonPropertyName("stopToShoot")] bool StopToShoot,
-    [property: JsonPropertyName("shotMoveAngle")] double ShotMoveAngle);
+    [property: JsonPropertyName("shotMoveAngle")] double ShotMoveAngle,
+    [property: JsonPropertyName("moveInCoolDown")] bool MoveInCoolDown = false);
 
 /// <summary>Checks an ARC's engaged movement.</summary>
 internal static class ArcEngagementContent
@@ -115,6 +116,9 @@ internal static class ArcEngagementContent
             row.YawRateResponse, row.Clearance, row.ReactionSeconds, row.LookAroundSeconds, row.LookAroundAngle, [.. row.VantageRadii], [.. row.VantageHeights],
             row.VantageBearings, row.VantageChecksPerStep, row.VantageTravelWeight, row.VantageHeightWeight, row.VantageTurnWeight, row.StimulusLookSeconds,
             row.SearchRadius, row.SearchProbes, row.SearchSightRange, row.SearchDwellSeconds, row.PursuitLeadSeconds, row.LeashDistance, row.ReturnDistance,
-            row.SightClearness, row.StopToShoot, row.ShotMoveAngle);
+            row.SightClearness, row.StopToShoot, row.ShotMoveAngle)
+        {
+            MovesInCoolDown = row.MoveInCoolDown,
+        };
     }
 }

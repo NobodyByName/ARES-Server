@@ -12,11 +12,17 @@ public static class EngineStructs
     /// <summary><c>FVector2D</c>: two doubles.</summary>
     public static StructSchema Vector2D { get; } = StructSchema.NativeStruct("Vector2D", NativeLayout.Vector2D);
 
+    /// <summary><c>FIntVector2</c>: two four-byte integers.</summary>
+    public static StructSchema IntVector2 { get; } = StructSchema.NativeStruct("IntVector2", NativeLayout.IntVector2);
+
     /// <summary><c>FRotator</c>: three doubles.</summary>
     public static StructSchema Rotator { get; } = StructSchema.NativeStruct("Rotator", NativeLayout.Rotator);
 
     /// <summary><c>FQuat</c>: four doubles.</summary>
     public static StructSchema Quat { get; } = StructSchema.NativeStruct("Quat", NativeLayout.Quat);
+
+    /// <summary><c>FSphere</c>: its centre and radius, four doubles.</summary>
+    public static StructSchema Sphere { get; } = StructSchema.NativeStruct("Sphere", NativeLayout.Sphere);
 
     /// <summary><c>FLinearColor</c>: four floats.</summary>
     public static StructSchema LinearColor { get; } = StructSchema.NativeStruct("LinearColor", NativeLayout.LinearColor);
@@ -35,6 +41,9 @@ public static class EngineStructs
 
     /// <summary><c>FGameplayTag</c>: a property block holding <c>TagName</c>.</summary>
     public static StructSchema GameplayTag { get; } = new("GameplayTag", [new PropertyField("TagName", PropertyType.Name)]);
+
+    /// <summary><c>FGameplayCueTag</c>: a property block holding <c>GameplayCueTag</c> (<c>FGameplayTag</c>).</summary>
+    public static StructSchema GameplayCueTag { get; } = new("GameplayCueTag", [new PropertyField("GameplayCueTag", PropertyType.StructOf(GameplayTag))]);
 
     /// <summary>
     /// <c>FGameplayTagQuery</c>: a property block holding the stream version, the tag dictionary, the query token stream
@@ -120,8 +129,10 @@ public static class EngineStructs
         ["/Script/CoreUObject.Vector"] = Vector,
         ["/Script/CoreUObject.Vector3f"] = Vector3F,
         ["/Script/CoreUObject.Vector2D"] = Vector2D,
+        ["/Script/CoreUObject.IntVector2"] = IntVector2,
         ["/Script/CoreUObject.Rotator"] = Rotator,
         ["/Script/CoreUObject.Quat"] = Quat,
+        ["/Script/CoreUObject.Sphere"] = Sphere,
         ["/Script/CoreUObject.LinearColor"] = LinearColor,
         ["/Script/CoreUObject.Guid"] = Guid,
         ["/Script/CoreUObject.SoftObjectPath"] = SoftObjectPath,
@@ -135,6 +146,7 @@ public static class EngineStructs
         ["/Script/GameplayTags.GameplayTagContainer"] = GameplayTagContainer,
         ["/Script/GameplayTags.GameplayTagQuery"] = GameplayTagQuery,
         ["/Script/GameplayTags.GameplayTag"] = GameplayTag,
+        ["/Script/GameplayAbilities.GameplayCueTag"] = GameplayCueTag,
         ["/Script/Engine.PointerToUberGraphFrame"] = PointerToUberGraphFrame,
         ["/Script/Engine.RichCurveKey"] = RichCurveKey,
         ["/Script/Engine.RichCurve"] = RichCurve,

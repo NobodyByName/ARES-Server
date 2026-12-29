@@ -8,7 +8,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>The damage the raid's players took: one log line per hit with damage, whatever its source.</summary>
 /// <param name="experience">Credits the players who dealt damage.</param>
-public sealed class PlayerDamageLog(RaidExperience experience)
+/// <param name="canHurt">Whether a player, by user id, may hurt another one; everybody may by default. Hits of those who may not are ignored.</param>
+public sealed class PlayerDamageLog(RaidExperience experience, Func<long, RaidPlayer, bool>? canHurt = null)
 {
     /// <summary>Name of the log line of each hit.</summary>
     public const string EventName = "raid_player_damage";
@@ -19,10 +20,14 @@ public sealed class PlayerDamageLog(RaidExperience experience)
     /// <summary>The raid's player damage events, oldest first.</summary>
     public IReadOnlyList<string> Events => _events;
 
+    /// <summary>Called with every hit with damage, once it is applied.</summary>
+    public Action<PlayerDamageTaken>? Taken { get; init; }
+
     /// <summary>
     /// Applies a hit to a player's vitals (<see cref="PlayerVitals.ApplyDamage"/>); when it had damage, logs it and adds it to
     /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show, and the attacker earns its experience. A
-    /// <see cref="RaidPlayer.Sheltered"/> player takes none.
+    /// <see cref="RaidPlayer.Sheltered"/> player takes none, an <see cref="RaidPlayer.Invulnerable"/> one only an operator's
+    /// (<see cref="PlayerDeathCause.Operator"/>), and hits from a player who may not hurt this one deal none.
     /// </summary>
     /// <param name="player">The player.</param>
     /// <param name="hit">The hit.</param>
@@ -39,7 +44,7 @@ public sealed class PlayerDamageLog(RaidExperience experience)
         ArgumentNullException.ThrowIfNull(hit);
         ArgumentNullException.ThrowIfNull(source);
         ArgumentNullException.ThrowIfNull(shown);
-        if (player.Sheltered)
+        if (player.Sheltered || (player.Invulnerable && cause != PlayerDeathCause.Operator) || (attacker is { } byPlayer && canHurt?.Invoke(byPlayer, player) == false))
         {
             return player.Vitals.Unhurt(hit);
         }
@@ -72,6 +77,8 @@ public sealed class PlayerDamageLog(RaidExperience experience)
         {
             _experience.RaiderDamaged(by, player, outcome.HealthDealt, before);
         }
+
+        Taken?.Invoke(new PlayerDamageTaken(player, outcome, shown, cause, attacker, before));
 
         return outcome;
     }

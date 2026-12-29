@@ -1,5 +1,7 @@
 using Ares.Common.Game.Inventory;
+using Ares.Raid.World.Journeys;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Plugins;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
@@ -8,6 +10,7 @@ using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
+using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.Tests.World;
@@ -32,9 +35,10 @@ public sealed class KnockoutTests
         PlayerKnockout knockout = Assert.IsType<PlayerKnockout>(victim.Member.Vitals.Knockout);
         Assert.Equal(43L, knockout.Attacker);
 
-        // The downed player's own client and the attacker's see the knockout ongoing; the revive stays as it was.
+        // The downed player's own client and the attacker's see the knockout ongoing, the attacker's after the tag that holds the
+        // downed player in place; the revive stays as it was.
         Assert.Contains(victim.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.DownedInteractionContent(interactions.Knockout, false, CurrentInteractionState.Ongoing).Write)));
-        Assert.Contains(attacker.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(victim), state.DownedInteractionContent(interactions.Knockout, false, CurrentInteractionState.Ongoing).Write)));
+        Assert.Contains(attacker.Sent, bunch => BunchBits.EndsWith(bunch, Bunches.Actor(PawnChannel(victim), state.DownedInteractionContent(interactions.Knockout, false, CurrentInteractionState.Ongoing).Write)));
         Assert.True(victim.Member.Vitals.IsDbno);
 
         at = Hold(victim, attacker, ref frame, at, 40);
@@ -78,7 +82,7 @@ public sealed class KnockoutTests
         Assert.True(victim.Member.Vitals.IsDbno);
         Assert.Equal((0, 1), (attacker.Channels.Knockouts, attacker.Channels.InterruptedKnockouts));
         Assert.Contains(victim.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.DownedInteractionContent(knockout, false, CurrentInteractionState.Idle).Write)));
-        Assert.Contains(attacker.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(victim), state.DownedInteractionContent(knockout, false, CurrentInteractionState.Idle).Write)));
+        Assert.Contains(attacker.Sent, bunch => BunchBits.EndsWith(bunch, Bunches.Actor(PawnChannel(victim), state.DownedInteractionContent(knockout, false, CurrentInteractionState.Idle).Write)));
     }
 
     [Fact]
@@ -169,7 +173,154 @@ public sealed class KnockoutTests
     }
 
     [Fact]
-    public void A_squadmate_cannot_knock_out_and_a_revive_press_is_refused()
+    public void A_held_revive_by_a_squadmate_gets_the_downed_player_up_and_shows_it_ongoing()
+    {
+        (ScriptedPlayer leader, ScriptedPlayer mate, double at) = DownedSquadmate();
+        WorldState state = leader.Raid.State;
+        DownedInteractions interactions = state.DownedInteractionsOf(leader.Player);
+        Vector3D there = leader.Member.Motion!.Motion.Position;
+        uint frame = mate.Channels.InputFrame!.Value;
+
+        mate.Input(frame, frame + 1, interactions.Revive, interactions.Revive, there);
+        frame++;
+        leader.Sent.Clear();
+        mate.Sent.Clear();
+        at = Hold(leader, mate, ref frame, at, 2);
+        PlayerRevive revive = Assert.IsType<PlayerRevive>(leader.Member.Vitals.Reviving);
+        Assert.Equal(43L, revive.Reviver);
+        Assert.True(leader.Member.Vitals.IsDbno);
+
+        // Both the downed player and the squadmate see the revive ongoing.
+        Assert.Contains(leader.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.DownedInteractionContent(interactions.Revive, false, CurrentInteractionState.Ongoing).Write)));
+        Assert.Contains(mate.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(leader), state.DownedInteractionContent(interactions.Revive, false, CurrentInteractionState.Ongoing).Write)));
+
+        Hold(leader, mate, ref frame, at, (int)Math.Ceiling(revive.Duration / 0.2) + 2);
+        Assert.Equal(PlayerStateStatus.Alive, leader.Member.Vitals.Status);
+        Assert.Null(leader.Member.Vitals.Reviving);
+        Assert.Equal(PlayerDowning.ReviveHealth(leader.Member.Vitals.MaxHealth), leader.Member.Vitals.Health);
+        Assert.Equal((1, 0), (mate.Channels.Revives, mate.Channels.InterruptedRevives));
+        Assert.Contains(mate.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.InteractorCall(mate.Player,
+            FunctionNames.ClientEndInteractionSuccessfullyImplementation, interactions.Revive, DownedProtocol.InteractionClass).Write)));
+
+        // It is on both their journeys, without an item.
+        JourneyRevive noted = Assert.Single(leader.Member.Journey.Revives);
+        Assert.Equal((leader.Member.Id, mate.Member.Id, 0L), (noted.Revived, noted.Reviver, noted.ItemAssetId));
+        Assert.Same(noted, Assert.Single(mate.Member.Journey.Revives));
+    }
+
+    /// <summary>The client offers the revive when the squads match, and holds it only when it knows for how long.</summary>
+    [Fact]
+    public void A_squadmate_s_client_learns_whose_character_it_sees_and_how_long_its_revive_takes()
+    {
+        ScriptedPlayer leader = new(party: [42, 43]);
+        leader.Possess();
+        ScriptedPlayer mate = new(leader, 43, reserved: true);
+        mate.Possess();
+        (_, double at) = leader.Settle(30, 101);
+        (_, at) = mate.Settle(30, at);
+        Run(leader, mate, at);
+
+        WorldState state = leader.Raid.State;
+        PropertyCodec codec = new(new ValueCodec(GameReplication.Catalog, [KnownEnums.NetRole], state.Objects([leader.Player.PlayerState])));
+        Dictionary<string, object?> shown = codec.Decode(new PropertyLayout(GameReplication.Catalog, PlayerClasses.Pawn.Class), state.ObservedPawnProperties(leader.Player));
+        Assert.Equal((leader.Player.PlayerState, leader.Player.PlayerState), (shown[PropertyNames.PlayerState], shown[PropertyNames.LastRelevantPlayerState]));
+
+        double seconds = Assert.NotNull(leader.Member.Vitals.ReviveSeconds);
+        Assert.Contains(mate.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(leader),
+            state.DownedInteractionContent(state.DownedInteractionsOf(leader.Player).Revive, false, CurrentInteractionState.Disabled, seconds).Write)));
+    }
+
+    [Fact]
+    public void A_squadmate_cannot_knock_out_and_a_non_squadmate_cannot_revive()
+    {
+        (ScriptedPlayer leader, ScriptedPlayer mate, double at) = DownedSquadmate();
+        DownedInteractions squadInteractions = leader.Raid.State.DownedInteractionsOf(leader.Player);
+        uint mateFrame = mate.Channels.InputFrame!.Value;
+        mate.Input(mateFrame, mateFrame + 1, squadInteractions.Knockout, squadInteractions.Knockout, leader.Member.Motion!.Motion.Position);
+        mateFrame++;
+        Hold(leader, mate, ref mateFrame, at, 3);
+        Assert.Null(leader.Member.Vitals.Knockout);
+        Assert.Equal((0, 1), (mate.Channels.Knockouts, mate.Channels.RefusedDownedInteractions));
+
+        (ScriptedPlayer victim, ScriptedPlayer attacker, double enemyAt) = Downed();
+        DownedInteractions enemyInteractions = victim.Raid.State.DownedInteractionsOf(victim.Player);
+        uint enemyFrame = attacker.Channels.InputFrame!.Value;
+        attacker.Input(enemyFrame, enemyFrame + 1, enemyInteractions.Revive, enemyInteractions.Revive, victim.Member.Motion!.Motion.Position);
+        enemyFrame++;
+        Hold(victim, attacker, ref enemyFrame, enemyAt, 3);
+        Assert.Null(victim.Member.Vitals.Reviving);
+        Assert.True(victim.Member.Vitals.IsDbno);
+        Assert.Equal((0, 1), (attacker.Channels.Revives, attacker.Channels.RefusedDownedInteractions));
+        Assert.DoesNotContain(attacker.Channels.UnknownInteractionRequests, entry => entry.StartsWith($"0x{enemyInteractions.Revive:x} ", StringComparison.Ordinal));
+    }
+
+    [Fact]
+    public void Moving_away_stops_the_revive_and_the_downed_player_stays_downed()
+    {
+        (ScriptedPlayer leader, ScriptedPlayer mate, double at) = DownedSquadmate();
+        WorldState state = leader.Raid.State;
+        ulong revive = state.DownedInteractionsOf(leader.Player).Revive;
+        Vector3D there = leader.Member.Motion!.Motion.Position;
+        uint frame = mate.Channels.InputFrame!.Value;
+        mate.Input(frame, frame + 1, revive, revive, there);
+        frame++;
+        at = Hold(leader, mate, ref frame, at, 2);
+        Assert.NotNull(leader.Member.Vitals.Reviving);
+
+        leader.Sent.Clear();
+        mate.Sent.Clear();
+        mate.Input(frame, frame + 1, position: there, forward: 100);
+        frame++;
+        Hold(leader, mate, ref frame, at, 40);
+
+        Assert.Null(leader.Member.Vitals.Reviving);
+        Assert.True(leader.Member.Vitals.IsDbno);
+        Assert.Equal((0, 1), (mate.Channels.Revives, mate.Channels.InterruptedRevives));
+        Assert.Contains(leader.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.DownedInteractionContent(revive, false, CurrentInteractionState.Idle).Write)));
+        Assert.Contains(mate.Sent, bunch => Same(bunch, Bunches.Actor(PawnChannel(leader), state.DownedInteractionContent(revive, false, CurrentInteractionState.Idle).Write)));
+    }
+
+    [Fact]
+    public void Damage_to_the_reviver_stops_the_revive_and_ends_it_unsuccessfully()
+    {
+        (ScriptedPlayer leader, ScriptedPlayer mate, double at) = DownedSquadmate();
+        WorldState state = leader.Raid.State;
+        ulong revive = state.DownedInteractionsOf(leader.Player).Revive;
+        uint frame = mate.Channels.InputFrame!.Value;
+        mate.Input(frame, frame + 1, revive, revive, leader.Member.Motion!.Motion.Position);
+        frame++;
+        at = Hold(leader, mate, ref frame, at, 2);
+        Assert.NotNull(leader.Member.Vitals.Reviving);
+
+        mate.Sent.Clear();
+        Assert.Equal(AdminRefusal.None, mate.Channels.Damage(10, ArcDamageType.Blunt, out _));
+        Hold(leader, mate, ref frame, at, 40);
+
+        Assert.Null(leader.Member.Vitals.Reviving);
+        Assert.True(leader.Member.Vitals.IsDbno);
+        Assert.Equal((0, 1), (mate.Channels.Revives, mate.Channels.InterruptedRevives));
+        Assert.Contains(mate.Sent, bunch => Same(bunch, Bunches.Actor(ChannelLayout.Pawn, state.InteractorCall(mate.Player,
+            FunctionNames.ClientEndInteractionUnsuccessfullyImplementation, revive, DownedProtocol.InteractionClass).Write)));
+    }
+
+    [Fact]
+    public void A_dropped_reviver_stops_the_revive()
+    {
+        (ScriptedPlayer leader, ScriptedPlayer mate, double at) = DownedSquadmate();
+        ulong revive = leader.Raid.State.DownedInteractionsOf(leader.Player).Revive;
+        uint frame = mate.Channels.InputFrame!.Value;
+        mate.Input(frame, frame + 1, revive, revive, leader.Member.Motion!.Motion.Position);
+        frame++;
+        Hold(leader, mate, ref frame, at, 2);
+        Assert.NotNull(leader.Member.Vitals.Reviving);
+
+        mate.Channels.Closed();
+
+        Assert.Null(leader.Member.Vitals.Reviving);
+        Assert.True(leader.Member.Vitals.IsDbno);
+    }
+
+    private static (ScriptedPlayer Leader, ScriptedPlayer Mate, double At) DownedSquadmate()
     {
         ScriptedPlayer leader = new(party: [42, 43]);
         leader.Possess();
@@ -180,23 +331,7 @@ public sealed class KnockoutTests
         at = Run(leader, mate, at + SpawnInEffect.Seconds);
         Assert.Equal(leader.Player.Squad, mate.Player.Squad);
         Assert.True(leader.Member.Vitals.Down());
-        at = Run(leader, mate, at);
-
-        DownedInteractions interactions = leader.Raid.State.DownedInteractionsOf(leader.Player);
-        Vector3D there = leader.Member.Motion!.Motion.Position;
-        uint frame = mate.Channels.InputFrame!.Value;
-        mate.Input(frame, frame + 1, interactions.Knockout, interactions.Knockout, there);
-        frame++;
-        Hold(leader, mate, ref frame, at, 3);
-        Assert.Null(leader.Member.Vitals.Knockout);
-
-        mate.Input(frame, frame + 1, interactions.Revive, interactions.Revive, there);
-        frame++;
-        Hold(leader, mate, ref frame, at + 1, 3);
-
-        Assert.True(leader.Member.Vitals.IsDbno);
-        Assert.Equal((0, 2), (mate.Channels.Knockouts, mate.Channels.RefusedDownedInteractions));
-        Assert.DoesNotContain(mate.Channels.UnknownInteractionRequests, entry => entry.StartsWith($"0x{interactions.Revive:x} ", StringComparison.Ordinal));
+        return (leader, mate, Run(leader, mate, at));
     }
 
     [Fact]
@@ -213,9 +348,9 @@ public sealed class KnockoutTests
     }
 
     // Two settled players outside each other's squad, each seeing the other; the first is downed and both clients were shown it.
-    private static (ScriptedPlayer Victim, ScriptedPlayer Attacker, double At) Downed()
+    internal static (ScriptedPlayer Victim, ScriptedPlayer Attacker, double At) Downed(RaidPlugins? plugins = null)
     {
-        ScriptedPlayer victim = new(loadout: InventoryTests.StandardLoadout());
+        ScriptedPlayer victim = new(loadout: InventoryTests.StandardLoadout(), plugins: plugins);
         ScriptedPlayer attacker = new(victim, 43);
         victim.Possess();
         attacker.Possess();
@@ -238,7 +373,7 @@ public sealed class KnockoutTests
     }
 
     // The attacker stays put for some steps of 0.2 s, both players served.
-    private static double Hold(ScriptedPlayer victim, ScriptedPlayer attacker, ref uint frame, double at, int steps)
+    internal static double Hold(ScriptedPlayer victim, ScriptedPlayer attacker, ref uint frame, double at, int steps)
     {
         Vector3D there = attacker.Channels.InputPosition ?? victim.Member.Motion!.Motion.Position;
         for (int step = 0; step < steps; step++)

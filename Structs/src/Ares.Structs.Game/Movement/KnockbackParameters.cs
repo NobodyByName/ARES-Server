@@ -53,4 +53,22 @@ public static class KnockbackParameters
 
     /// <summary>Ticks the transition from a knockback back to ground movement lasts and blends over, its first tick included (0.1 s).</summary>
     public const int ExitTicks = 3;
+
+    /// <summary>Highest speed of a <see cref="ForceMagnitude.Custom"/> push the node holds, in centimetres per second.</summary>
+    public const double CustomSpeedMaximum = 2500;
+
+    /// <summary>Bits of the speed of a <see cref="ForceMagnitude.Custom"/> push.</summary>
+    public const int CustomSpeedBits = 12;
+
+    /// <summary>
+    /// Ticks at the start of a <see cref="ForceMagnitude.Custom"/> push in which it still launches the character off the ground
+    /// it stands on (0.1 s).
+    /// </summary>
+    public const int LaunchTicks = 3;
+
+    /// <summary>Ticks (0.2 s) a <see cref="ForceMagnitude.Custom"/> push has to last longer than for the ground to end it.</summary>
+    public const int LeastThrownTicks = 6;
+
+    /// <summary>Ticks (1 s) after which a <see cref="ForceMagnitude.Custom"/> push ends on the next one, though the character is still in the air.</summary>
+    public const int MostThrownTicks = 30;
 }

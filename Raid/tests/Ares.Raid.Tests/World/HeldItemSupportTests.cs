@@ -22,10 +22,10 @@ public sealed class HeldItemSupportTests
     }
 
     [Fact]
-    public void An_augment_without_a_frame_is_carried_in_the_backpack_and_comes_home()
+    public void A_spare_augment_is_carried_in_the_backpack_and_comes_home()
     {
         ItemDefinition augment = TestGameData.Data.Items.All.First(item => item.Category == ItemCategory.Augment
-            && !TestGameData.Items.Definitions.SupportsAugment(item.AssetId));
+            && TestGameData.Items.Definitions.SupportsAugment(item.AssetId));
         RaidInventory inventory = new(TestGameData.Items, InventoryTests.StandardLoadout(spareAugmentAssetId: augment.AssetId));
 
         Assert.Null(inventory.AugmentAssetId);

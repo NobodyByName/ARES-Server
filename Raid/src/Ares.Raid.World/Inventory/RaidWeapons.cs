@@ -37,11 +37,30 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private bool _reloadDown;
     private uint _frame;
     private uint _firedFrame;
+    private WeaponAim? _lastAim;
     private (int, int, int, int, int, int, int) _signature;
 
     public uint Version { get; private set; }
     public int ShotsFired { get; private set; }
     public int ReloadsCompleted { get; private set; }
+
+    /// <summary>Equip-time multiplier applied to pistols and hand cannons when a character has Quickdraw (<c>DA_CharacterSkill_Quickdraw</c>).</summary>
+    public const double DefaultQuickdrawEquipMultiplier = 0.66;
+
+    /// <summary>Multiplier applied to pistol and hand-cannon equip durations (lower is faster; 1 for no change).</summary>
+    public double EquipTimeMultiplier { get; init; } = 1;
+
+    /// <summary>Whether Running Repair (<c>CharacterSkillEffect.MobileRepair</c>) lifts the forced walk of shield rechargers.</summary>
+    public bool CanMobileRepair { get; init; }
+
+    /// <summary>Whether Quickdraw (<c>DA_CharacterSkill_Quickdraw</c>) speeds up equipping this firearm (pistols and hand cannons).</summary>
+    private static bool IsQuickdrawWeapon(ItemDefinition item) =>
+        item.TechnicalName.StartsWith("DA_Item_Pistol_", StringComparison.Ordinal)
+        || item.TechnicalName.StartsWith("DA_Item_HandCannon_", StringComparison.Ordinal);
+
+    /// <summary>The time to draw a firearm, in seconds. As in the game, Quickdraw shortens the item's own time, before the gun's modifiers.</summary>
+    private double EquipSeconds(ItemDefinition item, FirearmStats stats) =>
+        stats.EquipSeconds(IsQuickdrawWeapon(item) ? item.EquipSeconds * EquipTimeMultiplier : item.EquipSeconds);
 
     /// <summary>Accepted requests to draw a quick-use item.</summary>
     public int QuickItemRequests { get; private set; }
@@ -67,6 +86,11 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <returns>The shot it was fired with, or null when no shot has it in flight yet or that input is still to be applied.</returns>
     public FiredShot? Report(int projectile, uint received) => _frame < received ? null : _shots.Report(projectile, received);
 
+    /// <summary>Whether a projectile is a launcher's round: the raid flies those itself, whatever a client says they hit.</summary>
+    /// <param name="projectile">The projectile's number.</param>
+    /// <returns>True when a launcher fired it lately.</returns>
+    public bool FromLauncher(int projectile) => _shots.FromLauncher(projectile);
+
     /// <summary>Seconds to put away the item in hand after the latest applied input: its authored put-away time.</summary>
     public double PutAwaySeconds => State(_frame).Current is { Node: { } node } ? QuickUse(node.Asset).UnequipSeconds
         : Times(State(_frame).Current.Item ?? DefaultItem()).Unequip;
@@ -86,15 +110,20 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
             {
                 Changing = _switching,
                 SnapHookReady = HookInHand(hand),
+                GrapplingHook = GrapplingHook(hand),
                 BeingUsed = _latestUse is { } latest && latest.Use.Running(_frame),
+                SecondaryBeingUsed = _usingSecondary is not null,
                 PrimaryUseBuffered = _buffer.Buffered,
                 UseDecidesWalk = UseInHand(hand) is not null,
+                AllowMobileRepair = CanMobileRepair && inventory.ShieldType?.AllowMobileRepair == true,
+                ShieldRecharger = UseInHand(hand)?.Healing?.Kind == HealingEffectKind.Shield,
                 Melee = SwingMovement,
+                Descender = Descent,
             };
             // The gun may have left its slot since the latest input: nothing is in hand then.
             if (_active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun) || InSlot(active) is not { } item)
             {
-                return held;
+                return WithBinoculars(WithCamera(held, hand), hand);
             }
 
             return Aimed(held, gun, Stats(item)) with
@@ -117,6 +146,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     {
         HeldItemInput held = HeldItem;
         (_swingCost, _bashCost) = (0, 0);
+        _grapplingHookUsed = 0;
         return held;
     }
 
@@ -150,7 +180,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
         uint first = Math.Max(previous + 1, frame - Math.Min(frame, MostSkippedFrames));
         for (uint skipped = first; previous != 0 && skipped < frame; skipped++)
         {
-            _hookPower.Recharge(skipped);
+            _hookPower.Recharge(skipped, pauseRecharge: GadgetPowerPaused || DescentHoldsPower(skipped));
             AdvanceMood(skipped, mood);
         }
 
@@ -158,24 +188,35 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
         ShowEndedUses(frame);
         DropQuickItemsOutsideTheBelt(frame);
+        DropFirearmsOutsideTheLoadout(frame);
         StartQueuedSwitch(frame);
-        if (!equipBlocked)
+        DrawPutAwayGun(frame);
+        if (!equipBlocked && !CameraKeepsHands(frame))
         {
             TakeEquipRequest(input, frame, itemObjects);
         }
 
         HandState hand = State(frame);
         _selected = hand.Current.Item;
+        _grapplingHook = GrapplingHookNode(hand)?.Item ?? _grapplingHook;
         _switching = frame < Latest.LastLeg?.End || _queued is not null;
         _zoomed = false;
         FireBuffer buffer = _buffer;
         BufferFire(input, frame);
-        if (_hookPower.Update(input, frame, hand.Current.Node is not null, HookInHand(hand)))
+        if (_hookPower.Update(input, frame, hand.Current.Node?.Asset == _items.SnapHookIndex, HookInHand(hand),
+            pauseRecharge: GadgetPowerPaused || DescentHoldsPower(frame)))
         {
             Version++;
         }
 
+        double elapsed = previous == 0 ? 0 : (frame - first + 1) * PawnBlackboard.TickSeconds;
+        UpdateGadget(input, frame, hand, elapsed, mood);
+        UpdateCamera(input, frame, hand, mood, elapsed);
         UseItem(input, frame, hand, placing);
+        UseSecondary(input, frame, hand, mood);
+        Spray(frame);
+        Descend(frame);
+        CancelThrow(input, frame, hand, mood);
         UpdateSwing(input, frame, hand, mood);
         TakeBufferedFireForHandItem(input, frame, hand);
         UpdateFirearm(input, hand, reloadBlocked, mood, aim, pellets, bashAim);
@@ -289,16 +330,28 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     /// <summary>The pellets of the latest shot of the gun in hand hit what its client says, even when the gun is on its way out of it.</summary>
     private void LandPellets(WeaponAim? aim, PelletHits? pellets, uint frame)
     {
-        if (pellets is null || _active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun) || gun.Firing.Land(pellets, frame) is not { } range)
+        if (aim is not null)
+        {
+            _lastAim = aim;
+        }
+
+        if (pellets is null || _active is not { } active || !_guns.TryGetValue(active, out HeldFirearm? gun))
+        {
+            return;
+        }
+
+        if ((aim ?? _lastAim) is not { } from || _shots.Latest(active) is not { } shot)
+        {
+            return;
+        }
+
+        if (gun.Firing.Land(pellets, frame) is not { } range)
         {
             return;
         }
 
         Version++;
-        if (aim is { } from && _shots.Latest(active) is { } shot)
-        {
-            Struck?.Invoke(new PelletStrike(shot, from, pellets, range));
-        }
+        Struck?.Invoke(new PelletStrike(shot, from, pellets, range));
     }
 
     /// <summary>Whether a Snap Hook is in hand and not being put away.</summary>
@@ -313,7 +366,7 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
     private string Name(ContainerItem gun) => _items.Carried[gun.AssetIndex].TechnicalName;
 
     /// <summary>Whether the item is a quick-use item in the belt.</summary>
-    private bool IsQuick(Guid item) => Belt(item) is { } carried && _items.Traits.Of(carried.AssetIndex).QuickUse is not null;
+    private bool IsQuick(Guid item) => Belt(item) is { } carried && QuickUseOf(carried.AssetIndex) is not null;
 
     private Guid DefaultItem() => Active(Equipped(), null)?.Id ?? DefaultUnarmed();
 
@@ -332,7 +385,9 @@ public sealed partial class RaidWeapons(RaidInventory inventory, GameDataSet dat
 
     private ContainerItem? Hand(int slot) => inventory.Containers[inventory.Loadout].Items[slot];
 
-    private ContainerItem? Belt(Guid item) => inventory.Containers[inventory.Belt].Items.FirstOrDefault(entry => entry?.Id == item);
+    private ContainerItem? Belt(Guid item) =>
+        inventory.Containers[inventory.Belt].Items.FirstOrDefault(entry => entry?.Id == item)
+        ?? inventory.Containers[inventory.Auxiliary].Items.FirstOrDefault(entry => entry?.Id == item);
 
     /// <summary>The loadout's two weapon slots, each holding a firearm a character can draw (one with a held class), or null.</summary>
     private ContainerItem?[] Equipped() => [.. inventory.Containers[inventory.Loadout].Items.Take(2)

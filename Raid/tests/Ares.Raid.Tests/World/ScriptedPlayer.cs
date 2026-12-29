@@ -8,6 +8,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Plugins;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
@@ -52,12 +53,13 @@ internal sealed class ScriptedPlayer
 
     public ScriptedPlayer(IReadOnlyList<CompactPlayerProfile>? profiles = null, PlayerLoadout? loadout = null, LootSpawnRules? lootRules = null,
         MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null, RaidGameData? gameData = null,
-        RoundConfiguration? condition = null, MapCollision? arrivals = null)
+        RoundConfiguration? condition = null, MapCollision? arrivals = null, RaidPlugins? plugins = null)
     {
         // Every socket gets a container by default, so the scripted raids always have the containers they search.
         gameData ??= TestGameData.Raid;
         Worlds = new RaidWorlds(gameData, () => _now[0], gameData.Map.WorldName == GameNames.Maps.Dam ? Lighting : null, () => Seed, lootRules ?? LootSpawnRules.EverySocket, collision,
-            condition: condition, wallClock: () => _now[0] + ClockStoodStill, arrivals: arrivals);
+            condition: condition, wallClock: () => _now[0] + ClockStoodStill, arrivals: arrivals,
+            trees: collision is null || arrivals is not null ? null : RealMaps.SharedTrees(collision), plugins: plugins);
         Principal = new SessionPrincipal(42, MatchId);
         // The rest of the party brings nothing.
         IReadOnlyList<PlayerLoadout>? loadouts = loadout is null ? null
@@ -142,6 +144,9 @@ internal sealed class ScriptedPlayer
     /// </summary>
     public (double Height, double Down)? Camera { get; init; }
 
+    /// <summary>Which way the camera of every input looks, in radians, when that is not where the character does.</summary>
+    public double? CameraYaw { get; init; }
+
     /// <summary>
     /// Where a client whose character moves as the raid has it is when it sends its next input, one frame after the last: that
     /// tick is not simulated yet. A client that reported where the raid has it now would hold its character back.
@@ -191,6 +196,9 @@ internal sealed class ScriptedPlayer
 
     public void AcknowledgeSent(bool received = true) =>
         Channels.Acknowledge(Io, new NotificationHeader(1, (_packet - 1) & PacketSequence.Mask, [received ? uint.MaxValue : 0]));
+
+    // The client got everything but the last packet.
+    public void AcknowledgeAllButLast() => Channels.Acknowledge(Io, new NotificationHeader(1, (_packet - 1) & PacketSequence.Mask, [uint.MaxValue - 1]));
 
     public void Flush(string label)
     {
@@ -446,10 +454,14 @@ internal sealed class ScriptedPlayer
     }
 
     public void ReportVisible(params (string Package, bool Visible, bool Client)[] levels) =>
-        Call(FunctionNames.ServerUpdateMultipleLevelsVisibility, new Dictionary<string, object?>
-        {
-            [PropertyNames.LevelVisibilities] = levels.Select(object? (level, index) => new LevelVisibility(level.Package, level.Package, level.Visible, false, new VisibilityTransaction(index == 0 ? 1 : 0, level.Client))).ToArray(),
-        });
+        Report(levels.Select((level, index) => new LevelVisibility(level.Package, level.Package, level.Visible, false, new VisibilityTransaction(index == 0 ? 1 : 0, level.Client))));
+
+    // A level the client loaded from a file under another package name.
+    public void ReportOwnCopy(string file, string package, bool visible = true) =>
+        Report([new LevelVisibility(package, file, visible, false, new VisibilityTransaction(1, true))]);
+
+    private void Report(IEnumerable<LevelVisibility> reports) =>
+        Call(FunctionNames.ServerUpdateMultipleLevelsVisibility, new Dictionary<string, object?> { [PropertyNames.LevelVisibilities] = reports.Cast<object?>().ToArray() });
 
     public void Input(uint baseline, uint latest, ulong? press = null, ulong focus = 0, Vector3D? position = null, InventoryCommand? inventory = null, ulong weaponFlags = 0, sbyte? forward = null, int request = PendulumInput.PressRequest,
         MovementButtons buttons = MovementButtons.None)
@@ -472,7 +484,7 @@ internal sealed class ScriptedPlayer
             Now = Math.Max(now, _firstInput.Value.At + ((latest - (double)_firstInput.Value.Frame - InputPace.SlackFrames) * PawnBlackboard.TickSeconds));
         }
 
-        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw, Camera, MovingGround));
+        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw, Camera, MovingGround, CameraYaw));
         (_focus, _position) = (focus, position);
         Channels.Commit();
         Now = now;
@@ -501,7 +513,7 @@ internal sealed class ScriptedPlayer
     private static byte[] InputPayload(uint baseline, uint latest, ulong? press, (ulong Baseline, ulong Latest) focus, (Vector3D? Baseline, Vector3D? Latest) reported, Dictionary<uint, InventoryCommand> inventory,
         Dictionary<uint, ulong>? weapons = null, Dictionary<uint, (sbyte Forward, MovementButtons Buttons)>? movement = null, int request = PendulumInput.PressRequest,
         SortedDictionary<uint, (ulong Target, byte Change)>? equips = null, double? yaw = null, (double Height, double Down)? camera = null,
-        Dictionary<uint, ReportedGround>? grounds = null)
+        Dictionary<uint, ReportedGround>? grounds = null, double? cameraYaw = null)
     {
         BitWriter writer = new();
         writer.WriteBit(true);
@@ -567,7 +579,7 @@ internal sealed class ScriptedPlayer
                             Quantized(descriptor, PendulumInput.PositionXField, at.X),
                             Quantized(descriptor, PendulumInput.PositionYField, at.Y),
                             Quantized(descriptor, PendulumInput.PositionZField, at.Z),
-                            .. camera is { } eyes ? Eyes(descriptor, eyes.Height) : [],
+                            .. camera is { } eyes ? Eyes(descriptor, eyes.Height, cameraYaw ?? yaw ?? 0, -eyes.Down) : [],
                         ]);
                         break;
                 }
@@ -645,8 +657,10 @@ internal sealed class ScriptedPlayer
     }
 
     // A camera straight above the feet.
-    private static PendulumIntegerValue[] Eyes(int descriptor, double height) =>
+    private static PendulumValue[] Eyes(int descriptor, double height, double yaw, double pitch) =>
     [
+        new PendulumQuaternionValue(PendulumInput.CameraRotationField, PendulumRotations.FromRotation(yaw, pitch, 0,
+            (PendulumQuaternionField)PendulumRegistry.Descriptors[descriptor].Fields[PendulumInput.CameraRotationField])),
         Quantized(descriptor, PendulumInput.CameraPositionXField, 0, PendulumInput.CameraPositionRange),
         Quantized(descriptor, PendulumInput.CameraPositionXField + 1, 0, PendulumInput.CameraPositionRange),
         Quantized(descriptor, PendulumInput.CameraPositionXField + 2, height, PendulumInput.CameraPositionRange),

@@ -5,6 +5,7 @@ using Ares.Host.Services.Identity;
 using Ares.Host.Services.Inventory;
 using Ares.Host.Services.Matchmaking;
 using Ares.Host.Services.Persistence;
+using Ares.Host.Services.Plugins;
 using Ares.Host.Services.Social;
 using Ares.Structs.Backend.Progression;
 
@@ -14,18 +15,19 @@ namespace Ares.Host.Services.Players;
 public sealed class PlayerServices : IDisposable
 {
     internal PlayerServices(Account account, HostDatabase database, InventoryCatalog catalog, RaidScenarios scenarios, RaidFleet? raids, JsonEventLog log,
-        TimeProvider time, PartyDirectory parties, PartyMatches matches, Action wentOffline)
+        TimeProvider time, PartyDirectory parties, PartyMatches matches, TimeSpan offlineAfter, Action wentOffline, FreeLoadoutConfig? freeLoadout = null, Func<int, int>? freeLoadoutRng = null,
+        HostPlugins? plugins = null)
     {
         Account = account;
         Settings = new AccountStore(database, account.UserId);
-        Inventory = new InventoryStore(database, account.UserId, catalog, log);
+        Inventory = new InventoryStore(database, account.UserId, catalog, log, plugins);
         Inventory.InitializeLayout(time.GetUtcNow());
         Profiles = new ProfileFactory(() => Account, time);
         Gate = new BackendGate();
-        Notifications = new NotificationStream(log, time, wentOffline);
+        Notifications = new NotificationStream(log, time, offlineAfter, wentOffline);
         Party = new PartyService(Gate, Profiles, Notifications, parties);
-        Matchmaking = new MatchmakingService(Gate, Party, Profiles, scenarios, raids, log, Inventory, account.UserId, time, matches);
-        matches.Register(new MatchMember(account.UserId, Inventory, Profiles, Notifications));
+        Matchmaking = new MatchmakingService(Gate, Party, Profiles, scenarios, raids, log, Inventory, account.UserId, time, matches, Settings, freeLoadout, freeLoadoutRng);
+        matches.Register(new MatchMember(account.UserId, Inventory, Profiles, Notifications, Settings, freeLoadout, freeLoadoutRng));
         Inventory.ReservedLookChanged += Matchmaking.PushLook;
     }
 
@@ -61,16 +63,18 @@ public sealed class PlayerServices : IDisposable
 /// request, or at startup while it holds a raid reservation, and stays loaded until its account is deleted.
 /// Inventories are served with the definitions and stash upgrade prices of <paramref name="catalog"/>; parties hold at
 /// most <paramref name="maxPartySize"/> players, and members have <paramref name="partyConfirmSeconds"/> to confirm a
-/// party ticket.
+/// party ticket. A player is offline once nothing was heard of their game for <paramref name="offlineAfterSeconds"/>.
 /// </summary>
 public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accounts, InventoryCatalog catalog, RaidScenarios scenarios, RaidFleet? raids,
-    JsonEventLog log, TimeProvider time, int maxPartySize = RaidScenarios.RegularSquad, int partyConfirmSeconds = HostSettings.DefaultPartyConfirmSeconds) : IDisposable
+    JsonEventLog log, TimeProvider time, int maxPartySize = RaidScenarios.RegularSquad, int partyConfirmSeconds = HostSettings.DefaultPartyConfirmSeconds,
+    FreeLoadoutConfig? freeLoadout = null, Func<int, int>? freeLoadoutRng = null, HostPlugins? plugins = null,
+    int offlineAfterSeconds = HostSettings.DefaultOfflineAfterSeconds) : IDisposable
 {
     private readonly Dictionary<long, PlayerServices> _players = [];
     private readonly Lock _lock = new();
-    private readonly (PartyDirectory Parties, PartyMatches Matches) _social = Social(raids, log, maxPartySize, partyConfirmSeconds);
+    private readonly (PartyDirectory Parties, PartyMatches Matches) _social = Social(raids, log, maxPartySize, partyConfirmSeconds, time);
 
-    /// <summary>Raised with a player's user id when their client stopped polling notifications (it went offline).</summary>
+    /// <summary>Raised with a player's user id when nothing was heard of their game any more (it went offline).</summary>
     public event Action<long>? WentOffline;
 
     /// <summary>The definitions every inventory is served with.</summary>
@@ -117,8 +121,8 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
     }
 
     /// <summary>
-    /// A game signed in as <paramref name="userId"/> after starting: its notification stream starts empty, so the new game
-    /// gets no notifications meant for an earlier game of the account. A player that is not loaded has no stream yet.
+    /// A game signed in as <paramref name="userId"/>: when it has just started, it gets no notifications meant for an earlier
+    /// game of the account. A player that is not loaded has no stream yet.
     /// </summary>
     public void GameStarted(long userId)
     {
@@ -243,10 +247,10 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
     }
 
     // The party directory and the party tickets it cancels when a queued party changes.
-    private static (PartyDirectory Parties, PartyMatches Matches) Social(RaidFleet? raids, JsonEventLog log, int maxPartySize, int partyConfirmSeconds)
+    private static (PartyDirectory Parties, PartyMatches Matches) Social(RaidFleet? raids, JsonEventLog log, int maxPartySize, int partyConfirmSeconds, TimeProvider time)
     {
         PartyDirectory parties = new(maxPartySize, log);
-        PartyMatches matches = new(raids, log, maxPartySize, TimeSpan.FromSeconds(partyConfirmSeconds));
+        PartyMatches matches = new(raids, log, maxPartySize, TimeSpan.FromSeconds(partyConfirmSeconds), time);
         parties.Changed += matches.OnPartyChanged;
         return (parties, matches);
     }
@@ -266,11 +270,12 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
                 return null;
             }
 
-            PlayerServices player = new(account, database, catalog, scenarios, raids, log, time, _social.Parties, _social.Matches, () =>
+            PlayerServices player = new(account, database, catalog, scenarios, raids, log, time, _social.Parties, _social.Matches,
+                TimeSpan.FromSeconds(offlineAfterSeconds), () =>
             {
                 _social.Parties.Disconnect(userId);
                 WentOffline?.Invoke(userId);
-            });
+            }, freeLoadout, freeLoadoutRng, plugins);
             _players.Add(userId, player);
             return player;
         }

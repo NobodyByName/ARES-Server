@@ -34,8 +34,8 @@ change to the room or its stations in the game first.
 **Keep the room (`-725542566`).** The game has no 3D scene for the room with 8 slots (`-159098122`): its menus work, but no
 station stands in the workshop.
 
-In an `upgrade`, `cost` is the price Host charges and `costPackage` is the same price for the game client. **Change them
-together**: Host refuses to start when they differ. An empty price can't be bought in the game's menus.
+In an `upgrade`, `cost` is the price Host charges and `costPackage` is the same price for the game client. In
+[`my-changes/`](my-changes.md) set only `cost`: the other follows. Host refuses to start when they differ. An empty price can't be bought in the game's menus.
 
 ## Recipes
 
@@ -94,8 +94,7 @@ listed can't be repaired.
 - The materials come from the backpack, the quick-use slots and the safe pocket, and are taken when the craft is done. Letting
   go of the button, going down or losing the connection before that costs nothing.
 - Recipes and recycling can only use items a raider can carry, so no coins, and give at most 100 stacks at once.
-- A craft needs room in the inventory for all of what it gives, the slots its materials leave included. Without it, nothing is
-  made and nothing is used up.
+- What a craft gives goes into the inventory, the slots its materials leave included. What finds no room there is dropped.
 - Repairs in a raid need the skill Field Repair and cost what [`item-repairs.json`](#repairs) says. Adding
   `!field_repair` to `client-feature-flags` in `ares-host.conf` only hides them from the game's screens: a raid still accepts
   a repair from a player who has the skill.
@@ -134,6 +133,7 @@ account has him from the start.
 | `levels[].finds[].extracted` | `true` for raids the player extracted from, `false` for the others. |
 | `foods` | What he eats, one piece a raid, oldest first. `minutes` is how long that raid must be. He only eats in a raid that also gives a find. |
 | `foods[].food` | The item he eats. |
+| `foods[].extras` | What else the food can bring. Each piece brings one of them; a higher `weight` makes it more likely. Leave it out for none. |
 | `items` | What a find or a food brings. |
 
 Finds, foods and rewards can only be items that fit in the stash. Each `offerId` is the game's own id for that find or food.
@@ -143,9 +143,13 @@ getting anything for them, and an unknown level becomes Scrappy's first. Host's 
 player (`"scrappy":"left_out_unknown_content"`). It becomes final with the player's next inventory change: until then, putting
 it back and restarting Host brings it back. To keep what players have, change the `minutes` or `items` instead.
 
-ARES doesn't give the extra random item that food can bring in the official game.
+Food waits for the next raid that is long enough, and what it brought then joins his finds. The extra item goes to the stash
+with the rest when the player collects, but the game's screen doesn't show it beforehand.
 
 ## Console commands
 
 `inventory <account> add <name>` also takes the technical name of a station level. It builds the station, or sets the level
 of the one the player has. With the technical name of one of Scrappy's levels, it sets his level.
+
+`station <account>` lists the stations a player has. `station <account> set <technical-name>` builds a station or sets its
+level, like `inventory <account> add` does.

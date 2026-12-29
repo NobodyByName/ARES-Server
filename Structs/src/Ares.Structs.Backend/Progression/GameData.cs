@@ -10,18 +10,6 @@ public sealed record GameDataResponse(
     [property: JsonPropertyName("level-groups")] LevelGroupTable LevelGroups,
     [property: JsonPropertyName("skill-trees")] SkillTreeTable SkillTrees);
 
-public sealed record QuestDescriptionTable(
-    [property: JsonPropertyName("questDescriptions")] IReadOnlyList<QuestDescription> QuestDescriptions);
-
-public sealed record QuestDescription(
-    [property: JsonPropertyName("gameAssetId")] int GameAssetId,
-    [property: JsonPropertyName("title")] string Title,
-    [property: JsonPropertyName("description")] string Description,
-    [property: JsonPropertyName("questEdges")] IReadOnlyList<UnknownQuestEdge> QuestEdges,
-    [property: JsonPropertyName("questObjectives")] IReadOnlyList<UnknownQuestObjective> QuestObjectives,
-    [property: JsonPropertyName("questObjectiveNodes")] IReadOnlyList<UnknownQuestObjectiveNode> QuestObjectiveNodes,
-    [property: JsonPropertyName("tags")] IReadOnlyList<string> Tags);
-
 public sealed record OfferDescriptionTable(
     [property: JsonPropertyName("offerDescriptions")] IReadOnlyList<OfferDescription> OfferDescriptions);
 
@@ -269,10 +257,9 @@ public static class SyncedLevelTrackingItems
 {
     /// <summary>The item that counts the raids a player has played.</summary>
     public const long RoundsPlayed = -1869396984;
+
+    /// <summary>The item that counts the raids a player has extracted from.</summary>
+    public const long RoundsExtracted = 573822120;
 }
-
-public sealed record UnknownQuestEdge;
-
-public sealed record UnknownQuestObjectiveNode;
 
 public sealed record UnknownTrackingPlayerStat;

@@ -42,8 +42,30 @@ public static class QueenArc
     /// <summary>Slot of its steps (<see cref="ArcStepCycle"/>).</summary>
     public const int StepCycleSlot = 8;
 
-    /// <summary>The blackboard of a giant walking ARC, which the Matriarch has too. It has no debris list (-1).</summary>
-    internal static ArcBlackboard Blackboard { get; } = new(14, 20, TransformSlot, 4, 9, 0, -1, 1, 0,
+    /// <summary>Slot of its animations (<see cref="ArcAnimations"/>).</summary>
+    public const int AnimationsSlot = 9;
+
+    /// <summary>How many animations it has: the cover of its core, looking about, raising and lowering its launcher, and staggering.</summary>
+    public const int AnimationCount = 5;
+
+    /// <summary>The animation that plays while it staggers.</summary>
+    public const int StaggerAnimation = 4;
+
+    // Of each leg the upper and the lower half and the armor on both.
+    private static readonly int[] s_legParts = [21, 24, 29, 31, 32, 35, 40, 42, 43, 46, 51, 53, 54, 57, 62, 64, 65, 68, 73, 75, 76, 79, 84, 86];
+
+    /// <summary>The kinds of a giant's searched leg parts by part id.</summary>
+    /// <param name="parts">The parts, leg by leg: its two halves, then the armor on them.</param>
+    /// <param name="leg">The kind of a half.</param>
+    /// <returns>The kinds.</returns>
+    internal static IReadOnlyDictionary<int, string> LegPartKinds(IReadOnlyList<int> parts, string leg) =>
+        parts.Index().ToDictionary(part => part.Item, part => part.Index % 4 < 2 ? leg : leg + "_ARMOR");
+
+    /// <summary>
+    /// The blackboard of a giant walking ARC, which the Matriarch has too. It has no debris list and no
+    /// <see cref="ArcBlackboard.CombatRecordSlot"/> (both -1): the variable other ARCs keep that in holds its animations.
+    /// </summary>
+    internal static ArcBlackboard Blackboard { get; } = new(14, 20, TransformSlot, 4, -1, 0, -1, 1, 0,
     [
         new PendulumVariable(0, 0, 26, ArcDamageTable.VeryLargeDescriptorId, []),
         new PendulumVariable(1, 26, 5, ArcTurretAim.DescriptorId, []),
@@ -54,7 +76,7 @@ public static class QueenArc
         new PendulumVariable(FeetSlot, 46, 2, ArcFeet.DescriptorId, []),
         new PendulumVariable(TransformSlot, 48, 1, TransformDescriptorId, []),
         new PendulumVariable(StepCycleSlot, 49, 1, ArcStepCycle.DescriptorId, []),
-        new PendulumVariable(9, 50, 1, ArcCombatRecord.DescriptorId, []),
+        new PendulumVariable(AnimationsSlot, 50, 1, ArcAnimations.DescriptorId, ArcAnimations.Unplayed(AnimationCount).Values()),
         new PendulumVariable(10, 51, 1, 33, []),
     ]);
 
@@ -65,20 +87,27 @@ public static class QueenArc
         "DA_EnemyType_Peppermint",
         Blackboard,
         ArcAttributeSets.ThreePartSets,
-        30000,
+        100000,
         new Dictionary<string, TurretStates>(StringComparer.Ordinal) { [QueenGrenades.StateMachineClass] = QueenGrenades.States })
     {
         GroundAgent = GroundAgents.Giant,
         PartPosesSlot = PartPosesSlot,
         Feet = new ArcFeetSlots(FeetSlot, StepCycleSlot, [57, 24, 35, 68, 79, 46]),
         HeadPartId = HeadPartId,
-        SearchedPart = ("Core", CorePartId),
+        SearchedPart = (LeaperArc.CorePartKind, CorePartId),
         Shockwaves = [new ArcAbility(ShockwaveCapabilityId, LeaperArc.ShockwaveStates)],
         // Its state machine numbers its states like that of a shockwave.
         Stomp = new ArcAbility(StompCapabilityId, LeaperArc.ShockwaveStates),
+        Lasers = QueenLasers.All,
         OneAttackAtATime = true,
-        // Of each leg the upper and the lower half and the armor on both.
-        OtherSearchedParts = [21, 24, 29, 31, 32, 35, 40, 42, 43, 46, 51, 53, 54, 57, 62, 64, 65, 68, 73, 75, 76, 79, 84, 86],
+        OtherSearchedParts = s_legParts,
+        OtherSearchedKinds = LegPartKinds(s_legParts, "Scavengeable Part - LEG"),
+
+        // The weak point of each leg takes the lower half of the leg along.
+        ChainedParts = new Dictionary<int, IReadOnlyList<int>> { [30] = [24], [41] = [35], [52] = [46], [63] = [57], [74] = [68], [85] = [79] },
+
+        // The cover of its core opens for a shockwave or a laser, but not for its grenades or its stomp.
+        Animations = new ArcAnimationSet(AnimationsSlot, AnimationCount, []) { CoreCover = new ArcCoreCover(0, AttackSeconds: 3), Stagger = StaggerAnimation },
     };
 }
 
