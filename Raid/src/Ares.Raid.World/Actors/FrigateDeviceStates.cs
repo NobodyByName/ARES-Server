@@ -30,7 +30,9 @@ public readonly record struct FrigatePowerView(bool Out, int Activations);
 /// What aboard the Frigate has a state in one raid, shared by its connections, and the power that goes through it. Raiders pry
 /// the shells of some shields aside and destroy the cylinders behind them. A core goes out with the last of its shields: the
 /// hatches it is wired to open, and each core wired to the relay opens one more pair of its hatches, until it has all it needs
-/// and gives power itself. An exhaust that loses its power stops for good. Nothing reacts before the ship has come down.
+/// and gives power itself. An exhaust that loses its power stops for good. One more core hangs under the floor with its shields
+/// until raiders raise it (<see cref="FrigateRisingCoreState"/>); its shields take damage down there too, which is a guess.
+/// Nothing reacts before the ship has come down.
 /// </summary>
 public sealed class FrigateDeviceStates : IArrivalParts
 {
@@ -50,8 +52,15 @@ public sealed class FrigateDeviceStates : IArrivalParts
     // Whether damage a core has yet to be heard for landed on one of its shields, and when it can be heard again.
     private readonly (bool Hurt, double QuietUntil)[] _noise;
 
-    // Index of each part's owner by the name its bodies have: the shields, then the hatches, then the relay's pairs of hatches.
+    // Index of each part's owner by the name its bodies have: the shields, then the hatches, then the relay's pairs of hatches,
+    // then the shields of the core that rises where they are once it is up, then that core.
     private readonly Dictionary<string, int> _parts = new(StringComparer.Ordinal);
+
+    // The shields of the core that rises, by index, where their raised parts start, and how far they go up in the world.
+    private readonly int[] _rising;
+    private readonly int _raisedParts;
+    private readonly Double3 _rise;
+    private readonly Vector3D[] _cylinders;
     private readonly List<(int Index, DoorPartKind Kind)> _gone = [];
     private byte[] _states;
     private ushort[] _doorStates;
@@ -73,7 +82,7 @@ public sealed class FrigateDeviceStates : IArrivalParts
         _hatchOpen = new bool[design.Hatches.Count];
         _states = new byte[design.States.Count];
         _doorStates = [.. design.Doors.Select(door => door.State)];
-        Cylinders = [.. design.Shields.Select(shield => inWorld(shield.Cylinder))];
+        _cylinders = [.. design.Shields.Select(shield => inWorld(shield.Cylinder))];
         Breaches = [.. design.Shields.Select(shield => shield.Breach is { } breach ? inWorld(breach.Location) : (Vector3D?)null)];
         Cores = [.. design.Cores.Select(core => inWorld(core.Location))];
         IEnumerable<string> pairs = design.Relay is { } relay
@@ -83,13 +92,36 @@ public sealed class FrigateDeviceStates : IArrivalParts
         {
             _parts.Add(part, index);
         }
+
+        _raisedParts = _parts.Count;
+        _rising = [];
+        Controls = [];
+        if (design.RisingCore is not { } rising)
+        {
+            return;
+        }
+
+        RisingCore = new FrigateRisingCoreState(rising);
+        Controls = [.. rising.Controls.Select(control => inWorld(control.Location))];
+        _rising = [.. rising.Shields.Select(shield => _parts[shield])];
+        _rise = Double3.From(inWorld(rising.Rise)) - Double3.From(inWorld(default));
+        foreach (string part in rising.Shields.Select(FrigateDeviceMembers.RaisedShield).Append(rising.Actor))
+        {
+            _parts.Add(part, _parts.Count);
+        }
     }
 
     /// <summary>What is aboard.</summary>
     public FrigateDevices Design { get; }
 
-    /// <summary>Where the cylinder of each shield is, in world centimetres.</summary>
-    public IReadOnlyList<Vector3D> Cylinders { get; }
+    /// <summary>Where the cylinder of each shield is now, in world centimetres.</summary>
+    public IReadOnlyList<Vector3D> Cylinders => _cylinders;
+
+    /// <summary>The core that raiders raise; null for a ship without one.</summary>
+    public FrigateRisingCoreState? RisingCore { get; }
+
+    /// <summary>Where the controls of that core are, in world centimetres; none for a ship without it.</summary>
+    public IReadOnlyList<Vector3D> Controls { get; }
 
     /// <summary>Where raiders pry the shell of each shield aside, in world centimetres; null for a shield they cannot breach.</summary>
     public IReadOnlyList<Vector3D?> Breaches { get; }
@@ -127,6 +159,22 @@ public sealed class FrigateDeviceStates : IArrivalParts
     /// <param name="core">Core index.</param>
     /// <returns>True once its last shield is destroyed.</returns>
     public bool Out(int core) => _coresOut[core];
+
+    /// <summary>Whether something aboard has power from a core or from the relay.</summary>
+    /// <param name="actor">Its actor's name.</param>
+    /// <returns>True once it does; it keeps that.</returns>
+    public bool HasPower(string actor) => _powered.Contains(actor);
+
+    /// <summary>The part of the ship a shield's bodies are of now: those of a core that has started to rise are where that ends.</summary>
+    /// <param name="shield">Shield index.</param>
+    /// <returns>The index of the part.</returns>
+    public int PartOf(int shield) => RisingCore?.RaisedAt is not null && Array.IndexOf(_rising, shield) is >= 0 and var raised ? _raisedParts + raised : shield;
+
+    /// <summary>How far a shield still goes up from where it is now, to where the bodies of its part are.</summary>
+    /// <param name="shield">Shield index.</param>
+    /// <returns>The way in world centimetres; none for a shield that does not move.</returns>
+    public Vector3D StillToRise(int shield) =>
+        RisingCore is { RaisedAt: not null, Up: false } && _rising.Contains(shield) ? (_rise * (1 - RisingCore.Risen)).ToVector3D() : default;
 
     /// <summary>Shows clients the state of a door aboard.</summary>
     /// <param name="actor">Its actor's name; one that is no door aboard is ignored.</param>
@@ -174,10 +222,23 @@ public sealed class FrigateDeviceStates : IArrivalParts
     /// <returns>True until they are through, let go, or the shield is destroyed.</returns>
     public bool Holds(int shield, long player) => _shields[shield].Hold?.Player == player;
 
-    /// <summary>A player stops breaching. The next one starts anew.</summary>
+    /// <summary>Whether a raider can take a control of the core that rises now.</summary>
+    /// <param name="control">Control index.</param>
+    /// <returns>True until the core rises, while nobody is at the control.</returns>
+    public bool ControlFree(int control) => _landed && RisingCore?.Free(control) == true;
+
+    /// <summary>A player takes a control of the core that rises. One at a time each.</summary>
+    /// <param name="control">Control index.</param>
+    /// <param name="player">User id of the player.</param>
+    /// <param name="from">Server world time they have it in hand.</param>
+    /// <returns>False when they can't.</returns>
+    public bool TryRaise(int control, long player, double from) => _landed && RisingCore?.TryHold(control, player, from) == true;
+
+    /// <summary>A player stops breaching, and lets go of a control. The next one breaches anew.</summary>
     /// <param name="player">User id of the player.</param>
     public void Release(long player)
     {
+        RisingCore?.Release(player);
         for (int shield = 0; shield < _shields.Length; shield++)
         {
             if (Holds(shield, player))
@@ -214,8 +275,15 @@ public sealed class FrigateDeviceStates : IArrivalParts
             return true;
         }
 
-        _gone.Add((shield, DoorPartKind.Breakable));
-        _gone.Add((shield, before.Breached ? DoorPartKind.OpenLeaf : DoorPartKind.ClosedLeaf));
+        int part = PartOf(shield);
+        _gone.Add((part, DoorPartKind.Breakable));
+        _gone.Add((part, before.Breached ? DoorPartKind.OpenLeaf : DoorPartKind.ClosedLeaf));
+        if (RisingCore is { Out: false } && _rising.Contains(shield) && _rising.All(index => _shields[index].Destroyed))
+        {
+            RisingCore.PutOut();
+            Show(RisingCore.Design.Actor, RisingCore.State);
+            Power(RisingCore.Design.GivesPower, world);
+        }
 
         // What hangs on the shield alone loses its power when the shield is destroyed, not when it is breached. A guess.
         Cut(Design.Shields[shield].CutsPower);
@@ -230,11 +298,12 @@ public sealed class FrigateDeviceStates : IArrivalParts
         return true;
     }
 
-    /// <summary>Moves the breaches and the hatches on. Call it every tick once the ship has come down.</summary>
+    /// <summary>Moves the breaches, the hatches and the core that rises on. Call it every tick once the ship has come down.</summary>
     /// <param name="world">Server world time.</param>
     public void Advance(double world)
     {
         _landed = true;
+        AdvanceRisingCore(world);
         for (int shield = 0; shield < _shields.Length; shield++)
         {
             if (_shields[shield].Hold is not { } hold || world < hold.EndsAt)
@@ -282,7 +351,7 @@ public sealed class FrigateDeviceStates : IArrivalParts
             string actor = Design.Shields[shield.Index].Actor;
             int state = Design.States.Index().Where(entry => entry.Item == actor).Select(entry => entry.Index).FirstOrDefault(-1);
             return string.Create(CultureInfo.InvariantCulture, $"{actor}#{state}:{shield.Item.Health:0}{(shield.Item.Breached ? "b" : "")}");
-        }));
+        })) + (RisingCore is null ? "" : $" rising=({RisingCore.Describe()})");
 
     /// <inheritdoc />
     int? IArrivalParts.Find(string actor) => _parts.TryGetValue(actor, out int index) ? index : null;
@@ -290,15 +359,20 @@ public sealed class FrigateDeviceStates : IArrivalParts
     /// <inheritdoc />
     bool IArrivalParts.Stands(int index, DoorPartKind kind)
     {
+        // Nothing of the core that rises is in the way while it is on its way, as with a lift.
+        if (index >= _raisedParts + _rising.Length)
+        {
+            return kind == DoorPartKind.LoweredLift ? RisingCore!.RaisedAt is null : RisingCore!.Up;
+        }
+
+        if (index >= _raisedParts)
+        {
+            return RisingCore!.Up && ShieldStands(_rising[index - _raisedParts], kind);
+        }
+
         if (index < _shields.Length)
         {
-            FrigateShieldState shield = _shields[index];
-            return !shield.Destroyed && kind switch
-            {
-                DoorPartKind.ClosedLeaf => !shield.Breached,
-                DoorPartKind.OpenLeaf => shield.Breached,
-                _ => true,
-            };
+            return PartOf(index) == index && ShieldStands(index, kind);
         }
 
         int hatch = index - _shields.Length;
@@ -319,7 +393,40 @@ public sealed class FrigateDeviceStates : IArrivalParts
         return gone;
     }
 
-    // The core a shield is of, or -1.
+    private bool ShieldStands(int shield, DoorPartKind kind) => !_shields[shield].Destroyed && kind switch
+    {
+        DoorPartKind.ClosedLeaf => !_shields[shield].Breached,
+        DoorPartKind.OpenLeaf => _shields[shield].Breached,
+        _ => true,
+    };
+
+    private void AdvanceRisingCore(double world)
+    {
+        if (RisingCore is not { Up: false })
+        {
+            return;
+        }
+
+        double before = RisingCore.Risen;
+        if (RisingCore.Advance(world))
+        {
+            _gone.Add((_raisedParts + _rising.Length, DoorPartKind.LoweredLift));
+            foreach (int shield in _rising.Where(shield => !_shields[shield].Destroyed))
+            {
+                _gone.Add((shield, DoorPartKind.Breakable));
+                _gone.Add((shield, DoorPartKind.ClosedLeaf));
+            }
+        }
+
+        foreach (int shield in _rising)
+        {
+            _cylinders[shield] = (Double3.From(_cylinders[shield]) + (_rise * (RisingCore.Risen - before))).ToVector3D();
+        }
+
+        Show(RisingCore.Design.Actor, RisingCore.State);
+    }
+
+    // The core a shield is of, or -1; that of the core that rises are not of one of the others.
     private int CoreOf(int shield)
     {
         string actor = Design.Shields[shield].Actor;

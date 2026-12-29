@@ -12,6 +12,7 @@ namespace Ares.Raid.World.Actors;
 /// The power cores and the relay aboard the Frigate as clients get them, each with a channel of its own: the cores first, then
 /// the relay. The ship's level places them, so they are named by their paths in it. The shields have no channel, as their states
 /// come with the round's own actor: a core names its shields along with itself, so that shots and presses can say which they are on.
+/// The core that raiders raise has none either: the last device names its controls and its shields.
 /// </summary>
 public sealed class FrigateDeviceCatalog : IPlacedDevices<FrigatePowerView>
 {
@@ -28,6 +29,7 @@ public sealed class FrigateDeviceCatalog : IPlacedDevices<FrigatePowerView>
     private readonly FrozenDictionary<ulong, int> _shields;
     private readonly FrozenDictionary<ulong, int> _breaches;
     private readonly (ulong Shield, ulong Cylinder, ulong Breach)[] _ids;
+    private readonly ulong[] _controls;
 
     private FrigateDeviceCatalog(ReplicationContext replication, MapPaths paths, ulong level, FrigateDevices devices)
     {
@@ -43,6 +45,13 @@ public sealed class FrigateDeviceCatalog : IPlacedDevices<FrigatePowerView>
             }),
         ];
 
+        _controls = [];
+        if (devices.RisingCore is { } rising)
+        {
+            ulong actor = paths.MapObject(level, rising.Actor);
+            _controls = [.. rising.Controls.Select(control => paths.MapObject(actor, control.Component))];
+        }
+
         // A shield no core has goes with the last device.
         _owners = [.. devices.Shields.Select(shield => devices.Cores.Index().Where(core => core.Item.Shields.Contains(shield.Actor)).Select(core => core.Index).FirstOrDefault(_actors.Length - 1))];
         _named =
@@ -52,6 +61,7 @@ public sealed class FrigateDeviceCatalog : IPlacedDevices<FrigatePowerView>
                 actor,
                 .. _owners.Index().Where(owner => owner.Item == device)
                     .SelectMany(owner => new[] { _ids[owner.Index].Cylinder, _ids[owner.Index].Breach }).Where(guid => guid != 0),
+                .. device == ControlsOwner ? _controls : [],
             ]),
         ];
         _shields = _ids.Index().ToFrozenDictionary(shield => shield.Item.Shield, shield => shield.Index);
@@ -82,6 +92,17 @@ public sealed class FrigateDeviceCatalog : IPlacedDevices<FrigatePowerView>
     /// <param name="shield">Shield index.</param>
     /// <returns>Its index.</returns>
     public int Owner(int shield) => _owners[shield];
+
+    /// <summary>The device whose channel names the controls of the core that raiders raise.</summary>
+    public int ControlsOwner => _actors.Length - 1;
+
+    /// <summary>Network ids of the interactions of those controls, by index; none for a ship without them.</summary>
+    public IReadOnlyList<ulong> Controls => _controls;
+
+    /// <summary>The control an interaction is of.</summary>
+    /// <param name="interaction">Network id of the interaction.</param>
+    /// <returns>Its index, or null when it is none.</returns>
+    public int? FindControl(ulong interaction) => Array.IndexOf(_controls, interaction) is >= 0 and var control ? control : null;
 
     /// <summary>The network ids a shield has with its owner's channel.</summary>
     /// <param name="shield">Shield index.</param>

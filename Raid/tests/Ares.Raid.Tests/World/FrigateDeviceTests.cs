@@ -417,7 +417,7 @@ public sealed class FrigateDeviceTests
     }
 
     // The round with the ship, and aboard it what the tests are about.
-    private static RoundConfiguration Round()
+    private static RoundConfiguration Round(FrigateDevices? design = null)
     {
         RoundConfiguration condition = TestGameData.Data.MapConditions[Condition];
         FloatCurveKey[] steady = [new(0, 1, CurveInterpolation.Linear, 0, 0), new(10, 1, CurveInterpolation.Linear, 0, 0)];
@@ -425,22 +425,24 @@ public sealed class FrigateDeviceTests
         {
             Frigate = condition.Frigate! with
             {
-                Devices = FrigateDeviceStatesTests.Design,
+                Devices = design ?? FrigateDeviceStatesTests.Design,
                 Winds = [.. FrigateDeviceStatesTests.Winds.Select(wind => new FrigateWind(wind, new Vector3D(0, 0, 90000), 0, new Vector3D(100, 100, 100), 400, 0, steady, steady))],
             },
         };
     }
 
-    // Raiders whose clients have the ship, a moment after it came down.
-    private static ScriptedRaiders Aboard()
+    /// <summary>Raiders whose clients have the ship, a moment after it came down.</summary>
+    /// <param name="design">What is aboard, or null for what these tests are about.</param>
+    internal static ScriptedRaiders Aboard(FrigateDevices? design = null)
     {
-        ScriptedRaiders raid = new(new ScriptedPlayer(gameData: RealMaps.Game(GameNames.Maps.Dam), condition: Round()) { Member = { Vanished = true } });
+        ScriptedRaiders raid = new(new ScriptedPlayer(gameData: RealMaps.Game(GameNames.Maps.Dam), condition: Round(design)) { Member = { Vanished = true } });
         ReportShip(raid.First);
         raid.RunTo(raid.First.Raid.Frigate!.LandsAt!.Value + 1);
         return raid;
     }
 
-    private static ScriptedPlayer Join(ScriptedRaiders raid, long id)
+    /// <summary>One more of them.</summary>
+    internal static ScriptedPlayer Join(ScriptedRaiders raid, long id)
     {
         ScriptedPlayer player = raid.Join(id);
         player.Member.Vanished = true;

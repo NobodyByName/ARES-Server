@@ -22,6 +22,8 @@ public sealed class FrigateBodiesTests
             .. devices.Hatches.Select(hatch => (hatch.Actor, DoorPartKind.ClosedLeaf)),
             .. Enumerable.Range(0, FrigateDeviceMembers.RelayPairs).Select(pair => (FrigateDeviceMembers.RelayPart(devices.Relay!.Actor, pair), DoorPartKind.ClosedLeaf)),
             .. devices.Doors.Select(door => (door.Actor, DoorPartKind.ClosedLeaf)),
+            .. devices.RisingCore is { } core ? new[] { (core.Actor, DoorPartKind.LoweredLift), (core.Actor, DoorPartKind.RaisedLift) } : [],
+            .. (devices.RisingCore?.Shields ?? []).Select(FrigateDeviceMembers.RaisedShield).SelectMany(shield => new[] { (shield, DoorPartKind.Breakable), (shield, DoorPartKind.ClosedLeaf) }),
         ];
         (string, DoorPartKind)[] missing = [.. expected.Except(parts)];
         Assert.Empty(missing);
@@ -47,6 +49,38 @@ public sealed class FrigateBodiesTests
             Assert.True(parts.Stands(shield, DoorPartKind.Breakable));
             Assert.True(states.Hurt(shield, states.Design.Shields[shield].Health, 0));
             Assert.False(parts.Stands(shield, DoorPartKind.Breakable));
+        }
+    }
+
+    /// <summary>Raised, the cylinders on the core are hit where they went, and no longer where they were.</summary>
+    [RealDataFact]
+    public void The_core_that_rises_takes_its_cylinders_along()
+    {
+        FrigateDevices design = Devices();
+        Assert.SkipWhen(design.RisingCore is null, "The game data was extracted before it had the core that rises");
+        FrigateArrival frigate = RealGameData.Data.MapConditions["Frigate"].Frigate!;
+        FrigateDeviceStates states = new(design, [], place => place);
+        CollisionWorld world = new(new CollisionTrees(ArrivalCollisionTests.Ground(), Ship()), arrivals: [new Arrival(frigate.Level, default, new Rotator(0, 0, 0), () => true) { Parts = [states] }]);
+        states.Advance(0);
+        int[] shields = [.. states.Design.Shields.Index().Where(shield => design.RisingCore.Shields.Contains(shield.Item.Actor)).Select(shield => shield.Index)];
+        Vector3D[] lowered = [.. shields.Select(shield => states.Cylinders[shield])];
+        foreach (int control in Enumerable.Range(0, design.RisingCore.Controls.Count))
+        {
+            Assert.True(states.TryRaise(control, control, 0));
+        }
+
+        for (double now = 0; now < 40; now += 0.1)
+        {
+            states.Advance(now);
+        }
+
+        Assert.True(states.RisingCore!.Up);
+        foreach ((int shield, Vector3D before) in shields.Zip(lowered))
+        {
+            IReadOnlyList<int> cylinder = world.PartsOf(states, states.PartOf(shield), DoorPartKind.Breakable);
+            Assert.Equal(before.Z + design.RisingCore.Rise.Z, states.Cylinders[shield].Z, 0.01);
+            Assert.True(world.Touches(cylinder, states.Cylinders[shield], states.Cylinders[shield], 50));
+            Assert.False(world.Touches(cylinder, before, before, 50));
         }
     }
 

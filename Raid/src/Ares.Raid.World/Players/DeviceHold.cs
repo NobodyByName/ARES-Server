@@ -98,11 +98,12 @@ internal sealed class DeviceHold<TDevice>
 
         _hold = (device, request.Frame, request.Frame);
         BunkerInteraction interaction = devices.Interaction(player, device);
-        bool press = interaction.HoldSeconds <= 0;
+        bool press = interaction.IsPress;
+        double hold = interaction.GoesOn ? double.PositiveInfinity : interaction.HoldSeconds;
         player.Member.Weapons.InteractionBlocksReload(request.Frame);
         player.ShowInteraction(new PawnInteraction(request.Target, LastInteractionEvent.AlignmentStarted, at, at, interaction.HoldStartsAt(at), 0, Immobilizes: true),
             press ? interaction.EndsAt(at) : null,
-            InteractNodeSource.Of(player.Raid.GameData.Data, interaction.AnimationContainer, null, 0, interaction.AlignmentSeconds, press ? 0 : interaction.HoldSeconds, restages: false));
+            InteractNodeSource.Of(player.Raid.GameData.Data, interaction.AnimationContainer, null, 0, interaction.AlignmentSeconds, press ? 0 : hold, restages: false));
         if (press)
         {
             player.ExtendFrameHold(now + interaction.EndsAt(0) + PlayerChannels.BreachEndingSeconds);
@@ -122,7 +123,7 @@ internal sealed class DeviceHold<TDevice>
 
         // What the raid ended has happened, whatever the player did since. Anything else a movement still stops, even one that
         // arrives late: after the use has lasted long enough.
-        bool press = devices.Interaction(player, hold.Device).HoldSeconds <= 0;
+        bool press = devices.Interaction(player, hold.Device).IsPress;
         bool goesOn = devices.Holds(player, hold.Device);
         if (goesOn && !press && player.MovedSince(hold.Press))
         {

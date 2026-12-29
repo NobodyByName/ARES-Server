@@ -13,15 +13,16 @@ namespace Ares.Raid.World;
 /// <content>
 /// What damages the shields of the Frigate's power cores, and who hears it. Bullets hurt a shield at its cylinder only, whoever
 /// fires them; blows do up to a distance from the cylinder, and explosions wherever they reach the shield, as its shell is no
-/// cover from them. Whether fire hurts one is not known: it does not.
+/// cover from them. Whether fire hurts one is not known: it does not. The shields of the core that raiders raise have no bodies
+/// in the way while they go up: only bullets that clients report hurt them then.
 /// </content>
 public sealed partial class RaidWorld
 {
     // No body of a shield is farther (cm) from the middle of its cylinder; with room to spare.
     private const double ShieldExtent = 1000;
 
-    // The bodies of each shield: its cylinder's, and its shell's before and after a breach; null until the first damage asks for them.
-    private (IReadOnlyList<int> Cylinder, IReadOnlyList<int> Shell, IReadOnlyList<int> Turned)[]? _shieldBodies;
+    // The bodies of each part of a shield that damage asked for: its cylinder's, and its shell's before and after a breach.
+    private readonly Dictionary<int, (IReadOnlyList<int> Cylinder, IReadOnlyList<int> Shell, IReadOnlyList<int> Turned)> _shieldBodies = [];
 
     /// <summary>How clients get the power cores aboard the Frigate, or null in a raid without them.</summary>
     public FrigateDeviceCatalog? FrigateCatalog { get; }
@@ -43,7 +44,7 @@ public sealed partial class RaidWorld
         for (int shield = 0; shield < devices.Design.Shields.Count; shield++)
         {
             FrigateShieldState state = devices.Shield(shield);
-            if (state.Destroyed || (Double3.From(place) - Double3.From(devices.Cylinders[shield])).Length() > reach + ShieldExtent)
+            if (state.Destroyed || devices.StillToRise(shield) != default || (Double3.From(place) - Double3.From(devices.Cylinders[shield])).Length() > reach + ShieldExtent)
             {
                 continue;
             }
@@ -95,7 +96,7 @@ public sealed partial class RaidWorld
     {
         if (LandedDevices is not { } devices || FrigateCatalog?.FindShield(hit.Actor) is not { } shield || hit.Shot is not { Damage: { Damage.Physical: > 0 } damage }
             || !(hit.Hit.Component.Guid == 0 ? MeetsCylinder(devices, shield, hit) : FrigateCatalog.IsCylinder(shield, hit.Hit.Component))
-            || (Collision is not null && BodiesOf(devices, shield).Cylinder is { Count: > 0 } bodies && !Collision.Touches(bodies, hit.ImpactPoint, hit.ImpactPoint, WeakPointMargin)))
+            || !IsAtCylinder(devices, shield, hit.ImpactPoint, WeakPointMargin))
         {
             return;
         }
@@ -113,7 +114,7 @@ public sealed partial class RaidWorld
 
         for (int shield = 0; shield < devices.Design.Shields.Count; shield++)
         {
-            if (devices.Shield(shield).Destroyed || !Collision!.Touches(BodiesOf(devices, shield).Cylinder, impact.Point, impact.Point, SurfaceTolerance))
+            if (devices.Shield(shield).Destroyed || devices.StillToRise(shield) != default || !Collision!.Touches(BodiesOf(devices, shield).Cylinder, impact.Point, impact.Point, SurfaceTolerance))
             {
                 continue;
             }
@@ -138,25 +139,43 @@ public sealed partial class RaidWorld
         }
     }
 
-    // Whether the cylinder of a shield is the first thing in the way of a shot.
+    // Whether a place is at the cylinder of a shield, which can be on its way up. Always, without its bodies to tell.
+    private bool IsAtCylinder(FrigateDeviceStates devices, int shield, Vector3D place, double margin)
+    {
+        if (Collision is null || BodiesOf(devices, shield).Cylinder is not { Count: > 0 } bodies)
+        {
+            return true;
+        }
+
+        Vector3D there = (Double3.From(place) + Double3.From(devices.StillToRise(shield))).ToVector3D();
+        return Collision.Touches(bodies, there, there, margin);
+    }
+
+    // Whether the cylinder of a shield is the first thing in the way of a shot. One on its way up is in no way: there the shot has to end at it.
     private bool MeetsCylinder(FrigateDeviceStates devices, int shield, BulletHit hit)
     {
+        if (devices.StillToRise(shield) != default)
+        {
+            return IsAtCylinder(devices, shield, hit.ImpactPoint, SurfaceTolerance);
+        }
+
         Double3 way = Double3.From(hit.TraceEnd) - Double3.From(hit.TraceStart);
         double length = way.Length();
         return length > 0
             && Collision?.Raycast(hit.TraceStart, way.Normalized().ToVector3(), length, GameCollisionChannels.PlayerTraceProjectile, CollisionComplexity.Complex) is { } met
-            && Collision.ArrivalPart(met) is { Kind: DoorPartKind.Breakable } part && part.Actor == devices.Design.Shields[shield].Actor;
+            && Collision.ArrivalPart(met) is { Kind: DoorPartKind.Breakable } part && ((IArrivalParts)devices).Find(part.Actor) == devices.PartOf(shield);
     }
 
     private (IReadOnlyList<int> Cylinder, IReadOnlyList<int> Shell, IReadOnlyList<int> Turned) BodiesOf(FrigateDeviceStates devices, int shield)
     {
-        _shieldBodies ??=
-        [
-            .. Enumerable.Range(0, devices.Design.Shields.Count).Select(index => (Bodies(index, DoorPartKind.Breakable), Bodies(index, DoorPartKind.ClosedLeaf), Bodies(index, DoorPartKind.OpenLeaf))),
-        ];
-        return _shieldBodies[shield];
+        int part = devices.PartOf(shield);
+        if (!_shieldBodies.TryGetValue(part, out (IReadOnlyList<int>, IReadOnlyList<int>, IReadOnlyList<int>) bodies))
+        {
+            _shieldBodies[part] = bodies = (Bodies(DoorPartKind.Breakable), Bodies(DoorPartKind.ClosedLeaf), Bodies(DoorPartKind.OpenLeaf));
+        }
 
-        // The shields are the first of the parts.
-        IReadOnlyList<int> Bodies(int index, DoorPartKind kind) => Collision?.PartsOf(devices, index, kind) ?? [];
+        return bodies;
+
+        IReadOnlyList<int> Bodies(DoorPartKind kind) => Collision?.PartsOf(devices, part, kind) ?? [];
     }
 }
