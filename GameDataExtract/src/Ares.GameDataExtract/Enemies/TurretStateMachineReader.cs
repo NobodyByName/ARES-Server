@@ -131,7 +131,7 @@ internal sealed class TurretStateMachineReader
         HashSet<string?> declared = [.. Enumerable.Range(0, schema.ChainLength).Select(i => schema.At(i).Field?.Name)];
         if (starting is null
             && declared.Contains(WindUpTime) && declared.Contains(ActivationPatternData)
-            && (declared.Contains(WindDownTime) || (declared.Contains(WindDownTimeMin) && declared.Contains(WindDownTimeMax))))
+            && declared.Contains(WindDownTimeMin) && declared.Contains(WindDownTimeMax))
         {
             return new TimedStateMachine(_blueprints.ScriptMembers(template), true);
         }
