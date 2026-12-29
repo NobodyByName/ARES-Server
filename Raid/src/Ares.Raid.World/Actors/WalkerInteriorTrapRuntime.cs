@@ -88,6 +88,21 @@ public static class WalkerInteriorTrapRuntime
     }
 
     /// <summary>
+    /// Samples the motion curve belonging to the specified laser Blueprint class
+    /// (<c>BP_Collector_Laser_01</c> or <c>BP_Collector_Laser_02</c>) so the two classes' curves are never mixed up.
+    /// </summary>
+    public static double SampleLaserCurve(string blueprint, double elapsedSeconds, bool loop = false)
+    {
+        ArgumentException.ThrowIfNullOrEmpty(blueprint);
+        if (!WalkerInteriorClasses.LaserCurvesByBlueprint.TryGetValue(blueprint, out WalkerCurveDefinition? curve))
+        {
+            throw new ArgumentException($"Unknown laser Blueprint '{blueprint}'.", nameof(blueprint));
+        }
+
+        return SampleCurve(curve, elapsedSeconds, loop);
+    }
+
+    /// <summary>
     /// Samples the compactor trap at <paramref name="elapsedSeconds"/> using the verified CDO killbox activation offsets
     /// and travel curve. <see cref="WalkerCompactorSample.PauseTimeSeconds"/> stays <see langword="null"/>.
     /// </summary>

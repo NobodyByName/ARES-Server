@@ -22,17 +22,22 @@ public sealed class WalkerInteriorTrapRuntimeTests
     }
 
     [Fact]
-    public void Samples_laser_curves_linear_and_cubic()
+    public void Samples_laser_curves_linear_and_cubic_by_blueprint()
     {
-        WalkerCurveDefinition extend = WalkerInteriorClasses.LaserDefaults.Curves[0];
-        WalkerCurveDefinition rotate = WalkerInteriorClasses.LaserDefaults.Curves[1];
+        string laser01 = WalkerInteriorClasses.Lasers[0];
+        string laser02 = WalkerInteriorClasses.Lasers[1];
 
-        Assert.Equal(0.0, WalkerInteriorTrapRuntime.SampleCurve(extend, 0.0), precision: 6);
-        Assert.Equal(580.0, WalkerInteriorTrapRuntime.SampleCurve(extend, 3.0), precision: 6);
-        Assert.Equal(0.0, WalkerInteriorTrapRuntime.SampleCurve(extend, 8.0), precision: 6);
+        Assert.Equal("cubic", WalkerInteriorClasses.LaserCurvesByBlueprint[laser01].Interpolation);
+        Assert.Equal("linear", WalkerInteriorClasses.LaserCurvesByBlueprint[laser02].Interpolation);
 
-        Assert.Equal(180.0, WalkerInteriorTrapRuntime.SampleCurve(rotate, 12.5), precision: 6);
-        Assert.Equal(14.4, WalkerInteriorTrapRuntime.SampleCurve(rotate, 26.0, loop: true), precision: 6);
+        Assert.Equal(0.0, WalkerInteriorTrapRuntime.SampleLaserCurve(laser01, 0.0), precision: 6);
+        Assert.Equal(580.0, WalkerInteriorTrapRuntime.SampleLaserCurve(laser01, 3.0), precision: 6);
+        Assert.Equal(0.0, WalkerInteriorTrapRuntime.SampleLaserCurve(laser01, 8.0), precision: 6);
+
+        Assert.Equal(180.0, WalkerInteriorTrapRuntime.SampleLaserCurve(laser02, 12.5), precision: 6);
+        Assert.Equal(14.4, WalkerInteriorTrapRuntime.SampleLaserCurve(laser02, 26.0, loop: true), precision: 6);
+
+        Assert.Throws<ArgumentException>(() => WalkerInteriorTrapRuntime.SampleLaserCurve("/Game/Unknown", 0.0));
     }
 
     [Fact]

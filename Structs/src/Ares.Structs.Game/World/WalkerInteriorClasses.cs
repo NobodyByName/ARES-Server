@@ -170,6 +170,33 @@ public static class WalkerInteriorClasses
         PeriodSeconds: 0.1,
         ModifierMagnitude: null);
 
+    /// <summary>Verified laser curve for <c>BP_Collector_Laser_01</c> (<c>C_Collector_Laser_01</c>).</summary>
+    public static WalkerCurveDefinition Laser01Curve { get; } = new(
+        "/Game/Pioneer/Interactables/MovingPlatforms/Collector/C_Collector_Laser_01",
+        "cubic",
+        [
+            new WalkerCurveKey(0.0, 0.0, 0.0, 0.0),
+            new WalkerCurveKey(3.0, 580.0, 0.0, 0.0),
+            new WalkerCurveKey(8.0, 0.0, 0.0, 0.0),
+        ]);
+
+    /// <summary>Verified laser curve for <c>BP_Collector_Laser_02</c> (<c>C_Collector_Laser_02</c>).</summary>
+    public static WalkerCurveDefinition Laser02Curve { get; } = new(
+        "/Game/Pioneer/Interactables/MovingPlatforms/Collector/C_Collector_Laser_02",
+        "linear",
+        [
+            new WalkerCurveKey(0.0, 0.0, 0.0, 0.0),
+            new WalkerCurveKey(25.0, 360.0, 0.0, 0.0),
+        ]);
+
+    /// <summary>Laser motion curves keyed by their owning laser Blueprint package path so the two classes are never mixed up.</summary>
+    public static IReadOnlyDictionary<string, WalkerCurveDefinition> LaserCurvesByBlueprint { get; } =
+        new Dictionary<string, WalkerCurveDefinition>(StringComparer.Ordinal)
+        {
+            [Lasers[0]] = Laser01Curve,
+            [Lasers[1]] = Laser02Curve,
+        };
+
     /// <summary>Verified CDO runtime defaults for <c>BP_Collector_Laser_01</c> and <c>BP_Collector_Laser_02</c>.</summary>
     public static WalkerLaserDefaults LaserDefaults { get; } = new(
         DamagePerBeam: 5.0,
@@ -178,21 +205,8 @@ public static class WalkerInteriorClasses
         BlockerExtentCm: (160.0, 60.0, 60.0),
         Curves:
         [
-            new WalkerCurveDefinition(
-                "/Game/Pioneer/Interactables/MovingPlatforms/Collector/C_Collector_Laser_01",
-                "cubic",
-                [
-                    new WalkerCurveKey(0.0, 0.0, 0.0, 0.0),
-                    new WalkerCurveKey(3.0, 580.0, 0.0, 0.0),
-                    new WalkerCurveKey(8.0, 0.0, 0.0, 0.0),
-                ]),
-            new WalkerCurveDefinition(
-                "/Game/Pioneer/Interactables/MovingPlatforms/Collector/C_Collector_Laser_02",
-                "linear",
-                [
-                    new WalkerCurveKey(0.0, 0.0, 0.0, 0.0),
-                    new WalkerCurveKey(25.0, 360.0, 0.0, 0.0),
-                ]),
+            Laser01Curve,
+            Laser02Curve,
         ]);
 
     /// <summary>Verified CDO runtime defaults for <c>BP_Collector_Compactor_01</c> and <c>BP_Collector_Compactor_02</c>.</summary>
