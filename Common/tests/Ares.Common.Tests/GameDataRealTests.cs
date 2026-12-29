@@ -178,6 +178,21 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void The_zipline_holds_the_values_of_its_item_and_anchors()
+    {
+        ItemCatalog items = Data.Items;
+        Assert.SkipWhen(items.DeployableZiplines.IsEmpty, "The game data was extracted before it held the ziplines.");
+        DeployableZiplineDefinition rope = Assert.Single(items.DeployableZiplines);
+
+        Assert.Equal(("DA_Item_Zipline", items.ByTechnicalName["DA_Item_Zipline"].ItemClass), (rope.TechnicalName, rope.ItemClass));
+        Assert.Equal((true, 6000.0, 500.0, 6000.0, 0.5, 200.0), (rope.ConsumedOnUse, rope.Reach, rope.Shortest, rope.Longest, rope.DeploymentTime, rope.ThresholdHome));
+        Assert.Equal((350.0, 310.0), (rope.Start.Height, rope.End.Height));
+        Assert.Equal(new Vector3D(0, 0, 296.5), rope.End.LinePoint);
+        Assert.All([rope.Start.ActorClass, rope.End.ActorClass, rope.LineClass], path => Assert.EndsWith("_C", path, StringComparison.Ordinal));
+        Assert.NotEmpty(rope.BlockedOn);
+    }
+
+    [RealDataFact]
     public void Cameras_hold_what_their_controls_do()
     {
         ItemCatalog items = Data.Items;
