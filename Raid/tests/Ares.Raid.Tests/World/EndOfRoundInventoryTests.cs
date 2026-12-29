@@ -12,6 +12,8 @@ using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
+// An item in a place of the loadout, with the ids of its mods by mod slot.
+using Held = (string Place, int Slot, string Id, long Asset, long Amount, double Durability, string Mods);
 
 namespace Ares.Raid.Tests.World;
 
@@ -61,7 +63,7 @@ public sealed class EndOfRoundInventoryTests
         HashSet<Held> home =
         [
             .. kit.Items.Where(item => item.Place != PropertyNames.BackpackIndices),
-            new(PropertyNames.BackpackIndices, 0, found.Id.ToString("D"), Guns[0], 1, 0.25, None),
+            (PropertyNames.BackpackIndices, 0, found.Id.ToString("D"), Guns[0], 1, 0.25, None),
             .. kit.Items.Where(item => item is { Place: PropertyNames.BackpackIndices, Slot: > 0 }),
             kit.Items.Single(item => item is { Place: PropertyNames.BackpackIndices, Slot: 0 }) with { Slot = 7 },
         ];
@@ -202,9 +204,6 @@ public sealed class EndOfRoundInventoryTests
         return named;
     }
 
-    // An item in a place of the loadout, with the ids of its mods by mod slot.
-    private sealed record Held(string Place, int Slot, string Id, long Asset, long Amount, double Durability, string Mods);
-
     // A loadout as the client reads it.
     private sealed record Shown(long Frame, long AugmentAsset, IReadOnlyList<Held> Items, IReadOnlyDictionary<string, int> Places, double Weight, double MaxWeight,
         IReadOnlyDictionary<string, string[]> ModSlotIds)
@@ -259,7 +258,7 @@ public sealed class EndOfRoundInventoryTests
                 modSlotIds[id] = [.. modSlots.Select(modSlot => Id(modSlot[PropertyNames.InstanceId]))];
                 IEnumerable<string> mods = modSlots.Index().Where(modSlot => modSlot.Item[PropertyNames.ItemIndex] is not -1)
                     .Select(modSlot => $"{modSlot.Index}:{Id(tree[(int)modSlot.Item[PropertyNames.ItemIndex]!][PropertyNames.ItemInstanceId])}");
-                items.Add(new Held(place, slot, id, (long)tree[0][PropertyNames.ItemAssetId]!, (long)tree[0][PropertyNames.Amount]!,
+                items.Add((place, slot, id, (long)tree[0][PropertyNames.ItemAssetId]!, (long)tree[0][PropertyNames.Amount]!,
                     Math.Round(Number(tree[0][PropertyNames.Durability]), 4), string.Join(' ', mods)));
             }
         }
@@ -365,7 +364,7 @@ public sealed class EndOfRoundInventoryTests
                 }
 
                 IEnumerable<string> mods = (_mods.GetValueOrDefault(item.InstanceId) ?? []).Index().Where(mod => mod.Item is not null).Select(mod => $"{mod.Index}:{mod.Item!.InstanceId}");
-                _items.Add(new Held(place, slot, item.InstanceId, item.GameAssetId, item.Amount, item.MaxDurability == 0 ? 1 : item.Durability / item.MaxDurability,
+                _items.Add((place, slot, item.InstanceId, item.GameAssetId, item.Amount, item.MaxDurability == 0 ? 1 : item.Durability / item.MaxDurability,
                     string.Join(' ', mods)));
             }
         }
