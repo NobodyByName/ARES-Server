@@ -205,8 +205,9 @@ may be held up below the ship for a moment.
 ## Ceasefire
 
 A raid where players cannot hurt, burn or knock out each other. ARCs, falls and a player's own explosions still hurt them.
-The game files hold its round tag (`RoundConfiguration.Ceasefire`), loot tag (`RoundConfiguration.Loot.Ceasefire`) and ARC
-budget factor (`1.2`). The rest of its rules are from ARES and not yet seen in a live run.
+The game files hold its round tag (`RoundConfiguration.Ceasefire`), loot tag (`RoundConfiguration.Loot.Ceasefire`), ARC
+budget factor (`1.2`) and that it is a PvE raid, where ARCs [go on at downed players](arc-awareness.md#downed-players) who
+crawl. The rest of its rules are from ARES and not yet seen in a live run.
 
 ## Storms
 

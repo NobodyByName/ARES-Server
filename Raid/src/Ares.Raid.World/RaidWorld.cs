@@ -63,7 +63,7 @@ public sealed partial class RaidWorld
         Plugins = worlds.Plugins;
         MapData map = GameData.Map;
         RoundConfiguration round = worlds.Condition ?? map.Rounds[seed % map.Rounds.Length];
-        Ceasefire = round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]);
+        (Ceasefire, PvE) = (round.ContentQuery.Matches([RoundConfigurationAssets.CeasefireContentTag]), round.PvE);
         Lighting = lighting;
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         Frigate = RoundFrigate.Of(round, map.FrigatePoses, map.CellLevels, seed, map.LightingScenarios.Single(row => row.Tag == lighting).CloudBottom);
@@ -390,7 +390,7 @@ public sealed partial class RaidWorld
         Players.FirstOrDefault(player => State.FindPlayer(player.Id) is { } world && world.AiTarget == target) is { Left: false, Departed: false, Vanished: false } found ? found : null;
 
     // What ARCs perceive of the characters in the raid: those whose movement is known, that have not left and have not
-    // vanished, with their life state (ARCs drop downed and dead ones) and whether a capsule's seat hides them.
+    // vanished, with their life state (ARCs drop dead ones, and go on at downed ones in PvE raids only) and whether a capsule's seat hides them.
     internal List<ArcSensedPlayer> SensedPlayers()
     {
         List<ArcSensedPlayer> sensed = [];
@@ -405,7 +405,7 @@ public sealed partial class RaidWorld
             bool crouched = character is { } state && (state.Stance == CharacterStance.Crouch || state.MovementStance == CharacterStance.Crouch);
             ArcSensedPlayer sensedPlayer = new(world.AiTarget, position, velocity, character?.Stance ?? CharacterStance.Stand, crouched,
                 character?.MovementLocomotion ?? LocoMode.Still, player.SpawnedAt);
-            sensed.Add(sensedPlayer with { Status = player.Vitals.Status, Covered = player.Seated, OnMovingObject = motion.OnMovingObject, Pawn = checked((uint)world.Pawn), Cloaked = player.Weapons.Cloaked });
+            sensed.Add(sensedPlayer with { Status = player.Vitals.Status, HuntedDowned = PvE, Covered = player.Seated, OnMovingObject = motion.OnMovingObject, Pawn = checked((uint)world.Pawn), Cloaked = player.Weapons.Cloaked });
         }
 
         return sensed;
@@ -427,6 +427,9 @@ public sealed partial class RaidWorld
 
     /// <summary>Whether players cannot hurt or knock out each other in this raid, unless a plugin lets them.</summary>
     public bool Ceasefire { get; }
+
+    // Whether the raid is one of the players against the ARCs only, where ARCs go on at downed players.
+    private bool PvE { get; }
 
     /// <summary>Lighting tag.</summary>
     public string Lighting { get; }

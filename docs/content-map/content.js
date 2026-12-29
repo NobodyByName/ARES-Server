@@ -136,7 +136,7 @@ globalThis.AresContent = {
               "name": "Downed state and revives",
               "id": "downed-revive",
               "status": "working",
-              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Revives by squadmates and with defibrillators are not yet shown in a live run."
+              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Revives by squadmates and with defibrillators are not yet shown in a live run, nor that an ARC stops fighting a raider who goes down but stays alert for about 40 seconds."
             },
             {
               "name": "Death",
@@ -281,7 +281,7 @@ globalThis.AresContent = {
             {
               "name": "Ceasefire",
               "status": "present",
-              "note": "In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. Covered by server-side tests only; not yet shown in a live run.",
+              "note": "In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. ARCs go on at downed players who crawl, until they lie still for some seconds; how many is an estimate. Covered by server-side tests only; not yet shown in a live run.",
               "waitingOn": [
                 "map-conditions",
                 "pvp"
