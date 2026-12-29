@@ -13,6 +13,12 @@ internal interface IPlacedDevices<in TState>
     /// <returns>The bunches.</returns>
     IReadOnlyList<ChannelBunch> ExportBunches(int device);
 
+    /// <summary>Exports what the channel of a device names, by the client's own names of the placed levels.</summary>
+    /// <param name="device">Device index.</param>
+    /// <param name="levels">The placed levels the client has (<see cref="Players.IPlayerChannelsContext.PlacedLevelNames"/>).</param>
+    /// <returns>The bunches.</returns>
+    IReadOnlyList<ChannelBunch> ExportBunches(int device, IReadOnlyDictionary<string, string> levels) => ExportBunches(device);
+
     /// <summary>Opens a device's channel with its state.</summary>
     /// <param name="device">Device index.</param>
     /// <param name="channel">Channel index.</param>
@@ -103,7 +109,8 @@ internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
     /// <param name="device">Device index.</param>
     /// <param name="value">Its state now.</param>
     /// <param name="present">Whether the raid has it and the client its level.</param>
-    public void Service(ReliableSender sender, IPlacedDevices<TState> devices, int device, TState value, bool present)
+    /// <param name="levels">The placed levels the client has, with its own names for them; null for devices no such level has.</param>
+    public void Service(ReliableSender sender, IPlacedDevices<TState> devices, int device, TState value, bool present, IReadOnlyDictionary<string, string>? levels = null)
     {
         (Stage stage, ReliableKey[] keys, TState shown) = _devices.GetValueOrDefault(device, (Stage.Closed, [], default));
 
@@ -120,7 +127,7 @@ internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
             case Stage.Closed when present && !CanExport(sender):
                 return;
             case Stage.Closed when present:
-                (stage, keys) = (Stage.Exporting, [.. devices.ExportBunches(device).Select(sender.Queue)]);
+                (stage, keys) = (Stage.Exporting, [.. (levels is null ? devices.ExportBunches(device) : devices.ExportBunches(device, levels)).Select(sender.Queue)]);
                 break;
             case Stage.Exporting or Stage.Destroyed when !present:
             case Stage.Closing:
