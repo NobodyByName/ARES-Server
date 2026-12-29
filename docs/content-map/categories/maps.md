@@ -24,7 +24,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-1-0-1-1"></a>Forest Fire | Present | Raids under the Harvester condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-2"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-3"></a>Grey Morning | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-0-1-4"></a>Hazy Day | Not implemented | No raid draws it. |
+| <a id="content-root-1-0-1-4"></a>Hazy Day | Present | No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-5"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-6"></a>Pink Sunrise | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-0-1-7"></a>Rainstorm | Present | Regular raids draw it; not yet checked in a live run. |
@@ -63,12 +63,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-1-1-1-0"></a>Buried Day | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-1"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
-| <a id="content-root-1-1-1-2"></a>Golden Overcast | Not implemented | No raid draws it. |
+| <a id="content-root-1-1-1-2"></a>Golden Overcast | Present | No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-3"></a>Misty Morning | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-4"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-5"></a>Red Dawn | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-6"></a>Sand Storm | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-1-1-7"></a>Thunderstorm | Not implemented | No raid draws it. |
+| <a id="content-root-1-1-1-7"></a>Thunderstorm | Present | No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-8"></a>Windy Storm | Present | Raids under the Hurricane condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-1-1-9"></a>Winter Snow BC 01 | Present | Raids under the Cold Snap condition draw it; not yet checked in a live run. |
 
@@ -106,7 +106,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-1-2-1-2"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-3"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-4"></a>Orange Sunset | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-2-1-5"></a>Pink Morning | Not implemented | No raid draws it. |
+| <a id="content-root-1-2-1-5"></a>Pink Morning | Present | No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-6"></a>Thunderstorm | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-7"></a>Windy Storm | Present | Raids under the Hurricane condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-2-1-8"></a>Winter Snow 01 | Present | Raids under the Cold Snap condition draw it; not yet checked in a live run. |
@@ -132,7 +132,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-3-0"></a>Blue Gate | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
+| <a id="content-root-1-3-0"></a>Blue Gate | Working | Can be picked, with its own loot, ARCs, doors and ways out. |
 
 <a id="content-root-1-3-1"></a>
 
@@ -157,7 +157,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-3-2-0"></a>Airshaft Central | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
-| <a id="content-root-1-3-2-1"></a>Airshaft East | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-3-2-1"></a>Airshaft East | Done | The Overlook Airshaft opens when called at its computer and takes players out. |
 | <a id="content-root-1-3-2-2"></a>Airshaft North | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
 | <a id="content-root-1-3-2-3"></a>Airshaft South | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
 | <a id="content-root-1-3-2-4"></a>Hatch Forest | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
@@ -184,7 +184,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-1-4-1-2"></a>Golden Overcast | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-3"></a>Misty Morning | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-4"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
-| <a id="content-root-1-4-1-5"></a>Red Dawn | Not implemented | No raid draws it. |
+| <a id="content-root-1-4-1-5"></a>Red Dawn | Present | No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-6"></a>Sand Storm | Present | Regular raids draw it; not yet checked in a live run. |
 
 <a id="content-root-1-4-2"></a>
@@ -206,7 +206,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-5-0"></a>Pendola Pass | Working | Can be picked, with its own loot, ARCs, doors and ways out. Some of its places hold better loot in one raid than in the next, and the map shows which. The server knows the unseen walls that keep raiders out of nine places, not yet shown in a live run. |
-| <a id="content-root-1-5-1"></a>Flash freezes | Present | Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. Not yet shown in a live run. |
+| <a id="content-root-1-5-1"></a>Flash freezes | Working | Four times in a raid a blizzard comes over a part of the map. Raiders outdoors there cool and then lose health, and the area's shelter opens and turns its lamp on. Snowblind, ARC Frigate and Redirection have none, like the official game. Which area comes next and how early a shelter opens are guesses. How the blizzard looks and the shelters are not yet checked in a live run. |
 | <a id="content-root-1-5-2"></a>Inside the fallen Emperor | Not implemented | Its gate opens with an Emperor Gateway Conduit, but only the corridor behind it can be walked: the lift at its end, the rooms after it, their traps and their loot are missing. |
 | <a id="content-root-1-5-3"></a>Ice blockers | Present | Fourteen walls of ice close doorways until bullets, blows, fire or explosions break them. Half broken, they only block the upper part of the doorway. Seven minutes after the last damage they freeze again, or 20 seconds in a flash freeze. When the wait starts over and what ARCs do to them besides shooting and explosions are guesses. ARCs on the ground take no new ways through a broken wall. Not yet seen in a live run. |
 
@@ -218,12 +218,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-1-5-4-0"></a>Blizzard Day | Present | Raids under the Snowblind condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-5-4-1"></a>Cloudy Morning | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-4-2"></a>Default Day | Not implemented | No raid draws it. |
+| <a id="content-root-1-5-4-2"></a>Default Day | Present | No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run. |
 | <a id="content-root-1-5-4-3"></a>Frigate Overcast | Present | Raids under the ARC Frigate condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-5-4-4"></a>Frozen Day | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-5-4-5"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
 | <a id="content-root-1-5-4-6"></a>Redirection | Present | Raids under the Redirection condition draw it; not yet checked in a live run. |
-| <a id="content-root-1-5-4-7"></a>Thunderstorm | Not implemented | No raid draws it. |
+| <a id="content-root-1-5-4-7"></a>Thunderstorm | Present | No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run. |
 
 <a id="content-root-1-5-5"></a>
 
@@ -234,7 +234,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-1-5-5-0"></a>River | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
 | <a id="content-root-1-5-5-1"></a>Supermarket | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
 | <a id="content-root-1-5-5-2"></a>Tracks | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
-| <a id="content-root-1-5-5-3"></a>Village | Present | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods; not yet shown in a live run. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
+| <a id="content-root-1-5-5-3"></a>Village | Working | The console calls a MultiProbe capsule to a landing spot nearby and players leave in its pods. A landing capsule doesn't knock players back or clear what they placed there, and a player hooked to it with a Snap Hook only leaves with it when close to its hull. |
 
 <a id="content-root-1-6"></a>
 
@@ -242,7 +242,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-6-0"></a>Stella Montis | Present | Can be picked, with its own loot, ARCs, doors and ways out; not yet played in a live run. |
+| <a id="content-root-1-6-0"></a>Stella Montis | Working | Can be picked, with its own loot, ARCs, doors and ways out. Its lifts are not yet shown in a live run. |
 
 <a id="content-root-1-6-1"></a>
 
@@ -250,7 +250,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-6-1-0"></a>Default Day | Not implemented | No raid draws it. |
+| <a id="content-root-1-6-1-0"></a>Default Day | Present | No raid draws it by default (weight 0), but --lighting and raid-lighting serve it; not yet checked in a live run. |
 | <a id="content-root-1-6-1-1"></a>Emergency Eve | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-6-1-2"></a>Night SM | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-6-1-3"></a>Snowy Day | Present | Regular raids draw it; not yet checked in a live run. |
@@ -264,8 +264,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-1-6-2-0"></a>Eastern Tunnel | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
 | <a id="content-root-1-6-2-1"></a>Hatch Assembly | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
 | <a id="content-root-1-6-2-2"></a>Hatch Sandbox | Present | A Raider Hatch opens with its key and lets players out; not yet shown in a live run. |
-| <a id="content-root-1-6-2-3"></a>Loading Bay | Present | The metro comes when called and takes players out; not yet shown in a live run. |
-| <a id="content-root-1-6-2-4"></a>Lobby Metro Station | Present | The metro comes when called and takes players out; not yet shown in a live run. |
+| <a id="content-root-1-6-2-3"></a>Loading Bay | Working | The metro comes when called and takes players out. |
+| <a id="content-root-1-6-2-4"></a>Lobby Metro Station | Working | The metro comes when called and takes players out. |
 | <a id="content-root-1-6-2-5"></a>Seed Vault Airshaft | Present | The airshaft opens when called and takes players out; not yet shown in a live run. |
 
 <a id="content-root-1-7"></a>
