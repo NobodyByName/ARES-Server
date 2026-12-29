@@ -14,7 +14,7 @@ namespace Ares.Raid.World.Actors;
 /// and clients have it with the map; on the others they are told to load it. They see it from its arrival on. Once
 /// it has come down it is solid (<see cref="Arrival"/>), with its doors as its level has them. From then on its cannon
 /// (<see cref="Cannon"/>) shells the ground below, wind blows behind its exhausts (<see cref="WindOn"/>), and raiders can put
-/// out its power cores (<see cref="Devices"/>).
+/// out its power cores (<see cref="Devices"/>) and search its containers (<see cref="RaidWorld.FrigateContainers"/>).
 /// </summary>
 public sealed class RoundFrigate
 {

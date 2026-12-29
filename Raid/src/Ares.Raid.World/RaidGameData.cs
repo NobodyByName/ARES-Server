@@ -226,6 +226,11 @@ public sealed class RaidGameData
     /// <returns>True when a Frigate comes to the map without them.</returns>
     public bool LacksFrigateDevices(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.Devices: null };
 
+    /// <summary>Whether nobody can search the containers aboard the Frigate of a raid under a map condition, because the game data is older than them.</summary>
+    /// <param name="condition">The map condition, or null for a regular raid.</param>
+    /// <returns>True when a Frigate comes to the map without them.</returns>
+    public bool LacksFrigateContainers(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.Containers: null };
+
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)
     {

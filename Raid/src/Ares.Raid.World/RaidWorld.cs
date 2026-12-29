@@ -148,6 +148,8 @@ public sealed partial class RaidWorld
         TowerBoxCatalog = worlds.TowerBoxes;
         TowerBoxes = LaunchTowerBoxStates.Of(map.LaunchTowerBoxes, Generators is not null, seed,
             (container, place, random) => FillHatch(container.LootType, LaunchTowerBoxClasses.Box.Class, container.SlotCount, lootValues.At(place), random));
+        FrigateContainerCatalog = worlds.FrigateContainers;
+        FrigateContainers = FillFrigate(round.Frigate?.Containers, lootValues, seed);
         HuskCatalog = worlds.Husks;
         QuestObjects = worlds.QuestObjects;
         Husks = HuskStates.Of(map.Husks, ActiveDataLayers, seed,
@@ -264,7 +266,7 @@ public sealed partial class RaidWorld
             FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0,
             Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0, BirdFlocks?.Count ?? 0,
             CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0, Lifts?.Lifts.Length ?? 0,
-            Frigate?.CloudHole is null ? 0 : 1, FrigateCatalog?.Count ?? 0);
+            Frigate?.CloudHole is null ? 0 : 1, FrigateCatalog?.Count ?? 0, FrigateContainers?.Count ?? 0);
         CloudHoleBunches = Frigate?.CloudHole is { } hole ? new CloudHoleBunches(replication, hole) : null;
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
@@ -343,6 +345,7 @@ public sealed partial class RaidWorld
         BeaconPanels?.ReleaseAll(player);
         TowerBoxes?.ReleaseAll(player, WorldSeconds(Clock()));
         Husks?.ReleaseAll(player, WorldSeconds(Clock()));
+        FrigateContainers?.ReleaseAll(player, WorldSeconds(Clock()));
         CrashedArcs?.States.ReleaseAll(player, WorldSeconds(Clock()));
         LandedProbes?.States.ReleaseAll(player, WorldSeconds(Clock()));
         SupplyDepots?.ReleaseAll(player);

@@ -251,6 +251,15 @@ if (raidData.LacksFrigateWind(condition))
     });
 }
 
+if (raidData.LacksFrigateContainers(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "nobody can search the containers aboard the Frigate: the game data does not hold them; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
 if (raidData.LacksFrigateCloudHole(condition))
 {
     log.Write(new JsonObject

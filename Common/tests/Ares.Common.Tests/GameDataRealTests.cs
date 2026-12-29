@@ -999,6 +999,35 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Raiders_search_65_containers_aboard_the_Frigate()
+    {
+        if (Data.MapConditions["Frigate"].Frigate!.Containers is not { } containers)
+        {
+            Assert.Skip("The game data was extracted before it had the containers aboard the Frigate");
+            return;
+        }
+
+        Assert.Equal(65, containers.Placed.Length);
+        Assert.Equal(65, containers.Placed.Select(container => container.Actor).Distinct().Count());
+        Assert.Equal(8, containers.Placed.Count(container => containers.Models[container.Model].Class.EndsWith("_Small_C", StringComparison.Ordinal)));
+        Assert.Equal([33, 32], FrigateContainerClasses.LootTypes.Select(type => containers.Placed.Count(container => containers.Models[container.Model].Containers[0].Container.LootType == type)));
+        Assert.All(containers.Models, model =>
+        {
+            Assert.Null(model.Breach);
+            BeaconContainer container = Assert.Single(model.Containers).Container;
+            Assert.InRange(container.HoldSeconds, 0.1, 15);
+            Assert.InRange(container.SlotCount, 1, 32);
+        });
+
+        // Their places are from the ship, not from where a map keeps it.
+        Assert.All(containers.Placed, container =>
+        {
+            Vector3D place = Assert.Single(container.Searches).Location;
+            Assert.InRange(Math.Sqrt((place.X * place.X) + (place.Y * place.Y) + (place.Z * place.Z)), 0, 20000);
+        });
+    }
+
+    [RealDataFact]
     public void The_Frigate_leaves_a_hole_in_the_clouds_of_the_lighting_it_brings()
     {
         FrigateArrival frigate = Data.MapConditions["Frigate"].Frigate!;

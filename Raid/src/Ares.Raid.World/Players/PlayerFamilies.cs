@@ -45,6 +45,7 @@ internal sealed class PlayerFamilies
             new PlayerLaunchTowerBoxes(raid.Channels.TowerBoxes),
             new PlayerHusks(raid.Channels.Husks),
             new PlayerCrashedArcs(raid.Channels.CrashedArcs),
+            new PlayerFrigateContainers(raid.Channels.FrigateContainers),
             new PlayerLandedProbes(raid.Channels.LandedProbes, raid.Channels.LandedProbeMotions),
             new PlayerSupplyDepots(raid.Channels.SupplyDepots),
             new PlayerBirdFlocks(raid.Channels.BirdFlocks),

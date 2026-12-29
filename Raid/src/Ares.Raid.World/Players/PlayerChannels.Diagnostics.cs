@@ -536,6 +536,9 @@ public sealed partial class PlayerChannels
     /// <summary>The same of the wrecks that spawners put on the map; empty in a raid without any.</summary>
     public string CrashedArcs => _raid.CrashedArcs is null ? "" : Wrecks(_families.Of<PlayerCrashedArcs>());
 
+    /// <summary>The same of the loot containers aboard the Frigate; empty in a raid without any.</summary>
+    public string FrigateContainers => _raid.FrigateContainers is null ? "" : Wrecks(_families.Of<PlayerFrigateContainers>());
+
     /// <summary>The same of the ARC Probes that land, with what each is doing now; empty in a raid without any.</summary>
     public string LandedProbes => _raid.LandedProbes is { } probes
         ? $"{Wrecks(_families.Of<PlayerLandedProbes>())} states={string.Join(',', Enumerable.Range(0, probes.States.Count).Select(probe => probes.Get(probe)?.State.ToString() ?? "-"))}"
