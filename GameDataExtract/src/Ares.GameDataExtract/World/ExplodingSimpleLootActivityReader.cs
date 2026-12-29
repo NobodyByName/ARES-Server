@@ -1,4 +1,5 @@
 using System.Globalization;
+using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.Structs.Game.World;
 
