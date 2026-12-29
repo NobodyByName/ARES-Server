@@ -41,9 +41,11 @@ internal interface IPlacedDevices<in TState>
 internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
     where TState : struct, IEquatable<TState>
 {
-    // Devices whose exports may wait for the client at the same time. All exports share the control channel, whose queue has an
-    // end: a client that takes long to load has a whole map to get at once, and would be dropped when it is full.
+    // Devices whose exports may wait for the client at the same time, and the exports from which on no other device's join them: a
+    // wreck has up to 15. All exports share the control channel, whose queue has an end: a client that takes long to load has a
+    // whole map to get at once, and would be dropped when it is full.
     private const int MaxExporting = 8;
+    private const int EnoughExports = 32;
 
     private readonly Dictionary<int, (Stage Stage, ReliableKey[] Keys, TState Shown)> _devices = [];
     private readonly HashSet<int> _failed = [];
@@ -115,7 +117,7 @@ internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
         int channel = channels.Channel(device);
         switch (stage)
         {
-            case Stage.Closed when present && _devices.Values.Count(other => other.Stage == Stage.Exporting && Array.Exists(other.Keys, sender.Pending)) >= MaxExporting:
+            case Stage.Closed when present && !CanExport(sender):
                 return;
             case Stage.Closed when present:
                 (stage, keys) = (Stage.Exporting, [.. devices.ExportBunches(device).Select(sender.Queue)]);
@@ -141,5 +143,12 @@ internal sealed class PlacedDeviceChannels<TState>(ChannelRange channels)
         }
 
         _devices[device] = (stage, keys, shown);
+    }
+
+    // Whether another device's exports can join those the client has yet to confirm.
+    private bool CanExport(ReliableSender sender)
+    {
+        ReliableKey[][] waiting = [.. _devices.Values.Where(device => device.Stage == Stage.Exporting && Array.Exists(device.Keys, sender.Pending)).Select(device => device.Keys)];
+        return waiting.Length < MaxExporting && waiting.Sum(keys => keys.Length) < EnoughExports;
     }
 }
