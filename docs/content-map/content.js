@@ -136,7 +136,7 @@ globalThis.AresContent = {
               "name": "Downed state and revives",
               "id": "downed-revive",
               "status": "working",
-              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Revives by squadmates and with defibrillators are not yet shown in a live run."
+              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Revives by squadmates and with defibrillators are not yet shown in a live run, nor that an ARC stops fighting a raider who goes down but stays alert for about 40 seconds."
             },
             {
               "name": "Death",
@@ -217,7 +217,7 @@ globalThis.AresContent = {
             {
               "name": "ARC Frigate",
               "status": "working",
-              "note": "Its length, ARCs and open rooms, without the raider containers of a regular raid. The Dam, Buried City and Pendola Pass have wrecks to search. The Frigate comes down over one of the map's places a minute into the raid and stays there. On its way it opens a hole in the clouds, with a sound and a shake of the camera; that the hole opens a second before the ship reaches the underside of the clouds is inferred. Once it has come down, its cannon shells raiders in the open below it, raiders can stand and walk on it and inside it, and the wind that comes and goes behind its eight exhausts pushes them. Not yet seen in a live run: that it stops ARCs and shots, and that Snitches under it call no other ARCs. That raiders feel the wind from when the ship has come down is a guess, and nothing can shut the exhausts down. Its crew, the Couriers that carry raiders aboard and all there is aboard are missing."
+              "note": "Its length, ARCs and open rooms, without the raider containers of a regular raid. The Dam, Buried City and Pendola Pass have wrecks to search. The Frigate comes down over one of the map's places a minute into the raid and stays there. On its way it opens a hole in the clouds, with a sound and a shake of the camera; that the hole opens a second before the ship reaches the underside of the clouds is inferred. Once it has come down, its cannon shells raiders in the open below it, raiders can stand and walk on it and inside it, and the wind that comes and goes behind its eight exhausts pushes them. Not yet seen in a live run: that it stops ARCs and shots, and that Snitches under it call no other ARCs. That raiders feel the wind from when the ship has come down is a guess. Raiders aboard breach the shields of its power cores and destroy them with shots, blows and explosions; a core that goes out opens the hatches it is wired to and shuts down the exhaust it feeds, if any. None of that is yet seen in a live run, and how far the noise of it carries is a guess. The shells that turn around fourteen of the shields stand still for ARC shots, for energy shotguns and for raiders who walk into them. The loot containers aboard can be searched and seven of the eleven inner doors open for raiders, not yet seen in a live run either. Three raiders at its controls at once raise the central core with its four shields; once all six cores are out, the gate to the cargo hold opens. Not yet seen in a live run; how far the controls get while only one or two raiders are at them, and that those shields take damage before the core is up, are guesses. While it rises, only raiders' bullets hurt them. The turrets that come up with the core, the bridge switches, what is in the cargo hold, the vents, its crew and the Couriers that carry raiders aboard are missing."
             },
             {
               "name": "Hurricane",
@@ -284,7 +284,7 @@ globalThis.AresContent = {
             {
               "name": "Ceasefire",
               "status": "present",
-              "note": "In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. Covered by server-side tests only; not yet shown in a live run.",
+              "note": "In the rotation on all seven maps. Players cannot hurt, burn or knock out each other; ARCs, falls and self-damage still hurt them. ARCs go on at downed players who crawl, until they lie still for some seconds; how many is an estimate. Covered by server-side tests only; not yet shown in a live run.",
               "waitingOn": [
                 "map-conditions",
                 "pvp"
@@ -347,7 +347,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "working",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. Not yet shown in a live run: the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. Every other throwable can be carried, but not thrown."
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. Every other throwable can be carried, but not thrown."
             },
             {
               "name": "Deployables and traps",
@@ -476,7 +476,7 @@ globalThis.AresContent = {
               "name": "Scrappy",
               "id": "scrappy",
               "status": "working",
-              "note": "He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Food doesn't bring its extra random item."
+              "note": "He gathers materials during raids, eats what he is fed, hands over his finds and can be upgraded. Each piece of food also brings an extra random item, which his screen doesn't show before it is in the stash; that is not yet shown in a live run."
             },
             {
               "name": "Stash upgrades",
@@ -1643,7 +1643,7 @@ globalThis.AresContent = {
               "name": "Turret",
               "technical": "DA_EnemyType_TurretEnemy",
               "status": "present",
-              "note": "Guards its post on a floor, wall or ceiling and shoots at players. In a live run its gun didn't point at the player it hit; a likely cause is fixed, not yet seen live. Launchers and the Jupiter hit and destroy it; its wreck is not yet checked. How fast it turns in combat is a guess."
+              "note": "Guards its post on a floor, wall or ceiling and shoots at players. In a live run its gun didn't point at the player it hit; a likely cause is fixed, not yet seen live. Launchers and the Jupiter hit and destroy it. Destroyed, its arm falls off and is what players search, which is not yet shown in a live run. How fast it turns in combat is a guess."
             },
             {
               "name": "Sentinel",
@@ -3279,10 +3279,7 @@ globalThis.AresContent = {
               "name": "Showstopper",
               "technical": "DA_Item_StunGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Thrown, goes off after its time or as soon as an ARC or a raider of another squad is near, and stuns raiders and ARCs without hurting them. That it stuns every ARC equally long, as long as a Jolt Mine does, is a guess. Not yet shown in a live run."
             },
             {
               "name": "Blue Light Stick",
@@ -3502,7 +3499,7 @@ globalThis.AresContent = {
               "name": "Barricade Kit",
               "technical": "DA_Item_DeployableBarricade",
               "status": "working",
-              "note": "Raiders put it up, and one next to another lines up with it. Raiders can vault over it. It stands in the way of ARCs, their sight and their shots until bullets or explosions break it, which is not yet shown in a live run. ARCs don't plan a way around it. That blows, flames and lasers leave it alone and that a raid has 32 at most are guesses. It can't be folded up again yet."
+              "note": "Raiders put it up, and one next to another lines up with it. Raiders can vault over it. It stands in the way of ARCs, their sight and their shots until bullets or explosions break it, which is not yet shown in a live run. ARCs don't plan a way around it. That blows, flames and lasers leave it alone and that a raid has 32 at most are guesses. Any raider can dismantle it, which leaves the kit to pick up; this is not yet shown in a live run, and that foes can do it too is a guess."
             },
             {
               "name": "Door Blocker",
@@ -8852,7 +8849,7 @@ globalThis.AresContent = {
               "name": "Scrappy I",
               "technical": "DA_Item_ResourceGenerator_01",
               "status": "working",
-              "note": "Every account has him from the start, and his finds can be collected. Food doesn't bring its extra random item yet."
+              "note": "Every account has him from the start, and his finds can be collected. The extra random item his food brings is not yet shown in a live run."
             },
             {
               "name": "Scrappy II",
@@ -13466,6 +13463,12 @@ globalThis.AresContent = {
               "note": "Come down during most raids on every map but Stella Montis and Pendola Pass, and take off again when nobody breaches them. Raiders breach the hatch, then anyone can search the three sides. A breach is loud and may call ARCs. What they hold is a guess. One that lands hurts nobody yet. Not yet shown in a live run."
             },
             {
+              "name": "ARC Frigate containers",
+              "technical": "BP_LootContainer_Frigate_Dynamic",
+              "status": "present",
+              "note": "The 65 containers aboard the Frigate can be searched once it has come down. What they hold is a guess. Not yet shown in a live run."
+            },
+            {
               "name": "Buried loot",
               "technical": "BP_BuriedDetectableItemBase",
               "status": "present",
@@ -13514,6 +13517,12 @@ globalThis.AresContent = {
               "technical": "BreachableDoorActor",
               "status": "working",
               "note": "Six locked doors stay closed because the game files name no key for them: one on the Dam, one on Stella Montis and four on Riven Tides."
+            },
+            {
+              "name": "ARC Frigate doors",
+              "technical": "BP_InteractiveDoor_Frigate_01",
+              "status": "present",
+              "note": "Seven of the eleven open by themselves for raiders in front of them once the Frigate has come down. That they do so without power is inferred. The other four wait for weak points that can't be destroyed yet. The gate to the cargo hold opens for good once all six power cores are out. Not yet shown in a live run."
             },
             {
               "name": "Placed ladders",

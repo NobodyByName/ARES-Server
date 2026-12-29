@@ -129,7 +129,7 @@ public sealed partial class RaidWorld
 
         if (mine.Mine.Burst.Blast is { Effects.Count: > 0 } shock)
         {
-            Stun(mine, shock);
+            Stun(mine.Owner.Id, mine.Location, shock);
         }
 
         if (mine.Mine.Burst.Push is { } push)
@@ -143,16 +143,19 @@ public sealed partial class RaidWorld
         }
     }
 
-    // Stuns the raiders and ARCs around a mine that applies such effects. An ARC does not learn from it whose mine it was.
-    private void Stun(RaidMine mine, JumpMineBlast blast)
+    // Stuns the raiders and ARCs around a mine or a grenade that applies such effects. An ARC does not learn from it whose it was.
+    private void Stun(long owner, Vector3D place, JumpMineBlast blast)
     {
-        bool raiders = blast.Effects.Contains(ElectrifiedEffects.JoltMineStun.EffectClass, StringComparer.Ordinal);
+        GameplayEffectDefinition? stun = ElectrifiedEffects.BlastStuns.FirstOrDefault(stun => blast.Effects.Contains(stun.EffectClass, StringComparer.Ordinal));
         bool arcs = blast.Effects.Contains(GameNames.ElectrifiedEffects.StrongArcStun, StringComparer.Ordinal);
-        BlastReach? reach = raiders || arcs ? Arcs.Around(mine.Location, blast.Area.Radius, !blast.Area.Occluded) : null;
+        BlastReach? reach = stun is not null || arcs ? Arcs.Around(place, blast.Area.Radius, !blast.Area.Occluded) : null;
         double now = Clock();
-        if (raiders && reach is not null)
+        foreach (ReachedPlayer reached in reach?.Players ?? [])
         {
-            Stun(reach, WorldSeconds(now), ElectrifiedEffects.JoltMineStun, mine.Owner.Id, blast.HurtsOwner);
+            if (stun is not null && Unsheltered(reached.Target) is { } player && (blast.HurtsOwner || player.Id != owner) && CanHinder(owner, player))
+            {
+                player.Electrification.Electrify(WorldSeconds(now), stun);
+            }
         }
 
         ArcStunRules rules = GameData.Mines.ArcStun;
@@ -162,11 +165,12 @@ public sealed partial class RaidWorld
         }
     }
 
-    private void Stun(BlastReach reach, double world, GameplayEffectDefinition effect, long? owner = null, bool hurtsOwner = true)
+    // Stuns the raiders around a wreck with no owner.
+    private void Stun(BlastReach reach, double world, GameplayEffectDefinition effect)
     {
         foreach (ReachedPlayer reached in reach.Players)
         {
-            if (Unsheltered(reached.Target) is { } player && (owner is not { } id || ((hurtsOwner || player.Id != id) && CanHinder(id, player))))
+            if (Unsheltered(reached.Target) is { } player)
             {
                 player.Electrification.Electrify(world, effect);
             }
