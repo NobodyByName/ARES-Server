@@ -79,29 +79,26 @@ internal sealed record MapExtraction
         // Each map has its own cache: together the maps' packages would not fit in memory.
         PackageCache packages = PackageCache.FromArchive(archive);
         string mapPackage = archive.MapPackage(name);
-        IReadOnlyList<string> cells = archive.PackagePathsUnder($"{mapPackage}/{RuntimeCellMembers.GeneratedFolder}");
-        CookedPackage persistent = packages.Load(mapPackage) ?? throw new InvalidDataException($"The map package {mapPackage} is not in the game archives");
-        ImmutableArray<DataLayer> dataLayers = DataLayerReader.Read(packages, persistent);
+        MapLevels levels = MapLevels.Read(packages, mapPackage, archive.PackagePathsUnder($"{mapPackage}/{RuntimeCellMembers.GeneratedFolder}"));
         long collisionStart = Stopwatch.GetTimestamp();
-        ImmutableArray<LevelInstance> placedLevels = PlacedLevelReader.Read(packages, persistent);
-        (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, layouts, mapPackage, cells, dataLayers, placedLevels);
+        (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, layouts, levels);
         TimeSpan collisionTime = Stopwatch.GetElapsedTime(collisionStart);
-        MapWorldData world = MapWorldExtractor.Extract(packages, layouts, mapPackage, cells, dataLayers);
+        MapWorldData world = MapWorldExtractor.Extract(packages, layouts, levels);
         return new MapExtraction
         {
             Name = name,
-            ContainerClasses = [.. LootDefinitionExtractor.MapContainerClasses(packages, [mapPackage, .. cells])],
+            ContainerClasses = [.. LootDefinitionExtractor.MapContainerClasses(packages, levels.Packages)],
             Collision = collision,
             Summary = summary,
             World = world,
-            AirNavigation = OctreeNavigationReader.Read(packages, new ComponentReader(packages).Scenes, GameBuild.GameDataBuildId, mapPackage, cells),
-            GroundNavigation = GroundNavigationReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells,
+            AirNavigation = OctreeNavigationReader.Read(packages, new ComponentReader(packages).Scenes, GameBuild.GameDataBuildId, levels),
+            GroundNavigation = GroundNavigationReader.Read(packages, GameBuild.GameDataBuildId, levels,
                 [.. Arcs.All.Select(arc => arc.GroundAgent).OfType<string>().Distinct(StringComparer.Ordinal)]),
-            Blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, mapPackage, cells, dataLayers),
-            LootAreas = MapWorldExtractor.ExtractLootAreas(packages, layouts, mapPackage, cells, dataLayers),
-            Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, mapPackage, world.World, cells, dataLayers, placedLevels, RoundConfigurationAssets.Regular) : null,
-            PlacedLevels = [.. placedLevels.Select(level => level.Level)],
-            CellLevels = PlacedLevelReader.ReadCells(packages, cells),
+            Blockers = VisibilityBlockerReader.Read(packages, GameBuild.GameDataBuildId, levels),
+            LootAreas = MapWorldExtractor.ExtractLootAreas(packages, layouts, levels),
+            Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, levels, world.World, RoundConfigurationAssets.Regular) : null,
+            PlacedLevels = [.. levels.Placed.Select(level => level.Level)],
+            CellLevels = PlacedLevelReader.ReadCells(packages, levels.StreamingCells),
             CollisionTime = collisionTime,
             ReadTime = Stopwatch.GetElapsedTime(start),
         };

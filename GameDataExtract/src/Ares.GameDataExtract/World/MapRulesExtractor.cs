@@ -1,6 +1,5 @@
 using System.Collections.Immutable;
 using Ares.Common.Maps;
-using Ares.GameDataExtract.Cells;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Scripts;
@@ -90,30 +89,19 @@ internal sealed record MapRulesData(
 /// </summary>
 internal static class MapRulesExtractor
 {
-    /// <summary>The gameplay tables of map package <paramref name="mapPackage"/>.</summary>
+    /// <summary>A map's gameplay tables.</summary>
     /// <param name="packages">The game's packages.</param>
     /// <param name="layouts">The script layouts.</param>
-    /// <param name="mapPackage">The map package.</param>
+    /// <param name="levels">The map's levels: of those it places as a whole, the doors, exploit prevention areas, indoor volumes and what quests refer to are read like those of the cells.</param>
     /// <param name="world">The map's persistent world objects.</param>
-    /// <param name="cellPackages">The map's generated cell packages.</param>
-    /// <param name="dataLayers">The map's data layers; every layer a cell names must be one of them.</param>
-    /// <param name="placedLevels">The levels the map places as a whole: their doors, exploit prevention areas, indoor volumes and what quests refer to are read like those of the cells.</param>
     /// <param name="rounds">The map's round configuration packages, in table order.</param>
     /// <exception cref="InvalidDataException">An object the tables need does not decode.</exception>
-    public static MapRulesData Extract(
-        PackageCache packages,
-        ScriptLayouts layouts,
-        string mapPackage,
-        MapWorldObjects world,
-        IReadOnlyList<string> cellPackages,
-        IReadOnlyList<DataLayer> dataLayers,
-        IReadOnlyList<LevelInstance> placedLevels,
-        IReadOnlyList<string> rounds)
+    public static MapRulesData Extract(PackageCache packages, ScriptLayouts layouts, MapLevels levels, MapWorldObjects world, IReadOnlyList<string> rounds)
     {
         MapRuleSources sources = new(packages, layouts);
-        ComponentReader components = new(packages, placedLevels);
+        ComponentReader components = new(packages, levels.Placed);
         SceneResolver scenes = components.Scenes;
-        (MapGameMode gameMode, ExportRef lighting, ExportRef roundLighting) = MapGameModeReader.Read(sources, mapPackage, world);
+        (MapGameMode gameMode, ExportRef lighting, ExportRef roundLighting) = MapGameModeReader.Read(sources, levels.MapPackage, world);
         DoorReader doors = new(sources, components);
         ExploitPreventionAreaReader areas = new(sources, components);
         SplinePathReader paths = new(sources, scenes);
@@ -131,7 +119,7 @@ internal static class MapRulesExtractor
         SignalCircuitReader signalCircuits = new(sources, scenes);
         HarvesterReader harvesters = new(sources, scenes);
         LandedExtractorReader extractors = new(sources, scenes);
-        ProbeLandingReader probes = new(sources, scenes, mapPackage);
+        ProbeLandingReader probes = new(sources, scenes, levels.MapPackage);
         BeaconPanelReader beaconPanels = new(sources, components);
         LaunchTowerBoxReader towerBoxes = new(sources, scenes);
         HuskReader husks = new(sources, scenes);
@@ -145,8 +133,7 @@ internal static class MapRulesExtractor
         ExtractionReader extraction = new(sources, scenes);
         HatchReader hatches = new(sources, scenes);
         MultiProbeReader multiProbes = new(sources, components);
-        CookedPackage persistent = sources.Load(mapPackage);
-        foreach (LevelInstance level in placedLevels)
+        foreach (LevelInstance level in levels.Placed)
         {
             CookedPackage package = sources.Load(level.Cell.PackageName);
             doors.ReadLevel(level.Cell, package);
@@ -156,7 +143,7 @@ internal static class MapRulesExtractor
             questPlaces.ReadLevel(level.Cell.PackageName, package);
         }
 
-        foreach (MapCell cell in MapCellReader.ReadCells(persistent, [mapPackage, .. cellPackages], dataLayers))
+        foreach (MapCell cell in levels.Cells)
         {
             CookedPackage package = sources.Load(cell.PackageName);
             doors.ReadLevel(cell, package);
@@ -203,7 +190,7 @@ internal static class MapRulesExtractor
             .Concat(placedSignals.SelectMany(signal => signal.Doors));
         return new MapRulesData(
             gameMode,
-            new ArcSpawnNodeReader(layouts).Read(persistent, cellPackages.Select(sources.Load)),
+            new ArcSpawnNodeReader(layouts).Read(levels.Persistent, levels.StreamingCells.Select(sources.Load)),
             doors.Build(placedAreas, poweredDoors),
             placedAreas,
             paths.Build(),
