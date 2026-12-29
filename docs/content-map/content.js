@@ -1640,7 +1640,7 @@ globalThis.AresContent = {
               "name": "Turret",
               "technical": "DA_EnemyType_TurretEnemy",
               "status": "present",
-              "note": "Guards its post on a floor, wall or ceiling and shoots at players. In a live run its gun didn't point at the player it hit; a likely cause is fixed, not yet seen live. Launchers and the Jupiter hit and destroy it; its wreck is not yet checked. How fast it turns in combat is a guess."
+              "note": "Guards its post on a floor, wall or ceiling and shoots at players. In a live run its gun didn't point at the player it hit; a likely cause is fixed, not yet seen live. Launchers and the Jupiter hit and destroy it. Destroyed, its arm falls off and is what players search, which is not yet shown in a live run. How fast it turns in combat is a guess."
             },
             {
               "name": "Sentinel",
