@@ -140,10 +140,9 @@ public sealed partial class RaidWorld
         _ = victim.MarkTagged(shot.Stats.TaggingSeconds, worldNow);
         if (Player(shooterId) is { } shooter && State.FindPlayer(victim.Id) is { } victimWorld)
         {
-            const double radiansToDegrees = 180 / Math.PI;
             Vector3D location = victim.Motion?.Motion.Position ?? hit.ImpactPoint;
             Vector3D worldOffset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
-            Rotator facing = new(0, (victim.Motion?.Motion.Yaw ?? 0) * radiansToDegrees, 0);
+            Rotator facing = new(0, double.RadiansToDegrees(victim.Motion?.Motion.Yaw ?? 0), 0);
             Vector3D offset = facing.Unrotate(worldOffset);
             shooter.MarkTargetTagged(victimWorld.Pawn, victim.Id, arc: null, offset, location, shot.Stats.TaggingSeconds, worldNow);
         }
@@ -157,11 +156,10 @@ public sealed partial class RaidWorld
             return;
         }
 
-        const double radiansToDegrees = 180 / Math.PI;
         ArcPose pose = Arcs.Pose(arc);
         Vector3D location = pose.Location;
         Vector3D worldOffset = new(hit.ImpactPoint.X - location.X, hit.ImpactPoint.Y - location.Y, hit.ImpactPoint.Z - location.Z);
-        Rotator facing = new(pose.Pitch * radiansToDegrees, pose.Yaw * radiansToDegrees, pose.Roll * radiansToDegrees);
+        Rotator facing = new(double.RadiansToDegrees(pose.Pitch), double.RadiansToDegrees(pose.Yaw), double.RadiansToDegrees(pose.Roll));
         Vector3D offset = facing.Unrotate(worldOffset);
         shooter.MarkTargetTagged(arc.Guid, victimPlayerId: 0, arc, offset, location, shot.Stats.TaggingSeconds, WorldSeconds(hit.At));
     }
