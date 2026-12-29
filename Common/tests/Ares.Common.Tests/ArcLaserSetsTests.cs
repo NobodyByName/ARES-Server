@@ -69,10 +69,15 @@ public sealed class ArcLaserSetsTests
     [InlineData("multi target count")]
     [InlineData("multi target timing")]
     [InlineData("multi target cone")]
+    [InlineData("pattern kind")]
+    [InlineData("pattern duration")]
+    [InlineData("pattern randomness")]
+    [InlineData("pattern burst type")]
     public void Lasers_that_cannot_belong_to_their_arc_are_refused(string fault)
     {
         ArcLaserChase chase = new(500, 0, 500, 0, 18000);
         ArcLaserMultiTarget deadEye = new(9, null, 0.25, 0.8, 0.15, null, null, null, null);
+        ArcActivationPattern procedural = new(ArcActivationPatternKind.Procedural, 8, 0.3, 0.05, 1.25, true, ArcProceduralBurstType.Mixed);
         ArcLaser[] faulty = fault switch
         {
             "none" => [],
@@ -94,6 +99,10 @@ public sealed class ArcLaserSetsTests
             "multi target count" => [s_laser with { MultiTarget = deadEye with { MaxNumTargets = 0 } }],
             "multi target timing" => [s_laser with { MultiTarget = deadEye with { TimeBetweenShots = -0.05 } }],
             "multi target cone" => [s_laser with { MultiTarget = deadEye with { TargetConeAngleDegrees = double.NaN } }],
+            "pattern kind" => [s_laser with { Pattern = procedural with { Kind = ArcActivationPatternKind.Burst } }],
+            "pattern duration" => [s_laser with { Pattern = procedural with { DesiredPatternDuration = 0 } }],
+            "pattern randomness" => [s_laser with { Pattern = procedural with { TimeBetweenActivationsRandomness = -0.01 } }],
+            "pattern burst type" => [s_laser with { Pattern = procedural with { BurstType = (ArcProceduralBurstType)99 } }],
             _ => [s_laser],
         };
         Assert.Throws<GameDataException>(() => Build(fault == "class" ? "/Game/Other.Other_C" : s_model.ArcClass, faulty));
@@ -105,6 +114,15 @@ public sealed class ArcLaserSetsTests
         ArcLaserMultiTarget deadEye = new(9, null, 0.25, 0.8, 0.15, null, null, null, null);
         ArcLaserSets lasers = Build(s_model.ArcClass, s_laser with { BeamSeconds = 0.1, MultiTarget = deadEye });
         Assert.Equal(deadEye, Assert.Single(lasers.ByClass[s_model.ArcClass].Lasers).MultiTarget);
+    }
+
+    [Fact]
+    public void A_procedural_laser_is_accepted()
+    {
+        ArcActivationPattern procedural = new(ArcActivationPatternKind.Procedural, 8, 0.3, 0.05, 1.25, true, ArcProceduralBurstType.Mixed);
+        ArcLaser laser = s_laser with { Beams = 8, BeamGapSeconds = 0.3, BeamSeconds = 0.1, Pattern = procedural };
+        ArcLaserSets lasers = Build(s_model.ArcClass, laser);
+        Assert.Equal(procedural, Assert.Single(lasers.ByClass[s_model.ArcClass].Lasers).Pattern);
     }
 
     private static ArcLaserSets Build(string arc, params ArcLaser[] lasers) =>

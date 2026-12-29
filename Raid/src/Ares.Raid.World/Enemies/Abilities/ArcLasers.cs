@@ -6,6 +6,7 @@ using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
+using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Enemies.Abilities;
 
@@ -75,6 +76,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
     private double _speed;
     private double _movedAt;
     private int _hits;
+    private IReadOnlyList<double>? _delays;
     private IReadOnlyList<ArcMultiTargetLaserSlot>? _multiSchedule;
     private double _multiActiveAt;
 
@@ -142,6 +144,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
         }
 
         _met = null;
+        _delays = null;
         _multiSchedule = null;
         Cool(now, arc, laser, world);
     }
@@ -197,19 +200,36 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
 
     private void Start(double now, ArcLaserOption option, ArcSituation situation, CollisionWorld? collision, IReadOnlyList<ArcSensedPlayer> players)
     {
-        (_runs, _beams, _hits, _waitsSince, _movedAt, _multiSchedule, _multiActiveAt) = (option, 0, 0, null, now, null, now);
+        (_runs, _beams, _hits, _waitsSince, _movedAt, _delays, _multiSchedule, _multiActiveAt) = (option, 0, 0, null, now, null, null, now);
+        _feet = Double3.From(situation.TargetLocation ?? situation.Location);
+        _place = option.Laser.Chase is null ? Middle(_feet) : Grounded(_feet, collision);
         if (option.Laser.MultiTarget is { } multiTarget)
         {
+            Double3 muzzle = Muzzle(option);
+            Double3 primaryDirection = (Middle(_feet) - muzzle).Normalized();
             IEnumerable<ulong> candidates = players
-                .Where(player => player.Perceivable)
+                .Where(player => player.Perceivable && InMultiTargetFilter(multiTarget, muzzle, primaryDirection, Middle(Double3.From(player.Location)), collision))
                 .Select(player => player.Target)
                 .Prepend(situation.Target);
             _multiSchedule = ArcMultiTargetLaser.Schedule(multiTarget, candidates);
         }
 
-        _feet = Double3.From(situation.TargetLocation ?? situation.Location);
-        _place = option.Laser.Chase is null ? Middle(_feet) : Grounded(_feet, collision);
         option.Run.Start(now, situation.Target, _feet.ToVector3D());
+    }
+
+    private static bool InMultiTargetFilter(ArcLaserMultiTarget settings, Double3 muzzle, Double3 primaryDirection, Double3 targetCentre, CollisionWorld? collision)
+    {
+        if (settings.TargetConeAngleDegrees is { } coneDegrees && coneDegrees > 0 && primaryDirection.LengthSquared() > 0)
+        {
+            Double3 way = (targetCentre - muzzle).Normalized();
+            double minDot = Math.Cos(coneDegrees * Math.PI / 180.0);
+            if (way.LengthSquared() == 0 || ((primaryDirection.X * way.X) + (primaryDirection.Y * way.Y) + (primaryDirection.Z * way.Z)) < minDot)
+            {
+                return false;
+            }
+        }
+
+        return settings.MinTargetClearShot is not > 0 || Clear(muzzle, targetCentre, collision);
     }
 
     private void Advance(double now, WorldArc arc, ArcLaserOption option, IArcSurroundings world)
@@ -226,22 +246,22 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
 
         option.UsedAt = now;
         Double3 muzzle = Muzzle(option);
+        int beamCount = _multiSchedule?.Count ?? _delays?.Count ?? laser.Beams;
         if (_multiSchedule is { } schedule)
         {
-            int targetCount = schedule.Count;
-            if (run.Update(now, _beams >= targetCount && now - _beamAt >= laser.BeamSeconds - TimeTolerance))
+            if (run.Update(now, _beams >= beamCount && now - _beamAt >= laser.BeamSeconds - TimeTolerance))
             {
                 run.Works = true;
                 _multiActiveAt = now;
-                if (targetCount > 0 && schedule[0].FireOffsetSeconds <= TimeTolerance)
+                if (beamCount > 0 && schedule[0].FireOffsetSeconds <= TimeTolerance)
                 {
-                    AimAtTarget(schedule[0].Target, world.Players);
+                    AimAtTarget(now, laser, schedule[0].Target, world.Players);
                     Begin(now, option, muzzle, world.Collision);
                 }
             }
-            else if (run.Acts && _beams < targetCount && now - _multiActiveAt >= schedule[_beams].FireOffsetSeconds - TimeTolerance)
+            else if (run.Acts && _beams < beamCount && now - _multiActiveAt >= schedule[_beams].FireOffsetSeconds - TimeTolerance)
             {
-                AimAtTarget(schedule[_beams].Target, world.Players);
+                AimAtTarget(now, laser, schedule[_beams].Target, world.Players);
                 if (_beams > 0)
                 {
                     run.Repeat(now);
@@ -250,19 +270,38 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
                 Begin(now, option, muzzle, world.Collision);
             }
         }
-        else if (run.Update(now, _beams >= laser.Beams && now - _beamAt >= laser.BeamSeconds - TimeTolerance))
+        else if (run.Update(now, _beams >= beamCount && now - _beamAt >= laser.BeamSeconds - TimeTolerance))
         {
             run.Works = true;
-            Begin(now, option, muzzle, world.Collision);
+            if (laser.Pattern is { } pattern)
+            {
+                ProceduralActivation activation = ProceduralActivation.Pick(_random);
+                _delays = ProceduralPattern.Generate(pattern, activation).Delays;
+                _beamAt = now;
+                log.Add(new ArcActivationMessage(now, new ProceduralActivationCall((byte)laser.CapabilityId, activation.CalculationData, activation.Seed)));
+                if (_delays.Count > 0 && _delays[0] <= TimeTolerance)
+                {
+                    Scatter(now, laser, muzzle, world.Collision);
+                    Begin(now, option, muzzle, world.Collision);
+                }
+            }
+            else
+            {
+                Begin(now, option, muzzle, world.Collision);
+            }
         }
         else if (run.Primed)
         {
             Scatter(now, laser, muzzle, world.Collision);
         }
-        else if (run.Acts && _beams < laser.Beams && now - _beamAt >= laser.BeamGapSeconds - TimeTolerance)
+        else if (run.Acts && _beams < beamCount && now - _beamAt >= (_delays is not null ? _delays[_beams] : laser.BeamGapSeconds) - TimeTolerance)
         {
             Scatter(now, laser, muzzle, world.Collision);
-            run.Repeat(now);
+            if (_beams > 0)
+            {
+                run.Repeat(now);
+            }
+
             Begin(now, option, muzzle, world.Collision);
         }
 
@@ -284,7 +323,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
         ground.Aim = run.WindsDown || run.Idle ? null : (run.Acts && laser.Beams == 1 ? _place : Middle(_feet)).ToVector3D();
     }
 
-    private void AimAtTarget(ulong target, IReadOnlyList<ArcSensedPlayer> players)
+    private void AimAtTarget(double now, ArcLaser laser, ulong target, IReadOnlyList<ArcSensedPlayer> players)
     {
         foreach (ArcSensedPlayer player in players)
         {
@@ -295,6 +334,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
 
             _feet = Double3.From(player.Location);
             _place = Middle(_feet);
+            log.Add(new ArcTargetLocationMessage(now, (byte)laser.CapabilityId, _place.ToVector3D()));
             return;
         }
     }

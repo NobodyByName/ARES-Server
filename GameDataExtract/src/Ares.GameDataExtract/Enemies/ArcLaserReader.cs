@@ -118,12 +118,14 @@ internal sealed class ArcLaserReader
         bool hasPattern = machine.Contains(TurretStateMachineReader.ActivationPatternData);
         ArcActivationPattern pattern = TraceProjectileReader.Pattern(machine.Get<PropertyBag?>(TurretStateMachineReader.ActivationPatternData, null));
         bool burst = pattern.Kind == ArcActivationPatternKind.Burst;
-        if (!burst && pattern.Kind != ArcActivationPatternKind.Duration && !(isMultiTarget && !hasPattern))
+        bool procedural = pattern.Kind == ArcActivationPatternKind.Procedural;
+        bool multi = burst || procedural;
+        if (!multi && pattern.Kind != ArcActivationPatternKind.Duration && !(isMultiTarget && !hasPattern))
         {
             throw new UnsupportedCapabilityException($"{machineClass.Path} fires in the pattern {pattern.Kind}");
         }
 
-        double beamSeconds = burst || (isMultiTarget && !hasPattern)
+        double beamSeconds = multi || (isMultiTarget && !hasPattern)
             ? ArcDamageModelReader.Number(ability, "Duration", ArcLaserDefaults.Seconds)
             : pattern.TimeBetweenActivations;
         IReadOnlyList<ArcLaserSwipeLeg>? swipe = machine.Contains(SwipePattern) ? Swipe(machineClass, machine) : null;
@@ -138,8 +140,8 @@ internal sealed class ArcLaserReader
             machineClass.Path,
             ArcDamageModelReader.Number(machine, TurretStateMachineReader.WindUpTime, 0),
             ArcDamageModelReader.Number(machine, TurretStateMachineReader.WindDownTime, 0),
-            burst ? pattern.NumberOfActivations : 1,
-            burst ? pattern.TimeBetweenActivations : 0,
+            multi ? pattern.NumberOfActivations : 1,
+            multi ? pattern.TimeBetweenActivations : 0,
             beamSeconds,
             abilityClass.Path,
             ArcDamageModelReader.Number(parameters, "LaserRadius", ArcLaserDefaults.Radius),
@@ -157,6 +159,7 @@ internal sealed class ArcLaserReader
             Swipe = swipe,
             Scorch = Scorch(package, parameters),
             MultiTarget = isMultiTarget ? MultiTarget(ability) : null,
+            Pattern = procedural ? pattern : null,
         };
     }
 

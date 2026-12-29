@@ -73,6 +73,10 @@ public sealed record ArcLaser(
     /// <summary>The multi-target windup and shot schedule of a <c>UMultiTargetLaserAbility</c>; null for a single-target laser.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ArcLaserMultiTarget? MultiTarget { get; init; }
+
+    /// <summary>The procedural pattern that spaces its beams; null for a fixed burst or a single duration beam.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcActivationPattern? Pattern { get; init; }
 }
 
 /// <summary>
