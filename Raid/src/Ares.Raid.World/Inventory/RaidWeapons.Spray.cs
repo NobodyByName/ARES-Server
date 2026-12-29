@@ -74,30 +74,39 @@ public sealed partial class RaidWeapons
             _sprayedUntil = at;
             if (at >= _nextSpray)
             {
-                if (item.Spray is { } heals)
-                {
-                    _sprays.Add(new SprayApplication(heals, primary, secondary));
-                }
-                else if (item.Flame is { } burns)
-                {
-                    _flames.Add(burns);
-                }
-
+                Release(item, primary, secondary);
                 _nextSpray = at + Math.Max(1, Frames(pace.Period));
             }
 
             _sprayWear += wear;
-            if (left - inventory.DurabilityLost(_sprayWear) <= NoDurability)
+            if (left - inventory.DurabilityLost(_sprayWear) > NoDurability)
             {
-                Empty(node, frame);
-                return;
+                continue;
             }
+
+            Empty(node, frame);
+            return;
         }
 
-        if (frame >= _sprayWornAt + Frames(WearStepSeconds))
+        if (frame < _sprayWornAt + Frames(WearStepSeconds))
         {
-            WearSpray(node.Item, frame);
-            Version++;
+            return;
+        }
+
+        WearSpray(node.Item, frame);
+        Version++;
+    }
+
+    // One application of the spray, by its uses that run.
+    private void Release(HandItemUse item, bool primary, bool secondary)
+    {
+        if (item.Spray is { } heals)
+        {
+            _sprays.Add(new SprayApplication(heals, primary, secondary));
+        }
+        else if (item.Flame is { } burns)
+        {
+            _flames.Add(burns);
         }
     }
 

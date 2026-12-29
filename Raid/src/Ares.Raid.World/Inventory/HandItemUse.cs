@@ -54,9 +54,12 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
     /// How a spray works off: the seconds between two applications and the share of its durability a second of each use takes; null for
     /// other items.
     /// </summary>
-    public (double Period, double Wear, double SecondaryWear)? SprayPace => Spray is { } heals ? (heals.ApplicationPeriod, heals.WearPerSecond, heals.SecondaryWearPerSecond)
-        : Flame is { } burns ? (burns.Burn.Definition.Period, burns.WearPerSecond, 0)
-        : null;
+    public (double Period, double Wear, double SecondaryWear)? SprayPace => this switch
+    {
+        { Spray: { } heals } => (heals.ApplicationPeriod, heals.WearPerSecond, heals.SecondaryWearPerSecond),
+        { Flame: { } burns } => (burns.Burn.Definition.Period, burns.WearPerSecond, 0),
+        _ => null,
+    };
 
     /// <summary>Whether it has a secondary use, which runs for as long as the secondary control is held.</summary>
     public bool HasSecondary => Spray is not null;

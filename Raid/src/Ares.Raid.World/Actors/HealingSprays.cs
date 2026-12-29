@@ -51,7 +51,7 @@ public sealed class HealingSprays(RaidWorld raid)
     /// <param name="now">Raid clock.</param>
     internal void NoteHeals(double now)
     {
-        foreach (((long healed, long by, string item) key, (double since, double amount)) in _given.Where(given => now - given.Value.Since >= NoteSeconds).ToArray())
+        foreach (((long healed, long by, string item) key, (_, double amount)) in _given.Where(given => now - given.Value.Since >= NoteSeconds).ToArray())
         {
             _given.Remove(key);
             if (raid.Player(key.healed) is { } player)

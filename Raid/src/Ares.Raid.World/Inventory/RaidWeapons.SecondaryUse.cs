@@ -36,7 +36,7 @@ public sealed partial class RaidWeapons
     private void UseSecondary(WeaponInput input, uint frame, HandState hand, MoodInput mood)
     {
         bool blocked = mood.AimBlocked || mood.ItemUseBlocked;
-        bool released = !input.AnySecondaryDown && input.AnySecondaryDownBefore;
+        bool released = input is { AnySecondaryDown: false, AnySecondaryDownBefore: true };
         if (_usingSecondary is { } node
             && (blocked || !input.AnySecondaryDown || hand.Current.Node != node || hand.Phase == WeaponProtocol.EquipPhaseUnequipping || Belt(node.Item) is null))
         {
@@ -115,11 +115,13 @@ public sealed partial class RaidWeapons
 
         void Set(int? field, ulong value)
         {
-            if (field is { } index)
+            if (field is not { } index)
             {
-                values.RemoveAll(earlier => earlier.Field == index);
-                values.Add(new PendulumIntegerValue(index, value));
+                return;
             }
+
+            values.RemoveAll(earlier => earlier.Field == index);
+            values.Add(new PendulumIntegerValue(index, value));
         }
     }
 }
