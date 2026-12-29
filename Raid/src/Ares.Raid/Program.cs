@@ -233,6 +233,15 @@ if (raidData.LacksDescenderThrust)
     });
 }
 
+if (raidData.Data.Items.DeployableZiplines.IsEmpty)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "Ziplines can be carried but not put up: the game data does not hold them; extract the game data again",
+        ["file"] = GameTables.DeployableZiplines,
+    });
+}
+
 if (raidData.LacksFrigateWind(condition))
 {
     log.Write(new JsonObject

@@ -244,6 +244,8 @@ public sealed partial class RaidWorld
         CarryableBunches = new CarryableBunches(replication, State, Carryables);
         Mines = new WorldMines(Collision, GameData.Mines, MineVisitors, AreFriends, (from, to) => sight.Clearness(from, to, 0) > 0, Burst);
         MineBunches = new MineBunches(replication, State, GameData.Data.Items.JumpMines);
+        PlacedZiplines = new WorldPlacedZiplines(ChannelLayout.MostPlacedZiplines);
+        PlacedZiplineBunches = new PlacedZiplineBunches(replication, PlacedZiplines, GameData.Data.Items.DeployableZiplines);
         Barricades = new WorldBarricades(Collision, ChannelLayout.BarricadeChannels, AreFriends);
         BarricadeBunches = new BarricadeBunches(replication, State, GameData.Data.Items.Barricades);
         Grenades = new WorldGrenades(Collision, Detonate, HitBody);
@@ -726,6 +728,7 @@ public sealed partial class RaidWorld
         Rounds.Advance(now);
         Mines.Advance(world);
         Barricades.Advance(world);
+        PlacedZiplines.Advance(world);
         Grenades.Tick(world);
         Gas.Advance(world);
         AdvancePlayers(now);
@@ -741,19 +744,6 @@ public sealed partial class RaidWorld
         Pings.Advance(now);
         AdvanceQuests(now);
         AdvanceJourneys(now);
-    }
-
-    // Lets what rested on a part of a door or on something that landed fall once that is gone.
-    private void DropFromGone(double now)
-    {
-        if (Collision?.TakeGone() is not { Count: > 0 } gone)
-        {
-            return;
-        }
-
-        Arcs.DropFrom(gone, now);
-        Pickups.DropFrom(gone, WorldSeconds(now));
-        Carryables.DropFrom(gone, WorldSeconds(now));
     }
 
     /// <summary>Where a player's character lets go of an item (see <see cref="WorldPickups.Drop"/>).</summary>

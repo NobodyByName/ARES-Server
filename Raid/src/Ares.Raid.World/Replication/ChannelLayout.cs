@@ -192,9 +192,13 @@ public sealed class ChannelLayout
         PowerStations = new ChannelRange(IceBlockers.End, powerStations);
         SignalDevices = new ChannelRange(PowerStations.End, signalDevices);
         Lifts = new ChannelRange(SignalDevices.End, lifts);
+        PlacedZiplines = new ChannelRange(Lifts.End, 3 * MostPlacedZiplines);
     }
 
     private const int GrenadeChannels = 16;
+
+    // Most ziplines raiders put up that stand at once. Every client gets each of them, with a channel for either anchor and for the line.
+    internal const int MostPlacedZiplines = 32;
 
     /// <summary>Channel of an actor the raid's map condition adds (<see cref="Ares.Structs.Game.World.RoundConfiguration.Actors"/>).</summary>
     /// <param name="index">The actor's index, below the few channels there are before the doors'.</param>
@@ -369,6 +373,9 @@ public sealed class ChannelLayout
 
     /// <summary>The map's lifts, one channel each with their buttons; none on a map without any.</summary>
     public ChannelRange Lifts { get; }
+
+    /// <summary>The channels of the ziplines raiders put up: as many for the near anchors as for the far ones, then for the lines.</summary>
+    public ChannelRange PlacedZiplines { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

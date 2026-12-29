@@ -1,3 +1,4 @@
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Assets;
@@ -55,6 +56,7 @@ public sealed partial class RaidWeapons
     private readonly List<PlacedMine> _placedMines = [];
     private readonly List<PlacedBeacon> _placedBeacons = [];
     private readonly List<PlacedBarricade> _placedBarricades = [];
+    private readonly List<PutUpZipline> _putUpZiplines = [];
     private readonly List<ThrownGrenade> _thrownGrenades = [];
     private readonly Dictionary<Guid, uint> _lastCompletion = [];
     private readonly Dictionary<int, HandItemUse?> _itemUses = [];
@@ -70,6 +72,12 @@ public sealed partial class RaidWeapons
 
         /// <summary>Where the item is being put down, found as the use started; null for other items, or where it cannot go.</summary>
         internal MineBeingPlaced? Placing { get; } = placing;
+
+        /// <summary>Where the zipline goes that is put up; null for other items, or where it cannot go.</summary>
+        internal ZiplinePlace? Zipline { get; init; }
+
+        /// <summary>Whether the item puts something down or up that cannot go where the raider aims at.</summary>
+        internal bool Misplaced => (Item.PutsDown && Placing is null) || (Item.Zipline is not null && Zipline is null);
 
         /// <summary>The frame the use ended on, which its item object shows.</summary>
         internal uint? End { get; private set; }
@@ -139,10 +147,10 @@ public sealed partial class RaidWeapons
     /// <param name="item">Inventory identity of the item.</param>
     public void CancelUse(Guid item) => _cancelRequested = item;
 
-    /// <summary>Whether the item in hand is one the raider can put down, so that <see cref="Apply"/> needs to know where.</summary>
+    /// <summary>Whether the item in hand is one the raider can put down or up, so that <see cref="Apply"/> needs to know where.</summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>True when it is.</returns>
-    public bool PutsDownInHand(uint frame) => UseInHand(State(frame)) is { PutsDown: true };
+    public bool PutsDownInHand(uint frame) => UseInHand(State(frame)) is { PutsDown: true } or { Zipline: not null };
 
     /// <summary>The healing item uses that completed since the last call, oldest first.</summary>
     /// <returns>The completed uses.</returns>
@@ -177,6 +185,15 @@ public sealed partial class RaidWeapons
     {
         PlacedBarricade[] placed = [.. _placedBarricades];
         _placedBarricades.Clear();
+        return placed;
+    }
+
+    /// <summary>The ziplines put up since the last call, oldest first.</summary>
+    /// <returns>The ziplines.</returns>
+    public IReadOnlyList<PutUpZipline> TakePutUpZiplines()
+    {
+        PutUpZipline[] placed = [.. _putUpZiplines];
+        _putUpZiplines.Clear();
         return placed;
     }
 
@@ -241,12 +258,15 @@ public sealed partial class RaidWeapons
             { Beacon: { } beacon } => placing?.Begin(beacon, Height(held)),
             { Barricade: { } barricade } => placing?.Begin(barricade),
             _ => null,
-        });
+        })
+        {
+            Zipline = item.Zipline is { } zipline ? placing?.Find(zipline) : null,
+        };
         held.Uses.Add(started);
         _using = held;
         _latestUse = (held.Item, started);
         Version++;
-        if (item.PutsDown && started.Placing is null)
+        if (started.Misplaced)
         {
             // The item gives up at once where it cannot go.
             End(held, started, frame, ItemEndUseReason.Cancelled, timed: false);
@@ -319,6 +339,11 @@ public sealed partial class RaidWeapons
         if (item.Barricade is { } barricade && use.Placing is { Place: var spot })
         {
             _placedBarricades.Add(new PlacedBarricade(barricade, spot, frame));
+        }
+
+        if (item.Zipline is { } zipline && use.Zipline is { } span)
+        {
+            _putUpZiplines.Add(new PutUpZipline(zipline, span, frame));
         }
 
         CompletedItemUses++;

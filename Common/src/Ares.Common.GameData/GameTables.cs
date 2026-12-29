@@ -81,6 +81,9 @@ public static class GameTables
     /// <summary>Every barricade raiders put up (<see cref="BarricadeDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string Barricades = "barricades.json";
 
+    /// <summary>Every zipline raiders put up (<see cref="DeployableZiplineDefinition"/>), ordered by technical name (ordinal).</summary>
+    public const string DeployableZiplines = "deployable-ziplines.json";
+
     /// <summary>Every throwable item (<see cref="ThrowableDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string Throwables = "throwables.json";
 
