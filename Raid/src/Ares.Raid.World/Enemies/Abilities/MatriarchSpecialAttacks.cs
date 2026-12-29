@@ -101,7 +101,7 @@ internal sealed class MatriarchSpecialAttacks(Action<MatriarchAttackEvent>? onAt
     {
         if (situation.Dead || situation.Health[MatriarchArc.HeadPartId] <= 0)
         {
-            Cancel();
+            Cancel(now);
             return;
         }
 
@@ -109,7 +109,7 @@ internal sealed class MatriarchSpecialAttacks(Action<MatriarchAttackEvent>? onAt
         {
             if (_phase != Phase.Idle && _phase != Phase.WindDown)
             {
-                Cancel();
+                Cancel(now);
             }
             else if (_phase == Phase.WindDown && now >= _phaseEndsAt)
             {
@@ -156,7 +156,7 @@ internal sealed class MatriarchSpecialAttacks(Action<MatriarchAttackEvent>? onAt
     }
 
     /// <inheritdoc />
-    public void Abandon(double now, WorldArc arc, IArcSurroundings world) => Cancel();
+    public void Abandon(double now, WorldArc arc, IArcSurroundings world) => Cancel(now);
 
     private void StartGasSalvo(double now, int targetCount, ulong target, Vector3D targetLocation)
     {
@@ -208,7 +208,7 @@ internal sealed class MatriarchSpecialAttacks(Action<MatriarchAttackEvent>? onAt
         }
     }
 
-    private void Cancel()
+    private void Cancel(double now)
     {
         if (_phase is Phase.Idle or Phase.WindDown)
         {
@@ -218,7 +218,7 @@ internal sealed class MatriarchSpecialAttacks(Action<MatriarchAttackEvent>? onAt
         if (_currentSalvo is { } salvo)
         {
             _phase = Phase.WindDown;
-            _phaseEndsAt = Math.Max(_phaseEndsAt, salvo.WindDownFailedTime);
+            _phaseEndsAt = now + salvo.WindDownFailedTime;
         }
         else
         {
