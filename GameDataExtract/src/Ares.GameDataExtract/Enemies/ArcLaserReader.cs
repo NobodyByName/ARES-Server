@@ -5,6 +5,7 @@ using Ares.GameDataExtract.Enemies.Abilities;
 using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
@@ -172,7 +173,15 @@ internal sealed class ArcLaserReader
         ability.Contains("bTrackTargetDuringWindup") ? ability.Get<bool>("bTrackTargetDuringWindup") : null,
         ability.Contains("bTrackTargetDuringActive") ? ability.Get<bool>("bTrackTargetDuringActive") : null,
         ability.Contains("bShouldAllowIntentionalMisses") ? ability.Get<bool>("bShouldAllowIntentionalMisses") : null,
-        OptionalNumber(ability, "MinTargetClearShot"));
+        OptionalNumber(ability, "MinTargetClearShot"))
+    {
+        NumViableTargetsUtilityCurve = CurveKeys(ability, "NumViableTargetsUtilityCurve"),
+    };
+
+    private static IReadOnlyList<FloatCurveKey>? CurveKeys(PropertyBag bag, string name) =>
+        bag.Get<PropertyBag?>(name, null)?.Get<PropertyBag?>("EditorCurveData", null)?.Get<object[]>("Keys", []) is { Length: > 0 } keys
+            ? [.. keys.Cast<FloatCurveKey>()]
+            : null;
 
     private static double? OptionalNumber(PropertyBag bag, string name) =>
         bag.Contains(name) ? ArcDamageModelReader.Number(bag, name, 0) : null;

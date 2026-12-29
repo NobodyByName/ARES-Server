@@ -1,4 +1,5 @@
 using System.Text.Json.Serialization;
+using Ares.Structs.Core.Assets;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Common.GameData;
@@ -101,7 +102,12 @@ public sealed record ArcLaserMultiTarget(
     bool? TrackTargetDuringWindup,
     bool? TrackTargetDuringActive,
     bool? AllowIntentionalMisses,
-    double? MinTargetClearShot);
+    double? MinTargetClearShot)
+{
+    /// <summary>Utility curve by number of viable targets (<c>NumViableTargetsUtilityCurve</c>); null when unset.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<FloatCurveKey>? NumViableTargetsUtilityCurve { get; init; }
+}
 
 /// <summary>How the place a beam is aimed at goes after its target: faster the farther the target is from the ARC.</summary>
 /// <param name="NearSpeed">Its speed for a target that is near (<c>MinChaseSpeed</c>).</param>
