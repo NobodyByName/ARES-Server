@@ -140,8 +140,7 @@ public sealed class PlayerBarricadesTests
     public void A_bullet_hurts_the_barricade_its_client_names()
     {
         ScriptedPlayer session = Raid(armed: true).First;
-        RaidBarricade placed = Place(session, 0);
-        Vector3D there = placed.Location;
+        (int index, _, _, Vector3D there, _, _, double health) = Place(session, 0);
         HitResult result = new()
         {
             BlockingHit = true,
@@ -150,14 +149,14 @@ public sealed class PlayerBarricadesTests
             TraceStart = there with { X = there.X - 500 },
             TraceEnd = there with { X = there.X + 500 },
         };
-        BulletHit hit = new BulletHit(Self, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.World, BarricadeBunches.Guid(placed.Index), null, result, 19000, there, 0)
+        BulletHit hit = new BulletHit(Self, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.World, BarricadeBunches.Guid(index), null, result, 19000, there, 0)
             .FromHand(session.Raid);
 
-        session.Raid.BulletHits.Sink!.Hit(hit with { Actor = BarricadeBunches.Guid(placed.Index + 1) });
+        session.Raid.BulletHits.Sink!.Hit(hit with { Actor = BarricadeBunches.Guid(index + 1) });
         session.Raid.BulletHits.Sink!.Hit(hit with { Shot = null });
-        Assert.Equal(placed.Health, session.Raid.Barricades.All[placed.Index].Health);
+        Assert.Equal(health, session.Raid.Barricades.All[index].Health);
         session.Raid.BulletHits.Sink!.Hit(hit);
-        Assert.InRange(session.Raid.Barricades.All[placed.Index].Health, 1, placed.Health - 1);
+        Assert.InRange(session.Raid.Barricades.All[index].Health, 1, health - 1);
     }
 
     [RealDataFact]
