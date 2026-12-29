@@ -43,6 +43,20 @@ public sealed partial class RaidWorld
         Mines.Place(PlacedBy(player.Id, placed.Place.Location), placed, WorldSeconds(now));
     }
 
+    // A raider disarms a mine: it is gone, and its item lies there for anybody to take. False for one that is not standing any more.
+    internal bool Disarm(int index, long by, double world)
+    {
+        if (!Mines.Disarm(index, world))
+        {
+            return false;
+        }
+
+        RaidMine mine = Mines.All[index];
+        ushort item = checked((ushort)GameData.Data.Items.ByTechnicalName[mine.Mine.TechnicalName].UsableIndex);
+        Pickups.Leave(by, new ContainerItem(item, Guid.NewGuid(), 1, 1), mine.Location, mine.Rotation, world);
+        return true;
+    }
+
     // The raider who put something down at a place, as they are now.
     private RoundShooter PlacedBy(long id, Vector3D place)
     {
@@ -69,8 +83,18 @@ public sealed partial class RaidWorld
     [
         .. SensedPlayers().Where(player => player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno).Select(player => new MineVisitor(PlayerOf(player.Target)?.Id ?? 0,
             Middle(player), PlayerStartCapsule.Group.Radius, ArcBlast.HalfHeight(PlayerStartCapsule.Group, player), ArcRoutes.Distance(default, player.Velocity))),
-        .. Arcs.Bodies.Select(arc => new MineVisitor(null, arc.Centre, arc.Radius, arc.Radius, ArcRoutes.Distance(default, arc.Velocity))),
+        .. Arcs.Bodies.SelectMany(MineVisitors),
     ];
+
+    // An ARC as mines notice it: the ball around it, or, where the shapes of its parts are known, what of them is near a mine.
+    private IEnumerable<MineVisitor> MineVisitors(ArcBlastBody arc)
+    {
+        double speed = ArcRoutes.Distance(default, arc.Velocity);
+        return arc.Hull is not { } hull
+            ? [new MineVisitor(null, arc.Centre, arc.Radius, arc.Radius, speed)]
+            : Mines.All.Where(mine => !mine.Gone).SelectMany(mine => hull.Within(Double3.From(mine.Location), mine.Mine.Trigger.Radius))
+                .Select(part => new MineVisitor(null, part.Point.ToVector3D(), 0, 0, speed));
+    }
 
     // Lands a bullet that hit neither an ARC nor a player on the mine it hit, if it did.
     private void HitMine(BulletHit hit)
@@ -102,7 +126,7 @@ public sealed partial class RaidWorld
 
         if (mine.Mine.Burst.Push is { } push)
         {
-            Shove(mine.Location, push, GameData.Mines.PushesThroughWalls);
+            Shove(mine.Owner.Id, mine.Location, push, GameData.Mines.PushesThroughWalls);
         }
 
         if (GasClouds.Of(mine.Mine.Burst.Leaves) is { } cloud)
@@ -120,7 +144,7 @@ public sealed partial class RaidWorld
         double now = Clock();
         foreach (ReachedPlayer reached in raiders ? reach?.Players ?? [] : [])
         {
-            if (Unsheltered(reached.Target) is { } player && (blast.HurtsOwner || player.Id != mine.Owner.Id))
+            if (Unsheltered(reached.Target) is { } player && (blast.HurtsOwner || player.Id != mine.Owner.Id) && CanHinder(mine.Owner.Id, player))
             {
                 player.Electrification.Electrify(WorldSeconds(now), ElectrifiedEffects.JoltMineStun);
             }
@@ -134,7 +158,7 @@ public sealed partial class RaidWorld
     }
 
     // Pushes everyone around a mine or a drop away from it, its owner and their squad too. An ARC does not learn from it whose it was.
-    private void Shove(Vector3D place, JumpMinePush push, bool throughWalls)
+    private void Shove(long owner, Vector3D place, JumpMinePush push, bool throughWalls)
     {
         double radius = ForceMagnitudes.Radius(push.Reach);
         if (Arcs.Around(place, radius, throughWalls) is not { } reach)
@@ -145,7 +169,10 @@ public sealed partial class RaidWorld
         BlastPush strength = push.Weakens ? BlastPush.Even(radius, push.Force, ForceMagnitude.VerySmall) : new BlastPush(radius, [new BlastPushStep(double.PositiveInfinity, push.Force)]);
         foreach (ReachedPlayer reached in reach.Players)
         {
-            Unsheltered(reached.Target)?.Shove(new Push(strength.At(Double3.From(reached.Way).Length()), reached.Way));
+            if (Unsheltered(reached.Target) is { } player && CanHinder(owner, player))
+            {
+                player.Shove(new Push(strength.At(Double3.From(reached.Way).Length()), reached.Way));
+            }
         }
 
         foreach (ReachedArc reached in reach.Arcs)
@@ -169,7 +196,7 @@ public sealed partial class RaidWorld
                 continue;
             }
 
-            PlayerHitSource shown = new(owner.Pawn, null, null, place, place, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag);
+            PlayerHitSource shown = new(owner.Pawn, null, null, place, place, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag) { Item = name };
 
             // What nobody placed has no attacker.
             PlayerDamage.Apply(player, hit, owner.Id == 0 ? name : string.Create(CultureInfo.InvariantCulture, $"player {owner.Id} ({name})"), shown,

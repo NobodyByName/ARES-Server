@@ -49,10 +49,13 @@ public sealed record ItemTraits(int UsableIndex)
 
     /// <summary>The camera the item is; null for other items.</summary>
     public CameraItemDefinition? Camera { get; init; }
+
+    /// <summary>The Powered Descender the item is, with its thrust; null for other items.</summary>
+    public GadgetItemDefinition? Descender { get; init; }
 }
 
 /// <summary>
-/// The traits of every item the servers handle: carried items, hand items, held gadgets, healing items, mines, Emperor Beacons, metal detectors and cameras. Built from the game data once
+/// The traits of every item the servers handle: carried items, hand items, held gadgets, healing items, mines, Emperor Beacons, metal detectors, cameras and Powered Descenders. Built from the game data once
 /// at startup and passed to what needs it.
 /// </summary>
 public sealed class ItemTraitsTable
@@ -81,7 +84,7 @@ public sealed class ItemTraitsTable
             [sources.SnapHook.UsableIndex] = new QuickUseTimes(sources.SnapHook.UnequipSeconds, sources.SnapHook.EquipSeconds),
         };
 
-        // Healing items, mines, beacons, metal detectors, cameras and the Grappling Hook are held and drawn from the belt like the Snap Hook, with their own class and times.
+        // Healing items, mines, beacons, metal detectors, cameras, descenders and the Grappling Hook are held and drawn from the belt like the Snap Hook, with their own class and times.
         Dictionary<int, HealingItemDefinition> healing = sources.HealingItems.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, JumpMineDefinition> mines = sources.JumpMines.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, BarricadeDefinition> barricades = [];
@@ -98,10 +101,12 @@ public sealed class ItemTraitsTable
         Dictionary<int, EmperorBeaconDefinition> beacons = sources.EmperorBeacons.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, MetalDetector> detectors = sources.MetalDetectors.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         Dictionary<int, CameraItemDefinition> cameras = sources.Cameras.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
+        Dictionary<int, GadgetItemDefinition> descenders = sources.Descenders.ToDictionary(item => sources.CatalogueByTechnicalName[item.TechnicalName].UsableIndex);
         foreach (string technicalName in sources.HealingItems.Select(item => item.TechnicalName).Concat(sources.JumpMines.Select(item => item.TechnicalName))
             .Concat(throwables.Values.Select(item => item.TechnicalName))
             .Concat(sources.EmperorBeacons.Select(item => item.TechnicalName)).Append(sources.GrapplingHook.TechnicalName)
-            .Concat(sources.MetalDetectors.Select(item => item.TechnicalName)).Concat(sources.Cameras.Select(item => item.TechnicalName)))
+            .Concat(sources.MetalDetectors.Select(item => item.TechnicalName)).Concat(sources.Cameras.Select(item => item.TechnicalName))
+            .Concat(sources.Descenders.Select(item => item.TechnicalName)))
         {
             ItemDefinition definition = sources.CatalogueByTechnicalName[technicalName];
             heldClasses[definition.UsableIndex] = definition.ItemClass;
@@ -146,6 +151,7 @@ public sealed class ItemTraitsTable
                     Beacon = beacons.GetValueOrDefault(index),
                     Detector = detectors.GetValueOrDefault(index),
                     Camera = cameras.GetValueOrDefault(index),
+                    Descender = descenders.GetValueOrDefault(index),
                 }),
         ];
         _byUsableIndex = All.ToDictionary(traits => traits.UsableIndex);

@@ -1,5 +1,8 @@
 using System.Collections.Immutable;
 using Ares.Common.Maps;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
+using Quaternion = System.Numerics.Quaternion;
 
 namespace Ares.Raid.World.Collision;
 
@@ -21,6 +24,53 @@ public sealed partial class CollisionWorld
         IReadOnlyList<int> parts = Doors?.TakeGone() ?? [];
         IReadOnlyList<int> left = _arrivals?.Advance() ?? [];
         return left.Count == 0 ? parts : [.. parts, .. left.Select(placement => Map.Placements.Length + placement)];
+    }
+
+    /// <summary>
+    /// Sweeps a sphere against the standing arrivals alone (such as landed extractors and probes), returning the first surface
+    /// it touches on the given channel, or null when no arrival stands there or none blocks the move.
+    /// </summary>
+    /// <param name="start">World centre of the sphere at the start, in centimetres.</param>
+    /// <param name="end">World centre of the sphere at the end.</param>
+    /// <param name="radius">Sphere radius, in centimetres.</param>
+    /// <param name="channel">The channel it moves on.</param>
+    /// <param name="complexity">What it hits of each body.</param>
+    /// <returns>The first surface of a standing arrival it touches, or null.</returns>
+    public CollisionHit? SweepArrivals(Vector3D start, Vector3D end, double radius, CollisionChannel channel, CollisionComplexity complexity = CollisionComplexity.Simple)
+    {
+        if (_arrivals is null)
+        {
+            return null;
+        }
+
+        Double3 from = FinitePosition(start, nameof(start));
+        Double3 motion = FinitePosition(end, nameof(end)) - from;
+        if (motion.Length() == 0)
+        {
+            return null;
+        }
+
+        PlacementFlags mask = CollisionChannelMask.Of(channel);
+        SweepTest test = new(from, CapsuleAxis(Quaternion.Identity, radius, radius), radius, motion, false);
+        int baseIndex = Map.Placements.Length;
+        for (int index = 0; index < _arrivals.Placed.Placements.Length; index++)
+        {
+            if (!_arrivals.Stands(index))
+            {
+                continue;
+            }
+
+            ref readonly BodyPlacement placement = ref _arrivals.Placed.Placements.ItemRef(index);
+            if ((placement.Flags & mask) == 0)
+            {
+                continue;
+            }
+
+            test.Enter(CollisionHitKind.Placement, baseIndex + index, Double3.From(placement.Translation), placement.Rotation);
+            _ = TestPlacement(baseIndex + index, complexity, ref test);
+        }
+
+        return test.Found ? Hit(test, motion) : null;
     }
 
     private ref readonly BodyPlacement PlacementAt(int index)

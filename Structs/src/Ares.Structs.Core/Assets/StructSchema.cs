@@ -15,6 +15,9 @@ public enum NativeLayout
     /// <summary>Two doubles.</summary>
     Vector2D,
 
+    /// <summary>Two four-byte integers.</summary>
+    IntVector2,
+
     /// <summary>Three doubles: pitch, yaw, roll.</summary>
     Rotator,
 
@@ -35,6 +38,9 @@ public enum NativeLayout
 
     /// <summary>A key of a rich curve: three mode bytes, then six floats (<see cref="AnimationFormats.RichCurveKeySize"/> bytes).</summary>
     RichCurveKey,
+
+    /// <summary>A delegate one can listen to: the listener's object and the name of its function.</summary>
+    Delegate,
 
     /// <summary>A delegate many can listen to: a four-byte count, then each listener's object and the name of its function.</summary>
     MulticastDelegate,

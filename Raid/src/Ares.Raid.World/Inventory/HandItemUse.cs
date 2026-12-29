@@ -9,7 +9,7 @@ namespace Ares.Raid.World.Inventory;
 
 /// <summary>
 /// How the use of an item in hand runs, whatever it does at its end: it heals, or puts down a mine or an Emperor Beacon. A metal
-/// detector's never completes: it works for as long as it runs.
+/// detector's and a Powered Descender's never completes: it works for as long as it runs.
 /// </summary>
 /// <param name="HoldDuration">Seconds the control is held before the use completes; infinite for one that never does.</param>
 /// <param name="Consumes">Whether a completed use takes one from the stack.</param>
@@ -34,6 +34,9 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
 
     /// <summary>The metal detector it is; null for other items.</summary>
     public MetalDetector? Detector { get; private init; }
+
+    /// <summary>The Powered Descender it is; null for other items.</summary>
+    public GadgetItemDefinition? Descender { get; private init; }
 
     /// <summary>Whether it puts something down.</summary>
     public bool PutsDown => Mine is not null || Beacon is not null || Barricade is not null;
@@ -64,7 +67,7 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
             Mine = mine,
         },
         // Throwables charge while fire is held and leave when released; ThrowingDuration is the post-throw cooldown.
-        { Throwable: { } throwable } when WorldGrenades.IsStandardTimed(throwable) => new HandItemUse(double.PositiveInfinity, true, false, false)
+        { Throwable: { } throwable } when WorldGrenades.IsSupported(throwable) => new HandItemUse(double.PositiveInfinity, true, false, false)
         {
             Throwable = throwable,
         },
@@ -79,6 +82,10 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
         { Detector: { } detector } => new HandItemUse(double.PositiveInfinity, false, detector.WalkOnPrimaryUse, false)
         {
             Detector = detector,
+        },
+        { Descender: { } descender } => new HandItemUse(double.PositiveInfinity, false, false, false)
+        {
+            Descender = descender,
         },
         _ => null,
     };

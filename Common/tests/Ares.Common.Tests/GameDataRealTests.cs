@@ -177,6 +177,27 @@ public sealed class GameDataRealTests
     }
 
     [RealDataFact]
+    public void Gadgets_hold_the_power_costs_of_their_classes()
+    {
+        Assert.Equal(
+            [
+                ("DA_Item_ARCFriendifierGadgetV2", 10.0, 5.0, false, 0.35, true),
+                ("DA_Item_BasicCamera", 0.0, 0.0, false, 0.35, true),
+                ("DA_Item_Camera", 0.0, 0.0, false, 0.35, true),
+                ("DA_Item_CommonBinoculars", 0.0, 10.0, false, 0.35, true),
+                ("DA_Item_GrapplingHook", 0.0, 0.0, false, 0.35, true),
+                ("DA_Item_IntegratedBinoculars", 0.0, 10.0, false, 0.35, true),
+                ("DA_Item_MetalDetector_01", 20.0, 1.25, false, 0.35, true),
+                ("DA_Item_MetalDetector_02", 20.0, 1.25, false, 0.35, true),
+                ("DA_Item_PoweredDescender", 20.0, 15.0, true, 0.2, true),
+                ("DA_Item_SnapHook", 60.0, 0.0, false, 0.35, true),
+                ("DA_Item_TetherGun", 55.0, 0.0, false, 0.35, false),
+            ],
+            Data.Items.GadgetItems.Select(gadget => (gadget.TechnicalName, gadget.ActivationCost, gadget.ContinuousCost,
+                gadget.UseActivationDelay, gadget.ActivationDelay, gadget.ShouldAutomaticallyConsumeActivationCost)));
+    }
+
+    [RealDataFact]
     public void Every_gun_has_one_bash()
     {
         string[] guns = [.. Data.Items.All.Where(item => Data.Items.FirearmsByClass.ContainsKey(item.ItemClass)).Select(item => item.ItemClass).Distinct()];
@@ -864,6 +885,72 @@ public sealed class GameDataRealTests
 
         Assert.Equal([1, 1, 2, 3, 3, 3], Data.Maps.Select(map => map.FrigatePoses.Length).Where(count => count > 0).Order());
         Assert.Equal([0, 0, 157.5], Data.Maps.Single(map => map.WorldName == GameNames.Maps.Dam).FrigatePoses.Select(pose => pose.Yaw).Order());
+    }
+
+    [RealDataFact]
+    public void The_Frigates_cannon_covers_the_ground_below_the_ship()
+    {
+        string cannon = Arcs.FrigateCannon.Class.Class;
+        if (Data.MapConditions["Frigate"].Frigate!.CannonMount is not { } mount || !Data.ArcWeapons.ByClass.TryGetValue(cannon, out ArcWeaponSet? set))
+        {
+            Assert.Skip("The game data was extracted before it had the Frigate's cannon");
+            return;
+        }
+
+        // It hangs upside down below the ship.
+        Assert.Equal((-244.0, 2.4, -5124.6), (Math.Round(mount.Translation.X, 1), Math.Round(mount.Translation.Y, 1), Math.Round(mount.Translation.Z, 1)));
+        Assert.InRange(Math.Abs(mount.Rotation.Y), 0.9999, 1.0001);
+
+        ArcWeapon weapon = Assert.Single(set.Weapons);
+        Assert.Equal((0, 0.0, 6.0, false), (weapon.CapabilityId, weapon.WindUpSeconds, weapon.WindDownSeconds, weapon.RequireTargetToStart));
+        Assert.Equal((8000.0, 3.0, 400.0), (weapon.Ability.MuzzleSpeed, weapon.Ability.GravityScale, weapon.Ability.SpawnLocationOutOffset));
+        Assert.Equal(new ArcAttackDamage(ArcDamageType.Explosive, 75), weapon.Damage);
+        Assert.Equal([5, 6], weapon.Muzzles.Select(muzzle => muzzle.PartId));
+        ArcBarrage barrage = weapon.Barrage!;
+        Assert.Equal((800.0, true, true), (barrage.Area.Radius, barrage.Area.Occluded, barrage.HurtsOwner));
+        Assert.Equal(new BlastSource(100, 1, 1, 1) { Lines = new BlastLines(0.5, 0.4, 0.1) }, barrage.Area.Source);
+        Assert.Equal((4, 4, 1600.0, 0.12, 1500.0, 500.0), (barrage.Columns, barrage.Rows, barrage.CellSize, barrage.Jitter, barrage.ClusterRadius, barrage.CentreOffset));
+        Assert.Equal((0.25, 1.75, 0.35, 0.5), (barrage.WarningInterval, barrage.WarningSeconds, barrage.ShotInterval, barrage.RowInterval));
+        Assert.Equal(new ArcBarragePlayers(20000, 15, 60, 100, 2000, 0.5, 2), barrage.Players);
+
+        ArcDamageModel model = Data.ArcDamage.ByClass[cannon];
+        Assert.Equal(["Barrel_L", "Barrel_R"], model.Parts.Where(part => part.PartId is 5 or 6).Select(part => part.Bone));
+    }
+
+    [RealDataFact]
+    public void Wind_blows_behind_the_eight_exhausts_of_the_Frigate()
+    {
+        if (Data.MapConditions["Frigate"].Frigate!.Winds is not { } winds)
+        {
+            Assert.Skip("The game data was extracted before it had the wind on the Frigate");
+            return;
+        }
+
+        Assert.Equal(8, winds.Count);
+        Assert.Equal(4, winds.Count(wind => wind.Speed is 400));
+        Assert.Equal(4, winds.Count(wind => wind.Speed is 700));
+        Assert.All(winds, wind =>
+        {
+            Assert.Equal(180, Math.Abs(wind.Yaw), 1e-3);
+            Assert.True(wind.Extent is { X: >= 1000, Y: >= 375, Z: >= 125 and <= 200 }, $"{wind.Actor}: {wind.Extent}");
+            Assert.Equal((0, 0), (wind.Cycle[0].Value, wind.Cycle[^1].Value));
+            Assert.Equal((0, 1), (wind.Falloff[0].Time, wind.Falloff[0].Value));
+            Assert.InRange(wind.Falloff[^1].Value, 0.05, 0.5);
+        });
+    }
+
+    [RealDataFact]
+    public void Every_map_the_Frigate_comes_to_places_it_but_Riven_Tides()
+    {
+        FrigateArrival frigate = Data.MapConditions["Frigate"].Frigate!;
+        if (Data.Maps.All(map => map.CellLevels.IsEmpty))
+        {
+            Assert.Skip("The game data was extracted before it had the levels the cells of a map place");
+        }
+
+        Assert.All(Data.Maps, map => Assert.Equal(
+            !map.FrigatePoses.IsEmpty && map.WorldName != GameNames.Maps.RivenTides ? [new PlacedLevel(frigate.Level, frigate.Level[(frigate.Level.LastIndexOf('/') + 1)..])] : [],
+            map.CellLevels));
     }
 
     [RealDataFact]

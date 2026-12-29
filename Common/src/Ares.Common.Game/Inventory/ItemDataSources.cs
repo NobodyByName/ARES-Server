@@ -33,6 +33,7 @@ namespace Ares.Common.Game.Inventory;
 /// <param name="EmperorBeacons">The Emperor Beacons raiders set down.</param>
 /// <param name="MetalDetectors">The metal detectors; none without the buried loot's table.</param>
 /// <param name="Cameras">The cameras raiders take photos with.</param>
+/// <param name="Descenders">The Powered Descenders whose thrust the game data says.</param>
 /// <param name="FirearmsByClass">The firearm item classes, by class path.</param>
 /// <param name="AmmoTypes">Asset names of the ammunition the character's inventory state counts, in its order.</param>
 /// <param name="Content">The backend item content the menu definitions, frames, recycle packages and quality levels come from.</param>
@@ -58,6 +59,7 @@ internal sealed record ItemDataSources(
     IReadOnlyList<EmperorBeaconDefinition> EmperorBeacons,
     IReadOnlyList<MetalDetector> MetalDetectors,
     IReadOnlyList<CameraItemDefinition> Cameras,
+    IReadOnlyList<GadgetItemDefinition> Descenders,
     IReadOnlyDictionary<string, FirearmDefinition> FirearmsByClass,
     IReadOnlyList<string> AmmoTypes,
     BackendItemContent Content)
@@ -80,6 +82,7 @@ internal sealed record ItemDataSources(
             names.RaiderTool, names.Unarmed, names.SnapHook, names.GrapplingHook, data.Items.HealingItems, data.Items.JumpMines, data.Items.Throwables, data.Items.EmperorBeacons,
             [.. data.BuriedLoot?.Detectors.Where(detector => data.Items.ByTechnicalName.ContainsKey(detector.TechnicalName)) ?? []],
             data.Items.Cameras,
+            [.. data.Items.GadgetItems.Where(gadget => gadget.Descender is not null && data.Items.ByTechnicalName.ContainsKey(gadget.TechnicalName))],
             data.Items.FirearmsByClass, data.Items.AmmoTypes, content);
     }
 }
