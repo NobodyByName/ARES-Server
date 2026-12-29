@@ -161,5 +161,24 @@ public sealed class ArcHealthTests
         Assert.Empty(health.Apply(ArcDamageOutcome.None, Event(3)));
     }
 
+    [Fact]
+    public void Every_change_of_a_part_gets_another_number_than_the_one_before_however_many_there_are()
+    {
+        ArcDamageModel wasp = ArcDamageSamples.Wasp;
+        ArcHealth health = new(wasp with { Parts = [.. wasp.Parts.Select(part => part with { MaxHealth = 100000 })] });
+        List<byte> numbers = [];
+        for (uint hit = 1; hit <= 600; hit++)
+        {
+            health.Apply(ArcDamageSamples.Shoot(health, ArcDamageSamples.ArmorLeft, ArcDamageSamples.Mid), Event(hit));
+            numbers.Add(health.Table.Entries[0].ReplicationCounter);
+        }
+
+        Assert.All(numbers.Zip(numbers.Skip(1)), pair => Assert.NotEqual(pair.First, pair.Second));
+
+        // 0 is what a part that never changed has.
+        Assert.DoesNotContain((byte)0, numbers);
+        Assert.Equal([254, 255, 1, 2], numbers.Skip(253).Take(4).Select(number => (int)number));
+    }
+
     private static ArcDamageEvent Event(uint counter) => new(ArcDamageEntry.EventIdFlag | counter, counter, default, Shooter, ArcDamageType.Blunt);
 }
