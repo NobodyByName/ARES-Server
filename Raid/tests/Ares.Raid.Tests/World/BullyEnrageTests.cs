@@ -17,7 +17,7 @@ public sealed class BullyEnrageTests
     }
 
     [Fact]
-    public void Head_break_enrages_once_and_emits_capped_fire_patches()
+    public void Head_break_enrages_once_and_emits_one_fire_patch_with_max_flames()
     {
         BullyEnrageState state = new();
 
@@ -35,8 +35,9 @@ public sealed class BullyEnrageTests
             emitted.AddRange(patches);
         }
 
-        Assert.Equal(BullyEnrage.FirePatchMaxFlames, emitted.Count);
-        Assert.All(emitted, patch => Assert.Equal(BullyEnrage.FirePatchSeconds, patch.EndsAt - patch.SpawnedAt, 6));
+        BullyFirePatchEvent patch = Assert.Single(emitted);
+        Assert.Equal(BullyEnrage.FirePatchMaxFlames, patch.MaxFlames);
+        Assert.Equal(BullyEnrage.FirePatchSeconds, patch.EndsAt - patch.SpawnedAt, 6);
     }
 
     [Fact]

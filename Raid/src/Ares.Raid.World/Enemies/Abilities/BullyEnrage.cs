@@ -22,10 +22,10 @@ public enum BullyEnragePhase
 }
 
 /// <summary>A fire patch spawn emitted by an enraged Bully.</summary>
-/// <param name="Index">Zero-based patch index (0..<see cref="BullyEnrage.FirePatchMaxFlames"/> - 1).</param>
+/// <param name="MaxFlames">Maximum flame particles in this patch (<c>MaxParticles</c> = <see cref="BullyEnrage.FirePatchMaxFlames"/>).</param>
 /// <param name="SpawnedAt">Raid clock time when the patch was spawned, in seconds.</param>
 /// <param name="EndsAt">Raid clock time when the patch expires, in seconds.</param>
-public sealed record BullyFirePatchEvent(int Index, double SpawnedAt, double EndsAt);
+public sealed record BullyFirePatchEvent(int MaxFlames, double SpawnedAt, double EndsAt);
 
 /// <summary>
 /// Tracks the Bully's extracted enrage state (<c>Part.Decorator.ID.Head</c> break to <c>EAIEmotionalState::Enraged</c>),
@@ -46,8 +46,8 @@ public sealed class BullyEnrageState
     /// <summary>Raid clock time when the Bully became enraged, or null while calm.</summary>
     public double? EnragedAt { get; private set; }
 
-    /// <summary>Number of fire patches emitted while enraged (capped at <see cref="BullyEnrage.FirePatchMaxFlames"/>).</summary>
-    private int EmittedPatches { get; set; }
+    /// <summary>Whether the enraged fire patch has been emitted (<see cref="BullyEnrage.FirePatchMaxFlames"/> is <c>MaxParticles</c> in one patch).</summary>
+    private bool _emittedPatch;
 
     /// <summary>Whether the Bully is currently enraged (including during self-destruct wind-up).</summary>
     public bool IsEnraged => Phase is BullyEnragePhase.Enraged or BullyEnragePhase.SelfDestructWindingUp;
@@ -111,11 +111,11 @@ public sealed class BullyEnrageState
             return false;
         }
 
-        if (EmittedPatches < BullyEnrage.FirePatchMaxFlames && now - _lastPatchAt + TimeTolerance >= BullyEnrage.FirePatchBurnInterval)
+        if (!_emittedPatch && now - _lastPatchAt + TimeTolerance >= BullyEnrage.FirePatchBurnInterval)
         {
-            BullyFirePatchEvent patch = new(EmittedPatches++, now, now + BullyEnrage.FirePatchSeconds);
+            _emittedPatch = true;
             _lastPatchAt = now;
-            patches = [patch];
+            patches = [new BullyFirePatchEvent(BullyEnrage.FirePatchMaxFlames, now, now + BullyEnrage.FirePatchSeconds)];
         }
 
         if (Phase != BullyEnragePhase.SelfDestructWindingUp
