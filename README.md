@@ -45,7 +45,7 @@ flowchart LR
     files[/"game data<br/>+ content"/]
   end
   extract["ARES-GameDataExtract"] -- "reads your game install" --> files
-  editor["ARES-Editor"] -. "edits loot" .-> files
+  editor["ARES-Editor"] -. "edits content" .-> files
   launcher -- "starts" --> game
   launcher -- "server info, keys" --> host
   game -- "HTTP" --> host
@@ -63,6 +63,7 @@ flowchart LR
 | [Common](Common/) | Server logic shared by Host and Raid, and the map file format. |
 | [Structs](Structs/) | Standalone library of decoded ARC Raiders structures, wire formats and protocol, for any community project. |
 | [GameDataExtract](GameDataExtract/) | ARES-GameDataExtract: pulls the game data ARES needs out of an installed game. |
+| [SamplePlugins](SamplePlugins/) | Example [plugins](docs/plugins.md) to read and copy. No server loads them by itself. |
 
 ## Status
 
@@ -115,6 +116,12 @@ flowchart LR
 4. **Start it:** run `out/host/ARES-Host`. The log shows `"game_data": "loaded"` when it's ready. Players then
    connect with [ARES-Launcher](https://github.com/NobodyByName/ARES-Launcher).
 
+Change prices, loot and everything else in `content/` through [a folder of your own](docs/content-files/my-changes.md), next
+to your `ares-host.conf`.
+
+**To update:** stop Host, get the new version, delete `out/host/content` and publish both again. Your `ares-host.conf`,
+`my-changes/` and `plugins/` stay as they are. If you ever edited files in `content/`, [move your values to `my-changes/`](docs/content-files/my-changes.md#good-to-know) first.
+
 To show somebody a log, [make a copy without personal data](Host/README.md#sharing-a-log) first.
 
 > [!WARNING]
@@ -126,7 +133,8 @@ To show somebody a log, [make a copy without personal data](Host/README.md#shari
 | Doc | Covers |
 | --- | --- |
 | [Game data and archive keys](docs/game-data.md) | Key files, every extractor option, exit codes, servers without the game, checking it loaded. |
-| [ARES content files](docs/content-files/README.md) | How to edit the `content/` files: stash, traders, loot, players, experience, ARC behaviour. |
+| [ARES content files](docs/content-files/README.md) | What you can change and how: stash, traders, loot, players, experience, ARC behaviour. [Your changes](docs/content-files/my-changes.md) survive updates. |
+| [Plugins](docs/plugins.md) | Installing changes others made, and making your own plugin, with or without code. |
 | [Content map](docs/content-map/README.md) | Status of every piece of game content, and how to update the map. |
 | [`ares-host.conf.dist`](Host/ares-host.conf.dist) | Every Host option, with defaults. |
 
@@ -136,14 +144,14 @@ To show somebody a log, [make a copy without personal data](Host/README.md#shari
 | --- | --- |
 | **ARES-Server** | This repo: ARES-Host, ARES-Raid, the Structs library and ARES-GameDataExtract |
 | [ARES-Launcher](https://github.com/NobodyByName/ARES-Launcher) | Player app: adds servers, signs in and starts the unmodified game |
-| [ARES-Editor](https://github.com/NobodyByName/ARES-Editor) | Operator tool: a map's loot containers in 3D and the server's loot content |
+| [ARES-Editor](https://github.com/NobodyByName/ARES-Editor) | Operator tool: everything in `content/` in a window, with a map's loot in 3D |
 
 ## Contributing
 
 Contributions to the servers and to the standalone Structs library are welcome, from people and AI agents alike.
-Start with [CONTRIBUTE.md](CONTRIBUTE.md): client integrity rules, architecture boundaries, workflow and checks.
+Start with [CONTRIBUTING.md](CONTRIBUTING.md): client integrity rules, architecture boundaries, workflow and checks.
 
 ## License
 
 [GPL-3.0-or-later](LICENSE). Third-party material keeps its own licenses and notices
-([Host/THIRD-PARTY-NOTICES.txt](Host/THIRD-PARTY-NOTICES.txt)).
+([Host](Host/THIRD-PARTY-NOTICES.txt), [Raid](Raid/THIRD-PARTY-NOTICES.txt)).
