@@ -39,7 +39,7 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
                 or RecycleItem { InstanceId.Length: > 0, Amount: null or > 0 }
                 or UpgradeItem { ItemInstanceId.Length: > 0 }
                 or RepairItem { ItemInstanceId.Length: > 0, Times: > 0 }))
-            || requested.OfType<AcceptOffer>().Any(purchase => purchase.Payment?.Any(item => item is not { ItemInstanceId.Length: > 0, Amount: > 0 }) == true)
+            || requested.OfType<AcceptOffer>().Any(purchase => NamedStacks(purchase).Any(item => item is not { ItemInstanceId.Length: > 0, Amount: > 0 }))
             || requested.Select(operation => operation switch { UpgradeItem upgrade => upgrade.Payment, RepairItem repair => repair.Payment, _ => null })
                 .Any(payment => payment?.Items?.Any(item => item is not { ItemInstanceId.Length: > 0, Amount: > 0 }) == true))
         {
@@ -221,7 +221,7 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
         }
 
         rejection = "offer_cost_not_met";
-        if (PayCost(inventory, offer.Cost, purchase.Times, purchase.Payment, consumed, etag, updatedAt) is not { } paid)
+        if (PayCost(inventory, offer.Cost, purchase.Times, NamedStacks(purchase), consumed, etag, updatedAt) is not { } paid)
         {
             return null;
         }
@@ -258,6 +258,9 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
                 : rules.Grant(given.Cosmetics ?? rules.Initial, cosmetics.Select(reward => catalog.CosmeticReward(reward.GameAssetId)!), out _),
         };
     }
+
+    // The stacks the player pays a purchase with; empty when the server chooses them.
+    private static IReadOnlyList<ItemAmountToConsume> NamedStacks(AcceptOffer purchase) => [.. purchase.Payment ?? [], .. purchase.PaymentByAmounts ?? []];
 
     /// <summary>
     /// How many of item <paramref name="assetId"/> the player owns: its stacks in every area, and the unlock item, station

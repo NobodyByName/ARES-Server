@@ -33,14 +33,18 @@ public sealed record MoveItemAmount(
     [property: JsonPropertyName("amount")] long Amount) : InventoryOperation;
 
 /// <summary>
-/// Buys an offer <paramref name="Times"/> times. <paramref name="Payment"/> names the stacks that pay for it;
-/// when empty, the server chooses them.
+/// Buys an offer <paramref name="Times"/> times. The stacks named in <paramref name="Payment"/> and
+/// <paramref name="PaymentByAmounts"/> pay for it; when both are empty, the server chooses them.
 /// </summary>
+/// <param name="OfferId">The offer bought.</param>
+/// <param name="Times">How many times it is bought.</param>
+/// <param name="Payment">Stacks that pay for it.</param>
+/// <param name="PaymentByAmounts">The amounts the player picked in the item selection window of an <see cref="ItemScrapValueOfferCost"/>.</param>
 public sealed record AcceptOffer(
     [property: JsonPropertyName("offerId")] long OfferId,
     [property: JsonPropertyName("times")] long Times,
     [property: JsonPropertyName("payment")] IReadOnlyList<ItemAmountToConsume>? Payment,
-    [property: JsonPropertyName("paymentByAmounts")] IReadOnlyList<UnknownOfferPaymentByAmount>? PaymentByAmounts) : InventoryOperation;
+    [property: JsonPropertyName("paymentByAmounts")] IReadOnlyList<ItemAmountToConsume>? PaymentByAmounts) : InventoryOperation;
 
 /// <summary>
 /// Sells an item for the coins of its <see cref="ItemDescription.Scrap"/> package: the whole item, with whatever it
@@ -147,9 +151,6 @@ public sealed record InventoryItemToConsume(
 public sealed record UpgradeInventoryItemResponse(
     [property: JsonPropertyName("upgradedItem")] InventoryItem UpgradedItem,
     [property: JsonPropertyName("changeset")] Changeset Changeset);
-
-/// <summary>An entry of <see cref="AcceptOffer.PaymentByAmounts"/>; the trade screen sends this list empty.</summary>
-public sealed record UnknownOfferPaymentByAmount;
 
 /// <summary>An amount taken from one owned stack.</summary>
 public sealed record ItemAmountToConsume(
