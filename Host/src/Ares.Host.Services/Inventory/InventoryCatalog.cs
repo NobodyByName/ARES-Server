@@ -2,6 +2,7 @@ using System.Collections.ObjectModel;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Ares.Common.Game.Codex;
 using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Quests;
@@ -43,6 +44,7 @@ public sealed class InventoryCatalog
     private readonly IReadOnlyList<EnvoyWeek> _envoyWeeks;
     private readonly IReadOnlyList<ItemDescription> _servedItems;
     private readonly QuestTexts _questTexts;
+    private readonly CodexTexts _codexTexts;
     private readonly LoadoutBranches _carried;
     private readonly int _walletCapacity;
     private readonly Lock _servedLock = new();
@@ -182,6 +184,9 @@ public sealed class InventoryCatalog
         QuestBook = new QuestBook(Quests);
         Feats = content.Feats;
         FeatBook = new FeatBook(Feats);
+        Codex = content.Codex;
+        _codexTexts = content.CodexTexts;
+        CodexBook = new CodexBook(Codex);
         foreach (QuestDescription quest in QuestsAndFeats.Select(quest => quest.Description))
         {
             IEnumerable<long> given = new[] { quest.AcceptRewardPackage, quest.CompleteRewardPackage, quest.OptionalsCompleteRewardPackage }
@@ -198,7 +203,7 @@ public sealed class InventoryCatalog
 
         CheckAreas([.. QuestsAndFeats], data.QuestTargets);
 
-        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table).ItemDescriptions.ItemDescriptions;
+        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table, Codex.Table).ItemDescriptions.ItemDescriptions;
         ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
         foreach ((IEnumerable<long> assets, string file) in new[]
                  {
@@ -302,6 +307,20 @@ public sealed class InventoryCatalog
     // Everything the game takes for a quest.
     private IEnumerable<QuestDefinition> QuestsAndFeats => Quests.Concat(Feats.All);
 
+    /// <summary>The Codex.</summary>
+    public CodexDefinition Codex { get; }
+
+    /// <summary>Which texts of the Codex a player has unlocked.</summary>
+    internal CodexBook CodexBook { get; }
+
+    /// <summary>The words Host's definitions use, in the language of a client: those of the quests and of the Codex.</summary>
+    /// <param name="language">The language, such as <c>pt-BR</c>.</param>
+    public LocalizationResponse Localization(string? language) => new(
+    [
+        .. QuestLocalization(language).Entries,
+        .. _codexTexts.Of(language).Select(text => new LocalizationEntry(LocalizationNamespaces.Codex, text.Key, text.English, text.Text)),
+    ]);
+
     /// <summary>
     /// The words of the quests and feats in the language of a client, in English where there are none in it. The definitions carry the
     /// English text, so it is both the key and the original of each entry.
@@ -317,7 +336,7 @@ public sealed class InventoryCatalog
     /// The definition tables Host serves at <paramref name="now"/>: every supported item and stash tier with its upgrades and
     /// repair, every cosmetic item, the unlock items and recipe unlocks, the workshop structure, the trader and workshop
     /// offers, the Nomadic Envoys' offers of the current week and the next (<see cref="EnvoyOffers"/>), the level groups
-    /// with their tracking items, and the skill tree with its skills.
+    /// with their tracking items, the skill tree with its skills, and the Codex.
     /// </summary>
     public GameDataResponse GameData(DateTimeOffset now) => Served(now).Data;
 
@@ -615,7 +634,7 @@ public sealed class InventoryCatalog
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. QuestsAndFeats.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table);
+            GameDataResponse data = BackendContent.GameData([.. QuestsAndFeats.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table, Codex.Table);
             ServedTables served = new(window, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;

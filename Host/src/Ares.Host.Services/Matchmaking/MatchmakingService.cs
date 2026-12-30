@@ -101,6 +101,13 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     public Task<ServiceReply> RerollFeatAsync(string? instanceId, DateTimeOffset now, CancellationToken cancellationToken) =>
         ChangeInventoryAsync(() => inventory.RerollFeat(instanceId, now), cancellationToken);
 
+    /// <summary>What the player owns and did, first reconciled like the inventory: a raid's result adds to their Codex and statistics.</summary>
+    public async Task<InventoryStore> SettledInventoryAsync(CancellationToken cancellationToken)
+    {
+        await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
+        return inventory;
+    }
+
     // If Raid is unreachable or its reply is unusable, the saved inventory is served and the background reconcile retries.
     private async Task TryReconcileInventoryAsync(CancellationToken cancellationToken)
     {

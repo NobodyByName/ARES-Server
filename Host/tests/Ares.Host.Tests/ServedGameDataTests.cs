@@ -29,7 +29,7 @@ public sealed class ServedGameDataTests
                 upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
             .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)).Concat(EmoteDescriptions.Of(TestCatalog.Data.Emotes)).Concat(ShippedContent.Value.UnlockItems).Concat(ShippedContent.Value.RecipeUnlocks)
             .Concat(ShippedContent.Value.Workshop.Definitions).Concat(ShippedContent.Value.Scrappy.Definitions).Concat(catalog.Skills.Descriptions),
-            new LevelTracks(ShippedContent.Value.Experience.Levels, TestCatalog.Data.Experience.ItemAssetId, catalog.Skills.LevelReward), catalog.Skills.Tree.Table);
+            new LevelTracks(ShippedContent.Value.Experience.Levels, TestCatalog.Data.Experience.ItemAssetId, catalog.Skills.LevelReward), catalog.Skills.Tree.Table, ShippedContent.Value.Codex.Table);
         ItemDefinition zipline = TestCatalog.Data.Names.Zipline;
         GameDataResponse served = catalog.GameData(DateTimeOffset.UnixEpoch);
 

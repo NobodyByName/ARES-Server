@@ -1,6 +1,7 @@
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Skills;
 using Ares.Host.Services.Content;
+using Ares.Structs.Backend.Progression;
 
 namespace Ares.Host.Services.Inventory;
 
@@ -142,6 +143,18 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     /// <summary>The feats of the day and the milestones of the week; null until the player first got some.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlayerFeats? Feats { get; init; }
+
+    /// <summary>
+    /// The ids of the texts of the Codex the player unlocked, in the order they did. The ones quests unlock follow from
+    /// <see cref="Quests"/> and are not stored.
+    /// </summary>
+    public IReadOnlyList<int> CodexTexts { get; init; } = [];
+
+    /// <summary>What raids counted about the player since ARES counts it, added up.</summary>
+    public IReadOnlyList<PlayerStat> Stats { get; init; } = [];
+
+    /// <summary>The raids the player finished lately, the oldest first.</summary>
+    public IReadOnlyList<PlayerRound> Rounds { get; init; } = [];
 
     [JsonIgnore]
     public int ItemCount => Enum.GetValues<InventoryArea>().Sum(area => InventoryAreas.Items(this, area).Count);

@@ -104,8 +104,8 @@ public sealed partial class InventoryStore
     /// <summary>
     /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
     /// cosmetics the seed's owned items and look, a missing workshop its starting stations, a missing Scrappy his first level,
-    /// and every unlock item the player lacks, and takes back the points of skills the tree no longer has. The tiers survive
-    /// emptying the inventory.
+    /// every unlock item the player lacks and the Codex texts of the items they have, and takes back the points of skills the tree
+    /// no longer has. The tiers survive emptying the inventory.
     /// </summary>
     public void InitializeLayout(DateTimeOffset now)
     {
@@ -149,6 +149,7 @@ public sealed partial class InventoryStore
             Scrappy = candidate.Scrappy ?? new PlayerScrappy(Catalog.Scrappy.Levels[0], [], []),
             Skills = Catalog.Skills.Tree.Fit(candidate.Skills),
         };
+        candidate = WithCodexOfItems(candidate);
 
         // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, of which
         // ARES grants only those of quests.
@@ -519,12 +520,12 @@ public sealed partial class InventoryStore
             if (freeLoadout is not null)
             {
                 PlayerInventory synthetic = new(_state.Revision, new PlayerStash(0, []), freeLoadout);
-                PlayerLoadout free = WithQuests(InventorySnapshots.Loadout(InventoryProjection.Create(Catalog, _userId, synthetic).Snapshot, _state.Skills, recipeUnlocks));
+                PlayerLoadout free = WithGoals(InventorySnapshots.Loadout(InventoryProjection.Create(Catalog, _userId, synthetic).Snapshot, _state.Skills, recipeUnlocks));
                 Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, free, IsFreeLoadout: true) { FreeLoadoutState = freeLoadout });
                 return free;
             }
 
-            PlayerLoadout loadout = WithQuests(InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, recipeUnlocks));
+            PlayerLoadout loadout = WithGoals(InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, recipeUnlocks));
             Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, loadout));
             return loadout;
         }

@@ -229,7 +229,7 @@ public sealed partial class HostDatabase : IDisposable
 
         PlayerLoadoutState loadout = Decode<PlayerLoadoutState>(record["loadout"], InventoryStore.SerializationOptions);
         PlayerInventory inventory = new(record["inventoryRevision"].AsInt64, new PlayerStash(0, []), loadout);
-        // A player without skills, recipe unlocks or accepted quests has none in the record either.
+        // A player without skills, recipe unlocks, accepted quests or locked Codex texts has none in the record either.
         IReadOnlyList<SkillRank> skills = record.TryGetValue("skills", out BsonValue? ranks) ? Decode<ReservedSkills>(ranks, InventoryStore.SerializationOptions).Ranks : [];
         IReadOnlyList<long> unlocks = record.TryGetValue("recipeUnlocks", out BsonValue? recipes) ? [.. recipes.AsBsonArray.Select(recipe => recipe.AsInt64)] : [];
         ReservedQuests quests = record.TryGetValue("quests", out BsonValue? accepted) ? Decode<ReservedQuests>(accepted, InventoryStore.SerializationOptions) : new ReservedQuests([], []);
@@ -237,6 +237,7 @@ public sealed partial class HostDatabase : IDisposable
         {
             Quests = quests.Accepted,
             QuestItemsInStash = quests.ItemsInStash,
+            LockedCodexTexts = record.TryGetValue("lockedCodexTexts", out BsonValue? texts) ? [.. texts.AsBsonArray.Select(text => text.AsInt32)] : [],
         };
     }
 
@@ -321,6 +322,11 @@ public sealed partial class HostDatabase : IDisposable
         if (reservation.Loadout.Quests is [_, ..] quests)
         {
             document["quests"] = Encode(new ReservedQuests(quests, reservation.Loadout.QuestItemsInStash), InventoryStore.SerializationOptions);
+        }
+
+        if (reservation.Loadout.LockedCodexTexts is [_, ..] texts)
+        {
+            document["lockedCodexTexts"] = new BsonArray(texts);
         }
 
         _reservations.InsertOne(session, document, cancellationToken: cancellationToken);

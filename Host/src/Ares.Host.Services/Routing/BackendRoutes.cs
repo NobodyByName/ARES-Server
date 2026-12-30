@@ -229,7 +229,12 @@ public sealed partial class BackendRoutes
             LogRefusedSkillChange("refund", null, reply, log);
             return reply;
         });
-        Add(Get, ProgressionPaths.CodexEntries, new CodexEntriesResponse([]));
+        Player(Get, ProgressionPaths.CodexEntries, async (_, player, token) => ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).CodexEntries()));
+
+        // Every number the player has, whatever scopes the request names, and every raid that is kept, in one page.
+        Player(Post, ProgressionPaths.PlayerStats, async (_, player, token) => ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).PlayerStats()));
+        Player(Get, ProgressionPaths.RoundStats, async (_, player, token) =>
+            ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).RoundStats(time.GetUtcNow())));
         Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
         Add(Post, ProgressionPaths.ReconcileStore, new StoreReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
@@ -244,7 +249,7 @@ public sealed partial class BackendRoutes
         Add(Get, PlatformPaths.IsRestricted, new RestrictionsResponse([]));
         Add(Get, PlatformPaths.VideoEncryptionKeys, new VideoEncryptionKeysResponse(new UnknownVideoEncryptionKeys()));
         Player(Get, PlatformPaths.GameSettings, (_, player) => player.Inventory.Catalog.GameSettings);
-        Player(Post, PlatformPaths.Localizations, (request, player) => player.Inventory.Catalog.QuestLocalization(request.Read<LocalizationRequest>().Locale));
+        Player(Post, PlatformPaths.Localizations, (request, player) => player.Inventory.Catalog.Localization(request.Read<LocalizationRequest>().Locale));
 
         // Accepted with an empty object; their reply formats are not decoded yet.
         foreach ((string method, string path) in s_emptyReplies)
@@ -283,7 +288,6 @@ public sealed partial class BackendRoutes
         (Get, ProgressionPaths.Bonuses),
         (Get, ProgressionPaths.CommunityEvent),
         (Post, PlatformPaths.Announcements),
-        (Post, ProgressionPaths.PlayerStats),
         (Get, ProgressionPaths.MicrosoftStoreAccessToken),
         (Post, PlatformPaths.DistributionPlatformAchievements),
         (Post, PlatformPaths.Tweakables),
