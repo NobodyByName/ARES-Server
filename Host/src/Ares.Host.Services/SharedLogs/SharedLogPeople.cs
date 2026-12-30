@@ -101,7 +101,7 @@ internal sealed partial class SharedLogPeople(SharedLogPseudonyms pseudonyms)
                 }
 
                 break;
-            case "inventory" or "experience" or "level" or "skills" or "offers" or "quest" or "station":
+            case "inventory" or "experience" or "level" or "skills" or "offers" or "quest" or "codex" or "station":
                 AddTyped(words[1]);
                 break;
             case "raid":
