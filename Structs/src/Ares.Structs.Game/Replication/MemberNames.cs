@@ -1206,6 +1206,7 @@ public static class PropertyNames
     public const string AbsoluteRotation = "bAbsoluteRotation";
     public const string AbsoluteScale = "bAbsoluteScale";
     public const string ActivateOnce = "bActivateOnce";
+    public const string Activated = "bActivated";
     public const string ActivationLightsActive = "bActivationLightsActive";
     public const string Active = "bActive";
     public const string ActiveActiveCamouflage = "bActiveActiveCamouflage";
@@ -1234,6 +1235,7 @@ public static class PropertyNames
     public const string ConstructDestroyed = "bConstructDestroyed";
     public const string ConsumeItemOnInteract = "bConsumeItemOnInteract";
     public const string DebrisSettled = "bDebrisSettled";
+    public const string Destroyed = "bDestroyed";
     public const string BDirection = "bDirection";
     public const string DirtyFlag = "bDirtyFlag";
     public const string DisplayTimeInSeconds = "bDisplayTimeInSeconds";

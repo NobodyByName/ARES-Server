@@ -89,6 +89,7 @@ public static class ClassPaths
     public const string FrigatePowerCore = "/Script/Angelscript.FrigatePowerCore";
     public const string FrigateRelay = "/Script/Angelscript.FrigateRelay";
     public const string FrigateRoundManager = "/Script/Angelscript.FrigateRoundManager";
+    public const string FrigateWeakPoint = "/Script/Angelscript.FrigateWeakPoint";
     public const string GadgetItem = "/Script/Angelscript.GadgetItem";
     public const string GameModeAnnouncementComponent = "/Script/Angelscript.GameModeAnnouncementComponent";
     public const string GameplayAbilityItem = "/Script/Angelscript.GameplayAbilityItem";
