@@ -197,8 +197,14 @@ public static class OnboardingClasses
     /// <summary>Its member that names what blocks the way behind it.</summary>
     public const string Blocker = "BlockedDoorRef";
 
+    /// <summary>Blueprint of <see cref="Blocker"/>.</summary>
+    public const string BlockerBlueprint = GameplayFolder + "BP_BlockedDoor_Onboarding";
+
     /// <summary>Root component of <see cref="Blocker"/>.</summary>
     public const string BlockerRoot = "DefaultSceneRoot";
+
+    /// <summary>What each blow of the ambush takes of the health the player has left then, in the order they land.</summary>
+    public static ImmutableArray<double> AmbushBlows { get; } = [0.2, 0.3, 0.65, 0.3];
 
     /// <summary>Seconds from the breach until the door is gone and the way behind it free.</summary>
     public const double AmbushSeconds = 14;

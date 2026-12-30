@@ -102,6 +102,20 @@ public sealed class DoorPartReaderTests
         Assert.Equal((new Vector3D(1000, 100, 0), new Vector3D(1050, 100, 0)), (core.Placed.Translation, core.Moved.Translation));
     }
 
+    /// <summary>All of the door new players are robbed at goes, and all of what blocks the way behind it.</summary>
+    [Fact]
+    public void The_door_of_the_ambush_and_its_blocker_go_as_a_whole()
+    {
+        CookedPackage door = Level(Track(M.ByPicker, Adds, mirrored: 0), blueprint: OnboardingClasses.AmbushDoor);
+        CookedPackage blocker = Level(Track(M.ByPicker, Adds, mirrored: 0), blueprint: OnboardingClasses.BlockerBlueprint);
+
+        Assert.Equal(DoorPartKind.ClosedLeaf, Assert.NotNull(Read(door, Leaf)).Kind);
+        foreach (PlacedDoorPart part in (PlacedDoorPart[])[Assert.NotNull(Read(door, Frame)), Assert.NotNull(Read(blocker, Leaf)), Assert.NotNull(Read(blocker, Frame))])
+        {
+            Assert.Equal(("Door_1", DoorPartKind.Breakable, part.Placed), (part.Door, part.Kind, part.Moved));
+        }
+    }
+
     /// <summary>The boxes of an ice wall stay where they are; which of them is in the way changes.</summary>
     [Fact]
     public void An_ice_wall_has_boxes_for_when_it_is_whole_and_for_when_it_is_damaged()

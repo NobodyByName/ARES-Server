@@ -36,6 +36,8 @@ internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, T
 /// known use and stay.
 /// The core that raiders raise is a lift. The shields on it go up with it, and have a name of their own there
 /// (<see cref="FrigateDeviceMembers.RaisedShield"/>).
+/// The door new players are robbed at goes as a whole, and so does what blocks the way behind it
+/// (<see cref="OnboardingClasses.BlockerBlueprint"/>).
 /// </summary>
 internal sealed class DoorPartReader
 {
@@ -134,6 +136,11 @@ internal sealed class DoorPartReader
                 .FirstOrDefault(lid => lid is not null);
         }
 
+        if (PoweredActors.Is(package, actor.Class, [OnboardingClasses.BlockerBlueprint]))
+        {
+            return Whole();
+        }
+
         if (DoorClasses.InteractionComponents.Any(button => package.Child(actor.Index, button) is null))
         {
             return null;
@@ -144,7 +151,15 @@ internal sealed class DoorPartReader
             return new PlacedDoorPart(actor.Name, DoorPartKind.Barricade, world, world);
         }
 
+        if (PoweredActors.Is(package, actor.Class, [OnboardingClasses.AmbushDoor]))
+        {
+            return Moving(M.Component, DoorPartKind.ClosedLeaf, world) ?? Whole();
+        }
+
         return package.Child(actor.Index, M.BarrierComponent) is null ? Moving(M.Component, DoorPartKind.ClosedLeaf, world) : Moving(M.BarrierComponent, DoorPartKind.OpenLeaf, world);
+
+        // A part that stays where it is until the whole actor goes.
+        PlacedDoorPart Whole() => new(actor.Name, DoorPartKind.Breakable, world, world);
 
         // The part at its first place, with where an animation of its actor moves it to; null when it stays.
         PlacedDoorPart? Moving(string animation, DoorPartKind kind, Transform placed)
