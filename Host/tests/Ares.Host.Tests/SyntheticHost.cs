@@ -301,6 +301,7 @@ internal static class SyntheticHost
         });
         Write(directory, AresContent.SkillTreeFile, new { pointsPerLevel = 1, firstRoundPoints = 0, tree = SyntheticSkills.Tree });
         TestQuests.Write(directory, TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping)));
+        TestCodex.Write(directory, TestCodex.After(1, 1), TestCodex.Find(2, CodexObjectiveTypes.Extract));
         Write(directory, AresContent.CosmeticSeedFile, new
         {
             owned = s_seedOwned,

@@ -1,5 +1,6 @@
 using System.Collections.Frozen;
 using System.Collections.ObjectModel;
+using Ares.Common.Game.Codex;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Experience;
 using Ares.Common.Game.Inventory;
@@ -175,6 +176,12 @@ public sealed class AresContent
     /// <summary>The words of the quests and feats, by language.</summary>
     public const string QuestTextsFile = "quest-texts.json";
 
+    /// <summary>The Codex: its entries, and what unlocks their texts.</summary>
+    public const string CodexFile = "codex.json";
+
+    /// <summary>The words of the Codex, by language.</summary>
+    public const string CodexTextsFile = "codex-texts.json";
+
     private readonly LootSpawnDocument _lootSpawn;
     private readonly LootContentsDocument _lootContents;
     private readonly LootRulesDocument _lootRules;
@@ -211,6 +218,9 @@ public sealed class AresContent
         Quests = QuestContent.Resolve(Read<IReadOnlyList<QuestDescription?>>(QuestsFile), QuestTexts, problem => Invalid(QuestsFile, problem));
         Feats = new FeatContent(Read<FeatsDocument>(FeatsFile), QuestTexts, Quests, problem => Invalid(FeatsFile, problem));
         QuestTexts.Check([.. Quests, .. Feats.All], problem => Invalid(QuestTextsFile, problem));
+        Codex = CodexContent.Resolve(Read<CodexTable>(CodexFile), problem => Invalid(CodexFile, problem));
+        CodexTexts = new CodexTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, CodexWords?>?>>(CodexTextsFile), problem => Invalid(CodexTextsFile, problem));
+        CodexTexts.Check(Codex, problem => Invalid(CodexTextsFile, problem));
         BreachItems = BreachItemsContent.Settings(Read<BreachItemsDocument>(BreachItemsFile), problem => Invalid(BreachItemsFile, problem));
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
@@ -380,7 +390,7 @@ public sealed class AresContent
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
-        SkillTreeFile, QuestsFile, FeatsFile, QuestTextsFile, .. Arcs.All.Select(ArcFile),
+        SkillTreeFile, QuestsFile, FeatsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
@@ -538,6 +548,12 @@ public sealed class AresContent
 
     /// <summary>The words of the quests and feats, by language. The definitions of <see cref="Quests"/> and <see cref="Feats"/> have the English ones already.</summary>
     public QuestTexts QuestTexts { get; }
+
+    /// <summary>The Codex.</summary>
+    public CodexDefinition Codex { get; }
+
+    /// <summary>The words of the Codex, by language.</summary>
+    public CodexTexts CodexTexts { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
     /// <param name="directory">The content folder.</param>

@@ -129,6 +129,16 @@ internal sealed class ContentLists
             $.feats         gameAssetId
             $.milestones    gameAssetId
             """, ("$.feats[]", Quest), ("$.milestones[]", Quest)),
+        [AresContent.CodexFile] = new("""
+            $.categories                                                                                       id
+            $.categories[].subCategories                                                                       id
+            $.categories[].subCategories[].entries                                                             id
+            $.categories[].subCategories[].entries[].mediaAssetIds                                             whole
+            $.categories[].subCategories[].entries[].relatedEntries                                            whole
+            $.categories[].subCategories[].entries[].blocks                                                    id
+            $.categories[].subCategories[].entries[].blocks[].textEntries                                      id
+            $.categories[].subCategories[].entries[].blocks[].textEntries[].unlockObjective.parameters         name
+            """),
         [AresContent.ExperienceFile] = new("$.levels whole"),
         [AresContent.CosmeticSeedFile] = new("$.owned whole"),
         [AresContent.CarryingFile] = new("$.leftOut whole"),

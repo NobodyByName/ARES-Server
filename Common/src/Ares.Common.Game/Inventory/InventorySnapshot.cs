@@ -1,6 +1,7 @@
 using System.Collections.ObjectModel;
 using System.Security.Cryptography;
 using System.Text.Json;
+using Ares.Common.Game.Codex;
 using Ares.Common.Game.Quests;
 using Ares.Common.Game.Skills;
 using Ares.Structs.Backend.Progression;
@@ -27,6 +28,9 @@ public sealed record PlayerLoadout(long UserId, long Revision, IReadOnlyList<Inv
     /// stash; items with none there are left out.
     /// </summary>
     public IReadOnlyList<ItemAssetAmount> QuestItemsInStash { get; init; } = [];
+
+    /// <summary>The ids of the texts of the Codex the player has yet to unlock and can unlock in a raid.</summary>
+    public IReadOnlyList<int> LockedCodexTexts { get; init; } = [];
 }
 
 /// <summary>Acknowledges the exact player revision and item tree accepted by Raid.</summary>
@@ -177,15 +181,16 @@ public static class InventorySnapshots
             RecipeUnlocks = unlocks,
             Quests = QuestProgressLists.Copy(loadout.Quests),
             QuestItemsInStash = stashed,
+            LockedCodexTexts = CodexTextLists.Valid(loadout.LockedCodexTexts) ? Freeze(loadout.LockedCodexTexts) : throw new InvalidDataException("Invalid Codex texts"),
         };
     }
 
-    /// <summary>Compares a retry with the original snapshot, including ordered slot references, skills, recipe unlocks and quests.</summary>
+    /// <summary>Compares a retry with the original snapshot, including ordered slot references, skills, recipe unlocks, quests and Codex texts.</summary>
     public static bool Same(PlayerLoadout left, PlayerLoadout right)
     {
         if (left.UserId != right.UserId || left.Revision != right.Revision || left.Items.Count != right.Items.Count || !left.Skills.SequenceEqual(right.Skills)
             || !left.RecipeUnlocks.SequenceEqual(right.RecipeUnlocks) || !QuestProgressLists.Same(left.Quests, right.Quests)
-            || !left.QuestItemsInStash.SequenceEqual(right.QuestItemsInStash))
+            || !left.QuestItemsInStash.SequenceEqual(right.QuestItemsInStash) || !left.LockedCodexTexts.SequenceEqual(right.LockedCodexTexts))
         {
             return false;
         }

@@ -36,6 +36,8 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | Quests: their goals, rewards and order | `quests.json` | [Quests](quests.md) |
 | Feats and weekly milestones, and when they change | `feats.json` | [Feats](feats.md) |
 | What quests, feats and their goals are called, in each language | `quest-texts.json` | [Quests](quests.md#texts) |
+| Codex entries and what unlocks them | `codex.json` | [Codex](codex.md) |
+| What the Codex says, in each language | `codex-texts.json` | [Codex](codex.md#texts) |
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |
