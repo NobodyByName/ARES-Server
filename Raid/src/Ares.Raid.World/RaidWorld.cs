@@ -236,7 +236,7 @@ public sealed partial class RaidWorld
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports, GameData.Data.ArcShrapnel);
         FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
-        Rounds = new LaunchedRounds(Arcs, Collision, PlayerStartCapsule.Group, GameData.PlayerHitZones, SensedPlayers, ApplyRound);
+        Rounds = new LaunchedRounds(Arcs, Collision, PlayerStartCapsule.Group, GameData.PlayerHitZones, SensedPlayers, ApplyRound) { Leaves = LeaveOfRound };
         MeleeHits = new MeleeHits(this);
         Sprays = new HealingSprays(this);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit)) { OtherHit = HitDevice, ArcHit = TagArcForShooter };

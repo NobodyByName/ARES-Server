@@ -35,6 +35,10 @@ public sealed partial class RaidWorld
         return true;
     }
 
+    // What an exploding round of a launcher leaves.
+    private void LeaveOfRound(string left, Vector3D place, RoundShooter shooter, string launcher) =>
+        Leave(left, place, shooter, launcher, WorldSeconds(Clock()));
+
     /// <summary>
     /// Sets the ground on fire for a raider. The fire burns every raider it may hurt, its owner and their squad too, and every ARC; the
     /// damage and the kills count for its owner.
