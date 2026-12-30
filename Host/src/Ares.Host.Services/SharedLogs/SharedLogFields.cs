@@ -110,7 +110,7 @@ internal static class SharedLogFields
         (SharedLogField.Trace, "exception"),
         (SharedLogField.Members, "not_sent placeholder_classes raid_traffic sections_ms unhandled_calls unreliable_not_sent"),
         (SharedLogField.SentMembers, "body_types nested_keys string_lengths"),
-        (SharedLogField.Hidden, "extension_hex mongodb_database plugin_exception plugin_message quest_request_body raid_bullet_call_hex refused_batch_operations undecoded_batch_operation"),
+        (SharedLogField.Hidden, "extension_hex mongodb_database plugin_exception plugin_message quest_request_body raid_bullet_call_hex refused_batch_operations undecoded_batch_operation undecoded_pings"),
     }.SelectMany(group => group.Names.Split([' ', '\r', '\n'], StringSplitOptions.RemoveEmptyEntries), (group, name) => KeyValuePair.Create(name, group.Field)).ToFrozenDictionary();
 
     /// <summary>The names of all fields.</summary>
