@@ -45,7 +45,8 @@ internal sealed partial class CollisionExtractor
     private readonly string _mapPackage;
     private readonly IReadOnlyList<LevelInstance> _placedLevels;
 
-    private CollisionExtractor(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage, IReadOnlyList<LevelInstance> placedLevels)
+    private CollisionExtractor(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, string mapPackage, IReadOnlyList<LevelInstance> placedLevels,
+        bool aboard = false)
     {
         _placedLevels = placedLevels;
         _mapPackage = mapPackage;
@@ -53,7 +54,7 @@ internal sealed partial class CollisionExtractor
         _packages = packages;
         _profiles = profiles;
         _components = new ComponentReader(packages, placedLevels);
-        _doors = new DoorPartReader(new MapRuleSources(packages, layouts), _components.Scenes);
+        _doors = new DoorPartReader(new MapRuleSources(packages, layouts), _components.Scenes, aboard);
         _bodies = new BodyLibrary(packages, profiles.DefaultShapeComplexity);
         _surfaces = new SurfaceLibrary(packages);
     }

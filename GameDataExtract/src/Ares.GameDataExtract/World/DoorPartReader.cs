@@ -32,6 +32,8 @@ internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, T
 /// there in the same way. Of an ice wall (<see cref="IceBlockerClasses.Blueprints"/>) other
 /// boxes are in the way while it is whole than once it is damaged. Aboard the Frigate the lids of its hatches and the shells
 /// of its shields are leaves, each pair of lids of its relay with a name of its own (<see cref="FrigateDeviceMembers.RelayPart"/>).
+/// So are its panels, which start where their animation does. Its weak points can be destroyed; those a map places have no
+/// known use and stay.
 /// The core that raiders raise is a lift. The shields on it go up with it, and have a name of their own there
 /// (<see cref="FrigateDeviceMembers.RaisedShield"/>).
 /// </summary>
@@ -43,14 +45,19 @@ internal sealed class DoorPartReader
 
     private readonly MapRuleSources _sources;
     private readonly SceneResolver _scenes;
+    private readonly bool _aboard;
     private readonly Dictionary<(CookedPackage Package, int Actor, string Animation, bool AtEnd), IReadOnlyDictionary<int, RelativePlace>> _movedPlaces = [];
     private readonly Dictionary<CookedPackage, Dictionary<string, Vector3D>> _rises = [];
 
-    /// <summary>A reader over <paramref name="sources"/> that finds places in the world with <paramref name="scenes"/>.</summary>
-    public DoorPartReader(MapRuleSources sources, SceneResolver scenes)
+    /// <summary>
+    /// A reader over <paramref name="sources"/> that finds places in the world with <paramref name="scenes"/>, and
+    /// <paramref name="aboard"/> the Frigate the weak points too.
+    /// </summary>
+    public DoorPartReader(MapRuleSources sources, SceneResolver scenes, bool aboard = false)
     {
         _sources = sources;
         _scenes = scenes;
+        _aboard = aboard;
     }
 
     /// <summary>
@@ -101,6 +108,16 @@ internal sealed class DoorPartReader
         if (PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.RisingCoreBlueprints))
         {
             return Moving(FrigateDeviceMembers.RisingAnimation, DoorPartKind.LoweredLift, world);
+        }
+
+        if (PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.WeakPointBlueprints))
+        {
+            return _aboard && export.Name == FrigateDeviceMembers.WeakPointMesh ? new PlacedDoorPart(actor.Name, DoorPartKind.Breakable, world, world) : null;
+        }
+
+        if (PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.PanelBlueprints))
+        {
+            return Moving(FrigateDeviceMembers.PanelAnimation, DoorPartKind.ClosedLeaf, Animated(package, actor, export, FrigateDeviceMembers.PanelAnimation, atEnd: false) ?? world);
         }
 
         if (PoweredActors.Is(package, actor.Class, FrigateDeviceMembers.HatchBlueprints))
