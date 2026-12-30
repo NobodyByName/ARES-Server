@@ -56,6 +56,9 @@ public sealed class AresContent
     /// <summary>The workshop's offers: station installations, recipes and the blueprints that unlock recipes.</summary>
     public const string WorkshopOffersFile = "workshop-offers.json";
 
+    /// <summary>The offers that learn a stencil and those that put a learned skin on a weapon.</summary>
+    public const string SkinOffersFile = "skin-offers.json";
+
     /// <summary>The recipe unlocks: account-wide unlocks a player earns, such as a learned blueprint.</summary>
     public const string RecipeUnlocksFile = "recipe-unlocks.json";
 
@@ -201,6 +204,7 @@ public sealed class AresContent
         UnlockItems = Read<IReadOnlyList<ItemDescription>>(UnlockItemsFile);
         WorkshopDocument workshop = Read<WorkshopDocument>(WorkshopFile);
         WorkshopOffers = [.. Read<IReadOnlyList<WorkshopOfferGroup>>(WorkshopOffersFile).SelectMany(group => group.Descriptions())];
+        SkinOffers = [.. Read<IReadOnlyList<WorkshopOfferGroup>>(SkinOffersFile).SelectMany(group => group.Descriptions())];
         RecipeUnlocks = Read<IReadOnlyList<ItemDescription>>(RecipeUnlocksFile);
         Scrappy = new ScrappyContent(Read<ScrappyDocument>(ScrappyFile), problem => Invalid(ScrappyFile, problem));
         FieldCrafting = new FieldCraftingContent(Read<FieldCraftingDocument>(FieldCraftingFile), Read<FieldSalvageDocument>(FieldSalvageFile), Invalid);
@@ -294,8 +298,9 @@ public sealed class AresContent
 
         CheckOffers(FieldCrafting.Recipes, FieldCraftingFile);
         CheckOffers(FieldCrafting.Salvages, FieldSalvageFile);
+        CheckOffers(SkinOffers, SkinOffersFile, free: true);
         HashSet<long> others = [.. TraderOffers.Concat(WorkshopOffers).Concat(Scrappy.Offers).Concat(EnvoyWeeks.SelectMany(week => week.Offers)).Select(offer => offer.OfferId)];
-        foreach ((IReadOnlyList<OfferDescription> offers, string file) in new[] { (FieldCrafting.Recipes, FieldCraftingFile), (FieldCrafting.Salvages, FieldSalvageFile) })
+        foreach ((IReadOnlyList<OfferDescription> offers, string file) in new[] { (FieldCrafting.Recipes, FieldCraftingFile), (FieldCrafting.Salvages, FieldSalvageFile), (SkinOffers, SkinOffersFile) })
         {
             if (offers.FirstOrDefault(offer => !others.Add(offer.OfferId)) is { } listed)
             {
@@ -386,7 +391,7 @@ public sealed class AresContent
     }
 
     /// <summary>Every content file, by its path in the content folder.</summary>
-    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
+    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, SkinOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
@@ -440,6 +445,12 @@ public sealed class AresContent
     /// offer file.
     /// </summary>
     public IReadOnlyList<OfferDescription> WorkshopOffers { get; }
+
+    /// <summary>
+    /// The offers of weapon skins, in serving order: those that turn a stencil into the unlock that teaches its skin, and those
+    /// that put a learned skin on a weapon, which the menus buy for the skin slot of that weapon.
+    /// </summary>
+    public IReadOnlyList<OfferDescription> SkinOffers { get; }
 
     /// <summary>
     /// The recipe unlocks, in serving order: like <see cref="UnlockItems"/>, but a player owns one only after earning it, for

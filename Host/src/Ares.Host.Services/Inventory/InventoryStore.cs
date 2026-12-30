@@ -316,7 +316,7 @@ public sealed partial class InventoryStore
                 OwnedItem.FullDurability, OwnedItem.FullDurability, "ares-operator", now.ToUnixTimeMilliseconds());
             if (hasMods)
             {
-                item = item.WithMods(BuildMods(technicalName, definition, mods!, item.ETag, item.UpdatedAt));
+                item = item.WithMods(BuildMods(technicalName, mods!, item.ETag, item.UpdatedAt));
             }
 
             if (Catalog.IsCurrency(technicalName))
@@ -346,9 +346,10 @@ public sealed partial class InventoryStore
     }
 
     // Validates each mod against the weapon's mod slots and builds installed OwnedItem entries in slot order.
-    private OwnedItem[] BuildMods(string technicalName, ItemDescription definition, IReadOnlyList<string> mods, string etag, long updatedAt)
+    private OwnedItem[] BuildMods(string technicalName, IReadOnlyList<string> mods, string etag, long updatedAt)
     {
-        if (definition.SlotConfig is not StructuralItemSlots slots || slots.SlotAssetIds.Count == 0)
+        IReadOnlyList<long> slots = Catalog.Items.ModSlots(Catalog.AssetId(technicalName));
+        if (slots.Count == 0)
         {
             throw new InvalidDataException($"{technicalName} has no mod slots");
         }
@@ -364,9 +365,9 @@ public sealed partial class InventoryStore
 
             bool fitsAnySlot = false;
             int freeSlot = -1;
-            for (int index = 0; index < slots.SlotAssetIds.Count; index++)
+            for (int index = 0; index < slots.Count; index++)
             {
-                if (Catalog.ByAsset[slots.SlotAssetIds[index]].SlotConfig is not SingleItemSlot single
+                if (Catalog.ByAsset[slots[index]].SlotConfig is not SingleItemSlot single
                     || !single.AllowedSlotAssetIds.Contains(modAsset))
                 {
                     continue;

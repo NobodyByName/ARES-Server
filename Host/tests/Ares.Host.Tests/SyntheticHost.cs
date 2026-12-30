@@ -50,6 +50,9 @@ internal static class SyntheticHost
     /// <summary>Asset id of the synthetic offer that installs <see cref="OfferedStation"/>, for ten coins.</summary>
     internal const long StationOfferId = 5_000_002;
 
+    /// <summary>The offer id of a weapon skin the synthetic game data does not have.</summary>
+    internal const long SkinOfferId = 5_000_007;
+
     /// <summary>Asset id of the synthetic workshop's root; its room slot, two-slot room and station slot follow.</summary>
     private const long WorkshopRoot = 4_000_020;
 
@@ -181,6 +184,27 @@ internal static class SyntheticHost
                         orderIndex = 1,
                         cost = new[] { new ItemAssetAmount(coins, 10) },
                         rewards = new[] { new ItemAssetAmount(OfferedStation, 1) },
+                    },
+                },
+            },
+        });
+        // The synthetic game data has no item skins, like a folder extracted before there were any, so this one is not offered.
+        Write(directory, AresContent.SkinOffersFile, new[]
+        {
+            new
+            {
+                owner = 6_000_003,
+                name = "Weapon skins",
+                offerType = "Crafting",
+                offers = new[]
+                {
+                    new
+                    {
+                        offerId = SkinOfferId,
+                        title = "Skin",
+                        orderIndex = 1,
+                        cost = new[] { new ItemAssetAmount(coins, 10) },
+                        rewards = new[] { new ItemAssetAmount(4_000_099, 1) },
                     },
                 },
             },

@@ -80,6 +80,13 @@ internal sealed class ContentLists
             $[].offers[].rewards        whole
             $[].offers[].requiredItems  whole
             """),
+        [AresContent.SkinOffersFile] = new("""
+            $                           name
+            $[].offers                  offerId
+            $[].offers[].cost           whole
+            $[].offers[].rewards        whole
+            $[].offers[].requiredItems  whole
+            """),
         [AresContent.FieldCraftingFile] = new("""
             $.recipes                   offerId
             $.recipes[].cost            whole

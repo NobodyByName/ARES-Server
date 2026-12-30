@@ -22,9 +22,23 @@ public sealed record OwnedItem(string InstanceId, string Type, long Quantity, do
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public IReadOnlyList<OwnedItem>? Mods { get; init; }
 
+    /// <summary>
+    /// The skin this item wears; null for its own look. It belongs to the item: it goes where the item goes, stays when the
+    /// item is repaired or upgraded, and is gone with it.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public OwnedSkin? Skin { get; init; }
+
     /// <summary>This item with <paramref name="mods"/> installed instead of the ones it holds.</summary>
     internal OwnedItem WithMods(IEnumerable<OwnedItem> mods) => this with { Mods = mods.ToArray() is [_, ..] installed ? installed : null };
 }
+
+/// <summary>A skin in the skin slot of an item, with its identity in the menu's inventory.</summary>
+/// <param name="InstanceId">Id of the skin's own inventory item.</param>
+/// <param name="AssetId">The skin. One the game data no longer has, or that the item cannot wear, is kept but not shown.</param>
+/// <param name="ETag">Version of the skin's inventory item.</param>
+/// <param name="UpdatedAt">When it was put on, in Unix milliseconds.</param>
+public sealed record OwnedSkin(string InstanceId, long AssetId, [property: JsonPropertyName("etag")] string ETag, long UpdatedAt);
 
 /// <summary>
 /// The stash container tier the player owns and its unordered contents. <paramref name="ContainerAssetId"/> is zero

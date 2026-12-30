@@ -86,7 +86,10 @@ public sealed partial class InventoryStore
                 IReadOnlyList<OwnedItem> broughtMods = known && previous.Item.Mods is { } mods ? mods : [];
                 OwnedItem item = Settled(carried.Item, InventoryAreas.UsesSlots(area) ? carried.Slot : null, known && previous.Area == area ? previous.Item : null)
                     .WithMods(carried.Mods.Select(mod =>
-                        Settled(mod.Item, mod.Slot, broughtMods.FirstOrDefault(installed => installed.InstanceId == mod.Item.InstanceId))));
+                        Settled(mod.Item, mod.Slot, broughtMods.FirstOrDefault(installed => installed.InstanceId == mod.Item.InstanceId)))) with
+                {
+                    Skin = CarriedSkin(carried, known ? previous.Item.Skin : null, etag, updatedAt),
+                };
                 if (!placed.TryGetValue(area, out List<OwnedItem>? items))
                 {
                     placed[area] = items = [];
@@ -114,7 +117,7 @@ public sealed partial class InventoryStore
             SaveSettled(WithRaid(WithFittingSafePockets(candidate, etag, updatedAt), result, now), result, now);
             return lost ? RaidSettlement.SavedAsLost : RaidSettlement.Saved;
 
-            // A record that came home, in its slot and without mods; it keeps the version of the brought item it equals.
+            // A record that came home, in its slot, without mods and skin; it keeps the version of the brought item it equals.
             OwnedItem Settled(InventoryItem record, int? slot, OwnedItem? before)
             {
                 OwnedItem settled = new(record.InstanceId, Catalog.TechnicalName(record.GameAssetId), record.Amount, record.Durability, record.MaxDurability,
@@ -122,11 +125,21 @@ public sealed partial class InventoryStore
                 {
                     Slot = slot,
                 };
-                return before?.WithMods([]) is { } unchanged && unchanged == settled with { ETag = unchanged.ETag, UpdatedAt = unchanged.UpdatedAt }
+                return before is not null && before with { Mods = null, Skin = null } is { } unchanged
+                    && unchanged == settled with { ETag = unchanged.ETag, UpdatedAt = unchanged.UpdatedAt }
                     ? unchanged : settled;
             }
         }
     }
+
+    // The skin of an item that came home; it keeps its version when it is the one the item wore before. One the item cannot
+    // wear is left out, but one the raid was never told of, because the game data has lost it, stays on the item (see
+    // OwnedItem.Skin).
+    private OwnedSkin? CarriedSkin(CarriedItem carried, OwnedSkin? before, string etag, long updatedAt) =>
+        carried.Skin is null && before is not null && !Catalog.Items.Skins.Allows(carried.Item.GameAssetId, before.AssetId) ? before
+        : carried.Skin is not { } skin || !Catalog.Items.Skins.Allows(carried.Item.GameAssetId, skin.GameAssetId) ? null
+        : before is not null && before.InstanceId == skin.InstanceId && before.AssetId == skin.GameAssetId ? before
+        : new OwnedSkin(skin.InstanceId, skin.GameAssetId, etag, updatedAt);
 
     // Safe Pocket items come home even from a lost raid, but the augment that gave the pockets does not, and the frame without
     // it has fewer. Refusing the result would give back everything the player brought. Guess: an item without a pocket goes to
@@ -210,7 +223,10 @@ public sealed partial class InventoryStore
                             mod.Item.Amount, mod.Item.Durability, mod.Item.MaxDurability, etag, updatedAt)
                         {
                             Slot = mod.Slot,
-                        }));
+                        })) with
+                {
+                    Skin = CarriedSkin(carried, null, etag, updatedAt),
+                };
                 added.Add(item);
             }
 

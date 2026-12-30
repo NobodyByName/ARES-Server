@@ -174,20 +174,27 @@ public sealed partial class InventoryStore
             request.RequestId);
     }
 
-    /// <summary>The operation batch that buys a workshop station and places it in the slot the player clicked.</summary>
+    /// <summary>The operation batch that buys a workshop station, or a skin, into the slot the player chose.</summary>
     public InventoryOperationsRequest BuildOperations(AcceptBuildOfferRequest request)
     {
         ArgumentNullException.ThrowIfNull(request);
-        AcceptOffer purchase = new(request.OfferId, 1, Payment(request.OfferId, 1, request.ItemsToConsume), []);
+        AcceptOffer purchase = new(request.OfferId, 1, Payment(request.OfferId, 1, request.ItemsToConsume), []) { SlotInstanceId = request.SlotInstanceId };
         return new InventoryOperationsRequest(BuiltStation(request.OfferId) is { } station && request.SlotInstanceId is { Length: > 0 } slot
             ? [purchase, new SetItemParents(station, [slot])] : [purchase], null);
     }
 
-    /// <summary>Turns the reply to <see cref="BuildOperations"/> into the station call's reply.</summary>
+    /// <summary>Turns the reply to <see cref="BuildOperations"/> into that call's reply.</summary>
     public ServiceReply BuildReply(ServiceReply reply, long offerId)
     {
         ArgumentNullException.ThrowIfNull(reply);
-        return reply.Body is InventoryOperationsResponse { Changeset: var changes } ? ServiceReply.Ok(new AcceptBuildOfferResponse(changes, BuiltStation(offerId) ?? "")) : reply;
+        if (reply.Body is not InventoryOperationsResponse { Changeset: var changes })
+        {
+            return reply;
+        }
+
+        long? skin = Catalog.Offer(offerId) is { } offer ? Catalog.SkinOf(offer) : null;
+        string? built = skin is null ? BuiltStation(offerId) : changes.Items.Created.FirstOrDefault(item => item.GameAssetId == skin)?.InstanceId;
+        return ServiceReply.Ok(new AcceptBuildOfferResponse(changes, built ?? ""));
     }
 
     // The instance id of the station an offer gives, or null when it gives none.

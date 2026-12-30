@@ -85,7 +85,7 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
                     changed = true;
                     break;
                 case AcceptOffer purchase:
-                    if (Accept(inventory, purchase, consumed, etag, updatedAt, now, out rejection) is not { } bought)
+                    if (Accept(inventory, purchase, before, consumed, etag, updatedAt, now, out rejection) is not { } bought)
                     {
                         return null;
                     }
@@ -196,11 +196,11 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
     /// A cost of item amounts comes from the named stacks, or else from the player's stacks of each cost item, stash first and
     /// smaller stacks first; a scrap value cost from the named stacks (<see cref="PayValue"/>). The item rewards go to the
     /// stash, filling stacks of the same item before starting new ones; cosmetic rewards and unlocks become owned; a station
-    /// goes to the first free slot of the workshop. Food for Scrappy joins his queue and gives nothing yet. Returns null with the reason when the offer is not on sale, locked or sold
+    /// goes to the first free slot of the workshop, and a skin on the item the purchase names. Food for Scrappy joins his queue and gives nothing yet. Returns null with the reason when the offer is not on sale, locked or sold
     /// out, the player cannot pay, the stash or workshop has no room, or the player has the station or unlock already.
     /// </summary>
-    private PlayerInventory? Accept(PlayerInventory inventory, AcceptOffer purchase, HashSet<string> consumed, string etag, long updatedAt,
-        long now, out string rejection)
+    private PlayerInventory? Accept(PlayerInventory inventory, AcceptOffer purchase, IReadOnlyDictionary<string, InventoryItem> before, HashSet<string> consumed,
+        string etag, long updatedAt, long now, out string rejection)
     {
         rejection = "offer_not_available";
         if (catalog.OfferOnSale(purchase.OfferId, now) is not { } offer)
@@ -229,6 +229,11 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
         if (catalog.Scrappy.IsFood(offer.OfferId))
         {
             return Feed(paid, offer.OfferId, purchase.Times, now, out rejection);
+        }
+
+        if (catalog.SkinOf(offer) is { } skin)
+        {
+            return PutOnSkin(paid with { OfferTransactions = transactions }, skin, purchase.Times == 1 ? purchase.SlotInstanceId : null, before, etag, updatedAt, out rejection);
         }
 
         OfferRewardedItem[] owned = [.. offer.RewardPackage.RewardedItems.Where(reward => catalog.IsUnlock(reward.GameAssetId) || catalog.Workshop.IsStation(reward.GameAssetId))];

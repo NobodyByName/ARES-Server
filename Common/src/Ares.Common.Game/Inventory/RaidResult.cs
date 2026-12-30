@@ -16,6 +16,10 @@ public sealed record CarriedItem(string Place, int Slot, InventoryItem Item)
 {
     /// <summary>The mods installed in the item's mod slots; empty for an item without installed mods.</summary>
     public IReadOnlyList<CarriedMod> Mods { get; init; } = [];
+
+    /// <summary>The skin the item wears, without nested slot references; null for an item with its own look.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public InventoryItem? Skin { get; init; }
 }
 
 /// <summary>One mod installed in a carried item's mod slot.</summary>
@@ -179,6 +183,11 @@ public static class RaidResults
                 {
                     throw new InvalidDataException("Invalid or duplicate carried mod");
                 }
+            }
+
+            if (carried.Skin is { } skin && (skin.Amount != 1 || !ValidItem(skin) || !ids.Add(skin.InstanceId)))
+            {
+                throw new InvalidDataException("Invalid or duplicate carried skin");
             }
         }
     }

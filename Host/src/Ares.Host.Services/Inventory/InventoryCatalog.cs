@@ -155,9 +155,14 @@ public sealed class InventoryCatalog
         CosmeticRules = new CosmeticRules(data, content);
         _cosmeticRewards = CosmeticRules.Grantable.ToDictionary(item => item.AssetId);
         _displayTags = data.Items.DisplayTags;
+        // Game data extracted before it held the item skins has no weapon to put one on, so nothing of them is offered.
+        IReadOnlyList<OfferDescription> skinOffers = Items.Skins.All.IsEmpty ? [] : content.SkinOffers;
         // What Scrappy finds, and what a raider crafts and salvages during a raid, are served as offers but never sold.
-        _permanentOfferIds = [.. content.TraderOffers.Concat(content.WorkshopOffers).Concat(Scrappy.Offers).Select(offer => offer.OfferId).Where(offer => !Scrappy.IsFind(offer))];
-        _permanentOffers = [.. content.TraderOffers, .. content.WorkshopOffers, .. Scrappy.Offers, .. content.FieldCrafting.Recipes, .. content.FieldCrafting.Salvages];
+        _permanentOfferIds =
+        [
+            .. content.TraderOffers.Concat(content.WorkshopOffers).Concat(skinOffers).Concat(Scrappy.Offers).Select(offer => offer.OfferId).Where(offer => !Scrappy.IsFind(offer)),
+        ];
+        _permanentOffers = [.. content.TraderOffers, .. content.WorkshopOffers, .. skinOffers, .. Scrappy.Offers, .. content.FieldCrafting.Recipes, .. content.FieldCrafting.Salvages];
         _fieldRepairMultiplier = content.FieldCrafting.RepairMultiplier;
         _envoyWeeks = content.EnvoyWeeks;
         Skills = new SkillCatalog(content.SkillTree(data), data, skillResetCoins);
@@ -236,6 +241,7 @@ public sealed class InventoryCatalog
         HashSet<long> fieldRequirements = [.. Skills.Descriptions.Select(item => item.GameAssetId).Concat(RecipeUnlocks)];
         foreach ((OfferDescription offer, string file) in content.TraderOffers.Select(offer => (offer, AresContent.TraderOffersFile))
                      .Concat(content.WorkshopOffers.Select(offer => (offer, AresContent.WorkshopOffersFile)))
+                     .Concat(skinOffers.Select(offer => (offer, AresContent.SkinOffersFile)))
                      .Concat(Scrappy.Offers.Select(offer => (offer, AresContent.ScrappyFile)))
                      .Concat(content.FieldCrafting.Recipes.Select(offer => (offer, AresContent.FieldCraftingFile)))
                      .Concat(content.FieldCrafting.Salvages.Select(offer => (offer, AresContent.FieldSalvageFile)))
@@ -251,7 +257,8 @@ public sealed class InventoryCatalog
 
             if (offer.Cost is ItemAmountsOfferCost cost && cost.ItemAmounts.Any(price => !Holds(price.GameAssetId))
                 || offer.RewardPackage.RewardedItems.Any(reward => !Holds(reward.GameAssetId) && !_cosmeticRewards.ContainsKey(reward.GameAssetId)
-                    && !Workshop.IsStation(reward.GameAssetId) && !IsUnlock(reward.GameAssetId)))
+                    && !Workshop.IsStation(reward.GameAssetId) && !IsUnlock(reward.GameAssetId)
+                    && (file != AresContent.SkinOffersFile || SkinOf(offer) != reward.GameAssetId)))
             {
                 throw new AresContentException($"Offer {offer.OfferId} ({offer.Title}) of {file} costs or gives an item players cannot hold.");
             }
@@ -537,7 +544,7 @@ public sealed class InventoryCatalog
             }
 
             containers++;
-            slots += ByAsset[assetId].SlotConfig is StructuralItemSlots modSlots ? modSlots.SlotAssetIds.Count : 0;
+            slots += Items.ModSlots(assetId).Count;
         }
 
         return ItemContainerState.Fit(containers, slots);
@@ -573,6 +580,14 @@ public sealed class InventoryCatalog
         Offer(offerId) is not { } offer ? null
         : _permanentOfferIds.Contains(offerId) ? offer
         : EnvoyOffers(DateTimeOffset.FromUnixTimeSeconds(now)).FirstOrDefault(dated => dated.OfferId == offerId && OnSale(dated, now));
+
+    /// <summary>The item skins a player can learn from a stencil, in the order of the game data; none without skins in it.</summary>
+    public IReadOnlyList<ItemSkin> LearnableSkins =>
+        [.. Items.Skins.All.Where(skin => skin.RecipeAssetId is { } stencil && ByAsset.ContainsKey(stencil) && skin.UnlockAssetId is { } unlock && RecipeUnlocks.Contains(unlock))];
+
+    /// <summary>The item skin <paramref name="offer"/> puts on an item, its only reward; null for any other offer.</summary>
+    internal long? SkinOf(OfferDescription offer) =>
+        offer.RewardPackage.RewardedItems is [{ Amount: 1 } reward] && Items.Skins.Find(reward.GameAssetId) is { } skin ? skin.AssetId : null;
 
     /// <summary>The cosmetic part or skin an offer reward of <paramref name="assetId"/> grants, or null when the reward is an item.</summary>
     internal CosmeticItem? CosmeticReward(long assetId) => _cosmeticRewards.GetValueOrDefault(assetId);

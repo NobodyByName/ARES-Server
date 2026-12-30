@@ -362,10 +362,10 @@ public sealed class WorkshopTests : IDisposable
         inventory with { Stash = inventory.Stash with { Items = [.. inventory.Stash.Items, item] } };
 
     // A mod for the first mod slot of an item that accepts one the player can hold; null when it has no such slot.
-    private static OwnedItem? FirstMod(long asset) => TestCatalog.Definitions.ByAsset[asset].SlotConfig is not StructuralItemSlots slots ? null
-        : slots.SlotAssetIds.Select((slot, index) => (TestCatalog.Definitions.ByAsset[slot].SlotConfig as SingleItemSlot)?.AllowedSlotAssetIds
-                .Where(TestCatalog.Definitions.ByAsset.ContainsKey).Select(mod => Owned(mod, 1) with { Slot = index }).FirstOrDefault())
-            .FirstOrDefault(mod => mod is not null);
+    private static OwnedItem? FirstMod(long asset) => TestCatalog.Definitions.ModSlots(asset)
+        .Select((slot, index) => (TestCatalog.Definitions.ByAsset[slot].SlotConfig as SingleItemSlot)?.AllowedSlotAssetIds
+            .Where(TestCatalog.Definitions.ByAsset.ContainsKey).Select(mod => Owned(mod, 1) with { Slot = index }).FirstOrDefault())
+        .FirstOrDefault(mod => mod is not null);
 
     // An offer for a station the player does not own that needs no unlock.
     private static OfferDescription StationOffer(InventoryStore store) => TestCatalog.Content.WorkshopOffers.First(offer => offer.RequiredItems.Count == 0
