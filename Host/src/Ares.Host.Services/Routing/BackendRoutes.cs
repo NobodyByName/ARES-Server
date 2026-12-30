@@ -114,7 +114,11 @@ public sealed partial class BackendRoutes
             request.Authorization).Response);
 
         // Accounts.
-        Player(Post, AccountPaths.GetPersistentPlayerKeys, (_, player) => new PersistentPlayerKeysResponse(player.Settings.GetKeys()));
+        Player(Post, AccountPaths.GetPersistentPlayerKeys, async (_, player, token) =>
+        {
+            await player.Matchmaking.SettleOnboardingRaidAsync(token).ConfigureAwait(false);
+            return ServiceReply.Ok(new PersistentPlayerKeysResponse(player.Settings.GetKeys()));
+        });
         Player(Post, AccountPaths.SetPersistentPlayerKeys, (request, player, _) =>
         {
             (IReadOnlyList<PersistentPlayerKey>? updated, string? error) = player.Settings.SetKeys(request.Read<SetPersistentPlayerKeysRequest>().PersistentPlayerKeys);

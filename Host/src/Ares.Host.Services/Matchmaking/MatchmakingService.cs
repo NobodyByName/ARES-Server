@@ -108,6 +108,18 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         return inventory;
     }
 
+    /// <summary>
+    /// Saves the result of an onboarding raid that just ended. The client reads on its way back to the menu whether the player extracted,
+    /// often before it asks for the inventory, and starts the raid again when it does not find that.
+    /// </summary>
+    public async Task SettleOnboardingRaidAsync(CancellationToken cancellationToken)
+    {
+        if (settings?.HasOnboardingRaid == true)
+        {
+            await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
+        }
+    }
+
     // If Raid is unreachable or its reply is unusable, the saved inventory is served and the background reconcile retries.
     private async Task TryReconcileInventoryAsync(CancellationToken cancellationToken)
     {

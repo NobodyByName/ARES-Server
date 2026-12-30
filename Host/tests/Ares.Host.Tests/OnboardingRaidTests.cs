@@ -178,6 +178,23 @@ public sealed class OnboardingRaidTests : IAsyncLifetime
         Assert.True(Settings.HasOnboardingRaid);
     }
 
+    /// <summary>Back in the menu the client asks for its keys first, and starts the raid again when they do not say that it extracted.</summary>
+    [Fact]
+    public async Task The_keys_the_client_reads_first_tell_that_it_extracted()
+    {
+        InventoryStore store = _host.HostInventory();
+        Settings.BeginFirstStart();
+        (string ticket, _) = await Enter();
+        Assert.DoesNotContain(PersistentPlayerKeyNames.FirstStartupExtracted, await Keys());
+        _host.Raid.Results = [Extracted(store, ticket)];
+
+        Assert.Contains(PersistentPlayerKeyNames.FirstStartupExtracted, await Keys());
+        Assert.Contains(store.Inventory.Stash.Items, item => item.InstanceId == "found-duck");
+        return;
+
+        async Task<string> Keys() => (await HostHarness.Json(await _host.Post("/v1/shared/get-persistent-player-keys", new { }))).GetRawText();
+    }
+
     [Theory]
     [InlineData(RaidOutcomes.Lost)]
     [InlineData(RaidOutcomes.Returned)]
