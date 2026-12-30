@@ -154,6 +154,7 @@ public sealed partial class PlayerMovement
             ShoulderSwapped = _simulation.State.ShoulderSwapped,
             Stamina = (State(frame) ?? _simulation.State).Stamina,
             GrapplingHook = _simulation.State.GrapplingHook.End(),
+            Nodes = _simulation.State.Nodes.AtRest(),
         }, _collision, _skills);
         (_start, Frame, _yaw, _air, _revisedFrom) = (frame, frame, yaw, default, null);
         _ladderStarts.Clear();

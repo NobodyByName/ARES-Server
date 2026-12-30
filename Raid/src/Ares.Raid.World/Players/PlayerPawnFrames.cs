@@ -721,6 +721,7 @@ internal sealed partial class PlayerPawnFrames
             ShoulderSwapped = Movement?.Latest.ShoulderSwapped ?? false,
             Stamina = Movement?.Latest.Stamina ?? StaminaState.Full(member.Stamina),
             Wind = OutOfWind(raid, member) ? null : raid.Hazards.WindOn(position, raid.WorldSeconds(now)),
+            Nodes = (Movement?.Latest.Nodes ?? NodeLayout.Initial).AtRest(),
         };
         ColdLevels? cold = member.Cold?.Levels;
         GrabSides grabbed = member.Grabs.Sides;
