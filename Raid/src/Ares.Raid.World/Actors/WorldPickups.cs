@@ -618,6 +618,7 @@ public sealed class WorldPickups
             QuantizedDurability = durability < ItemDurability.Full ? durability : null,
             AmmoInClip = clip ? checked((ushort)item.AmmoInClip) : null,
             Guid = item.Id,
+            SkinReplicationIndex = item.Skin?.Index,
         };
     }
 

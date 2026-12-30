@@ -218,8 +218,8 @@ public sealed partial class RaidWeapons
             new PendulumIntegerValue(WeaponProtocol.WeaponNodeDataField, Signed(WeaponProtocol.WeaponNodeDataId)),
             new PendulumIntegerValue(WeaponProtocol.WeaponAssetField, item.AssetIndex),
             new PendulumIntegerValue(WeaponProtocol.WeaponItemInstanceField, itemObject),
-            // -1 selects the item's authored model rather than the skin registry's entry zero.
-            new PendulumIntegerValue(WeaponProtocol.WeaponVisualIndexField, Signed(-1)),
+            // The skin the item wears; -1 selects the item's own model rather than the first skin.
+            new PendulumIntegerValue(WeaponProtocol.WeaponVisualIndexField, Signed(item.Skin?.Index ?? -1)),
             new PendulumIntegerValue(WeaponProtocol.WeaponItemCountField, Signed(1)),
             new PendulumIntegerValue(WeaponProtocol.WeaponDurabilityField, (ulong)(item.Durability * WeaponProtocol.DurabilityMaximum)),
             new PendulumIntegerValue(WeaponProtocol.WeaponFlagsField, WeaponProtocol.ConsumeAmmoMask | WeaponProtocol.PlayFiringEffectsMask
