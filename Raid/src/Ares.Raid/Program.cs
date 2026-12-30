@@ -296,6 +296,15 @@ if (raidData.LacksFrigateDevices(condition))
     });
 }
 
+if (raidData.LacksFrigateWeakPoints(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "the panels and sealed doors aboard the Frigate stay shut: the game data does not hold their weak points; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
 if (raidData.LacksFruitPlaces)
 {
     log.Write(new JsonObject

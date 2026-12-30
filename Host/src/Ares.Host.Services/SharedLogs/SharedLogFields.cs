@@ -57,8 +57,8 @@ internal static class SharedLogFields
         dtls_started elevator_calls elevator_changes elevator_departures elevator_descents elevator_requests elevator_states elevators_ready
         emote_activations engaged error_code error_view experience explore extension_profile extraction_calls extraction_departures
         extraction_point_changes extraction_point_states extraction_points_ready extraction_requests extractor_version file fill_seconds finds
-        fingerprint_matches first_byte flash_freezes food forced free_standing frigate_containers frigate_cores from from_target game_build game_data game_sign_in gc gen0 gen1 gen2
-        grab_removals grounded harvester_core harvester_lockers hatch_exits hatch_states hatch_unlocks hatches_ready header_bytes height
+        fingerprint_matches first_byte flash_freezes food forced free_standing frigate_containers frigate_cores frigate_weak_points from from_target game_build game_data game_sign_in
+        gc gen0 gen1 gen2 grab_removals grounded harvester_core harvester_lockers hatch_exits hatch_states hatch_unlocks hatches_ready header_bytes height
         height_fields held_back hidden_fields hidden_line hidden_lines high hits hook hook_throws http_error husks ice_walls identity_tokens ignored_door_requests input
         input_ahead_of_clock input_decode_error input_decode_failures input_equip_change input_equip_target input_frame input_position
         input_weapon_flags input_yaw_degrees interrupted interrupted_grab_removals interrupted_knockouts inventory_moves inventory_reservation issued

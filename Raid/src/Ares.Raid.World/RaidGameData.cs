@@ -226,6 +226,11 @@ public sealed class RaidGameData
     /// <returns>True when a Frigate comes to the map without them.</returns>
     public bool LacksFrigateDevices(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.Devices: null };
 
+    /// <summary>Whether the panels and sealed doors aboard the Frigate of a raid under a map condition stay shut, because the game data is older than their weak points.</summary>
+    /// <param name="condition">The map condition, or null for a regular raid.</param>
+    /// <returns>True when a Frigate comes to the map without the weak points alone.</returns>
+    public bool LacksFrigateWeakPoints(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.Devices.WeakPoints: null };
+
     /// <summary>Whether nobody can search the containers aboard the Frigate of a raid under a map condition, because the game data is older than them.</summary>
     /// <param name="condition">The map condition, or null for a regular raid.</param>
     /// <returns>True when a Frigate comes to the map without them.</returns>
