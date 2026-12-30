@@ -57,6 +57,7 @@ internal static class GameDataReader
         DeployableZiplines = directory.Contains(GameTables.DeployableZiplines) ? directory.ReadTable(GameTables.DeployableZiplines, s_json.DeployableZiplineDefinition) : [],
         DeployableTraps = directory.Contains(GameTables.DeployableTraps) ? directory.ReadTable(GameTables.DeployableTraps, s_json.DeployableTrapDefinition) : [],
         Throwables = directory.Contains(GameTables.Throwables) ? directory.ReadTable(GameTables.Throwables, s_json.ThrowableDefinition) : [],
+        GroundFires = directory.Contains(GameTables.GroundFires) ? directory.ReadTable(GameTables.GroundFires, s_json.GroundFireDefinition) : [],
         HealthSprays = directory.Contains(GameTables.HealthSprays) ? directory.ReadTable(GameTables.HealthSprays, s_json.HealthSprayDefinition) : [],
         FlameSprays = directory.Contains(GameTables.FlameSprays) ? directory.ReadTable(GameTables.FlameSprays, s_json.FlameSprayDefinition) : [],
 

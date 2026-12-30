@@ -31,6 +31,9 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
     private const string ActivationMember = "Server_ActivationTriggerName";
     private const string TriggersMember = "ServerTriggers";
     private const string NoTrigger = "None";
+    private const string SpawnComponent = "SpawnWorldItemComponent";
+    private const string SpawnedItem = "Server_WorldItemToSpawn";
+    private const string ShrapnelScriptClass = "/Script/Angelscript.ShrapnelGrenadeWorldItem";
 
     // UItemBase / UThrowableItem class defaults when the blueprint omits a property.
     internal const double DefaultChargeTimerDuration = 5;
@@ -63,7 +66,7 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
         bool remoteTrigger = sources.Flag(values, ItemScript, "bRemoteTrigger", false);
         (string? triggerType, double? fuseSeconds) = remoteTrigger ? (null, null) : Trigger(actor);
         IReadOnlyList<FloatCurveKey> launchCurve = Curve(item.Class, LaunchCurveMember);
-        return new ThrowableDefinition(
+        ThrowableDefinition read = new(
             item.Row.TechnicalName,
             item.Class.Path,
             item.Row.AssetId,
@@ -78,7 +81,62 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
             Blast(actor),
             Push(actor),
             sources.Number(values, BaseItemScript, "ChargeTimerDuration", DefaultChargeTimerDuration),
-            launchCurve.Count > 0 ? launchCurve : null);
+            launchCurve.Count > 0 ? launchCurve : null)
+        {
+            Leaves = Missiles(actor) is null && Template(actor, SpawnComponent) is { } spawns ? Class(spawns, SpawnedItem)?.Path : null,
+            Missiles = Missiles(actor),
+            Noise = Noise(actor),
+        };
+        return _blueprints.ScriptClass(actor) == ShrapnelScriptClass ? Shrapnel(read, actor) : read;
+    }
+
+    // The Shrapnel Grenade has its fuse and its damage in the class itself, not in components.
+    private ThrowableDefinition Shrapnel(ThrowableDefinition read, ExportRef actor)
+    {
+        const string Script = "AShrapnelGrenadeWorldItem";
+        ExportRef defaults = ArcBlueprints.ClassDefault(actor);
+        PropertyBag values = _blueprints.ScriptMembers(defaults);
+        ExportRef area = Class(defaults, "TargetType") ?? throw new InvalidDataException($"{actor.Path} has no target type");
+        ExportRef? force = _blueprints.Component(actor, "RadialForceComponent");
+        return read with
+        {
+            TriggerType = TriggerTypeName(0),
+            FuseSeconds = sources.Number(values, Script, "TotalTimeUntilDetonation", 3),
+            Blast = new JumpMineBlast(_explosions.Area(area), true, [], new ArcAttackDamage(ArcDamageType.Explosive, sources.Number(values, Script, "DamageToActors", 40))),
+            PlayerDamageFactor = sources.Number(values, Script, "PlayerDamageMultiplier", 1.5),
+            Push = force is { } component ? PushOf(actor, component) : null,
+        };
+    }
+
+    // The missiles of the two throwables that send some: one spawns them itself, the other through the component that shares them out.
+    private ThrowableMissiles? Missiles(ExportRef actor)
+    {
+        const string ScatterScript = "UWolfpackScatterWorldItemComponent";
+        ExportRef? scatter = Template(actor, "WolfpackScatterWorldItemComponent");
+        ExportRef? spawns = Template(actor, SpawnComponent);
+        if ((scatter is { } several ? Class(several, "ScatterActorClass") : spawns is { } one ? Class(one, SpawnedItem) : null) is not { } missile
+            || Template(missile, "MissileMovementComponent") is not { } movement || Blast(missile) is not { } blast)
+        {
+            return null;
+        }
+
+        PropertyBag flight = _blueprints.ScriptMembers(movement);
+        double targetDelay = Template(missile, "WolfpackHomingWorldItemComponent") is { } homing
+            ? sources.Number(_blueprints.ScriptMembers(homing), "UWolfpackHomingWorldItemComponent", "TargetDelay", 0.5)
+            : 0;
+        PropertyBag? values = scatter is { } shared ? _blueprints.ScriptMembers(shared) : null;
+        return new ThrowableMissiles(missile.Path, Whole("ScatterAmount", 15, 1), Whole("ScatterInitialVelocity", 500, 0),
+            sources.Number(flight, "UMissileMovementComponent", "AccelerationMagnitude", 10000), targetDelay, blast)
+        {
+            Push = Push(missile),
+            Noise = Noise(missile),
+            Sharing = values is not null
+                ? new MissileSharing(sources.Number(values, ScatterScript, "SearchRadius", 5000), Whole("MissilesToBigEnemy", 4, 0), Whole("ThreatLevelBigTreashold", 40, 0))
+                : null,
+        };
+
+        // A member of the component, or the last value for a throwable without one.
+        int Whole(string member, int fallback, int without) => values?.Get(member, fallback) ?? without;
     }
 
     private IReadOnlyList<FloatCurveKey> Curve(ItemClass type, string member)
@@ -140,7 +198,7 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
         }
 
         PropertyBag values = _blueprints.ScriptMembers(component);
-        if (values.Get<string>(ActivationMember) == NoTrigger || Class(component, TargetType) is not { } area)
+        if (values.Get<string?>(ActivationMember, null) == NoTrigger || Class(component, TargetType) is not { } area)
         {
             return null;
         }
@@ -168,14 +226,15 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
         }
     }
 
-    private JumpMinePush? Push(ExportRef actor)
+    // What ARCs hear as it goes off.
+    private string? Noise(ExportRef actor) => Template(actor, "NoiseWorldItemComponent") is { } component
+        && _blueprints.ScriptMembers(component).Get<PropertyBag?>("Sound", null)?.Get("TagName", NoTrigger) is { } tag && tag != NoTrigger ? tag : null;
+
+    private JumpMinePush? Push(ExportRef actor) => Template(actor, "RadialForceWorldItemComponent") is { } component ? PushOf(actor, component) : null;
+
+    private JumpMinePush PushOf(ExportRef actor, ExportRef component)
     {
         const string Script = "URadialForceWorldItemComponent";
-        if (Template(actor, "RadialForceWorldItemComponent") is not { } component)
-        {
-            return null;
-        }
-
         PropertyBag values = _blueprints.ScriptMembers(component);
         return new JumpMinePush(Magnitude("ForceMagnitude"), Magnitude("RadiusMagnitude"), sources.Byte(values, Script, "FalloffType", 1) != 0);
 

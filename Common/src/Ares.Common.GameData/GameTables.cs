@@ -90,6 +90,9 @@ public static class GameTables
     /// <summary>Every throwable item (<see cref="ThrowableDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string Throwables = "throwables.json";
 
+    /// <summary>Every kind of fire on the ground (<see cref="Ares.Structs.Game.World.GroundFireDefinition"/>), ordered by class path (ordinal).</summary>
+    public const string GroundFires = "ground-fires.json";
+
     /// <summary>Every spray that heals (<see cref="HealthSprayDefinition"/>), ordered by technical name (ordinal).</summary>
     public const string HealthSprays = "health-sprays.json";
 
