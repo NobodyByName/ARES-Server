@@ -5,6 +5,7 @@ using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.World;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Onboarding;
@@ -32,6 +33,7 @@ public sealed class OnboardingRaidTests
 {
     private const string Folder = "/Game/Test/Onboarding";
     private const string Area = "PlayableAreaLimiter_1";
+    private const string Elevator = "Elevator_1";
     private const double StartYaw = -57.5;
     private const int TicksWalked = 60;
 
@@ -244,6 +246,95 @@ public sealed class OnboardingRaidTests
     }
 
     [Fact]
+    public void The_player_leaves_with_the_elevator_and_goes_back_to_the_menu_without_an_end_of_round()
+    {
+        ScriptedPlayer session = Join(s_game.Value);
+        RaidWorld raid = session.Raid;
+        ExtractionPoint point = Assert.Single(raid.Extraction.Points);
+        ExtractionPointModel model = point.Model;
+        (double x, double y, double z) = point.Placement.Rotation.Rotate(model.ZoneLocation);
+        Vector3D inside = new(point.Placement.Location.X + x, point.Placement.Location.Y + y, point.Placement.Location.Z + z);
+        ulong summon = ButtonOf(point, ExtractionButtonRole.Summon);
+        ulong descend = ButtonOf(point, ExtractionButtonRole.Descend);
+        uint frame = 30;
+
+        // The client finds the buttons in its copy of the level.
+        double at = 101;
+        Step(at, summon);
+        Step(at += 0.5, summon);
+        Step(at += 0.5, summon);
+        IReadOnlyDictionary<ulong, ObjectExport> named = session.Sent.Where(bunch => bunch.PackageExports).Select(Records).First(records => records.ContainsKey(summon));
+        Assert.StartsWith($"{LevelCopyNames.Package(s_dynamic)}/{s_dynamic.WorldName}/PersistentLevel/{Elevator}/", PathOf(named, summon), StringComparison.Ordinal);
+
+        // It takes its time as in every raid.
+        Step(at += 0.5, summon, press: true);
+        ExtractionCall summoned = Assert.IsType<ExtractionCall>(raid.ExtractionStates.Get(0).Call);
+        double ready = at + (summoned.EndsAt(model) - summoned.PressedAt) + raid.GameData.Settings.ExtractionReadySeconds;
+        Step(ready - 0.1, descend);
+        Assert.Equal(ExtractionState.Arriving, raid.ExtractionStates.Get(0).State);
+        Step(ready + 0.1, descend);
+        Assert.Equal(ExtractionState.Ready, raid.ExtractionStates.Get(0).State);
+
+        Step(at = ready + 1, descend, press: true);
+        double closed = at + model.Buttons.First(button => button.Role == ExtractionButtonRole.Descend).AlignmentSeconds + model.Settings.ExtractionHoldSeconds + model.DoorsSeconds;
+        Step(closed - model.DoorsSeconds + 0.1, descend);
+        Assert.Equal(ExtractionState.Closing, raid.ExtractionStates.Get(0).State);
+        session.Sent.Clear();
+        Step(closed + 0.1, descend);
+
+        List<(string Name, Dictionary<string, object?> Parameters)> calls = DepartureTests.Calls(session);
+        Assert.Equal([FunctionNames.ClientNotifyExtracted, FunctionNames.ClientSetOptionManagerBoolOption], calls.Select(call => call.Name));
+        Assert.Equal((new GameplayTag(OnboardingExit.CompletedOption), true), (calls[1].Parameters[PropertyNames.OptionTag], calls[1].Parameters[PropertyNames.NewValue]));
+        PlayerRaidEnd end = Assert.IsType<PlayerRaidEnd>(session.Member.End);
+        Assert.Equal((RaidOutcomes.Extracted, 0L), (end.Outcome, end.Experience));
+        Assert.NotEmpty(end.Items);
+
+        Step(closed + 0.5, descend);
+        Assert.Equal(2, DepartureTests.Calls(session).Count);
+        Step(closed + 0.7, descend);
+        Step(closed + 30, descend);
+        AssertSentBack(session, 2, OnboardingExit.Done);
+        return;
+
+        void Step(double time, ulong focus, bool press = false)
+        {
+            session.Service(time);
+            session.Input(frame, frame += 3, press ? focus : null, focus, inside);
+        }
+    }
+
+    [Fact]
+    public void A_player_who_dies_goes_back_to_the_menu_with_nothing()
+    {
+        ScriptedPlayer session = Join(s_game.Value);
+        session.Sent.Clear();
+
+        session.Member.Vitals.Kill(PlayerDeathCause.Abandoned);
+        for (int step = 1; step < 12; step++)
+        {
+            session.Service(101 + (step * 0.2));
+        }
+
+        AssertSentBack(session, 0, OnboardingExit.Lost);
+        Assert.Equal(RaidOutcomes.Lost, session.Member.End?.Outcome);
+    }
+
+    [Fact]
+    public void The_elevator_is_never_shut_down()
+    {
+        ScriptedPlayer session = Join(s_game.Value);
+        RaidWorld raid = session.Raid;
+        Assert.NotEmpty(new ScriptedPlayer().Raid.Shutdowns.All);
+
+        Assert.True(session.Operator.SetTimeLeft(1));
+        session.Service(session.Now + 1.5);
+
+        Assert.Empty(raid.Shutdowns.All);
+        Assert.Equal(ExtractionState.Closed, raid.ExtractionStates.Get(0).State);
+        Assert.False(raid.Ended);
+    }
+
+    [Fact]
     public void The_raid_starts_at_its_beginning_whatever_the_operator_set()
     {
         ScriptedPlayer session = new(gameData: Game(RaidSettings.Default with { StartElapsedSeconds = 900 }));
@@ -260,7 +351,7 @@ public sealed class OnboardingRaidTests
 
         Assert.NotEmpty(TestGameData.Dam.Doors);
         Assert.Empty(raid.Doors.Doors);
-        Assert.Empty(raid.Extraction.Points);
+        Assert.Single(raid.Extraction.Points);
         Assert.Empty(raid.Loot.Containers);
         Assert.Empty(raid.Pickups.All);
         Assert.Null(raid.Lighting);
@@ -344,6 +435,7 @@ public sealed class OnboardingRaidTests
         PowerCircuits = [],
         PowerGenerators = [],
         PowerStations = [],
+        ExtractionPoints = [content.ExtractionPoints[0] with { Cell = s_dynamic.Package, Actor = Elevator }],
         SignalCircuits = [],
         HiddenBunker = null,
         Onboarding = new OnboardingRaid(
@@ -380,6 +472,16 @@ public sealed class OnboardingRaidTests
         {
             session.ReportOwnCopy(copy.Package, LevelCopyNames.Package(copy));
         }
+    }
+
+    private static ulong ButtonOf(ExtractionPoint point, ExtractionButtonRole role) => point.Buttons[point.Model.Buttons.ToList().FindIndex(button => button.Role == role)];
+
+    // The client's calls end with the way back to the menu, sent once, and tell it nothing of an end of round.
+    private static void AssertSentBack(ScriptedPlayer session, int before, StringTableText reason)
+    {
+        List<(string Name, Dictionary<string, object?> Parameters)> calls = DepartureTests.Calls(session);
+        Assert.Equal([FunctionNames.ClientClearReconnectData, FunctionNames.ClientReturnToMainMenuWithTextReason], calls.Skip(before).Select(call => call.Name));
+        Assert.Equal(reason, calls[^1].Parameters[PropertyNames.ReturnReason]);
     }
 
     private static bool IsCharacter(ChannelBunch bunch) => bunch is { Channel: ChannelLayout.Pawn, Opened: true };

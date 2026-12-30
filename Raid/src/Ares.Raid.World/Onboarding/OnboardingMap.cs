@@ -11,8 +11,8 @@ public static class OnboardingMap
     public const int Players = 1;
 
     /// <summary>
-    /// The map with only what raids do something with. The first raid's doors, containers and elevator follow its story, not the rules of
-    /// other raids, so they stay as the map places them until ARES plays that story.
+    /// The map with only what raids do something with. The first raid's doors and containers follow its story, not the rules of other
+    /// raids, so they stay as the map places them until ARES plays that story. Its elevator is one like any other.
     /// </summary>
     /// <param name="map">The map.</param>
     /// <returns>The same map when it is not the onboarding's.</returns>
@@ -23,7 +23,6 @@ public static class OnboardingMap
         {
             Doors = [],
             ExploitPreventionAreas = [],
-            ExtractionPoints = [],
             LootSockets = [],
             LooseItemSockets = [],
             PlacedLoot = [],

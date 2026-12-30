@@ -127,7 +127,8 @@ public sealed partial class RaidWorld
         FamilySections = worlds.Profile.Sections(PlayerProfileGroup);
         Timer = new RaidTimer(round);
         StartedAt = Clock() - ElapsedAtStart;
-        Shutdowns = new ExtractionPointShutdowns(Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed, MultiProbeStates,
+        // The only way out of a new player's first raid stays open as long as the raid runs (a guess: the round has shutdown times).
+        Shutdowns = new ExtractionPointShutdowns(IsOnboarding ? [] : Extraction.Points, ExtractionStates, Timer, round.FirstExtractionShutdown, seed, MultiProbeStates,
             round.ActiveExtractionPoints);
         LandingCatalog = worlds.Landings;
         Landings = new DistantLandings(LandingCatalog?.Placement, GameData.DistantLandings, seed, ElapsedAtStart);
