@@ -11753,26 +11753,26 @@ globalThis.AresContent = {
             {
               "name": "Overview",
               "technical": "Codex_PlayerStats_Overview",
-              "status": "missing",
-              "note": "The server keeps no such statistics yet."
+              "status": "present",
+              "note": "Adds up what raids count from now on; earlier raids are not in it. Items crafted in Speranza are not counted yet. Not yet shown in a live run."
             },
             {
               "name": "Player stats",
               "technical": "Codex_PlayerStats",
-              "status": "missing",
-              "note": "The server keeps no such statistics yet."
+              "status": "present",
+              "note": "Damage, kills, heals, revives, consumables, containers and items crafted in raids. Guesses: damage to raiders is health and shield together, and a container counts once a raid when it is opened. Not yet shown in a live run."
             },
             {
               "name": "Round history",
               "technical": "Codex_RoundHistory",
-              "status": "missing",
-              "note": "The server keeps no such statistics yet."
+              "status": "present",
+              "note": "The raids of the last 14 days, at most 200. Guess: a raid that a server error ended is not in it. Not yet shown in a live run."
             },
             {
               "name": "Rank",
               "technical": "Codex_Rank",
               "status": "missing",
-              "note": "The server keeps no such statistics yet."
+              "note": "The server ranks nobody yet."
             },
             {
               "name": "Rounds played",
@@ -11797,182 +11797,182 @@ globalThis.AresContent = {
                 {
                   "name": "Assessor",
                   "technical": "Codex_ARC_Assessor",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Baron",
                   "technical": "Codex_Baron",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Bastion",
                   "technical": "Codex_Bastion",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Comet",
                   "technical": "Codex_ARC_Comet",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Courier",
                   "technical": "Codex_ARC_Courier",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Emperor",
                   "technical": "Codex_ARC_Emperor",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Fireball",
                   "technical": "Codex_ARC_Fireball",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Firefly",
                   "technical": "Codex_ARC_Firefly",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Frigates",
                   "technical": "Codex_ARC_Frigates",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Harvester",
                   "technical": "Codex_ARC_Harvester",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Hornet",
                   "technical": "Codex_ARC_Hornet",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Hydra",
                   "technical": "Codex_ARC_Kebab",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "Its texts unlock from meeting it, and raids don't have it yet. Unlock it with the codex command."
                 },
                 {
                   "name": "Laser Rocketeer",
                   "technical": "Codex_ARC_LaserRocketeer",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "The codex has no entry of this name. The Vaporizer, which may be it, unlocks from meeting it, and raids don't have it yet."
                 },
                 {
                   "name": "Leaper",
                   "technical": "Codex_ARC_Leaper",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Matriarch",
                   "technical": "Codex_Matriatch",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Skulker",
                   "technical": "Codex_ARC_Meerkat",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "ARC Turbine",
                   "technical": "Codex_ARC_Monolith",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Pop",
                   "technical": "Codex_ARC_Pop",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Probe",
                   "technical": "Codex_ARC_Probe",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Queen",
                   "technical": "Codex_ARC_Queen",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Reclaimer",
                   "technical": "Codex_ARC_Reclaimer",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "What unlocks it is not known. Unlock it with the codex command."
                 },
                 {
                   "name": "Rocketeer",
                   "technical": "Codex_ARC_Rocketeer",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Shredder",
                   "technical": "Codex_ARC_Shredder",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Snitch",
                   "technical": "Codex_ARC_Snitch",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Spotter",
                   "technical": "Codex_ARC_Spotter",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Surveyor",
                   "technical": "Codex_ARC_Survevor",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Bully",
                   "technical": "Codex_ARC_Tarragon",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Ticks",
                   "technical": "Codex_ARC_Ticks",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Turret",
                   "technical": "Codex_ARC_Turret",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Wasp",
                   "technical": "Codex_ARC_Wasp",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 }
               ]
             },
@@ -11982,86 +11982,86 @@ globalThis.AresContent = {
                 {
                   "name": "Acerra Spaceport",
                   "technical": "Codex_AcerraSpaceport",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Alcantara Dam",
                   "technical": "Codex_AlcantaraDam",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Bilguuns Hideout",
                   "technical": "Codex_BilguunsHideout",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Blue Gate",
                   "technical": "Codex_BlueGate",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Blue Gate Nomads",
                   "technical": "Codex_Topside_BlueGateNomads",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Buried City",
                   "technical": "Codex_Topside_BuriedCity",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Cielo Sereno Observatory",
                   "technical": "Codex_Topside_CieloSerenoObservatory",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Hotel Panorama Azzurro",
                   "technical": "Codex_Topside_HotelPanoramaAzzurro",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "What unlocks it is not known. Unlock it with the codex command."
                 },
                 {
                   "name": "Hydroponic Domes",
                   "technical": "Codex_Topside_HydroponicDomes",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Launch Towers",
                   "technical": "Codex_Topside_LaunchTowers",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "MANTIKOR",
                   "technical": "Codex_Topside_MANTIKOR",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Pendola Pass",
                   "technical": "Codex_Topside_PendolaPass",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Riven Tides",
                   "technical": "Codex_Topside_RivenTides",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "The Storm",
                   "technical": "Codex_Topside_TheStorm",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 }
               ]
             },
@@ -12071,110 +12071,110 @@ globalThis.AresContent = {
                 {
                   "name": "Ballistic Gondolas",
                   "technical": "Codex_Toledo_BallisticGondolas",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Black Markets",
                   "technical": "Codex_Toledo_BlackMarkets",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Cargo Elevators",
                   "technical": "Codex_Toledo_CargoElevators",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Electricity",
                   "technical": "Codex_Toledo_Electricity",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Ferrovia",
                   "technical": "Codex_Toledo_Ferrovia",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Field Depot",
                   "technical": "Codex_Toledo_FieldDepot",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Food Cultivation",
                   "technical": "Codex_Toledo_FoodCultivation",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Murteta",
                   "technical": "Codex_Toledo_Murteta",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "What unlocks it is not known. Unlock it with the codex command."
                 },
                 {
                   "name": "OTTM",
                   "technical": "Codex_Toledo_OTTM",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Outpost",
                   "technical": "Codex_Toledo_Outpost",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "Unlocks from items of the Outpost, which nobody can get yet. Unlock it with the codex command."
                 },
                 {
                   "name": "Raider Hatches",
                   "technical": "Codex_Toledo_RaiderHatches",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Speranza",
                   "technical": "Codex_Toledo_Speranza",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "What unlocks it is not known. Unlock it with the codex command."
                 },
                 {
                   "name": "Supply Drops",
                   "technical": "Codex_Toledo_SupplyDrops",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "The Backyard",
                   "technical": "Codex_Toledo_TheBackyard",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "Unlocks from a visit to the Practice Range, which no raid map has. Unlock it with the codex command."
                 },
                 {
                   "name": "The Raiders",
                   "technical": "Codex_Toledo_TheRaiders",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "The Tubes",
                   "technical": "Codex_Toledo_TheTubes",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Toledo",
                   "technical": "Codex_Toledo_Toledo",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Vaulto",
                   "technical": "Codex_Toledo_Vaulto",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "What unlocks it is not known. Unlock it with the codex command."
                 }
               ]
             },
@@ -12185,61 +12185,61 @@ globalThis.AresContent = {
                   "name": "Deforester",
                   "technical": "Codex_History_Deforester",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "Unlocks from using something the game files don't place anywhere. Unlock it with the codex command."
                 },
                 {
                   "name": "MANTIKOR",
                   "technical": "Codex_History_MANTIKOR",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Major Aiva",
                   "technical": "Codex_History_MajorAiva",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Raider Camps",
                   "technical": "Codex_History_RaiderCamps",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Settlers",
                   "technical": "Codex_History_Settlers",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Sunrise",
                   "technical": "Codex_History_Sunrise",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "The Battles Of Victory",
                   "technical": "Codex_History_TheBattlesOfVictory",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "The Collapse",
                   "technical": "Codex_History_TheCollapse",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "The First Wave",
                   "technical": "Codex_History_TheFirstWave",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "The Second Wave",
                   "technical": "Codex_History_TheSecondWave",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 }
               ]
             },
@@ -12249,50 +12249,50 @@ globalThis.AresContent = {
                 {
                   "name": "Apollo",
                   "technical": "Codex_Apollo",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Celeste",
                   "technical": "Codex_Celeste",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Lance",
                   "technical": "Codex_Lance",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Nomadic Envoys",
                   "technical": "Codex_People_NomadicEnvoys",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Rust Belt Mutiny",
                   "technical": "Codex_People_RustBeltMutiny",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Shani",
                   "technical": "Codex_Shani",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Stella Montis Researchers",
                   "technical": "Codex_People_StellaMontisResearchers",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Tian Wen",
                   "technical": "Codex_TianWen",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 }
               ]
             },
@@ -12303,37 +12303,37 @@ globalThis.AresContent = {
                   "name": "Androids",
                   "technical": "Codex_Androids",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "What unlocks it is not known. Unlock it with the codex command."
                 },
                 {
                   "name": "Exodus",
                   "technical": "Codex_Exodus",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Project Evergreen",
                   "technical": "Codex_ProjectEvergreen",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Security",
                   "technical": "Codex_Security",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "Strange Glyph",
                   "technical": "Codex_StrangeGlyph",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
                   "name": "The Tremors",
                   "technical": "Codex_TheTremors",
-                  "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "status": "present",
+                  "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 }
               ]
             },
@@ -12344,7 +12344,7 @@ globalThis.AresContent = {
                   "name": "Winter Event",
                   "technical": "Codex_WinterEvent",
                   "status": "missing",
-                  "note": "The codex stays empty: the server unlocks no entries yet."
+                  "note": "The codex has no entry of this name. The Candleberry Banquet, which may be it, stays locked: what unlocks it is not known."
                 }
               ]
             }
