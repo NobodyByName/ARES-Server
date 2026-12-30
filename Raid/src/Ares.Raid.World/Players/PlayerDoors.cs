@@ -215,7 +215,7 @@ internal sealed class PlayerDoors : ITimedFamily
         if (!Running(player))
         {
             _hold = null;
-            player.HoldFrames(now + PlayerChannels.BreachEndingSeconds);
+            player.HoldFrames(now + EndingSeconds(player.Raid, hold.Opens));
             player.ShownInteractionEvent(LastInteractionEvent.Succeeded);
             Succeed(player, hold.Door, hold.Opens, now);
             return;
@@ -228,6 +228,16 @@ internal sealed class PlayerDoors : ITimedFamily
 
         LetGo(player);
         CancelledBreaches += hold.Opens ? 0 : 1;
+    }
+
+    // How long the client plays the way out of what the player did at a door. The breach of the ambush ends with its whole film, in
+    // which the player lies on the ground: a frame before it is over would stand them up.
+    private static double EndingSeconds(RaidWorld raid, bool opens)
+    {
+        int container = !opens && raid.Ambush?.Design.Breach.AnimationContainer is { } path ? raid.GameData.Data.Movement.InteractNodeIndex(path) : -1;
+        return container < 0 ? PlayerChannels.BreachEndingSeconds
+            : raid.GameData.Data.Movement.InteractNodeContainers[container].Animations
+                .FirstOrDefault(animation => animation.Type == InteractionAnimationType.DetachmentSuccess)?.Length ?? PlayerChannels.BreachEndingSeconds;
     }
 
     // Counts a door the player held open, or gives them what they get for the one they breached.

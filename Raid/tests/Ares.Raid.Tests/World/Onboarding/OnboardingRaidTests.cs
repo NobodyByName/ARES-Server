@@ -36,6 +36,7 @@ public sealed class OnboardingRaidTests
     private const string Area = "PlayableAreaLimiter_1";
     private const string Elevator = "Elevator_1";
     private const string AmbushedDoor = "Door_1";
+    private const string AmbushAnimation = "/Game/Pioneer/Characters/Avatar/Animations/DataAssets/DA_Onboarding_InteractionAnimation_DoorBreach_01";
     private const double StartYaw = -57.5;
     private const int TicksWalked = 60;
 
@@ -252,6 +253,43 @@ public sealed class OnboardingRaidTests
         return;
 
         int Ignored(string call) => session.Channels.IgnoredCalls.GetValueOrDefault(call);
+    }
+
+    /// <summary>The player lies on the ground in the film; a frame of their character, which stands on the server, would end that.</summary>
+    [Fact]
+    public void No_frame_stands_the_player_up_before_the_film_of_the_ambush_is_over()
+    {
+        double film = TestGameData.Data.Movement.InteractNodeContainers.Single(container => container.Path.StartsWith(AmbushAnimation, StringComparison.Ordinal))
+            .Animations.Single(animation => animation.Type == InteractionAnimationType.DetachmentSuccess).Length!.Value;
+        Assert.Equal(26.67, film, 2);
+        ScriptedPlayer session = Join(s_game.Value);
+        double breached = Breach(session, ShowDoor(session));
+        int frames = session.Channels.BlackboardFrames;
+        uint input = 33;
+        Rob(session);
+        Blow(session, OnboardingClasses.AmbushBlows[0]);
+
+        for (double after = 0.5; after < film; after += 0.5)
+        {
+            Send(after);
+            Assert.Equal(frames, session.Channels.BlackboardFrames);
+        }
+
+        // Then the frames go on, and the first one shows that the player has nothing left.
+        for (double after = film + 0.1; after < film + 1; after += 0.1)
+        {
+            Send(after);
+        }
+
+        Assert.True(session.Channels.BlackboardFrames > frames);
+        return;
+
+        void Send(double after)
+        {
+            session.Input(input, input + 1, position: s_start);
+            input++;
+            session.Service(breached + after);
+        }
     }
 
     /// <summary>The client's breach can end a moment before the server's.</summary>
@@ -562,7 +600,7 @@ public sealed class OnboardingRaidTests
         Onboarding = new OnboardingRaid(
             [Item("DA_Item_Pistol_01", 1, 0.99), Item("DA_Item_LightAmmo", 87, 1), Item("DA_Item_HealingHoT_Small", 2, 1)],
             new OnboardingLook([], [], []), 3.5, [], new AmbushDoor(s_dynamic.Package, AmbushedDoor,
-                new BunkerInteraction(StandardInteractionType.Hold, 5, DoorClasses.BreachAlignmentSeconds, null), false, 14, "Blocker_1", default, default, 800), [],
+                new BunkerInteraction(StandardInteractionType.Hold, 5, DoorClasses.BreachAlignmentSeconds, AmbushAnimation), false, 14, "Blocker_1", default, default, 800), [],
             new RooftopRaider("", "", RooftopRaiderClasses.Blueprint, default, default, [], 100, "", 15, 0.5, 3, 3.2, 12, 3.3, 66), []),
     }), ShippedContent.Value, settings);
 
