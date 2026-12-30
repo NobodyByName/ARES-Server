@@ -153,6 +153,7 @@ namespace Ares.Common.GameData;
 [JsonSerializable(typeof(PlayerHealthDefinition))]
 [JsonSerializable(typeof(PlayerDownedDefinition))]
 [JsonSerializable(typeof(EmoteTable))]
+[JsonSerializable(typeof(ItemSkinTable))]
 [JsonSerializable(typeof(DeathAnimationTable))]
 [JsonSerializable(typeof(ExperienceAssets))]
 [JsonSerializable(typeof(CharacterSkillDefinition))]

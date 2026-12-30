@@ -284,6 +284,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.MenuSalvage, items.Menu.Salvage, json.MenuItem);
         writer.WriteTable(GameTables.MenuShields, items.Menu.Shields, json.MenuItem);
         writer.WriteTable(GameTables.MenuWeapons, items.Menu.Weapons, json.MenuItem);
+        writer.WriteTable(GameTables.ItemSkins, [items.Skins], json.ItemSkinTable);
     }
 
     /// <summary>The tables that need the game's whole item catalogue and its gameplay assets.</summary>

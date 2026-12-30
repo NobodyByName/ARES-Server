@@ -253,6 +253,9 @@ public sealed record GameDataContent
     /// <summary>The one row of <see cref="GameTables.Emotes"/>.</summary>
     public required EmoteTable Emotes { get; init; }
 
+    /// <summary>The one row of <see cref="GameTables.ItemSkins"/>, empty for a folder extracted before there were any.</summary>
+    public ItemSkinTable ItemSkins { get; init; } = ItemSkinTable.Empty;
+
     /// <summary>The one row of <see cref="GameTables.ExperienceAssets"/>.</summary>
     public required ExperienceAssets Experience { get; init; }
 

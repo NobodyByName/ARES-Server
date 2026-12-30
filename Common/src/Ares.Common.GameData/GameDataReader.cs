@@ -125,6 +125,7 @@ internal static class GameDataReader
         PlayerHealth = Single(directory, GameTables.PlayerHealth, s_json.PlayerHealthDefinition),
         PlayerDowned = Single(directory, GameTables.PlayerDowned, s_json.PlayerDownedDefinition),
         Emotes = Single(directory, GameTables.Emotes, s_json.EmoteTable),
+        ItemSkins = directory.Contains(GameTables.ItemSkins) ? Single(directory, GameTables.ItemSkins, s_json.ItemSkinTable) : ItemSkinTable.Empty,
         Experience = Single(directory, GameTables.ExperienceAssets, s_json.ExperienceAssets),
         CharacterSkills = directory.ReadTable(GameTables.CharacterSkills, s_json.CharacterSkillDefinition),
         DeathAnimations = directory.Contains(GameTables.DeathAnimations)

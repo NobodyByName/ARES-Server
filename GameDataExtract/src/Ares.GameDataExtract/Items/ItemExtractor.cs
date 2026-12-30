@@ -43,6 +43,7 @@ internal sealed record ItemTables(
     ImmutableArray<ItemPingInfo> PingInfos,
     ImmutableArray<QuestItemGroups> QuestGroups,
     MenuItemTables Menu,
+    ItemSkinTable Skins,
     ImmutableArray<string> ItemsDestroyedWithOwner);
 
 /// <summary>
@@ -94,6 +95,7 @@ internal static class ItemExtractor
             GlobalExtraction.Table(GameTables.ItemPingInfos, () => ItemPingInfoReader.Read(sources, items)),
             QuestTargetReader.ItemGroups(items),
             MenuItems.Build(items, structures, type => ItemDefinitionReaders.ModSlots(sources, structures, type)),
+            GlobalExtraction.Table(GameTables.ItemSkins, () => ItemSkinReader.Read(sources, items)),
             PlayerDownedReader.ItemsDestroyedWithOwner(sources, items));
     }
 }
