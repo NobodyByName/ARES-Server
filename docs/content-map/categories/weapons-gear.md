@@ -274,9 +274,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-3-2-5-0"></a>Kinetic Converter | Almost complete | Fitted to a weapon in the menu, and its effect counts in raids. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 | <a id="content-root-3-2-5-1"></a>Lightweight Stock | Almost complete | Fitted to a weapon in the menu, and its effect counts in raids. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 | <a id="content-root-3-2-5-2"></a>Padded Stock | Almost complete | Fitted to a weapon in the menu, and its effect counts in raids. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
-| <a id="content-root-3-2-5-3"></a>Stable Stock I | Working | Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye, so testing could not confirm it. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
-| <a id="content-root-3-2-5-4"></a>Stable Stock II | Working | Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye, so testing could not confirm it. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
-| <a id="content-root-3-2-5-5"></a>Stable Stock III | Working | Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye, so testing could not confirm it. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
+| <a id="content-root-3-2-5-3"></a>Stable Stock I | Working | Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye; an automated test measures that recoil and spread go away in 80 % of the time, as in the game data. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
+| <a id="content-root-3-2-5-4"></a>Stable Stock II | Working | Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye; an automated test measures that recoil and spread go away in 65 % of the time, as in the game data. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
+| <a id="content-root-3-2-5-5"></a>Stable Stock III | Working | Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye; an automated test measures that recoil and spread go away in half the time, as in the game data. Waiting on: [Fitting weapon mods](core-mechanics.md#content-root-0-3-12). |
 
 <a id="content-root-3-2-6"></a>
 

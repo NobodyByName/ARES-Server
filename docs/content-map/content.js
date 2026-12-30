@@ -308,7 +308,7 @@ globalThis.AresContent = {
               "name": "ARC attacks on players",
               "id": "arc-attacks",
               "status": "working",
-              "note": "Wasp, Hornet, Firefly, Rocketeer, Pop, Sentinel, Fireball, Tick, Shredder, Skulker, Leaper, Bastion, Bully, Turret and Comet. Surveyor, Spotter, Bombardier and Queen are built but not yet seen in a live run. The Matriarch fires homing missiles, stomps, shields herself and calls other ARCs; her gas, flashbangs and smoke are missing. After downing its target an ARC stops instead of searching for others."
+              "note": "Wasp, Hornet, Firefly, Rocketeer, Pop, Sentinel, Fireball, Tick, Shredder, Skulker, Leaper, Bastion, Bully, Turret and Comet. Surveyor, Spotter, Bombardier and Queen are built but not yet seen in a live run. The Matriarch fires homing missiles, stomps, shields herself and calls other ARCs; her gas, flashbangs and smoke are missing. After downing its target an ARC stops instead of searching for others. That bullets show their impact on the player they hit is not yet shown in a live run."
             },
             {
               "name": "ARC spawning",
@@ -350,7 +350,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "working",
-              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. Traps are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. Traps are missing."
             },
             {
               "name": "Gadgets",
@@ -362,6 +362,7 @@ globalThis.AresContent = {
               "name": "Healing and shield recharging",
               "id": "healing",
               "status": "almost",
+              "note": "With their secondary use, healing and stamina items work on another raider in front, also one of another squad. That is shown for the Vita Spray only; for the others it is not yet shown in a live run. Recharging another raider's shield and stopping a downed one from bleeding out are missing.",
               "waitingOn": [
                 "downed-revive"
               ]
@@ -2745,7 +2746,7 @@ globalThis.AresContent = {
                   "name": "Stable Stock I",
                   "technical": "DA_Item_WeaponMod_Stock_Stable_01",
                   "status": "working",
-                  "note": "Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye, so testing could not confirm it.",
+                  "note": "Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye; an automated test measures that recoil and spread go away in 80 % of the time, as in the game data.",
                   "waitingOn": [
                     "weapon-mods"
                   ]
@@ -2754,7 +2755,7 @@ globalThis.AresContent = {
                   "name": "Stable Stock II",
                   "technical": "DA_Item_WeaponMod_Stock_Stable_02",
                   "status": "working",
-                  "note": "Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye, so testing could not confirm it.",
+                  "note": "Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye; an automated test measures that recoil and spread go away in 65 % of the time, as in the game data.",
                   "waitingOn": [
                     "weapon-mods"
                   ]
@@ -2763,7 +2764,7 @@ globalThis.AresContent = {
                   "name": "Stable Stock III",
                   "technical": "DA_Item_WeaponMod_Stock_Stable_03",
                   "status": "working",
-                  "note": "Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye, so testing could not confirm it.",
+                  "note": "Fitted to a weapon in the menu and in raids. Its effect is too small to judge by eye; an automated test measures that recoil and spread go away in half the time, as in the game data.",
                   "waitingOn": [
                     "weapon-mods"
                   ]
@@ -3529,7 +3530,7 @@ globalThis.AresContent = {
               "name": "Emperor Beacon",
               "technical": "DA_Item_Transmitter",
               "status": "present",
-              "note": "Raiders set it down under open sky in a Redirection raid. Its drop lands 22 seconds later, hurts and pushes who is below, and can be breached and searched. What is inside is a guess, and that it can't be set down in other raids is a choice of ARES. Debris hits around it before that, and its large pieces can be searched. From where it falls, what is in it and that an empty piece goes away are guesses. Not yet shown in a live run."
+              "note": "Raiders set it down under open sky in a Redirection raid. Its drop lands 22 seconds later, hurts and pushes who is below, and can be breached and searched. What is inside is a guess, and that it can't be set down in other raids is a choice of ARES. Debris hits around it before that, with an effect where each piece lands, and its large pieces can be searched. From where it falls, what is in it and that an empty piece goes away are guesses. Not yet shown in a live run."
             },
             {
               "name": "White Flag",
