@@ -39,7 +39,7 @@ public sealed record QuestChanges(
     [property: JsonPropertyName("updatedObjectives")] IReadOnlyList<ChangedQuestObjective> UpdatedObjectives);
 
 public sealed record StatChanges(
-    [property: JsonPropertyName("scopedPlayerStats")] IReadOnlyList<UnknownScopedPlayerStat> ScopedPlayerStats);
+    [property: JsonPropertyName("scopedPlayerStats")] IReadOnlyList<ScopedPlayerStats> ScopedPlayerStats);
 
 /// <summary>Offer transactions a change created, updated or deleted; the element of a deletion is not decoded yet.</summary>
 public sealed record OfferChanges(
@@ -101,15 +101,10 @@ public sealed record EmbarkUserInventory(
     [property: JsonPropertyName("embarkUserId")] long EmbarkUserId,
     [property: JsonPropertyName("items")] IReadOnlyList<InventoryItem> Items);
 
-/// <summary>Response of <c>GET /v1/pioneer/codex/entries/list</c>.</summary>
-public sealed record CodexEntriesResponse([property: JsonPropertyName("entries")] IReadOnlyList<UnknownCodexEntry> Entries);
-
 /// <summary>Response of <c>POST /v1/pioneer/projects/list</c>.</summary>
 public sealed record ProjectsResponse([property: JsonPropertyName("projects")] IReadOnlyList<UnknownProject> Projects);
 
 public sealed record UnknownQuestObjective;
-
-public sealed record UnknownScopedPlayerStat;
 
 public sealed record UnknownDeletedOfferTransaction;
 
@@ -122,5 +117,3 @@ public sealed record UnknownChangesetNotification;
 public sealed record UnknownBattlePassState;
 
 public sealed record UnknownReward;
-
-public sealed record UnknownCodexEntry;

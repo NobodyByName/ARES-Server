@@ -40,4 +40,7 @@ public static class PlayerClasses
 
     /// <summary>Name of the player controller's quest component (class <c>PioneerPlayerQuestComponent</c>).</summary>
     public const string QuestComponent = "PlayerQuestComponent";
+
+    /// <summary>Name of the player controller's Codex component (class <c>PioneerPlayerCodexComponent</c>).</summary>
+    public const string CodexComponent = "PlayerCodexComponent";
 }

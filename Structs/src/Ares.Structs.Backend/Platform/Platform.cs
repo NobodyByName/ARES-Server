@@ -67,6 +67,9 @@ public static class LocalizationNamespaces
 {
     /// <summary>The quests; the client's string table <c>ST_QuestDescription</c>.</summary>
     public const string Quest = "Quest";
+
+    /// <summary>The Codex; the client's string table <c>ST_CodexDescription</c>.</summary>
+    public const string Codex = "Codex";
 }
 
 public sealed record UnknownRestriction;

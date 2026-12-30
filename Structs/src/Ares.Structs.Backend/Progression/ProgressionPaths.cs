@@ -126,6 +126,12 @@ public static class ProgressionPaths
     /// <summary><c>GET</c>; reply format not decoded yet.</summary>
     public const string CommunityEvent = "/v1/pioneer/community-event";
 
-    /// <summary><c>POST</c>; reply format not decoded yet.</summary>
+    /// <summary><c>POST</c> <see cref="PlayerStatsRequest"/>; reply <see cref="PlayerStatsResponse"/>.</summary>
     public const string PlayerStats = "/v1/pioneer/stats/player-v2";
+
+    /// <summary>
+    /// <c>GET</c> with the query <c>pageSize</c>, <c>roundsSince</c> (a time, whose format is not decoded yet) and from the second
+    /// page on <c>pageToken</c>; reply <see cref="RoundStatsResponse"/>.
+    /// </summary>
+    public const string RoundStats = "/v1/pioneer/stats/rounds-v2";
 }
