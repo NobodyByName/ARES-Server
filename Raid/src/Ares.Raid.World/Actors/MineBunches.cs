@@ -2,7 +2,6 @@ using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
-using Ares.Structs.Game.World;
 using Ares.Structs.Net.Replication;
 using Ares.Structs.Net.Session;
 
@@ -120,7 +119,7 @@ public sealed class MineBunches
         return Bunches.Exports(exports, [actor + MeshOffset, actor + InteractionOffset]);
     }
 
-    /// <summary>A mine's interaction: usable while the mine stands there.</summary>
+    /// <summary>A mine's interaction: usable while the mine stands there and nobody disarms it, and since when somebody does.</summary>
     /// <param name="mine">The mine.</param>
     /// <param name="channel">Channel index.</param>
     /// <returns>The bunch.</returns>
@@ -128,11 +127,18 @@ public sealed class MineBunches
     {
         ArgumentNullException.ThrowIfNull(mine);
         ulong mesh = Guid(mine.Index) + MeshOffset;
-        return Bunches.Actor(channel, new StableSubobjectContent(DisarmInteraction(mine.Index), _replication.Encode(JumpMines.InteractionClass, new Dictionary<string, object?>
+        Dictionary<string, object?> values = new()
         {
             [PropertyNames.AttachParent] = mesh,
-            [PropertyNames.CurrentInteractionState] = (ulong)(mine.Phase == MinePhase.Standing ? CurrentInteractionState.Idle : CurrentInteractionState.Disabled),
-        }, new Dictionary<ulong, string> { [mesh] = JumpMines.MeshClass })).Write);
+            [PropertyNames.CurrentInteractionState] = (ulong)mine.Interaction,
+        };
+        if (mine.Hold is { } hold)
+        {
+            values[PropertyNames.InteractionServerHoldStartedTime] = WorldMines.Disarming.HoldStartsAt(hold.PressedAt);
+        }
+
+        return Bunches.Actor(channel, new StableSubobjectContent(DisarmInteraction(mine.Index),
+            _replication.Encode(JumpMines.InteractionClass, values, new Dictionary<ulong, string> { [mesh] = JumpMines.MeshClass })).Write);
     }
 
     /// <summary>Names who put a mine down, once the client has their character: they may always disarm it.</summary>
