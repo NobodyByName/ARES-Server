@@ -2,8 +2,8 @@
 
 [All content files](README.md)
 
-`quests.json` holds the quests of Shani, Celeste, Apollo, Tian Wen, Lance and the Nomadic Envoys, `quest-texts.json` their
-words. Items, goals and quests appear as numeric ids, the way the game's backend names them.
+`quests.json` holds the quests of Shani, Celeste, Apollo, Tian Wen, Lance and the Nomadic Envoys, and those of the
+[amplified research](workshop.md#amplified-research), `quest-texts.json` their words. Items, goals and quests appear as numeric ids, the way the game's backend names them.
 
 A quest opens once every quest before it is completed. The player accepts it from its trader, and hands it in there once its
 goals are done. Every account starts with the quests that nothing comes before, whatever its level. A quest can also open with
@@ -141,6 +141,9 @@ To change one line, name only that line in [my-changes](my-changes.md):
   - The Frigate's guards, power cores and cargo: "Boarding the Frigate" and "Disrupting the Frigate".
   - Scans of crashed ARCs, Supply Drops, armored patrol cars and Deforesters: "To The Skies", "A Better Use", "Armored
     Transports" and "A Prime Specimen".
+  - ARC Turbines, Vaporizers and Blaze Grenades: the researches "High-Voltage Exposure", "Beam Resonance Tech" and "Compact
+    Combustion Charges".
+- Damage to raiders counts by the health and the shield it takes, as in the Codex. That the shield counts is a guess.
 - Photos count, but not yet shown in a live run. How much of its target a photo has to show may differ a little from the
   official game. Raid logs each photo as a `raid_photo` event, with how well it shows the targets of open goals.
 - The optional goals of "The Trifecta" (a Firefly's fuel tank) and "Sparks Fly" (a sticky grenade) can't be done yet, so
@@ -148,9 +151,6 @@ To change one line, name only that line in [my-changes](my-changes.md):
 - Objects of quests don't change when a player uses them: recordings, for example, stay silent.
 - Mastery, project and Outpost quests are missing. The daily and weekly ones are [feats](feats.md).
 - Some quests officially open only after a number of raids. In ARES they only wait for the quests before them. For "The First
-  - ARC Turbines, Vaporizers and Blaze Grenades: the researches "High-Voltage Exposure", "Beam Resonance Tech" and "Compact
-    Combustion Charges".
-- Damage to raiders counts by the health and the shield it takes, as in the Codex. That the shield counts is a guess.
   Nomads", officially, the visit to the sphere only counts from 18 raids on; in ARES it counts from the first. "Nothing
   Ventured" officially also waits until the player has damaged a Queen or a Matriarch.
 - A visit that opens a quest shows its effect after the raid: the trader offers the quest when the player is back in the menu.

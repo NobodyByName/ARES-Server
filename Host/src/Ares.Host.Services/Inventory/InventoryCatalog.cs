@@ -195,6 +195,7 @@ public sealed class InventoryCatalog
         Codex = content.Codex;
         _codexTexts = content.CodexTexts;
         CodexBook = new CodexBook(Codex);
+        Researches = AmplifiedResearch.Of(Quests, content.WorkshopOffers);
         foreach (QuestDescription quest in QuestsAndFeats.Select(quest => quest.Description))
         {
             IEnumerable<long> given = new[] { quest.AcceptRewardPackage, quest.CompleteRewardPackage, quest.OptionalsCompleteRewardPackage }
@@ -330,6 +331,8 @@ public sealed class InventoryCatalog
         .. QuestLocalization(language).Entries,
         .. _codexTexts.Of(language).Select(text => new LocalizationEntry(LocalizationNamespaces.Codex, text.Key, text.English, text.Text)),
     ]);
+    /// <summary>The amplified researches of the Research Station, in the order it offers them.</summary>
+    public IReadOnlyList<AmplifiedResearch> Researches { get; }
 
     /// <summary>
     /// The words of the quests and feats in the language of a client, in English where there are none in it. The definitions carry the

@@ -20,8 +20,11 @@ public sealed class ShippedQuestTests
     [
         246833053, // The Trifecta: destroy a Firefly's fuel tank
         287050823, // What Goes Around: destroy an ARC with a Fireball Burner
+        302356188, // High-Voltage Exposure: destroy ARC Turbines
         302501732, // To The Skies: scan a crashed ARC Probe
+        354062823, // Compact Combustion Charges: deal damage with Blaze Grenades
         429335775, // Disrupting the Frigate: loot its cargo
+        514323988, // Beam Resonance Tech: damage Vaporizers
         514589778, // Boarding the Frigate: damage a Hydra
         557838337, // Disrupting the Frigate: destroy Vaporizers
         562853337, // A Prime Specimen: use a Deforester
@@ -145,7 +148,7 @@ public sealed class ShippedQuestTests
 
         private IEnumerable<ArcClass> Enemies(RaidGoal goal) => Arcs.All.Where(arc => data.QuestTargets.IsArc(goal.Target, arc.Class.Class));
 
-        // Weapons, with what they fire, mines and the grenades raids have.
+        // Weapons, with what they fire, the Raider Tool, mines and the grenades raids have.
         private bool Damages(ItemDefinition item) =>
             data.Items.FirearmsByClass.ContainsKey(item.ItemClass) || data.Items.JumpMinesByTechnicalName.ContainsKey(item.TechnicalName) || item.TechnicalName == GameNames.Items.RaiderTool
             || (data.Items.ThrowablesByTechnicalName.TryGetValue(item.TechnicalName, out ThrowableDefinition? thrown) && thrown.Blast?.Damage is not null

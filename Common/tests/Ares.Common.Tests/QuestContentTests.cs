@@ -184,7 +184,7 @@ public sealed class QuestContentTests : IDisposable
         // Nobody reads those of a hidden quest.
         QuestDefinition[] quests = [.. ShippedContent.Value.Quests.Where(quest => !quest.IsHidden)];
 
-        Assert.Equal(123, quests.Length);
+        Assert.Equal(138, quests.Length);
         Assert.All(quests, quest => Assert.NotEmpty(quest.Description.Description));
         // The client shows the description of a goal without a title, and writes no line of its own.
         Assert.All(quests.SelectMany(quest => quest.Description.QuestObjectiveNodes).Where(node => node.Action is not null), node => Assert.NotEmpty(node.Title + node.Description));
@@ -219,7 +219,9 @@ public sealed class QuestContentTests : IDisposable
     {
         IReadOnlyList<QuestDefinition> quests = ShippedContent.Value.Quests;
 
-        QuestDefinition start = Assert.Single(quests, quest => quest is { IsHidden: false } && !quest.Prerequisites.Any());
+        // Those that complete themselves belong to the Research Station, which offers every one from the start.
+        Assert.All(quests.Where(quest => quest is { CompletesItself: true, IsHidden: false }), quest => Assert.Empty(quest.Prerequisites));
+        QuestDefinition start = Assert.Single(quests, quest => !quest.CompletesItself && !quest.Prerequisites.Any());
         Assert.Equal("Picking Up The Pieces", start.Description.Title);
         int before = Assert.Single(quests.Single(quest => quest.Description.Title == "The First Nomads").Prerequisites);
         QuestDefinition visit = quests.Single(quest => quest.Id == before);

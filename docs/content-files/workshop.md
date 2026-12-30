@@ -71,6 +71,22 @@ another.
 Adding `!enable_weapon_skins` to `client-feature-flags` in `ares-host.conf` turns weapon skins off in the game. What players
 have learned and put on stays saved.
 
+## Amplified research
+
+The Research Station (`117037428`) earns research points and spends them on amplified weapons.
+
+- Its first level sells research points for items: the offers whose reward is `1206014721`. Points are kept in the wallet.
+- Its last level (`-1861284649`) has 15 amplified researches. For each, the player accepts a [quest](quests.md) at the station.
+  Completed, it gives an unlock item that the research's offer has in `requiredItems`. The offer costs research points and
+  parts, and gives the research's own item.
+- [`item-upgrades.json`](#item-upgrades) asks for that item in the `requirements` of the weapons it is for.
+
+The unlock items of the researches are in `recipe-unlocks.json`. To let players skip the quests, move them to
+[`unlock-items.json`](stash-and-traders.md#unlock-items). Accounts from before the quests keep the ones they have.
+
+Officially, a player can only do a number of these quests at the same time. The game itself keeps to that limit, with 5 when
+the server names no other; ARES doesn't check it.
+
 ## Item upgrades
 
 `item-upgrades.json` lists what each weapon or other item can become.
@@ -171,3 +187,11 @@ level, like `inventory <account> add` does.
 `inventory <account> skins <name>` teaches a player a [weapon skin](#weapon-skins) without its stencil, and
 `inventory <account> stencils <name>` puts the stencil in the stash. Press Tab to go through the names, or write `all` for every
 one. Neither works while the player is in a raid.
+
+| Command | What it does |
+| --- | --- |
+| `research <account>` | Shows the player's research points, and how far each [amplified research](#amplified-research) is. |
+| `research <account> points <amount>` | Sets the player's research points. |
+| `research <account> complete <research>` | Completes an amplified research, named by its English title: its quest too. Takes no points and no parts. `complete all` completes every one. |
+
+The last two don't work while the player is in a raid. The player sees the change when they next return to the menu.
