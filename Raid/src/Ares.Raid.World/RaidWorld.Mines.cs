@@ -190,8 +190,9 @@ public sealed partial class RaidWorld
     // The player behind a target, for what a mine or a drop does besides damage; null for one the pod of an extraction capsule shelters.
     private RaidPlayer? Unsheltered(ulong target) => PlayerOf(target) is { Sheltered: false } player ? player : null;
 
-    // The damage of something a raider put down or called, such as a mine that bursts or a drop that lands.
-    private void Hurt(RoundShooter owner, string name, Vector3D place, BlastArea area, ArcAttackDamage damage, bool hurtsOwner)
+    // The damage of something a raider put down, threw or called, such as a mine that bursts or a drop that lands. Raiders take more or
+    // less of it than ARCs by a factor.
+    private void Hurt(RoundShooter owner, string name, Vector3D place, BlastArea area, ArcAttackDamage damage, bool hurtsOwner, double raiderFactor = 1)
     {
         ArcExplosion explosion = new(0, name, [], 0, false, "", 0, 0, "", 0, "", [damage], area, []);
         foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in Arcs.Explode(explosion, place, owner, Clock())?.Players ?? [])
@@ -204,7 +205,8 @@ public sealed partial class RaidWorld
             PlayerHitSource shown = new(owner.Pawn, null, null, place, place, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag) { Item = name };
 
             // What nobody placed has no attacker.
-            PlayerDamage.Apply(player, hit, owner.Id == 0 ? name : string.Create(CultureInfo.InvariantCulture, $"player {owner.Id} ({name})"), shown,
+            PlayerHit taken = hit with { Damage = [.. hit.Damage.Select(part => part with { Amount = part.Amount * raiderFactor })] };
+            PlayerDamage.Apply(player, taken, owner.Id == 0 ? name : string.Create(CultureInfo.InvariantCulture, $"player {owner.Id} ({name})"), shown,
                 attacker: owner.Id == 0 || owner.Id == player.Id ? null : owner.Id);
         }
     }

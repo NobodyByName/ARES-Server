@@ -344,7 +344,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "working",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade turns into its cloud where it hits, which is not yet shown in a live run. Every other throwable can be carried, but not thrown."
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade turns into its cloud where it hits, and the Snap Blast Grenade sticks there and goes off later. The Shrapnel Grenade goes off after its time. These three are not yet shown in a live run. Every other throwable can be carried, but not thrown."
             },
             {
               "name": "Deployables and traps",
@@ -3203,10 +3203,7 @@ globalThis.AresContent = {
               "name": "Snap Blast Grenade",
               "technical": "DA_Item_BasicStickyGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown, sticks to what it hits first, an ARC or a raider of another squad too, goes along with them and goes off three seconds later. An ARC it sticks to turns on who threw it. ARCs do not hear it go off yet. Not yet shown in a live run."
             },
             {
               "name": "Crash Mat",
@@ -3326,10 +3323,7 @@ globalThis.AresContent = {
               "name": "Shrapnel Grenade",
               "technical": "DA_Item_Throwable_ShrapnelGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown, bounces and goes off two seconds after the throw. Raiders take half as much damage again as ARCs. ARCs do not hear it go off yet. Not yet shown in a live run."
             },
             {
               "name": "Li'l Smoke Grenade",

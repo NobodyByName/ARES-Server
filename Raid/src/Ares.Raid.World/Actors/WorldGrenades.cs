@@ -38,8 +38,8 @@ public sealed class RaidGrenade(
     /// <summary>Raid world time (seconds) when it left the hand.</summary>
     public double ThrownAt { get; } = thrownAt;
 
-    /// <summary>Seconds from throw until detonation.</summary>
-    public double FuseSeconds { get; } = fuseSeconds;
+    /// <summary>Seconds from throw until detonation; infinite for one whose time runs from its first touch, until then.</summary>
+    public double FuseSeconds { get; internal set; } = fuseSeconds;
 
     /// <summary>Current world location, in centimetres.</summary>
     public Vector3D Location { get; internal set; } = location;
@@ -70,7 +70,21 @@ public sealed class RaidGrenade(
     internal bool DetonateOnImpact { get; init; }
 
     internal bool DetonateNearFoes { get; init; }
+
+    // Seconds from the moment it sticks to something until it goes off; null for one that does not stick.
+    internal double? SticksFor { get; init; }
+
+    /// <summary>Raid world time (seconds) it stuck to what it touched first; null while it flies and for one that does not stick.</summary>
+    public double? StuckAt { get; internal set; }
+
+    /// <summary>The raider or ARC it sticks to and goes along with; null for none.</summary>
+    internal StuckTo? Holder { get; set; }
 }
+
+/// <summary>The raider or ARC that a throwable sticks to.</summary>
+/// <param name="Point">Where the throwable met it, in world centimetres.</param>
+/// <param name="Follow">Where that place of it is now; null once it is gone, which leaves the throwable where it was.</param>
+public sealed record StuckTo(Vector3D Point, Func<Vector3D?> Follow);
 
 /// <summary>
 /// Server-side simulation of standard timed and impact grenades thrown by raiders: reuses <see cref="BouncingBall"/> for
@@ -80,11 +94,13 @@ public sealed class RaidGrenade(
 /// <param name="onDetonate">Invoked once when a grenade detonates.</param>
 /// <param name="bodyHit">Optional callback returning the earliest contact point with a raider or ARC along an impact throwable's step.</param>
 /// <param name="foeNear">Optional callback telling whether an ARC or a raider of another squad was within a radius along a <see cref="Showstopper"/>'s step.</param>
+/// <param name="stick">Optional callback returning the first ARC, or raider of another squad, that a sticky throwable meets along its step.</param>
 public sealed class WorldGrenades(
     CollisionWorld? collision,
     Action<RaidGrenade> onDetonate,
     Func<Vector3D, Vector3D, double, RoundShooter, Vector3D?>? bodyHit = null,
-    Func<Vector3D, Vector3D, double, RoundShooter, bool>? foeNear = null)
+    Func<Vector3D, Vector3D, double, RoundShooter, bool>? foeNear = null,
+    Func<Vector3D, Vector3D, double, RoundShooter, StuckTo?>? stick = null)
 {
     /// <summary>Longest time (seconds) an impact throwable may fly without hitting anything before ending without an explosion.</summary>
     public const double MaxFlightSeconds = 15;
@@ -124,11 +140,9 @@ public sealed class WorldGrenades(
     public static bool IsStandardTimed(ThrowableDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-
-        // The one that hurts raiders more is the Shrapnel Grenade, whose actor is of a class of its own that clients are not sent yet.
         return !definition.RemoteTrigger
             && string.Equals(definition.TriggerType, "Start", StringComparison.Ordinal)
-            && definition is { FuseSeconds: > 0, MaxLaunchVelocity: > 0, Blast.Damage: not null, PlayerDamageFactor: null };
+            && definition is { FuseSeconds: > 0, MaxLaunchVelocity: > 0, Blast.Damage: not null };
     }
 
     /// <summary>Whether a throwable definition is a supported impact-triggered throwable.</summary>
@@ -219,6 +233,7 @@ public sealed class WorldGrenades(
             Ball = new BouncingBall(origin, velocity, radius, collision, Damping),
             Radius = radius,
             DetonateOnImpact = fromTouch is not null,
+            SticksFor = fromTouch > 0 ? fromTouch : null,
             DetonateNearFoes = IsShowstopper(definition),
         };
         _all.Add(grenade);
@@ -292,7 +307,13 @@ public sealed class WorldGrenades(
                         return velocity;
                     });
                     grenade.Stepped++;
-                    if (grenade.DetonateOnImpact && bodyHit?.Invoke(from, ball.Location, grenade.Radius, grenade.Owner) is { } hitAt)
+                    if (grenade.SticksFor is not null)
+                    {
+                        grenade.Holder = stick?.Invoke(from, ball.Location, grenade.Radius, grenade.Owner);
+                        bodyHitAt = grenade.Holder?.Point;
+                        impacted |= bodyHitAt is not null;
+                    }
+                    else if (grenade.DetonateOnImpact && bodyHit?.Invoke(from, ball.Location, grenade.Radius, grenade.Owner) is { } hitAt)
                     {
                         bodyHitAt = hitAt;
                         impacted = true;
@@ -308,11 +329,24 @@ public sealed class WorldGrenades(
 
                 grenade.Location = bodyHitAt ?? ball.Location;
                 grenade.Velocity = ball.Velocity;
+                if (impacted && grenade.SticksFor is { } seconds)
+                {
+                    // Its time runs from the touch, however late this is noticed.
+                    impacted = false;
+                    grenade.StuckAt = Math.Min(grenade.ThrownAt + (grenade.Stepped * BouncingBall.StepSeconds), now);
+                    grenade.FuseSeconds = grenade.StuckAt.Value - grenade.ThrownAt + seconds;
+                    grenade.Velocity = default;
+                    grenade.Ball = null;
+                }
+            }
+            else if (grenade.Holder?.Follow() is { } carried)
+            {
+                grenade.Location = carried;
             }
 
             if (!impacted && now - grenade.ThrownAt < grenade.FuseSeconds)
             {
-                if (grenade.DetonateOnImpact && now - grenade.ThrownAt >= MaxFlightSeconds)
+                if (grenade is { DetonateOnImpact: true, StuckAt: null } && now - grenade.ThrownAt >= MaxFlightSeconds)
                 {
                     grenade.Expired = true;
                     grenade.Velocity = default;

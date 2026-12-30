@@ -32,7 +32,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-4-1-0"></a>Snap Blast Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-1-0"></a>Snap Blast Grenade | Present | Can be thrown, sticks to what it hits first, an ARC or a raider of another squad too, goes along with them and goes off three seconds later. An ARC it sticks to turns on who threw it. ARCs do not hear it go off yet. Not yet shown in a live run. |
 | <a id="content-root-4-1-1"></a>Crash Mat | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-2"></a>Blaze Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-3"></a>Firecracker | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
@@ -47,7 +47,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-1-12"></a>Red Light Stick | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-13"></a>Yellow Light Stick | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-14"></a>Light Impact Grenade | Present | Thrown, goes off on impact, hurts players and ARCs, and pushes them away. Not yet shown in a live run. |
-| <a id="content-root-4-1-15"></a>Shrapnel Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-1-15"></a>Shrapnel Grenade | Present | Can be thrown, bounces and goes off two seconds after the throw. Raiders take half as much damage again as ARCs. ARCs do not hear it go off yet. Not yet shown in a live run. |
 | <a id="content-root-4-1-16"></a>Li'l Smoke Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-17"></a>Gas Grenade | Present | Can be thrown and turns into a cloud of gas at what it hits first. The gas takes the stamina of every raider in it for ten seconds, their own squad's too. ARCs do not hear it go off yet. Not yet shown in a live run. |
 | <a id="content-root-4-1-18"></a>Tagging Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |

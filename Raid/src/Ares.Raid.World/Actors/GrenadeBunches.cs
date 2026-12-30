@@ -24,6 +24,9 @@ public sealed class GrenadeBunches
     private const ulong FirstGuid = 0x3B800000;
     private const ulong GuidStride = 2;
 
+    // What the body of one that stuck to something replicates (MyRepCollisionEnabled): it touches nothing any more.
+    private const ulong NoCollision = 0;
+
     private readonly ReplicationContext _replication;
     private readonly WorldState? _state;
     private readonly Dictionary<string, ulong> _archetypes = new(StringComparer.Ordinal);
@@ -96,9 +99,9 @@ public sealed class GrenadeBunches
             [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
             [PropertyNames.ReplicatedMovement] = Movement(grenade),
             [PropertyNames.Role] = (ulong)NetRole.Authority,
-            [PropertyNames.MyRepCollisionEnabled] = ArcGrenades.CollisionEnabled,
+            [PropertyNames.MyRepCollisionEnabled] = grenade.StuckAt is null ? ArcGrenades.CollisionEnabled : NoCollision,
             [PropertyNames.MyRepCollisionProfile] = new NetworkName(ArcGrenades.CollisionProfile, 0),
-            [PropertyNames.MyRepSimulatePhysics] = true,
+            [PropertyNames.MyRepSimulatePhysics] = grenade.StuckAt is null,
         };
         if (named && _state is not null)
         {
@@ -126,6 +129,31 @@ public sealed class GrenadeBunches
         }));
     }
 
+    /// <summary>Tells a client that a throwable stuck to something: its body rests there from now on.</summary>
+    /// <param name="grenade">The throwable.</param>
+    /// <param name="channel">Channel index.</param>
+    /// <returns>The bunch.</returns>
+    public ChannelBunch StuckBunch(RaidGrenade grenade, int channel)
+    {
+        ArgumentNullException.ThrowIfNull(grenade);
+        return Bunches.Actor(channel, _replication.Encode(Layout(grenade), new Dictionary<string, object?>
+        {
+            [PropertyNames.ReplicatedMovement] = Movement(grenade),
+            [PropertyNames.MyRepCollisionEnabled] = NoCollision,
+            [PropertyNames.MyRepSimulatePhysics] = false,
+        }));
+    }
+
+    /// <summary>Starts what a client shows from the moment a throwable stuck to something until it goes off.</summary>
+    /// <param name="grenade">The throwable.</param>
+    /// <param name="channel">Channel index.</param>
+    /// <returns>The bunch; null for one that shows nothing then.</returns>
+    public ChannelBunch? CountdownBunch(RaidGrenade grenade, int channel)
+    {
+        ArgumentNullException.ThrowIfNull(grenade);
+        return ThrownItems.Of(grenade.Definition.TechnicalName) is { TouchCall: { } call } own ? CallBunch(channel, own.ActorClass, call) : null;
+    }
+
     /// <summary>Tells a client that a grenade went off, the way its class does.</summary>
     /// <param name="grenade">The grenade.</param>
     /// <param name="channel">Channel index.</param>
@@ -134,7 +162,7 @@ public sealed class GrenadeBunches
     {
         ArgumentNullException.ThrowIfNull(grenade);
         return ThrownItems.Of(grenade.Definition.TechnicalName) is not { } own ? ExplodeBunch(channel, grenade.DetonateOnImpact)
-            : own.EndCall is { } call ? Bunches.Actor(channel, _replication.Calls().Call(own.ActorClass, call, new Dictionary<string, object?>(), RpcDirection.Multicast))
+            : own.EndCall is { } call ? CallBunch(channel, own.ActorClass, call)
             : null;
     }
 
@@ -158,8 +186,12 @@ public sealed class GrenadeBunches
             new Dictionary<string, object?> { [PropertyNames.DestructionTriggerType] = impact ? ArcGrenades.Impact : ArcGrenades.Exploded },
             RpcDirection.Multicast));
 
+    // A call without parameters.
+    private ChannelBunch CallBunch(int channel, string actorClass, string call) =>
+        Bunches.Actor(channel, _replication.Calls().Call(actorClass, call, new Dictionary<string, object?>(), RpcDirection.Multicast));
+
     private static string Layout(RaidGrenade grenade) => ThrownItems.Of(grenade.Definition.TechnicalName)?.ActorClass ?? ActorClass;
 
     private static RepMovement Movement(RaidGrenade grenade) =>
-        new(grenade.Location, grenade.Rotation) { LinearVelocity = grenade.Velocity, RepPhysics = true };
+        new(grenade.Location, grenade.Rotation) { LinearVelocity = grenade.Velocity, RepPhysics = grenade.StuckAt is null };
 }
