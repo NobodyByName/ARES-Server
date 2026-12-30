@@ -9,6 +9,7 @@ using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Movement;
+using Ares.Raid.World.Onboarding;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Quests;
 using Ares.Raid.World.Replication;
@@ -69,6 +70,7 @@ public sealed partial class RaidWorld
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells, .. Frigate is null ? Array.Empty<string>() : [Frigate.LevelPackage]], StringComparer.Ordinal);
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay };
+        Ambush = OnboardingAmbush.Of(map, DoorStates);
         Bunker = HiddenBunkerStates.Of(map.HiddenBunker, map.Doors, DoorStates, ActiveDataLayers, seed);
         BunkerCatalog = worlds.HiddenBunker;
         Downloads = BunkerDownloadStates.Of(map.HiddenBunker, ActiveDataLayers, Attended);
@@ -184,7 +186,7 @@ public sealed partial class RaidWorld
             {
                 Air = GameData.AirNavigation,
                 Blockers = SightBlockers,
-                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges, IceBlockers, Lifts),
+                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges, IceBlockers, Lifts, Ambush?.Design),
             }
             : null;
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
@@ -743,6 +745,7 @@ public sealed partial class RaidWorld
         LootStates.Advance(world);
         AdvanceCarrying(world);
         DoorStates.Advance(now);
+        Ambush?.Advance(now);
         DropFromGone(now);
         ExploitAreas.Advance(now, PlayerLocations());
         HatchStates.Advance(world);

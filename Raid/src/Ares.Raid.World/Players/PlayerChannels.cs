@@ -395,6 +395,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         CommitFieldWork(now);
+        CommitAmbush();
         if (_cancelledUse is { } cancelled)
         {
             _member.Weapons.CancelUse(cancelled);

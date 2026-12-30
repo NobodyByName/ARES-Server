@@ -7,6 +7,7 @@ using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Onboarding;
 using Ares.Raid.World.Players;
@@ -34,6 +35,7 @@ public sealed class OnboardingRaidTests
     private const string Folder = "/Game/Test/Onboarding";
     private const string Area = "PlayableAreaLimiter_1";
     private const string Elevator = "Elevator_1";
+    private const string AmbushedDoor = "Door_1";
     private const double StartYaw = -57.5;
     private const int TicksWalked = 60;
 
@@ -167,10 +169,128 @@ public sealed class OnboardingRaidTests
         Assert.EndsWith("/Default__BP_PioneerCharacter_Onboarding_C", PathOf(raid.Imports.Exports.Records, archetype));
         Assert.DoesNotContain(PlayerClasses.Pawn.Class, raid.Imports.Archetypes.Keys);
 
-        session.PawnCall(FunctionNames.TakeDamage, new Dictionary<string, object?> { [PropertyNames.DamageMultiplier] = 0.2 });
+        Blow(session, 0.2);
         Assert.Equal(1, session.Channels.IgnoredCalls[FunctionNames.TakeDamage]);
 
         Assert.Equal(PlayerClasses.Pawn.Class, new ScriptedPlayer().Raid.State.PawnClass);
+    }
+
+    [Fact]
+    public void The_door_is_breached_in_five_seconds_and_gone_fourteen_later()
+    {
+        ScriptedPlayer session = Join(s_game.Value);
+        RaidWorld raid = session.Raid;
+        Door door = Assert.Single(raid.Doors.Doors);
+        double at = ShowDoor(session);
+        IReadOnlyDictionary<ulong, ObjectExport> named = session.Sent.Where(bunch => bunch.PackageExports).Select(Records).First(records => records.ContainsKey(door.Breach));
+        Assert.StartsWith($"{LevelCopyNames.Package(s_dynamic)}/{s_dynamic.WorldName}/PersistentLevel/{AmbushedDoor}/", PathOf(named, door.Breach), StringComparison.Ordinal);
+
+        double breached = Breach(session, at);
+        Assert.Equal(at + 6, breached, 6);
+        Assert.True(raid.Ambush!.Breached);
+        Assert.True(raid.DoorStates.Present(door.Index));
+
+        session.Service(breached + 13.9);
+        Assert.DoesNotContain(session.Sent, bunch => bunch.CloseReason is not null);
+        session.Service(breached + 14.3);
+        session.Service(breached + 14.4);
+        Assert.True(raid.DoorStates.Removed(door.Index));
+        Assert.False(raid.DoorStates.Usable(door.Index));
+        ChannelBunch closed = Assert.Single(session.Sent, bunch => bunch.CloseReason is not null);
+        Assert.Equal((raid.Channels.Doors.Channel(door.Index), Bunches.Destroyed), (closed.Channel, closed.CloseReason));
+
+        // It is told once.
+        session.Service(breached + 20);
+        session.Service(breached + 21);
+        Assert.Single(session.Sent, bunch => bunch.CloseReason is not null);
+    }
+
+    [Fact]
+    public void The_film_of_the_ambush_hurts_and_robs_the_player_only_after_the_breach_and_once()
+    {
+        ScriptedPlayer session = Join(s_game.Value);
+        RaidInventory inventory = session.Member.Inventory;
+        double at = ShowDoor(session);
+        foreach (double share in OnboardingClasses.AmbushBlows)
+        {
+            Blow(session, share);
+        }
+
+        Rob(session);
+        session.Service(at += 0.1);
+        Assert.Equal((4, 1), (Ignored(FunctionNames.TakeDamage), Ignored(FunctionNames.OnKnockoutServer)));
+        Assert.Equal(session.Member.Vitals.MaxHealth, session.Member.Vitals.Health);
+        Assert.Equal(3, Carried(session.Member).Count());
+
+        double breached = Breach(session, at);
+        Blow(session, 0.9);
+        Blow(session, -0.2);
+        Assert.Equal((6, session.Member.Vitals.MaxHealth), (Ignored(FunctionNames.TakeDamage), session.Member.Vitals.Health));
+
+        Rob(session);
+        Assert.Empty(Carried(session.Member));
+        Assert.All((int[])[inventory.Backpack, inventory.Belt, inventory.Auxiliary], container => Assert.All(inventory.Containers[container].Items, Assert.Null));
+        foreach (double share in OnboardingClasses.AmbushBlows)
+        {
+            Blow(session, share);
+        }
+
+        double left = session.Member.Vitals.MaxHealth * 0.8 * 0.7 * 0.35 * 0.7;
+        Assert.Equal(left, session.Member.Vitals.Health, 3);
+        Assert.Equal(6, Ignored(FunctionNames.TakeDamage));
+
+        // What the player has picked up since stays theirs, and no blow lands twice.
+        ContainerItem found = new(checked((ushort)TestGameData.Data.Items.ByTechnicalName["DA_Item_LightAmmo"].UsableIndex), Guid.NewGuid(), 5, 1);
+        Assert.Equal(5, inventory.PickUp(found));
+        Rob(session);
+        Blow(session, 0.3);
+        session.Service(breached + 1);
+        Assert.Equal((7, 2), (Ignored(FunctionNames.TakeDamage), Ignored(FunctionNames.OnKnockoutServer)));
+        Assert.Equal(left, session.Member.Vitals.Health, 3);
+        Assert.Equal(["DA_Item_LightAmmo x5 1 q0"], Carried(session.Member));
+        Assert.Equal(PlayerStateStatus.Alive, session.Member.Vitals.Status);
+        return;
+
+        int Ignored(string call) => session.Channels.IgnoredCalls.GetValueOrDefault(call);
+    }
+
+    /// <summary>The client's breach can end a moment before the server's.</summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_player_who_is_robbed_during_the_breach_loses_their_things_once_it_succeeds(bool succeeds)
+    {
+        ScriptedPlayer session = Join(s_game.Value);
+        Door door = Assert.Single(session.Raid.Doors.Doors);
+        double at = ShowDoor(session);
+        session.Service(at);
+        session.Input(30, 33, door.Breach, door.Breach, s_start);
+        session.Service(at + 5.9);
+        Rob(session);
+        Assert.Equal(3, Carried(session.Member).Count());
+
+        if (!succeeds)
+        {
+            session.Raid.DoorStates.CancelBreach(door.Index);
+            session.Service(at + 5.95);
+            Assert.True(session.Raid.DoorStates.StartBreach(door.Index, at + 5.95, 0));
+        }
+
+        session.Service(at + 7);
+        session.Service(at + 7.1);
+        Assert.True(session.Raid.Ambush!.Breached);
+        session.Input(33, 36, focus: door.Breach, position: s_start);
+        Assert.Equal(succeeds ? 0 : 3, Carried(session.Member).Count());
+    }
+
+    [Fact]
+    public void Other_raids_have_no_ambush_and_their_characters_no_such_calls()
+    {
+        RaidWorld raid = new ScriptedPlayer().Raid;
+
+        Assert.Null(raid.Ambush);
+        NetFieldTable fields = raid.State.Replication.Calls().Fields(raid.State.PawnClass);
+        Assert.DoesNotContain(Enumerable.Range(0, fields.Count).Select(fields.FieldAt), field => field.Name is FunctionNames.TakeDamage or FunctionNames.OnKnockoutServer);
     }
 
     [Fact]
@@ -350,7 +470,7 @@ public sealed class OnboardingRaidTests
         RaidWorld raid = session.Raid;
 
         Assert.NotEmpty(TestGameData.Dam.Doors);
-        Assert.Empty(raid.Doors.Doors);
+        Assert.Equal(s_dynamic.Package, Assert.Single(raid.Doors.Doors).Cell);
         Assert.Single(raid.Extraction.Points);
         Assert.Empty(raid.Loot.Containers);
         Assert.Empty(raid.Pickups.All);
@@ -431,6 +551,7 @@ public sealed class OnboardingRaidTests
         LightingScenarios = [],
         RoundLightingGroups = [],
         ArcSpawnNodes = [],
+        Doors = [.. content.Doors, new DoorPlacement(s_dynamic.Package, AmbushedDoor) { StartAsSealed = true }],
         Hatches = [],
         PowerCircuits = [],
         PowerGenerators = [],
@@ -440,7 +561,8 @@ public sealed class OnboardingRaidTests
         HiddenBunker = null,
         Onboarding = new OnboardingRaid(
             [Item("DA_Item_Pistol_01", 1, 0.99), Item("DA_Item_LightAmmo", 87, 1), Item("DA_Item_HealingHoT_Small", 2, 1)],
-            new OnboardingLook([], [], []), 3.5, [], new AmbushDoor("", "", default!, false, 14, "", default, default, 800), [],
+            new OnboardingLook([], [], []), 3.5, [], new AmbushDoor(s_dynamic.Package, AmbushedDoor,
+                new BunkerInteraction(StandardInteractionType.Hold, 5, DoorClasses.BreachAlignmentSeconds, null), false, 14, "Blocker_1", default, default, 800), [],
             new RooftopRaider("", "", RooftopRaiderClasses.Blueprint, default, default, [], 100, "", 15, 0.5, 3, 3.2, 12, 3.3, 66), []),
     }), ShippedContent.Value, settings);
 
@@ -473,6 +595,38 @@ public sealed class OnboardingRaidTests
             session.ReportOwnCopy(copy.Package, LevelCopyNames.Package(copy));
         }
     }
+
+    // Waits until the client has the door.
+    private static double ShowDoor(ScriptedPlayer session)
+    {
+        double at = 101;
+        for (int step = 0; step < 6; step++)
+        {
+            session.Service(at += 0.1);
+        }
+
+        return at;
+    }
+
+    // The player breaches the door from its press at a time on, and the time it is through.
+    private static double Breach(ScriptedPlayer session, double at)
+    {
+        Door door = Assert.Single(session.Raid.Doors.Doors);
+        session.Service(at);
+        session.Input(30, 33, door.Breach, door.Breach, s_start);
+        double through = at + DoorClasses.BreachAlignmentSeconds + 5;
+        session.Service(through - 0.05);
+        Assert.True(session.Raid.DoorStates.Breaching(door.Index));
+        session.Service(through);
+        Assert.False(session.Raid.DoorStates.Barricaded(door.Index));
+        return through;
+    }
+
+    // The client's film of the ambush tells of a blow, and that the player is robbed.
+    private static void Blow(ScriptedPlayer session, double share) =>
+        session.PawnCall(FunctionNames.TakeDamage, new Dictionary<string, object?> { [PropertyNames.DamageMultiplier] = share });
+
+    private static void Rob(ScriptedPlayer session) => session.PawnCall(FunctionNames.OnKnockoutServer, new Dictionary<string, object?> { [PropertyNames.DoorRef] = 0UL });
 
     private static ulong ButtonOf(ExtractionPoint point, ExtractionButtonRole role) => point.Buttons[point.Model.Buttons.ToList().FindIndex(button => button.Role == role)];
 

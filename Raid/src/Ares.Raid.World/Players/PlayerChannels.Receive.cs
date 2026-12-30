@@ -390,8 +390,8 @@ public sealed partial class PlayerChannels
         }
     }
 
-    // Calls on the possessed pawn and its components: emote and crafting calls and the downed player's give-up are taken,
-    // the others (other predicted ability requests, component events) are decoded and counted, not applied yet.
+    // Calls on the possessed pawn and its components: emote and crafting calls, the downed player's give-up and what the film
+    // of a new player's ambush tells are taken, the others (other predicted ability requests, component events) are decoded and counted, not applied yet.
     private void ReceivePawnCalls(ChannelBunch item, BitReader reader)
     {
         while (reader.Remaining > 0)
@@ -401,17 +401,18 @@ public sealed partial class PlayerChannels
                 continue;
             }
 
-            foreach (string name in Calls(_raid.State.PawnClass, ActorContentBlock.Read(reader)))
+            RpcCodec calls = _raid.State.Replication.Calls(_raid.State.Objects(_mapped));
+            foreach ((NetField field, ActorFieldPayload payload) in calls.ReadFields(_raid.State.PawnClass, ActorContentBlock.Read(reader), RpcDirection.Server))
             {
-                if (name == FunctionNames.ServerForceSelfDeath)
+                if (field.Name == FunctionNames.ServerForceSelfDeath)
                 {
                     // The downed player held the give-up prompt: their character dies (a character that is not downed
                     // stays as it is).
                     _giveUpToCommit = true;
                 }
-                else
+                else if (!ReceiveAmbushCall(calls, field, payload))
                 {
-                    Count(name);
+                    Count(field.Name);
                 }
             }
         }

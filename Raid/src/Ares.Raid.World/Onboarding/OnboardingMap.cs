@@ -11,17 +11,18 @@ public static class OnboardingMap
     public const int Players = 1;
 
     /// <summary>
-    /// The map with only what raids do something with. The first raid's doors and containers follow its story, not the rules of other
-    /// raids, so they stay as the map places them until ARES plays that story. Its elevator is one like any other.
+    /// The map with only what raids do something with. The first raid's containers follow its story, not the rules of other raids, so
+    /// they stay as the map places them until ARES plays that part of it. Its door is the one of the ambush
+    /// (<see cref="OnboardingAmbush"/>), and its elevator is one like any other.
     /// </summary>
     /// <param name="map">The map.</param>
     /// <returns>The same map when it is not the onboarding's.</returns>
     public static MapData Usable(MapData map)
     {
         ArgumentNullException.ThrowIfNull(map);
-        return map.Onboarding is null ? map : map.With(content => content with
+        return map.Onboarding is not { Ambush: var ambush } ? map : map.With(content => content with
         {
-            Doors = [],
+            Doors = [.. content.Doors.Where(door => door.Cell == ambush.Cell && door.Actor == ambush.Actor)],
             ExploitPreventionAreas = [],
             LootSockets = [],
             LooseItemSockets = [],
