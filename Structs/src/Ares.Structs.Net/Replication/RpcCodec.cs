@@ -293,6 +293,7 @@ public sealed class RpcCodec(ValueCodec values)
     private static object StructDefault(string? typePath) => typePath switch
     {
         ValueCodec.GameplayTagStruct => new GameplayTag(""),
+        ValueCodec.GameplayTagContainerStruct => new GameplayTagContainer([]),
         ValueCodec.VectorStruct => default(Vector3D),
         ValueCodec.RotatorStruct => default(Rotator),
         ValueCodec.LevelVisibilityStruct => new LevelVisibility("None", "None", false, false, new VisibilityTransaction(0, false)),

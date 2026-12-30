@@ -53,6 +53,35 @@ public sealed class ReplicationValueTests
     }
 
     [Fact]
+    public void A_tag_container_is_its_number_of_tags_and_the_tags_or_a_set_bit_when_empty()
+    {
+        ValueCodec codec = Values();
+        PropertyDefinition container = Catalog.Property("/Script/Angelscript.StageInfo.Tags");
+        PropertyDefinition single = Catalog.Property("/Script/Angelscript.PioneerGameState.LocationTag");
+        GameplayTag[] tags = [new("GameMode.Salvage"), new("GameMode.Stage.HideTimer")];
+        BitWriter expected = new();
+        expected.WriteBit(false);
+        expected.WriteBits(2, 6);
+        foreach (GameplayTag tag in tags)
+        {
+            codec.Write(expected, single, tag);
+        }
+
+        BitWriter writer = new();
+        codec.Write(writer, container, new GameplayTagContainer(tags));
+        Assert.Equal((expected.Length, Convert.ToHexString(expected.ToArray())), (writer.Length, Convert.ToHexString(writer.ToArray())));
+        Assert.Equal(tags, Assert.IsType<GameplayTagContainer>(codec.Read(new BitReader(writer.ToArray(), writer.Length), container)).Tags);
+
+        BitWriter empty = new();
+        codec.Write(empty, container, new GameplayTagContainer([]));
+        Assert.Equal((1, "01"), (empty.Length, Convert.ToHexString(empty.ToArray())));
+        Assert.Empty(Assert.IsType<GameplayTagContainer>(codec.Read(new BitReader(empty.ToArray(), empty.Length), container)).Tags);
+
+        GameplayTagContainer full = new([.. Enumerable.Repeat(tags[0], GameplayTagContainer.MaxTags + 1)]);
+        Assert.Throws<InvalidPacketException>(() => codec.Write(new BitWriter(), container, full));
+    }
+
+    [Fact]
     public void Property_blocks_match_the_reference_for_every_class()
     {
         PropertyCodec codec = new(Values());
