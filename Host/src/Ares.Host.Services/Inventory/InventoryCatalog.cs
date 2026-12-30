@@ -166,10 +166,13 @@ public sealed class InventoryCatalog
         _fieldRepairMultiplier = content.FieldCrafting.RepairMultiplier;
         _envoyWeeks = content.EnvoyWeeks;
         Skills = new SkillCatalog(content.SkillTree(data), data, skillResetCoins);
+        IReadOnlyDictionary<long, (long First, int Upgrades)> chains = UpgradeChains.Of(content.ItemUpgrades);
         _servedItems =
         [
             .. Items.All.Select(definition => definition with
             {
+                BaseGameAssetId = chains.TryGetValue(definition.GameAssetId, out (long First, int Upgrades) place) ? place.First : definition.BaseGameAssetId,
+                QualityLevel = chains.ContainsKey(definition.GameAssetId) ? place.Upgrades : definition.QualityLevel,
                 Upgrade = Upgrades(definition.GameAssetId) is [{ } next, ..] ? next : definition.Upgrade,
                 Upgrades = content.ItemUpgrades.ContainsKey(definition.GameAssetId) ? Upgrades(definition.GameAssetId) : null,
                 Repair = Repair(definition.GameAssetId),
