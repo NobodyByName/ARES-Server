@@ -4,12 +4,14 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Quests;
 using Ares.Common.Game.Skills;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Codex;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Healing;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Journeys;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Quests;
+using Ares.Structs.Backend.Progression;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
@@ -38,6 +40,9 @@ public sealed class RaidPlayer
     private readonly Dictionary<ulong, ShooterTag> _shooterTags = [];
     private long _shooterTagSequence;
     private readonly Func<double> _clock;
+    private readonly long? _map;
+    // What each item sells for, by asset id.
+    private readonly IReadOnlyDictionary<long, int> _worth;
     // Makes the weapon simulation of a new client, which tells the raid of its shots as the last one's did.
     private readonly Func<RaidWeapons, RaidWeapons> _newWeapons;
 
@@ -99,6 +104,9 @@ public sealed class RaidPlayer
         };
         Experience = new PlayerExperience(gameData.Experience);
         Quests = PlayerQuests.Of(gameData.Quests, loadout.Quests, item => Owned(item).Total, gameData.QuestMap);
+        Codex = new PlayerCodex(gameData.Codex, loadout.LockedCodexTexts);
+        _map = gameData.QuestMap;
+        _worth = gameData.Data.Items.ScrapValues;
         Vitals.Died += death => Die(gameData, death);
     }
 
@@ -239,6 +247,12 @@ public sealed class RaidPlayer
 
     /// <summary>The quests the player is on, which the raid counts until the player's raid ends (<see cref="End"/>).</summary>
     public PlayerQuests Quests { get; }
+
+    /// <summary>What the player can still unlock in the Codex, until their raid ends.</summary>
+    public PlayerCodex Codex { get; }
+
+    /// <summary>What the raid counts for the player's statistics, until their raid ends.</summary>
+    public PlayerTally Tally { get; } = new();
 
     /// <summary>The player's way through the raid and what happened to them on it, for their end-of-round screen.</summary>
     internal PlayerJourney Journey { get; } = new();
@@ -486,15 +500,39 @@ public sealed class RaidPlayer
         }
 
         IReadOnlyList<QuestProgress> quests = Quests.Finish(outcome == RaidOutcomes.Extracted);
+        IReadOnlyList<int> texts = Codex.Finish(outcome == RaidOutcomes.Extracted);
         try
         {
-            PlayerRaidEnd end = new(outcome, keepsItems ? Inventory.CarriedHome(outcome) : []) { Experience = experience.Total, Seconds = seconds, Quests = quests };
+            IReadOnlyList<CarriedItem> items = keepsItems ? Inventory.CarriedHome(outcome) : [];
+            PlayerRaidEnd end = new(outcome, items)
+            {
+                Experience = experience.Total,
+                Seconds = seconds,
+                Quests = quests,
+                CodexTexts = texts,
+                Stats = Tally.Finish(SpawnedAt is not null && _map is { } map && outcome != RaidOutcomes.Returned ? OfRound(map, outcome, items, seconds, experience.Total) : []),
+            };
             Interlocked.CompareExchange(ref _end, end, null);
         }
         catch (InvalidOperationException)
         {
         }
     }
+
+    // What the player's statistics say of the raid as a whole. One a server error ended counts as neither won nor lost, so it says nothing.
+    private IEnumerable<PlayerStat> OfRound(long map, string outcome, IReadOnlyList<CarriedItem> items, double seconds, long experience) =>
+    [
+        new(PlayerStatEvents.RoundPlayed, map, 1),
+        new(outcome == RaidOutcomes.Extracted ? PlayerStatEvents.RoundWon : PlayerStatEvents.RoundLost, map, 1),
+        new(PlayerStatEvents.RoundDuration, map, (long)(Math.Max(0, seconds) * 1000)),
+        new(PlayerStatEvents.RoundBeganWithValue, map, Worth(Loadout.Items)),
+        new(PlayerStatEvents.RoundFinishedWithValue, map, Worth(items.SelectMany(carried => carried.Mods.Select(mod => mod.Item).Prepend(carried.Item)))),
+        new(PlayerStatEvents.Experience, 0, experience),
+    ];
+
+    // What items sell for, by their durability.
+    private long Worth(IEnumerable<InventoryItem> items) =>
+        items.Sum(item => ItemRewardPackages.SaleUnitPrice(_worth.GetValueOrDefault(item.GameAssetId), item.Durability) * item.Amount);
 
     /// <summary>How many of an item the player owns, those in their stash included.</summary>
     /// <param name="item">The item's id, one a quest of theirs asks for: of others the stash is not known.</param>
@@ -666,6 +704,12 @@ public sealed record PlayerRaidEnd(string Outcome, IReadOnlyList<CarriedItem> It
 
     /// <summary>The goals of the player's quests that got further, as far as they keep it.</summary>
     public IReadOnlyList<QuestProgress> Quests { get; init; } = [];
+
+    /// <summary>The ids of the texts of the Codex the player unlocked, which they keep however their raid ended.</summary>
+    public IReadOnlyList<int> CodexTexts { get; init; } = [];
+
+    /// <summary>What the raid counted for the player's statistics, however it ended.</summary>
+    public IReadOnlyList<PlayerStat> Stats { get; init; } = [];
 
     /// <summary>What plugins add for their halves in Host, by plugin id (<see cref="Ares.Raid.World.Plugins.RaidPlugin.ResultFor"/>); null for nothing.</summary>
     public IReadOnlyDictionary<string, JsonElement>? Plugins { get; init; }

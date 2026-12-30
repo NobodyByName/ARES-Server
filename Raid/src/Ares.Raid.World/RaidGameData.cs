@@ -52,6 +52,7 @@ public sealed class RaidGameData
         ArcLoot = content.ArcLoot(data, Items.Definitions);
         BreachItems = content.BreachItems;
         Quests = content.Quests.Concat(content.Feats.All).ToDictionary(quest => quest.Id);
+        Codex = content.Codex;
         QuestMap = data.RaidMaps.FirstOrDefault(known => known.World == map.WorldName)?.LocationAssetId;
         QuestTargets = questTargets ?? data.QuestTargets;
         QuestPlaces = QuestPlaces.Of(QuestTargets, map);
@@ -130,6 +131,9 @@ public sealed class RaidGameData
 
     /// <summary>The quests raiders may be on, by id.</summary>
     public IReadOnlyDictionary<int, QuestDefinition> Quests { get; }
+
+    /// <summary>The Codex, whose texts raids unlock.</summary>
+    public Common.Game.Codex.CodexDefinition Codex { get; }
 
     /// <summary>The number goals of quests have for the map; null for a map the game starts no raids on.</summary>
     public long? QuestMap { get; }
