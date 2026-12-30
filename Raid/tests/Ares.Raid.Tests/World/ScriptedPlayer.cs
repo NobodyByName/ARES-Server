@@ -353,7 +353,7 @@ internal sealed class ScriptedPlayer
     {
         WorldPlayer player = Player;
         RpcCodec calls = Raid.State.Replication.Calls(Raid.State.Objects([player.Controller, player.PlayerState, player.Pawn, Raid.State.GameState.Guid]));
-        ActorContentBlock block = calls.Call(PlayerClasses.Pawn.Class, function, parameters, RpcDirection.Server);
+        ActorContentBlock block = calls.Call(Raid.State.PawnClass, function, parameters, RpcDirection.Server);
         BitWriter writer = new();
         block.Write(writer);
         _pawnSequence = (_pawnSequence + 1) & (ChannelBunch.SequenceCount - 1);
@@ -643,7 +643,7 @@ internal sealed class ScriptedPlayer
     {
         ChannelBunch bunch = Assert.Single(Sent, item => item.Channel == channel && (item.Payload[0] & 3) == 2);
         ActorContentBlock block = ActorContentBlock.Read(new BitReader(bunch.Payload, bunch.PayloadBits));
-        NetFieldTable fields = Raid.State.Replication.Calls().Fields(PlayerClasses.Pawn.Class);
+        NetFieldTable fields = Raid.State.Replication.Calls().Fields(Raid.State.PawnClass);
         ActorFieldPayload payload = ActorFieldPayload.Read(new BitReader(block.Payload, block.PayloadBits), fields.Count);
         Assert.Equal(PropertyNames.BlackBoardReplicationPtr, fields.FieldAt(payload.Index).Name);
         BitReader reader = new(payload.Payload, payload.PayloadBits);

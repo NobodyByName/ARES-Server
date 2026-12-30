@@ -4,6 +4,7 @@ namespace Ares.Structs.Game.Replication;
 public static class ClassPaths
 {
     public const string BpPioneerCharacterC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerCharacter.BP_PioneerCharacter_C";
+    public const string BpPioneerCharacterOnboardingC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerCharacter_Onboarding.BP_PioneerCharacter_Onboarding_C";
     public const string BpPioneerPlayerControllerC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerPlayerController.BP_PioneerPlayerController_C";
     public const string BpPioneerPlayerStateC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerPlayerState.BP_PioneerPlayerState_C";
     public const string BpArcRaidersGameModeSalvageC = "/Game/Pioneer/Core/GameModes/BP_ArcRaidersGameModeSalvage.BP_ArcRaidersGameModeSalvage_C";

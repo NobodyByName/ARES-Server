@@ -1,4 +1,5 @@
 using Ares.Common.GameData;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.World.Onboarding;
@@ -37,5 +38,14 @@ public static class OnboardingMap
     {
         ArgumentNullException.ThrowIfNull(map);
         return map.Onboarding is null ? RaidProtocol.GameModeTag : RaidProtocol.OnboardingGameModeTag;
+    }
+
+    /// <summary>The character players have in a map's raids.</summary>
+    /// <param name="map">The map.</param>
+    /// <returns>The class and its archetype.</returns>
+    public static ArchetypeClass Pawn(MapData map)
+    {
+        ArgumentNullException.ThrowIfNull(map);
+        return map.Onboarding is null ? PlayerClasses.Pawn : PlayerClasses.OnboardingPawn;
     }
 }

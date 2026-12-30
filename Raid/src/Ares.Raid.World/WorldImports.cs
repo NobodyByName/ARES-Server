@@ -51,7 +51,7 @@ public sealed class WorldImports
         HeldItemClasses = gameData.Items.HeldItemClasses;
         ShieldItemClasses = gameData.Items.Shields.ToDictionary(shield => shield.Key, shield => shield.Value.ItemClass);
         uint package = catalog.Class(ClassPaths.Package).Checksum;
-        foreach (ArchetypeClass player in (ArchetypeClass[])[PlayerClasses.PlayerController, PlayerClasses.PlayerState, PlayerClasses.Pawn])
+        foreach (ArchetypeClass player in (ArchetypeClass[])[PlayerClasses.PlayerController, PlayerClasses.PlayerState, OnboardingMap.Pawn(map)])
         {
             (string archetypePackage, string name) = Split(player.Archetype);
             _archetypes[player.Class] = Add(Add(0, archetypePackage, package), name, catalog.Class(player.Class).Checksum);

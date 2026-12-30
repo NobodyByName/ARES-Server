@@ -8,6 +8,12 @@ public static class PlayerClasses
     /// <summary>The player character (pawn).</summary>
     public static ArchetypeClass Pawn { get; } = new("/Game/Pioneer/Core/Blueprints/Player/BP_PioneerCharacter.BP_PioneerCharacter_C", "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerCharacter.Default__BP_PioneerCharacter_C");
 
+    /// <summary>
+    /// The player character of a new player's first raid. The client starts it with an animation of its own, shows that raid's hints on it and
+    /// reports the ambush of that raid with its calls.
+    /// </summary>
+    public static ArchetypeClass OnboardingPawn { get; } = new("/Game/Pioneer/Core/Blueprints/Player/BP_PioneerCharacter_Onboarding.BP_PioneerCharacter_Onboarding_C", "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerCharacter_Onboarding.Default__BP_PioneerCharacter_Onboarding_C");
+
     /// <summary>The player controller.</summary>
     public static ArchetypeClass PlayerController { get; } = new("/Game/Pioneer/Core/Blueprints/Player/BP_PioneerPlayerController.BP_PioneerPlayerController_C", "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerPlayerController.Default__BP_PioneerPlayerController_C");
 

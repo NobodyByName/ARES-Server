@@ -401,7 +401,7 @@ public sealed partial class PlayerChannels
                 continue;
             }
 
-            foreach (string name in Calls(PlayerClasses.Pawn.Class, ActorContentBlock.Read(reader)))
+            foreach (string name in Calls(_raid.State.PawnClass, ActorContentBlock.Read(reader)))
             {
                 if (name == FunctionNames.ServerForceSelfDeath)
                 {

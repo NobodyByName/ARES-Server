@@ -259,6 +259,7 @@ public static class PropertyNames
     public const string DamageCauserActor = "DamageCauserActor";
     public const string DamageInstigatorActor = "DamageInstigatorActor";
     public const string DamageMitigatedByArmor = "DamageMitigatedByArmor";
+    public const string DamageMultiplier = "DamageMultiplier";
     public const string DamageTakenData = "DamageTakenData";
     public const string DamageType = "DamageType";
     public const string DamageTypeTag = "DamageTypeTag";
@@ -296,6 +297,7 @@ public static class PropertyNames
     public const string DoorAnimation01 = "DoorAnimation_01";
     public const string DoorAnimation02 = "DoorAnimation_02";
     public const string DoorAnimation03 = "DoorAnimation_03";
+    public const string DoorRef = "DoorRef";
     public const string DoorState = "DoorState";
     public const string DropServerWorldTime = "DropServerWorldTime";
     public const string DroppedMesh = "DroppedMesh";
@@ -1593,6 +1595,8 @@ public static class FunctionNames
     public const string NetMulticastInvokeGameplayCuesAddedAndWhileActiveWithParams = "NetMulticast_InvokeGameplayCuesAddedAndWhileActive_WithParams";
     public const string NetMulticastInvokeGameplayCuesExecuted = "NetMulticast_InvokeGameplayCuesExecuted";
     public const string NetMulticastInvokeGameplayCuesExecutedWithParams = "NetMulticast_InvokeGameplayCuesExecuted_WithParams";
+    public const string OnKnockoutClient = "OnKnockout_Client";
+    public const string OnKnockoutServer = "OnKnockout_Server";
     public const string OnServerStartedVisualLogger = "OnServerStartedVisualLogger";
     public const string ReceiveEndOfRoundJourneyData = "ReceiveEndOfRoundJourneyData";
     public const string ReceiveEndOfRoundJourneySummary = "ReceiveEndOfRoundJourneySummary";
@@ -1699,4 +1703,5 @@ public static class FunctionNames
     public const string ServerStopRequestRevive = "Server_StopRequestRevive";
     public const string ServerUnloadAmmo = "Server_UnloadAmmo";
     public const string ServerUpdateLoginResult = "Server_UpdateLoginResult";
+    public const string TakeDamage = "TakeDamage";
 }

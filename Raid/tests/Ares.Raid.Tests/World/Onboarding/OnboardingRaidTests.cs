@@ -151,6 +151,47 @@ public sealed class OnboardingRaidTests
     }
 
     [Fact]
+    public void The_character_is_the_one_of_that_raid_and_the_client_can_make_its_calls()
+    {
+        ScriptedPlayer session = Join(s_game.Value);
+        RaidWorld raid = session.Raid;
+
+        ChannelBunch open = Assert.Single(session.Sent, IsCharacter);
+        BitReader reader = new(open.Payload, open.PayloadBits);
+        _ = MustMapGuids.Read(reader);
+        Assert.Equal(session.Player.Pawn, NetGuid.Read(reader));
+        ulong archetype = NetGuid.Read(reader);
+        Assert.Equal(raid.Imports.Archetypes[PlayerClasses.OnboardingPawn.Class], archetype);
+        Assert.EndsWith("/Default__BP_PioneerCharacter_Onboarding_C", PathOf(raid.Imports.Exports.Records, archetype));
+        Assert.DoesNotContain(PlayerClasses.Pawn.Class, raid.Imports.Archetypes.Keys);
+
+        session.PawnCall(FunctionNames.TakeDamage, new Dictionary<string, object?> { [PropertyNames.DamageMultiplier] = 0.2 });
+        Assert.Equal(1, session.Channels.IgnoredCalls[FunctionNames.TakeDamage]);
+
+        Assert.Equal(PlayerClasses.Pawn.Class, new ScriptedPlayer().Raid.State.PawnClass);
+    }
+
+    [Fact]
+    public void The_client_neither_shows_nor_hears_the_time_left()
+    {
+        ScriptedPlayer session = Join(s_game.Value);
+        const string Tags = $"{PropertyNames.StageInfo}.{PropertyNames.Tags}";
+
+        GameplayTagContainer tags = Assert.IsType<GameplayTagContainer>(session.Raid.State.GameState.Properties[Tags]);
+        Assert.Equal(new GameplayTag("GameMode.Stage.HideTimer"), Assert.Single(tags.Tags));
+        ScriptedPlayer other = new();
+        Assert.DoesNotContain(Tags, other.Raid.State.GameState.Properties.Keys);
+
+        Assert.True(session.Operator.SetTimeLeft(297));
+        for (int step = 1; step < 5; step++)
+        {
+            session.Service(session.Now + (step * 0.1));
+        }
+
+        Assert.DoesNotContain(session.Sent, bunch => bunch.PackageExports && Records(bunch).ContainsKey(session.Player.Announcements));
+    }
+
+    [Fact]
     public void The_character_wears_the_onboarding_look_and_not_the_players_own()
     {
         DefaultAppearance defaults = CharacterDefaults.Appearance;

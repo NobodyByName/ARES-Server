@@ -9,6 +9,9 @@ namespace Ares.Raid.World.Players;
 /// <summary>The characters' appearance component: its exports, its content when it opens, and a changed skin selection.</summary>
 public sealed partial class WorldState
 {
+    /// <summary>Class of the players' characters. Their calls are numbered within it, so everything to and from a character goes by it.</summary>
+    public string PawnClass { get; }
+
     /// <summary>Exports naming the character's appearance component.</summary>
     /// <param name="player">The player.</param>
     /// <returns>The exports and the component id.</returns>
