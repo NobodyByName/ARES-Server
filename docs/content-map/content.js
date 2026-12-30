@@ -548,7 +548,7 @@ globalThis.AresContent = {
               "name": "Parties and squads",
               "id": "parties",
               "status": "working",
-              "note": "Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; restoring a party after a game restart is untested."
+              "note": "Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; a player who signs in again leaves the party, and inviting them back is untested in the game."
             },
             {
               "name": "Friends, blocking and online status",

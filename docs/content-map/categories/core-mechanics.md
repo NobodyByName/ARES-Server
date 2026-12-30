@@ -147,7 +147,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-0-7-0"></a>Parties and squads | Working | Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; restoring a party after a game restart is untested. |
+| <a id="content-root-0-7-0"></a>Parties and squads | Working | Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; a player who signs in again leaves the party, and inviting them back is untested in the game. |
 | <a id="content-root-0-7-1"></a>Friends, blocking and online status | Working | Friend requests, accepting, declining, cancelling, removing, blocking and online status work, also from ARES-Launcher's Friends tab (except blocking); reporting a player is missing. |
 | <a id="content-root-0-7-2"></a>Proximity voice | Working | Proximity voice in raids and party voice in the menu and in raids, through Host. |
 | <a id="content-root-0-7-3"></a>Emotes | Working | Players play emotes with their sound, and other players see and hear them. A client that sends very many emotes at once is dropped from the raid. |
