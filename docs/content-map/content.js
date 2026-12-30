@@ -320,7 +320,7 @@ globalThis.AresContent = {
               "name": "Looting ARC wrecks",
               "id": "arc-wrecks",
               "status": "working",
-              "note": "Every ARC, the big walking ones part by part. Of those, only the legs of a dead Matriarch are shown in a live run so far. The core of a dead one can be searched too, and the legs and armor a big one loses while it lives; neither is shown in a live run yet. What they hold is a guess operators can edit. Without experience for searching."
+              "note": "Every ARC, the big walking ones part by part. Of those, the core and legs of a Leaper and the legs of a dead Matriarch are shown in a live run so far. The core of a dead Matriarch can be searched too, and the legs and armor a big one loses while it lives; neither is shown in a live run yet. What they hold is a guess operators can edit. Without experience for searching."
             },
             {
               "name": "PvP damage",
@@ -331,8 +331,8 @@ globalThis.AresContent = {
             {
               "name": "Melee",
               "id": "melee",
-              "status": "present",
-              "note": "The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits; untested in a live raid. Which part of an ARC it hits is not known, so its frame takes the damage."
+              "status": "working",
+              "note": "The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits. Hits on players, and what others see of a swing, are not yet shown in a live run. Which part of an ARC it hits is not known, so its frame takes the damage."
             },
             {
               "name": "Carried objects",
@@ -1558,7 +1558,7 @@ globalThis.AresContent = {
               "name": "Leaper",
               "technical": "DA_EnemyType_BullCrab",
               "status": "working",
-              "note": "Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations look wrong. How it runs and limps, when it attacks and what its core and legs hold are estimates. Searching its wreck is not yet shown in a live run."
+              "note": "Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations look wrong. Once destroyed, its core and each of its legs can be searched. How it runs and limps, when it attacks and what its core and legs hold are estimates."
             },
             {
               "name": "Shredder",
@@ -1639,8 +1639,8 @@ globalThis.AresContent = {
             {
               "name": "Turret",
               "technical": "DA_EnemyType_TurretEnemy",
-              "status": "present",
-              "note": "Guards its post on a floor, wall or ceiling and shoots at players. In a live run its gun didn't point at the player it hit; a likely cause is fixed, not yet seen live. Launchers and the Jupiter hit and destroy it. Destroyed, its arm falls off and is what players search, which is not yet shown in a live run. How fast it turns in combat is a guess."
+              "status": "working",
+              "note": "Guards its post on a floor, wall or ceiling and shoots at players. In a live run its gun didn't point at the player it hit; a likely cause is fixed, not yet seen live. Launchers and the Jupiter hit and destroy it. Destroyed, its arm falls off and is what players search. How fast it turns in combat is a guess."
             },
             {
               "name": "Sentinel",
@@ -3049,7 +3049,7 @@ globalThis.AresContent = {
               "name": "Raider Tool",
               "technical": "DA_Item_BasicMeleeWeapon",
               "status": "almost",
-              "note": "Its attacks on ARCs and raiders are in, but not yet shown in a live run.",
+              "note": "Its attacks on raiders are in, but not yet shown in a live run.",
               "waitingOn": [
                 "melee"
               ]
@@ -3496,7 +3496,7 @@ globalThis.AresContent = {
               "name": "Barricade Kit",
               "technical": "DA_Item_DeployableBarricade",
               "status": "working",
-              "note": "Raiders put it up, and one next to another lines up with it. Raiders can vault over it. It stands in the way of ARCs, their sight and their shots until bullets or explosions break it, which is not yet shown in a live run. ARCs don't plan a way around it. That blows, flames and lasers leave it alone and that a raid has 32 at most are guesses. Any raider can dismantle it, which leaves the kit to pick up; this is not yet shown in a live run, and that foes can do it too is a guess."
+              "note": "Raiders put it up, and one next to another lines up with it. Raiders can vault over it. It stands in the way of ARCs, their sight and their shots until bullets or explosions break it, which is not yet shown in a live run. ARCs don't plan a way around it. That blows, flames and lasers leave it alone and that a raid has 32 at most are guesses. Any raider can dismantle it, which leaves the kit to pick up; that foes can do it too is a guess."
             },
             {
               "name": "Door Blocker",

@@ -331,4 +331,4 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-5-0"></a>Raider Tool | Almost complete | Its attacks on ARCs and raiders are in, but not yet shown in a live run. Waiting on: [Melee](core-mechanics.md#content-root-0-3-6). |
+| <a id="content-root-3-5-0"></a>Raider Tool | Almost complete | Its attacks on raiders are in, but not yet shown in a live run. Waiting on: [Melee](core-mechanics.md#content-root-0-3-6). |
