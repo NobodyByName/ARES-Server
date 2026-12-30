@@ -128,7 +128,7 @@ public sealed class ShippedQuestTests
             {
                 RaidGoalKind.Visit => Areas(goal.Target).Any(area => area.CountsVisits),
                 RaidGoalKind.Use => data.QuestTargets.ById.TryGetValue(goal.Target, out QuestTarget? target) && _uses.Contains(target.Name),
-                RaidGoalKind.Kill or RaidGoalKind.Damage => Enemies(goal).Any() && data.Items.All.Any(item => data.QuestTargets.IsItem(goal.Item, item) && Damages(item)),
+                RaidGoalKind.Kill or RaidGoalKind.Damage => (goal.RaiderDamageCounts || Enemies(goal).Any()) && data.Items.All.Any(item => data.QuestTargets.IsItem(goal.Item, item) && Damages(item)),
                 RaidGoalKind.BreakPart => Enemies(goal).Any(arc => data.ArcDamage.ByClass.TryGetValue(arc.Class.Class, out ArcDamageModel? model)
                     && model.Parts.Any(part => QuestTargets.IsPart(goal.Part, part.Tags))),
                 RaidGoalKind.Ping => Enemies(goal).Any() || Areas(goal.Target).Any(),
@@ -147,8 +147,9 @@ public sealed class ShippedQuestTests
 
         // Weapons, with what they fire, mines and the grenades raids have.
         private bool Damages(ItemDefinition item) =>
-            data.Items.FirearmsByClass.ContainsKey(item.ItemClass) || data.Items.JumpMinesByTechnicalName.ContainsKey(item.TechnicalName)
-            || (data.Items.ThrowablesByTechnicalName.TryGetValue(item.TechnicalName, out ThrowableDefinition? thrown) && WorldGrenades.IsStandardTimed(thrown));
+            data.Items.FirearmsByClass.ContainsKey(item.ItemClass) || data.Items.JumpMinesByTechnicalName.ContainsKey(item.TechnicalName) || item.TechnicalName == GameNames.Items.RaiderTool
+            || (data.Items.ThrowablesByTechnicalName.TryGetValue(item.TechnicalName, out ThrowableDefinition? thrown) && thrown.Blast?.Damage is not null
+                && (WorldGrenades.IsStandardTimed(thrown) || WorldGrenades.IsImpact(thrown)));
 
         private bool Has(long item) => data.Items.All.Any(known => data.QuestTargets.IsItem(item, known));
     }

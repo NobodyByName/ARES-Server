@@ -193,9 +193,13 @@ public sealed class PlayerQuestsTests
         Assert.True(Read(QuestActionTypes.Interact, (Squad, Yes)).SquadCounts);
         Assert.False(Read(QuestActionTypes.Ping, (Squad, Yes)).SquadCounts);
 
-        // Damage has to be about ARCs, and a photo has names of its own for the place, the squad and the direction.
-        Assert.Equal(RaidGoalKind.Damage, Read(QuestActionTypes.Damage, ("EnemyTargetType", "1")).Kind);
-        Assert.Equal(RaidGoalKind.None, Read(QuestActionTypes.Damage, ("EnemyTargetType", "2")).Kind);
+        // Damage is about ARCs, raiders or both.
+        Assert.Equal([(false, false), (true, false), (false, true), (true, true)], Enumerable.Range(0, 4)
+            .Select(type => Read(QuestActionTypes.Damage, ("EnemyTargetType", $"{type}"))).Select(goal => (goal.ArcDamageCounts, goal.RaiderDamageCounts)));
+        Assert.Equal(RaidGoalKind.None, Read(QuestActionTypes.Damage).Kind);
+        Assert.Equal(RaidGoalKind.Damage, Read(QuestActionTypes.Damage, ("EnemyTargetType", "2")).Kind);
+
+        // A photo has names of its own for the place, the squad and the direction.
         RaidGoal photo = Read(QuestActionTypes.Photo, (Target, "7"), ("POIVolumeFilter", "5"), ("SquadMatePhotosCount", Yes), ("CameraMode", "2"));
         Assert.Equal((RaidGoalKind.Photo, 7, 5, true, PhotoDirection.Selfie), (photo.Kind, photo.Target, photo.Place, photo.SquadCounts, photo.PhotoDirection));
         Assert.Equal((false, PhotoDirection.Any), (Read(QuestActionTypes.Photo, (Squad, Yes)).SquadCounts, Read(QuestActionTypes.Photo).PhotoDirection));

@@ -191,6 +191,18 @@ public sealed partial class RaidWorld
         }
     }
 
+    // Notes a player's damage for the end-of-round screen, and counts what a raider did to another one for quests: the health and
+    // the shield it took, as for the Codex.
+    private void PlayerDamaged(PlayerDamageTaken damage)
+    {
+        NoteDamage(damage);
+        if (damage.Attacker is { } by && Quests.Listens(RaidGoalKind.Damage))
+        {
+            Quests.DamagedRaider(by, new QuestRaider(damage.Player.Id, damage.Shown.ImpactLocation, StandsForItem(damage.Shown.Item)),
+                damage.Outcome.HealthDealt + damage.Outcome.ShieldDamage);
+        }
+    }
+
     private Func<long, bool> StandsFor(ArcClass arc) => number => GameData.QuestTargets.IsArc(number, arc.Class.Class);
 
     private Func<long, bool> StandsForItem(string? technicalName)

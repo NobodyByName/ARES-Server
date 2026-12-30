@@ -43,9 +43,8 @@ Changing the hour or the day gives players new feats, or new milestones, the nex
   day and that the milestone points go with the week.
 - Which feats a player gets is drawn for each player and day. How the official game chooses them isn't known.
 - There is no pass yet: pass points are kept, but do nothing.
-- Three feats aren't given out, because raids can't count them yet: destroying a Vaporizer, several ARCs with one Wolfpack, and
-  melee damage.
-- The feats about a kind of ammunition only count damage to ARCs. Officially, damage to raiders counts too.
+- Two feats aren't given out, because raids can't count them yet: destroying a Vaporizer, and several ARCs with one Wolfpack.
+- Damage to raiders counts what it takes from their shield too, which is a guess.
 
 ## Console commands
 

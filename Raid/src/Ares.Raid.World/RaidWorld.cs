@@ -202,7 +202,7 @@ public sealed partial class RaidWorld
         _ = Collision?.WithoutFoliage;
         Quests = new RaidQuests(GameData.QuestPlaces);
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
-        PlayerDamage = new PlayerDamageLog(Experience, CanHurt) { Taken = NoteDamage };
+        PlayerDamage = new PlayerDamageLog(Experience, CanHurt) { Taken = PlayerDamaged };
         Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed, FlashFreezes);
         Arcs = new WorldArcs(replication, Imports, GameData.ArcBuilds, GameData.ArcDamage, Collision, StartedAt, worlds.Profile)
         {

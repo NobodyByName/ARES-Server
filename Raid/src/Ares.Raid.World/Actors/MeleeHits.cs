@@ -205,9 +205,12 @@ public sealed class MeleeHits(RaidWorld raid)
     // Deals an attack's damage to what it touches.
     private void Strike(RaidPlayer player, RoundShooter attacker, MeleeAttackDefinition attack, Touch touch)
     {
+        // Several items share the class of a gun, so a bash does not tell which one it is.
+        ItemDefinition tool = raid.GameData.Data.Names.RaiderTool;
+        string? item = attack.ItemClass == tool.ItemClass ? tool.TechnicalName : null;
         if (touch.Arc is { } arc)
         {
-            raid.Arcs.Strike(arc, attack.Damage, player.Skills, touch.Impact, attacker, raid.Clock());
+            raid.Arcs.Strike(arc, attack.Damage, player.Skills, touch.Impact, attacker, raid.Clock(), item);
             return;
         }
 
@@ -236,7 +239,7 @@ public sealed class MeleeHits(RaidWorld raid)
         }
 
         PlayerHit hit = raid.GameData.PlayerHitZones.CapsuleHit(ArcDamageType.Melee, attack.Damage, Math.Clamp(touch.HeightFraction, 0, 1));
-        PlayerHitSource shown = new(attacker.Pawn, null, null, attacker.Location, touch.Impact, touch.Normal, raid.GameData.Data.Names.MeleeDamageTag);
+        PlayerHitSource shown = new(attacker.Pawn, null, null, attacker.Location, touch.Impact, touch.Normal, raid.GameData.Data.Names.MeleeDamageTag) { Item = item };
         string name = attack.Tag.Length > 0 ? attack.Tag : "bash";
         raid.PlayerDamage.Apply(victim, hit, string.Create(CultureInfo.InvariantCulture, $"player {attacker.Id} ({name})"), shown, attacker: attacker.Id);
     }

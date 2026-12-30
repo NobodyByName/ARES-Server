@@ -141,6 +141,9 @@ To change one line, name only that line in [my-changes](my-changes.md):
 - Objects of quests don't change when a player uses them: recordings, for example, stay silent.
 - Mastery, project and Outpost quests are missing. The daily and weekly ones are [feats](feats.md).
 - Some quests officially open only after a number of raids. In ARES they only wait for the quests before them. For "The First
+  - ARC Turbines, Vaporizers and Blaze Grenades: the researches "High-Voltage Exposure", "Beam Resonance Tech" and "Compact
+    Combustion Charges".
+- Damage to raiders counts by the health and the shield it takes, as in the Codex. That the shield counts is a guess.
   Nomads", officially, the visit to the sphere only counts from 18 raids on; in ARES it counts from the first. "Nothing
   Ventured" officially also waits until the player has damaged a Queen or a Matriarch.
 - A visit that opens a quest shows its effect after the raid: the trader offers the quest when the player is back in the menu.
