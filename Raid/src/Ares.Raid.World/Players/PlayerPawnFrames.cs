@@ -337,6 +337,12 @@ internal sealed partial class PlayerPawnFrames
             Movement?.AnswerPush(_knockbackShown, latest);
         }
 
+        // The same goes for the wind.
+        if (Movement is { } blown && blown.Sheltered != _shelteredShown)
+        {
+            blown.Shelter(_shelteredShown);
+        }
+
         if (ItemObjectsHoldFrames(player, sender))
         {
             return false;
@@ -352,19 +358,14 @@ internal sealed partial class PlayerPawnFrames
         bool exhaustedShown = _exhaustedShown;
         GrabSides grabbed = member.Grabs.Sides;
         ColdLevels? cold = member.Cold?.Levels;
+        bool sheltered = OutOfWind(raid, member);
         bool initializingContainers = Frame == 0;
         if (Frame == 0)
         {
             WorldActor pawn = raid.State.Actor(actors.Pawn);
             double yaw = pawn.Rotation.Yaw * Math.PI / 180;
             long timeOffset = TimeOffsetAt(raid, frame, now);
-            PawnMotion spawned = new(pawn.Location, Yaw: yaw)
-            {
-                Cold = cold,
-                Grabbed = grabbed,
-                Wind = raid.Hazards.WindOn(pawn.Location, raid.WorldSeconds(now)),
-                OnFrigateRound = raid.Frigate?.WindOn(pawn.Location, raid.WorldSeconds(now), null) is not null,
-            };
+            PawnMotion spawned = InWind(new PawnMotion(pawn.Location, Yaw: yaw) { Cold = cold, Grabbed = grabbed }, raid, sheltered, raid.WorldSeconds(now));
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, spawned, focus, member.Inventory.InitialBlackboard, member.Weapons.Variables(frame, weaponObjects),
                 timeOffset, emptySlots: member.Weapons.EmptyItemSlots(frame), skills: member.Skills.InFrames);
             Movement = new PlayerMovement(raid.GameData.Data, raid.GameData.Map, frame, pawn.Location, yaw, raid.Collision, stamina: member.Stamina, left: member.StaminaLeft,
@@ -408,7 +409,7 @@ internal sealed partial class PlayerPawnFrames
 
             // A frame lacks the client's ladder and zipline nodes too, so the exhausted state, the ARCs that hold on and the
             // cold wait until the character is off them. While the client has ARCs on its character it uses nothing else.
-            bool stateChanged = Movement?.State(frame) is { OnLadder: false, Zipline: null } free && (free.Exhausted != _exhaustedShown || grabbed != _grabbedShown || ColdDue(cold, now));
+            bool stateChanged = Movement?.State(frame) is { OnLadder: false, Zipline: null } free && (free.Exhausted != _exhaustedShown || grabbed != _grabbedShown || sheltered != _shelteredShown || ColdDue(cold, now));
             if ((!inventoryChanged && !weaponsChanged && focus == _blackboardFocus && knockout == _blackboardKnockout && !fatalLanding && !pushed && !stateChanged) || frame <= Frame
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
@@ -436,6 +437,7 @@ internal sealed partial class PlayerPawnFrames
                 Grabbed = grabbed,
                 Held = raid.MultiProbeStates.Seat(member.Id, world),
             };
+            motion = sheltered || _shelteredShown ? InWind(motion, raid, sheltered, world) : motion;
             state = PawnBlackboardFrames.State(raid.GameData.Data, frame, motion, focus, member.Inventory.Blackboard,
                 member.Weapons.Variables(frame, weaponObjects), TimeOffsetAt(raid, frame, now),
                 _interaction is { } interaction ? OnCharacterClock(interaction) with { ReequipsGun = _reequipsGun || member.Weapons.GunReturnsAfter(frame) } : null, member.Weapons.EmptyItemSlots(frame),
@@ -458,6 +460,7 @@ internal sealed partial class PlayerPawnFrames
         (_fatalLandingShown, _exhaustedShown, _grabbedShown) = (fatalLandingShown, exhaustedShown, grabbed);
         (_knockbackShown, _knockbackUnanswered) = (knockbackShown, knockbackShown != _knockbackShown);
         _coldShown = (cold ?? ColdLevels.Warm, now);
+        _shelteredShown = sheltered;
         (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout) = (frame, sent, focus, knockout);
         if (!initializingContainers && _inventoryVersion != member.Inventory.Version)
         {
@@ -712,7 +715,7 @@ internal sealed partial class PlayerPawnFrames
             Yaw = yaw,
             ShoulderSwapped = Movement?.Latest.ShoulderSwapped ?? false,
             Stamina = Movement?.Latest.Stamina ?? StaminaState.Full(member.Stamina),
-            Wind = raid.Hazards.WindOn(position, raid.WorldSeconds(now)),
+            Wind = OutOfWind(raid, member) ? null : raid.Hazards.WindOn(position, raid.WorldSeconds(now)),
         };
         ColdLevels? cold = member.Cold?.Levels;
         GrabSides grabbed = member.Grabs.Sides;
@@ -734,6 +737,7 @@ internal sealed partial class PlayerPawnFrames
         (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout, _exhaustedShown, _grabbedShown) = (latest, state, 0, 0, rest.Exhausted, grabbed);
         _containersSent = [.. member.Inventory.Reachable];
         _coldShown = (cold ?? ColdLevels.Warm, now);
+        _shelteredShown = OutOfWind(raid, member);
         _inventoryVersion = member.Inventory.Version;
         _weaponVersion = member.Weapons.Version;
         _populatedInventorySent = true;
