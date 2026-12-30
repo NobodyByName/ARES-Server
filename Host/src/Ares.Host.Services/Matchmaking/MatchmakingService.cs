@@ -131,8 +131,8 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     /// <summary><c>POST /v1/shared/match/start</c>.</summary>
     public async Task<ServiceReply> StartAsync(MatchStartRequest request, CancellationToken cancellationToken)
     {
-        // Only an account in its first start has an onboarding raid.
-        if (scenarios.Find(request.MatchmakingScenario) is not { } scenario || (scenario.Name == ScenarioNames.Onboarding && settings?.HasFirstStart != true))
+        // Only an account in its first start has an onboarding raid, and only until it finished it.
+        if (scenarios.Find(request.MatchmakingScenario) is not { } scenario || (scenario.Name == ScenarioNames.Onboarding && settings?.HasOnboardingRaid != true))
         {
             return ServiceReply.Error(400, "unknown_local_scenario");
         }
@@ -554,6 +554,11 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
                 }
 
                 continue;
+            }
+
+            if (allocation.ScenarioName == ScenarioNames.Onboarding && result.Outcome == RaidOutcomes.Extracted)
+            {
+                settings?.FinishOnboardingRaid();
             }
 
             // Logged before the confirmation, which can fail: the result is saved then, and a repeated one finds nothing to settle.

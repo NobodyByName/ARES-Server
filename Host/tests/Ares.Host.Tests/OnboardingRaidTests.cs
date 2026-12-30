@@ -151,7 +151,7 @@ public sealed class OnboardingRaidTests : IAsyncLifetime
     }
 
     [Fact]
-    public async Task What_was_extracted_is_kept_and_the_next_start_is_a_new_raid()
+    public async Task What_was_extracted_is_kept_and_the_raid_never_starts_again()
     {
         InventoryStore store = _host.HostInventory();
         Settings.BeginFirstStart();
@@ -163,7 +163,49 @@ public sealed class OnboardingRaidTests : IAsyncLifetime
         Assert.Null(store.ReservedTicketId);
         Assert.Contains(store.Inventory.Stash.Items, item => item.InstanceId == "found-duck");
         _host.Raid.Results = null;
+        HttpResponseMessage again = await Start();
+        Assert.Equal((HttpStatusCode.BadRequest, "unknown_local_scenario"), (again.StatusCode, await Error(again)));
+
+        // The rest of the first start goes on: the client learns that this step is done and no other.
+        AccountStore loaded = new(_host.Database.Store, TestDatabase.UserId);
+        Assert.Equal((true, false), (loaded.HasFirstStart, loaded.HasOnboardingRaid));
+        Assert.Equal("true", loaded.GetKeys().Single(key => key.Key == PersistentPlayerKeyNames.FirstStartupExtracted).Value);
+        Assert.DoesNotContain(loaded.GetKeys(), key => key.Key is PersistentPlayerKeyNames.CharacterCreatorSeen or PersistentPlayerKeyNames.FirstStartupDone);
+        Assert.Equal(HttpStatusCode.OK, (await Start(ScenarioNames.TheDam)).StatusCode);
+
+        // The operator can send the player there again.
+        Settings.BeginFirstStart();
+        Assert.True(Settings.HasOnboardingRaid);
+    }
+
+    [Theory]
+    [InlineData(RaidOutcomes.Lost)]
+    [InlineData(RaidOutcomes.Returned)]
+    public async Task A_player_who_did_not_extract_starts_over_with_nothing_saved(string outcome)
+    {
+        InventoryStore store = _host.HostInventory();
+        Settings.BeginFirstStart();
+        (string ticket, _) = await Enter();
+        _host.Raid.Results = [Extracted(store, ticket) with { Outcome = outcome, Items = [] }];
+
+        await _host.GetJson("/v1/pioneer/inventory");
+
+        Assert.Null(store.ReservedTicketId);
+        Assert.DoesNotContain(store.Inventory.Stash.Items, item => item.InstanceId == "found-duck");
+        _host.Raid.Results = null;
+        Assert.True(Settings.HasOnboardingRaid);
         Assert.NotEqual(ticket, (await Enter()).Ticket);
+    }
+
+    [Fact]
+    public void An_account_without_a_first_start_never_has_the_raid()
+    {
+        IReadOnlyList<PersistentPlayerKey> before = Settings.GetKeys();
+
+        Settings.FinishOnboardingRaid();
+
+        Assert.False(Settings.HasOnboardingRaid);
+        Assert.Equal(before, Settings.GetKeys());
     }
 
     [Theory]

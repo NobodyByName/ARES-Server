@@ -148,6 +148,45 @@ public sealed class AccountStore
     }
 
     /// <summary>
+    /// Whether the account still has its onboarding raid to play: it takes the first start and has not extracted from that raid. Only a
+    /// finished raid ends this; the rest of the first start goes on after it.
+    /// </summary>
+    public bool HasOnboardingRaid
+    {
+        get
+        {
+            lock (_lock)
+            {
+                AccountStateDocument state = Read();
+                return state.FirstStart && !IsExtracted(state);
+            }
+        }
+    }
+
+    /// <summary>
+    /// The player extracted from the onboarding raid. The client stores the same step by itself; storing it here too keeps the raid from
+    /// starting again when it does not.
+    /// </summary>
+    public void FinishOnboardingRaid()
+    {
+        lock (_lock)
+        {
+            AccountStateDocument state = Read();
+            if (!state.FirstStart || IsExtracted(state))
+            {
+                return;
+            }
+
+            long revision = checked(state.Revision + 1);
+            Dictionary<string, StoredKey> stored = new(state.PersistentPlayerKeys ?? AccountStateDocument.NoKeys, StringComparer.Ordinal)
+            {
+                [PersistentPlayerKeyNames.FirstStartupExtracted] = new StoredKey("true", "ares-host-key-" + revision.ToString(CultureInfo.InvariantCulture)),
+            };
+            Save(state with { PersistentPlayerKeys = stored, Revision = revision });
+        }
+    }
+
+    /// <summary>
     /// Has the account go through its first start from the beginning, again if it did before: the stored keys of its steps and of the menu's
     /// introductions are removed. The client reads both when it signs in.
     /// </summary>
@@ -176,6 +215,10 @@ public sealed class AccountStore
             return true;
         }
     }
+
+    private static bool IsExtracted(AccountStateDocument state) =>
+        state.PersistentPlayerKeys?.TryGetValue(PersistentPlayerKeyNames.FirstStartupExtracted, out StoredKey? key) == true
+        && string.Equals(key.Value, "true", StringComparison.OrdinalIgnoreCase);
 
     private static AccountStateDocument WithoutKeys(AccountStateDocument state, params IReadOnlyList<string> prefixes) => state with
     {
