@@ -146,9 +146,12 @@ public sealed class WorldGrenades(
 
     /// <summary>Whether a throwable definition can be thrown and detonated by <see cref="WorldGrenades"/>.</summary>
     /// <param name="definition">Extracted definition.</param>
-    /// <returns>True for standard timed blast and impact throwables and the <see cref="Showstopper"/>.</returns>
+    /// <returns>True for standard timed blast and impact throwables, the <see cref="Showstopper"/> and those that go off by a touch (<see cref="ThrownItem.SecondsFromTouch"/>).</returns>
     public static bool IsSupported(ThrowableDefinition definition) =>
-        IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition);
+        IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition) || (SecondsFromTouch(definition) is not null && definition.MaxLaunchVelocity > 0);
+
+    // How long after its first touch one goes off; null for one with a fuse from the throw.
+    private static double? SecondsFromTouch(ThrowableDefinition definition) => IsImpact(definition) ? 0 : ThrownItems.Of(definition.TechnicalName)?.SecondsFromTouch;
 
     /// <summary>
     /// How far from the raider's hand a throwable starts (<c>UThrowableItem.GetThrowableOffset_Shared</c>): ahead along the
@@ -209,13 +212,13 @@ public sealed class WorldGrenades(
         Vector3D velocity = new((unit.X * speed) + takenAlong.X, (unit.Y * speed) + takenAlong.Y, (unit.Z * speed) + UpwardVelocity + takenAlong.Z);
         Rotator rotation = new(0, Math.Atan2(unit.Y, unit.X) * (180.0 / Math.PI), 0);
 
-        bool impact = IsImpact(definition);
-        double fuseSeconds = impact ? double.PositiveInfinity : definition.FuseSeconds!.Value;
+        double? fromTouch = SecondsFromTouch(definition);
+        double fuseSeconds = fromTouch is null ? definition.FuseSeconds!.Value : double.PositiveInfinity;
         RaidGrenade grenade = new(_all.Count, owner, definition, now, fuseSeconds, origin, rotation, velocity)
         {
             Ball = new BouncingBall(origin, velocity, radius, collision, Damping),
             Radius = radius,
-            DetonateOnImpact = impact,
+            DetonateOnImpact = fromTouch is not null,
             DetonateNearFoes = IsShowstopper(definition),
         };
         _all.Add(grenade);

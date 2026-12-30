@@ -17,6 +17,9 @@ namespace Ares.Raid.World;
 /// <content>Standard timed grenades thrown by raiders.</content>
 public sealed partial class RaidWorld
 {
+    // How far above the grenade the middle of its cloud is, in centimetres (AGameplayGasEffectWorldItem).
+    private const double CloudHeight = 50;
+
     /// <summary>The standard timed grenades thrown by raiders. Used on the game loop only.</summary>
     public WorldGrenades Grenades { get; }
 
@@ -113,6 +116,12 @@ public sealed partial class RaidWorld
         if (grenade.Definition.Push is { } push)
         {
             Shove(grenade.Owner.Id, grenade.Location, push, throughWalls: grenade.Definition.Blast is { Area.Occluded: false });
+        }
+
+        // A grenade of gas or smoke turns into its cloud itself.
+        if (GasClouds.Of(grenade.Definition.ThrowActorClass) is { } cloud)
+        {
+            Leave(cloud.CloudClass, grenade.Location with { Z = grenade.Location.Z + CloudHeight }, grenade.Owner, grenade.Definition.TechnicalName, WorldSeconds(Clock()));
         }
     }
 }

@@ -103,7 +103,7 @@ internal sealed class PlayerGrenades : IPlayerFamily
     }
 
     private static bool WorthOpening(RaidGrenade grenade, double world) =>
-        !grenade.Expired && (!grenade.Detonated || world - grenade.DetonatedAt <= LateWindowSeconds);
+        !grenade.Expired && (!grenade.Detonated || (GrenadeBunches.ShowsEnd(grenade) && world - grenade.DetonatedAt <= LateWindowSeconds));
 
     private static bool Relevant(IPlayerChannelsContext player, RaidGrenade grenade) =>
         ArcRoutes.Distance(grenade.Location, player.RelevancePosition) <= CullDistance;
@@ -148,7 +148,11 @@ internal sealed class PlayerGrenades : IPlayerFamily
 
             if (grenade.Detonated)
             {
-                sender.Queue(Bunch.ExplodeBunch(link.Channel, grenade.DetonateOnImpact));
+                if (Bunch.EndBunch(grenade, link.Channel) is { } end)
+                {
+                    sender.Queue(end);
+                }
+
                 return link with { Stage = ActorChannelStage.Closing, Key = sender.Queue(Bunches.Close(link.Channel, Bunches.Destroyed)) };
             }
 

@@ -49,7 +49,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-1-14"></a>Light Impact Grenade | Present | Thrown, goes off on impact, hurts players and ARCs, and pushes them away. Not yet shown in a live run. |
 | <a id="content-root-4-1-15"></a>Shrapnel Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-16"></a>Li'l Smoke Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
-| <a id="content-root-4-1-17"></a>Gas Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-1-17"></a>Gas Grenade | Present | Can be thrown and turns into a cloud of gas at what it hits first. The gas takes the stamina of every raider in it for ten seconds, their own squad's too. ARCs do not hear it go off yet. Not yet shown in a live run. |
 | <a id="content-root-4-1-18"></a>Tagging Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-19"></a>Yank Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-20"></a>Trailblazer | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |

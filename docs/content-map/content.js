@@ -344,7 +344,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "working",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. Every other throwable can be carried, but not thrown."
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade turns into its cloud where it hits, which is not yet shown in a live run. Every other throwable can be carried, but not thrown."
             },
             {
               "name": "Deployables and traps",
@@ -3344,10 +3344,7 @@ globalThis.AresContent = {
               "name": "Gas Grenade",
               "technical": "DA_Item_Throwable_StaminaDoTGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown and turns into a cloud of gas at what it hits first. The gas takes the stamina of every raider in it for ten seconds, their own squad's too. ARCs do not hear it go off yet. Not yet shown in a live run."
             },
             {
               "name": "Tagging Grenade",
