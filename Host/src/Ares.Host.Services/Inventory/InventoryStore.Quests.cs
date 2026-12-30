@@ -111,8 +111,15 @@ public sealed partial class InventoryStore
     {
         string etag = ItemETag(checked(_state.Revision + 1));
         long updatedAt = now.ToUnixTimeMilliseconds();
-        return _rules.GiveQuestReward(_state, quest.Description.AcceptRewardPackage, etag, updatedAt) is { } given
-            ? SaveQuest(given, quest, new PlayerQuestState(quest.Id, QuestStatuses.Accepted, [], etag, updatedAt)) : ServiceReply.Error(400, "stash_full");
+        if (_rules.GiveQuestReward(_state, quest.Description.AcceptRewardPackage, etag, updatedAt) is not { } given)
+        {
+            return ServiceReply.Error(400, "stash_full");
+        }
+
+        // One that completes itself and has no goal raids can count is done at once: no raid would ever complete it.
+        PlayerQuestState accepted = new(quest.Id, QuestStatuses.Accepted, [], etag, updatedAt);
+        PlayerInventory begun = _rules.FinishDoneQuest(given with { Quests = [.. given.Quests, accepted] }, quest, etag, updatedAt);
+        return SaveQuest(begun, quest, begun.Quests.First(state => state.QuestId == quest.Id));
     }
 
     // The reward goes into the stash after the handed in items left it, so their room counts.

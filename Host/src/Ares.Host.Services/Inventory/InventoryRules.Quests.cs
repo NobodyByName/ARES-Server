@@ -54,4 +54,30 @@ internal sealed partial class InventoryRules
 
         return Give(inventory, new OfferRewardPackage(items), 1, etag, updatedAt);
     }
+
+    /// <summary>
+    /// Completes the accepted quests that complete themselves (<see cref="QuestDefinition.CompletesItself"/>) and whose goals are
+    /// done, and gives their rewards. One whose reward has no room stays accepted until the next time.
+    /// </summary>
+    internal PlayerInventory FinishDoneQuests(PlayerInventory inventory, string etag, long updatedAt) =>
+        catalog.Quests.Where(quest => quest.CompletesItself).Aggregate(inventory, (current, quest) => FinishDoneQuest(current, quest, etag, updatedAt));
+
+    /// <summary>Like <see cref="FinishDoneQuests"/>, for one quest.</summary>
+    internal PlayerInventory FinishDoneQuest(PlayerInventory inventory, QuestDefinition quest, string etag, long updatedAt)
+    {
+        if (!quest.CompletesItself || inventory.Quests.FirstOrDefault(saved => saved.QuestId == quest.Id && saved.State == QuestStatuses.Accepted) is not { } state)
+        {
+            return inventory;
+        }
+
+        PlayerQuestState shown = catalog.QuestBook.WithPassed(state, goal => QuestAmount(inventory, goal, state.Goals));
+        if (!quest.Root.IsDone(goal => QuestAmount(inventory, quest.Goals[goal], shown.Goals))
+            || GiveQuestReward(inventory, quest.Description.CompleteRewardPackage, etag, updatedAt) is not { } given)
+        {
+            return inventory;
+        }
+
+        PlayerQuestState completed = shown with { State = QuestStatuses.Completed, ETag = etag, UpdatedAt = updatedAt };
+        return given with { Quests = [.. given.Quests.Select(saved => saved.QuestId == quest.Id ? completed : saved)] };
+    }
 }

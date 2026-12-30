@@ -24,7 +24,7 @@ something the player does in a raid, such as going to a place, see [below](#hidd
 | `rootObjectiveGameAssetId` | The goal or group everything starts at. |
 | `questObjectiveNodes` | The goals and groups, see [below](#goals). |
 | `mapIds`, `imageId`, `voiceOver`, `onOpenVideoTag`, `onClaimVideoTag` | What the menu shows and plays with it. |
-| `hidden`, `autoAccept`, `autoComplete` | All `true` for a [hidden quest](#hidden-quests), else left out. |
+| `hidden`, `autoAccept`, `autoComplete` | All `true` for a [hidden quest](#hidden-quests), else left out. `autoComplete` alone makes a quest [complete itself](#quests-that-complete-themselves). |
 
 Rewards are items, coins, Raider Tokens, experience (item `1672558715`), cosmetics and unlock items. A cosmetic or unlock the player has
 already isn't given again. Without room in the stash for the reward, the quest stays as it is until there is.
@@ -46,6 +46,13 @@ already isn't given again. Without room in the stash for the reward, the quest s
 `Deliver` goals take the items from what the player owns, stash first, when the quest is completed. `Obtain` goals only want
 the player to own them. The other goals count in raids, except the ones marked `notCounted`, see
 [below](#not-like-the-official-game).
+
+### Quests that complete themselves
+
+A quest with only `autoComplete` is accepted by the player, but not handed in: it completes itself and gives its reward after
+the raid in which its goals are done. Without room in the stash for the reward, it waits for the end of the next raid. When
+raids can count none of its goals, accepting it is enough. It can't have `Deliver` or `Obtain` goals, or a reward for optional
+goals. The quests of the amplified research work this way, and the game only shows them at the Research Station.
 
 ### Hidden quests
 

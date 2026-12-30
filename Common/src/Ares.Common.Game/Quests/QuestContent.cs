@@ -90,9 +90,14 @@ internal static class QuestContent
             throw invalid("has random rewards, which are not supported yet");
         }
 
-        if (quest.AutoAccept != quest.Hidden || quest.AutoComplete != quest.Hidden)
+        if (quest.AutoAccept != quest.Hidden || quest is { Hidden: true, AutoComplete: false })
         {
-            throw invalid("must set all of hidden, autoAccept and autoComplete, or none: players accept and complete every quest they see themselves");
+            throw invalid("must set all of hidden, autoAccept and autoComplete, or none, or autoComplete alone: players accept every quest they see themselves");
+        }
+
+        if (quest is { Hidden: false, AutoComplete: true, OptionalsCompleteRewardPackage.RewardedItems: [_, ..] })
+        {
+            throw invalid("sets autoComplete and has a reward for optional goals, which is not supported yet");
         }
 
         if (quest.Hidden && rewards.Any(package => package?.RewardedItems is [_, ..]))
@@ -150,10 +155,10 @@ internal static class QuestContent
                 throw invalid($"goal {id} is notCounted, which only a goal that counts in raids can be");
             }
 
-            // Only a raid completes a hidden quest.
-            if (quest.Hidden && (node.NotCounted || action is { CountsOwnedItems: true }))
+            // Only a raid completes a quest that nobody hands in, and accepting one that raids can't count.
+            if ((quest.Hidden && node.NotCounted) || (quest.AutoComplete && action is { CountsOwnedItems: true }))
             {
-                throw invalid($"is hidden, but raids don't count its goal {id}");
+                throw invalid($"is {(quest.Hidden ? "hidden" : "autoComplete")}, but raids don't count its goal {id}");
             }
 
             QuestGoal goal = new(id, kind, action, [.. node.ChildGameAssetIds.Select(Goal)], node.RequiredCount,

@@ -101,6 +101,9 @@ public sealed class QuestContentTests : IDisposable
         Refused("hidden and has rewards", TestQuests.HiddenQuest(1, [], goal) with { CompleteRewardPackage = TestQuests.Reward((5, 1)) });
         Refused("raids don't count its goal 10", TestQuests.HiddenQuest(1, [], TestQuests.Goal(10, QuestActionTypes.Obtain, 1, (QuestParameters.Item, "77"))));
         Refused("raids don't count its goal 10", TestQuests.HiddenQuest(1, [], goal with { NotCounted = true }));
+        Refused("all of hidden, autoAccept and autoComplete", quest with { AutoAccept = true, AutoComplete = true });
+        Refused("autoComplete, but raids don't count its goal 10", TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Obtain, 1, (QuestParameters.Item, "77"))) with { AutoComplete = true });
+        Refused("a reward for optional goals", quest with { AutoComplete = true, OptionalsCompleteRewardPackage = TestQuests.Reward((5, 1)) });
         Refused("names goal 9", quest with { RootObjectiveGameAssetId = 9 });
         Refused("which no group holds", TestQuests.Quest(1, [], goal, TestQuests.Goal(11, QuestActionTypes.Ping)));
         Refused("another group holds too", TestQuests.Quest(1, [], TestQuests.Group(9, QuestObjectiveNodeKinds.AllOf, 10, 10), goal));
@@ -118,6 +121,18 @@ public sealed class QuestContentTests : IDisposable
         Refused("Deliver goal for item 77", TestQuests.Quest(1, [], TestQuests.Group(9, QuestObjectiveNodeKinds.AllOf, 10, 11),
             TestQuests.Goal(10, QuestActionTypes.Deliver, 1, (QuestParameters.Item, "77")), TestQuests.Goal(11, QuestActionTypes.Deliver, 2, (QuestParameters.Item, "77"))));
         Refused("random rewards", quest with { CompleteRewardPackage = new QuestRewardPackage([]) { RandomRewards = new QuestRandomRewards(1, [new UnknownRewardPool()]) } });
+    }
+
+    [Fact]
+    public void A_quest_players_see_can_complete_itself_with_a_reward_and_a_goal_raids_do_not_count()
+    {
+        QuestDescription quest = TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping) with { NotCounted = true });
+
+        QuestDefinition loaded = Assert.Single(Load(quest with { AutoComplete = true, CompleteRewardPackage = TestQuests.Reward((5, 1)) }));
+
+        Assert.True(loaded.CompletesItself);
+        Assert.False(loaded.IsHidden);
+        Assert.False(Assert.Single(Load(quest)).CompletesItself);
     }
 
     [Theory]
