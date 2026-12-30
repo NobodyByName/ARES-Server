@@ -37,7 +37,7 @@ public sealed partial class RaidWorld
         }
         else
         {
-            double yaw = (player.Motion?.Motion.Yaw ?? 0) * (Math.PI / 180.0);
+            double yaw = player.Motion?.Motion.Yaw ?? 0;
             direction = new Vector3D(Math.Cos(yaw), Math.Sin(yaw), 0);
         }
 
@@ -47,7 +47,7 @@ public sealed partial class RaidWorld
             : new Vector3D(1, 0, 0);
 
         CharacterState? character = player.Motion?.Motion.Character;
-        double heading = character?.Yaw ?? (player.Motion?.Motion.Yaw ?? 0) * (Math.PI / 180.0);
+        double heading = character?.Yaw ?? player.Motion?.Motion.Yaw ?? 0;
         double halfHeight = character?.OnCrouchedCapsule == true ? GroundContactParameters.CrouchedHalfHeight : PlayerStartCapsule.Group.HalfHeight;
         Vector3D hand = GrapplingHookUse.ThrownFrom(body, halfHeight, heading, character?.ShoulderSwapped == true);
         Vector3D velocity = player.Motion?.Motion.Velocity ?? default;

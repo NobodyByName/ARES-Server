@@ -397,7 +397,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         {
             // Motion reports feet; the pawn actor spawns at the capsule centre.
             location = lastMotion.Motion.Position with { Z = lastMotion.Motion.Position.Z + PlayerStartCapsule.Group.HalfHeight };
-            rotation = new Rotator(0, lastMotion.Motion.Yaw ?? spawn.Yaw, 0);
+            rotation = new Rotator(0, lastMotion.Motion.Yaw is { } facing ? double.RadiansToDegrees(facing) : spawn.Yaw, 0);
         }
 
         WorldPlayer worldPlayer = raid.State.PlayerFor(principal, login.UniqueId, location, rotation, member.Inventory, member.Party);
