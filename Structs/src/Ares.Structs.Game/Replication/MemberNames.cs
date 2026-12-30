@@ -145,6 +145,7 @@ public static class PropertyNames
     public const string BoolObjectiveSecuredProgressesInner = "BoolObjectiveSecuredProgresses_Inner";
     public const string BoolObjectiveTotalProgresses = "BoolObjectiveTotalProgresses";
     public const string BoolObjectiveTotalProgressesInner = "BoolObjectiveTotalProgresses_Inner";
+    public const string BoxId = "BoxId";
     public const string BranchName = "BranchName";
     public const string BreakLength = "BreakLength";
     public const string Breakable = "Breakable";
@@ -246,6 +247,7 @@ public static class PropertyNames
     public const string CurrentSlotIndex = "CurrentSlotIndex";
     public const string CurrentStageTimer = "CurrentStageTimer";
     public const string CurrentTransform = "CurrentTransform";
+    public const string CurrentTrapState = "CurrentTrapState";
     public const string CurrentValue = "CurrentValue";
     public const string Curve = "Curve";
     public const string CurvePlaySpeed = "CurvePlaySpeed";
@@ -560,6 +562,7 @@ public static class PropertyNames
     public const string LargeObjectiveSecuredProgressesInner = "LargeObjectiveSecuredProgresses_Inner";
     public const string LargeObjectiveTotalProgresses = "LargeObjectiveTotalProgresses";
     public const string LargeObjectiveTotalProgressesInner = "LargeObjectiveTotalProgresses_Inner";
+    public const string LaserLength = "LaserLength";
     public const string LastAccumulatedSettings = "LastAccumulatedSettings";
     public const string LastGoodPacketRealtime = "LastGoodPacketRealtime";
     public const string LastObservedInteraction = "LastObservedInteraction";
@@ -591,6 +594,7 @@ public static class PropertyNames
     public const string LightningRequestsReplicatedInner = "LightningRequestsReplicated_Inner";
     public const string LinearVelocity = "LinearVelocity";
     public const string LinkId = "LinkID";
+    public const string LinkedDoor = "LinkedDoor";
     public const string Loadout = "Loadout";
     public const string LoadoutEndOfRound = "LoadoutEndOfRound";
     public const string LoadoutFrameItemAssetId = "LoadoutFrameItemAssetId";
@@ -603,6 +607,9 @@ public static class PropertyNames
     public const string LocationOffset = "LocationOffset";
     public const string LocationQuantizationLevel = "LocationQuantizationLevel";
     public const string LocationTag = "LocationTag";
+    public const string LocationX = "LocationX";
+    public const string LocationY = "LocationY";
+    public const string LocationZ = "LocationZ";
     public const string Loop = "Loop";
     public const string LootState = "LootState";
     public const string LuckPercentage = "LuckPercentage";
@@ -864,6 +871,7 @@ public static class PropertyNames
     public const string QuickReplyState = "QuickReplyState";
     public const string R = "R";
     public const string RadiusAroundPosition = "RadiusAroundPosition";
+    public const string RandSeed = "RandSeed";
     public const string RandomNum = "RandomNum";
     public const string RandomSmokePlumeTransform = "RandomSmokePlumeTransform";
     public const string Range = "Range";
@@ -938,6 +946,7 @@ public static class PropertyNames
     public const string RevivingSpeedMultiplier = "RevivingSpeedMultiplier";
     public const string Rewards = "Rewards";
     public const string RewardsInner = "Rewards_Inner";
+    public const string RocketColor = "RocketColor";
     public const string RocketHatchIsExposed = "RocketHatchIsExposed";
     public const string RocketHatchIsExposedInner = "RocketHatchIsExposed_Inner";
     public const string RocketIsDisabledReplication = "RocketIsDisabledReplication";
@@ -1544,6 +1553,7 @@ public static class FunctionNames
     public const string DebugSkipExecutingInput = "DebugSkipExecutingInput";
     public const string EndOfRoundJourneyDataTransferComplete = "EndOfRoundJourneyDataTransferComplete";
     public const string LoadLevelInstanceBySoftObjectPtr = "LoadLevelInstanceBySoftObjectPtr";
+    public const string MulticastArming = "MulticastArming";
     public const string MulticastAsyncPhysicsStateAction = "MulticastAsyncPhysicsStateAction";
     public const string MulticastDestroyFromImpactWithHitResult = "MulticastDestroyFromImpactWithHitResult";
     public const string MulticastDestroyReason = "MulticastDestroyReason";
@@ -1551,12 +1561,14 @@ public static class FunctionNames
     public const string MulticastDetonate = "MulticastDetonate";
     public const string MulticastItemContainerSound = "MulticastItemContainerSound";
     public const string MulticastLoadoutSlotSound = "MulticastLoadoutSlotSound";
+    public const string MulticastOnEnd = "MulticastOnEnd";
     public const string MulticastPlayHealingCloudEffect = "MulticastPlayHealingCloudEffect";
     public const string MulticastPlaySeperateItemEffect = "MulticastPlaySeperateItemEffect";
     public const string MulticastPlayTickZapEffect = "MulticastPlayTickZapEffect";
     public const string MulticastResetToWorld = "MulticastResetToWorld";
     public const string MulticastSendAnimEventNetworkedNonPredicted = "MulticastSendAnimEventNetworked_NonPredicted";
     public const string MulticastSendAnimEventNetworkedPredicted = "MulticastSendAnimEventNetworked_Predicted";
+    public const string MulticastTrip = "MulticastTrip";
     public const string MulticastAddFire = "Multicast_AddFire";
     public const string MulticastAddFireAttached = "Multicast_AddFireAttached";
     public const string MulticastAddLocation = "Multicast_AddLocation";
@@ -1567,7 +1579,9 @@ public static class FunctionNames
     public const string MulticastModdingSound = "Multicast_ModdingSound";
     public const string MulticastNextLandingImpact = "Multicast_NextLandingImpact";
     public const string MulticastOnCraftingSuccess = "Multicast_OnCraftingSuccess";
+    public const string MulticastOnDead = "Multicast_OnDead";
     public const string MulticastOnDeflect = "Multicast_OnDeflect";
+    public const string MulticastOnDestroyedByHealthDepleted = "Multicast_OnDestroyedByHealthDepleted";
     public const string MulticastOnFullyDestroyed = "Multicast_OnFullyDestroyed";
     public const string MulticastOnGrenadeBouncedForTheFirstTime = "Multicast_OnGrenadeBouncedForTheFirstTime";
     public const string MulticastOnHealthChanged = "Multicast_OnHealthChanged";
@@ -1576,14 +1590,17 @@ public static class FunctionNames
     public const string MulticastOnSimpleAction = "Multicast_OnSimpleAction";
     public const string MulticastOnTetherFailed = "Multicast_OnTetherFailed";
     public const string MulticastOnTethered = "Multicast_OnTethered";
+    public const string MulticastOnZap = "Multicast_OnZap";
     public const string MulticastPlayItemFloatToInventory = "Multicast_PlayItemFloatToInventory";
     public const string MulticastPlayShockwaveEffects = "Multicast_PlayShockwaveEffects";
     public const string MulticastPlayShockwavePrepareEffects = "Multicast_PlayShockwavePrepareEffects";
     public const string MulticastRemoveShockwavePrepareEffects = "Multicast_RemoveShockwavePrepareEffects";
     public const string MulticastSendAnimationHitReactData = "Multicast_SendAnimationHitReactData";
     public const string MulticastSetAnimData = "Multicast_SetAnimData";
+    public const string MulticastSpawnExplosiveRocketLaunchEffect = "Multicast_SpawnExplosiveRocketLaunchEffect";
     public const string MulticastSpawnImpactEffect = "Multicast_SpawnImpactEffect";
     public const string MulticastSpawnLandingEffect = "Multicast_SpawnLandingEffect";
+    public const string MulticastSpawnVisualRocket = "Multicast_SpawnVisualRocket";
     public const string MulticastStartCountdown = "Multicast_StartCountdown";
     public const string MulticastTakeDamage = "Multicast_TakeDamage";
     public const string NetMulticastInvokeGameplayCueAdded = "NetMulticast_InvokeGameplayCueAdded";
