@@ -1629,7 +1629,7 @@ globalThis.AresContent = {
               "name": "ARC Surveyor",
               "technical": "DA_EnemyType_RollBot",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: scans in quiet places and rams whoever disturbs it, which knocks players back. Armor shot off it can't be searched."
+              "note": "Built, but not yet seen in a live run: scans in quiet places and rams whoever disturbs it, which knocks players back. Its armor is searched part by part, on its wreck or where it fell when it was shot off; what it holds is a guess."
             }
           ]
         },

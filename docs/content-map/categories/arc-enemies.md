@@ -48,7 +48,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-2-0"></a>Pop | Working | Rolls after players, leaps and explodes. Its leap and how sharply it turns still need tuning. |
 | <a id="content-root-2-2-1"></a>Fireball | Working | Rolls up to players, opens its armor and burns them. It leaves fire on the ground when it dies; how that fire spreads is inferred, and it burns players only. |
 | <a id="content-root-2-2-2"></a>Comet | Working | Charges at players, chases them and blows itself up beside them. Its charge and its blast knock players back. |
-| <a id="content-root-2-2-3"></a>ARC Surveyor | Present | Built, but not yet seen in a live run: scans in quiet places and rams whoever disturbs it, which knocks players back. Armor shot off it can't be searched. |
+| <a id="content-root-2-2-3"></a>ARC Surveyor | Present | Built, but not yet seen in a live run: scans in quiet places and rams whoever disturbs it, which knocks players back. Its armor is searched part by part, on its wreck or where it fell when it was shot off; what it holds is a guess. |
 
 <a id="content-root-2-3"></a>
 
