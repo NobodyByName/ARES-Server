@@ -385,6 +385,7 @@ internal sealed partial class PlayerPawnFrames
                 return false;
             }
 
+            FinishSnapHook(member, input, latest - 1);
             if (QuickItemHeld(member, latest - 1))
             {
                 return false;
@@ -835,8 +836,8 @@ internal sealed partial class PlayerPawnFrames
     private bool ColdDue(ColdLevels? cold, double now) =>
         cold is { } levels && (levels.Crossed(_coldShown.Levels) || (now >= _coldShown.At + ColdFrameInterval && levels.Moved(_coldShown.Levels)));
 
-    // While a thrown Snap Hook is out (its flight and pull, until the client may use it again) the client keeps its own
-    // character state: a frame would end them. Raid keeps following its movement reports.
+    // While a thrown Snap Hook is out (its flight and pull, until the client may use it again or it is finished) the client keeps
+    // its own character state: a frame would end them. Raid keeps following its movement reports.
     // Inventory and focus changes go out with the first frame after the hold.
     private bool QuickItemHeld(RaidPlayer member, uint frame)
     {
