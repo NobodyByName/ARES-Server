@@ -44,7 +44,15 @@ public sealed record AcceptOffer(
     [property: JsonPropertyName("offerId")] long OfferId,
     [property: JsonPropertyName("times")] long Times,
     [property: JsonPropertyName("payment")] IReadOnlyList<ItemAmountToConsume>? Payment,
-    [property: JsonPropertyName("paymentByAmounts")] IReadOnlyList<ItemAmountToConsume>? PaymentByAmounts) : InventoryOperation;
+    [property: JsonPropertyName("paymentByAmounts")] IReadOnlyList<ItemAmountToConsume>? PaymentByAmounts) : InventoryOperation
+{
+    /// <summary>
+    /// The slot the reward goes into, for a skin bought with an <see cref="AcceptBuildOfferRequest"/>; the operation itself has
+    /// no such field.
+    /// </summary>
+    [JsonIgnore]
+    public string? SlotInstanceId { get; init; }
+}
 
 /// <summary>
 /// Sells an item for the coins of its <see cref="ItemDescription.Scrap"/> package: the whole item, with whatever it
@@ -112,16 +120,19 @@ public sealed record AcceptOfferRequest(
     [property: JsonPropertyName("amount")] long Amount,
     [property: JsonPropertyName("requestId")] string? RequestId = null);
 
-/// <summary>Request of the call that buys a workshop station into the slot the player clicked.</summary>
-/// <param name="OfferId">The station's offer.</param>
+/// <summary>
+/// Request of the call that buys something into a slot the player chose: a workshop station into a slot of the room, or a skin
+/// into the skin slot of an item.
+/// </summary>
+/// <param name="OfferId">The offer of the station or the skin.</param>
 /// <param name="ItemsToConsume">Owned stacks to pay with; when empty, the server chooses them.</param>
-/// <param name="SlotInstanceId">The room slot the station goes to.</param>
+/// <param name="SlotInstanceId">The slot it goes to.</param>
 public sealed record AcceptBuildOfferRequest(
     [property: JsonPropertyName("offerId")] long OfferId,
     [property: JsonPropertyName("itemsToConsume")] IReadOnlyList<InventoryItem>? ItemsToConsume,
     [property: JsonPropertyName("slotInstanceId")] string? SlotInstanceId);
 
-/// <summary>Reply of the station call: every change it made, and the instance id of the station.</summary>
+/// <summary>Reply of that call: every change it made, and the instance id of the station or skin.</summary>
 public sealed record AcceptBuildOfferResponse(
     [property: JsonPropertyName("changeset")] Changeset Changeset,
     [property: JsonPropertyName("builtItem")] string BuiltItem);
