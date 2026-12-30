@@ -92,6 +92,7 @@ public sealed class RaidPlayer
             CanMobileRepair = canMobileRepair,
             EquipTimeMultiplier = equipMultiplier,
             DefibTargetVitals = last.DefibTargetVitals,
+            OtherVitals = last.OtherVitals,
             Fired = last.Fired,
             Struck = last.Struck,
             Launched = last.Launched,
@@ -449,7 +450,7 @@ public sealed class RaidPlayer
     }
 
     // What decides whether the character may use a healing item: its vitals, and its stamina once its simulation has one.
-    private RaiderVitals ItemVitals() => StaminaLeft is { } stamina
+    internal RaiderVitals ItemVitals() => StaminaLeft is { } stamina
         ? Healing.Vitals with { Stamina = stamina.Stamina, MaxStamina = stamina.Maximum, StaminaRechargeBlocked = stamina.RechargeBlockedByFumes }
         : Healing.Vitals;
 

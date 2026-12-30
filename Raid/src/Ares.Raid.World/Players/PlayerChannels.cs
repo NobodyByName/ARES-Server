@@ -131,6 +131,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         _popupsSent = member.Experience.PopupsEnd;
         _healingCloudSequence = member.RevivalCloud?.EffectSequence ?? 0;
         member.Weapons.DefibTargetVitals = item => DefibTarget(item)?.Healing.Vitals ?? new RaiderVitals(1, 1, false, 0, 0, false, false);
+        member.Weapons.OtherVitals = (item, character) => HealTarget(item, character)?.ItemVitals();
     }
 
     /// <summary>Latest client input frame read; input ahead of the raid's clock is not (<see cref="InputPace"/>).</summary>
@@ -452,7 +453,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 }
                 else
                 {
-                    _member.Healing.Complete(use, _raid.WorldSeconds(now), DateTime.UtcNow);
+                    Heal(use, now);
                 }
             }
 

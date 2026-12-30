@@ -524,13 +524,12 @@ internal sealed partial class PlayerPawnFrames
             ])])).Write);
         }
 
-        NetObjectReference character = new(actors.Pawn);
         foreach (HealTick[] batch in member.Healing.TakeHealTicks().Chunk(HitsPerBunch))
         {
             Queue(sender, keys, new StableSubobjectContent(actors.Health, HealthComponentCalls.Block([.. batch.SelectMany(heal => (ActorFieldPayload[])
             [
-                PlayerHitMessages.HealReact(heal, character, raid.GameData.Data.Names.PoisonDamageTag).ToPayload(),
-                PlayerHitMessages.HealTaken(heal, character).ToPayload(),
+                PlayerHitMessages.HealReact(heal, Healer(heal), raid.GameData.Data.Names.PoisonDamageTag).ToPayload(),
+                PlayerHitMessages.HealTaken(heal, Healer(heal)).ToPayload(),
             ])])).Write);
         }
 
@@ -598,6 +597,12 @@ internal sealed partial class PlayerPawnFrames
         }
 
         QueueArmorItem(actors, member.Vitals, sender, keys);
+        return;
+
+        // The character of who used the item, while the client has it.
+        NetObjectReference Healer(HealTick heal) => heal.By == member.Id ? new NetObjectReference(actors.Pawn)
+            : raid.State.FindPlayer(heal.By) is { } healer && player.Mapped(healer.Pawn) ? new NetObjectReference(healer.Pawn)
+            : NetObjectReference.None;
     }
 
     // Queues a pawn actor bunch and records its key when the keys of a frame are kept.

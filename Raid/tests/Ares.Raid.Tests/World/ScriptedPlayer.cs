@@ -50,6 +50,7 @@ internal sealed class ScriptedPlayer
     private readonly Dictionary<int, (int Packet, List<ChannelBunch> Pieces)> _unreliablePieces = [];
     private readonly Dictionary<uint, ulong> _weaponInputs = [];
     private readonly SortedDictionary<uint, (ulong Target, byte Change)> _equipInputs = [];
+    private readonly Dictionary<uint, ulong> _useTargets = [];
 
     public ScriptedPlayer(IReadOnlyList<CompactPlayerProfile>? profiles = null, PlayerLoadout? loadout = null, LootSpawnRules? lootRules = null,
         MapCollision? collision = null, PlayerAppearance? appearance = null, IReadOnlyList<long>? party = null, RaidGameData? gameData = null,
@@ -477,6 +478,7 @@ internal sealed class ScriptedPlayer
         }
 
         _weaponInputs[latest] = weaponFlags;
+        _useTargets[latest] = ItemUseTarget;
         double now = Now;
         if (!CountsFramesTooFast)
         {
@@ -484,7 +486,7 @@ internal sealed class ScriptedPlayer
             Now = Math.Max(now, _firstInput.Value.At + ((latest - (double)_firstInput.Value.Frame - InputPace.SlackFrames) * PawnBlackboard.TickSeconds));
         }
 
-        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw, Camera, MovingGround, CameraYaw));
+        Channels.ObserveDirect(PendulumInput.DirectStreamKind, InputPayload(baseline, latest, press, (_focus, focus), (_position, position), _inventoryInputs, _weaponInputs, _movementInputs, request, _equipInputs, Yaw, Camera, MovingGround, CameraYaw, _useTargets));
         (_focus, _position) = (focus, position);
         Channels.Commit();
         Now = now;
@@ -498,6 +500,9 @@ internal sealed class ScriptedPlayer
 
     /// <summary>What the client's frames say of an object under the character that can move, by frame.</summary>
     public Dictionary<uint, ReportedGround> MovingGround { get; } = [];
+
+    /// <summary>The character in front of the player that the inputs from now on name for the healing item in hand; 0 for none.</summary>
+    public ulong ItemUseTarget { get; set; }
 
     /// <summary>From <paramref name="frame"/> on, the input names <paramref name="target"/> as the item wanted in hand, like the client's equip requests.</summary>
     public void Equip(uint frame, ulong target, byte change) => _equipInputs[frame] = (target, change);
@@ -513,7 +518,7 @@ internal sealed class ScriptedPlayer
     private static byte[] InputPayload(uint baseline, uint latest, ulong? press, (ulong Baseline, ulong Latest) focus, (Vector3D? Baseline, Vector3D? Latest) reported, Dictionary<uint, InventoryCommand> inventory,
         Dictionary<uint, ulong>? weapons = null, Dictionary<uint, (sbyte Forward, MovementButtons Buttons)>? movement = null, int request = PendulumInput.PressRequest,
         SortedDictionary<uint, (ulong Target, byte Change)>? equips = null, double? yaw = null, (double Height, double Down)? camera = null,
-        Dictionary<uint, ReportedGround>? grounds = null, double? cameraYaw = null)
+        Dictionary<uint, ReportedGround>? grounds = null, double? cameraYaw = null, Dictionary<uint, ulong>? useTargets = null)
     {
         BitWriter writer = new();
         writer.WriteBit(true);
@@ -588,6 +593,11 @@ internal sealed class ScriptedPlayer
                 {
                     PendulumCodec.Apply(PendulumRegistry.Descriptors[descriptor].Fields, value,
                         [new PendulumIntegerValue(WeaponProtocol.InputFlagsField, flags)]);
+                }
+
+                if (slot == WeaponProtocol.InputSlot && useTargets?.GetValueOrDefault(frame) is > 0 and var usedOn)
+                {
+                    PendulumCodec.Apply(PendulumRegistry.Descriptors[descriptor].Fields, value, [new PendulumIntegerValue(ItemUseProtocol.InputTargetField, usedOn)]);
                 }
 
                 if (slot == WeaponProtocol.InputSlot && equips?.LastOrDefault(entry => entry.Key <= frame) is { Key: > 0 } equip)

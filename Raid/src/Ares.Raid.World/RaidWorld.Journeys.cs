@@ -57,7 +57,7 @@ public sealed partial class RaidWorld
     {
         player.Inventory.Taken = (item, amount) => player.Journey.Add(new JourneyLoot(WorldSeconds(Clock()),
             GameData.Data.Items.All[item.AssetIndex].AssetId, item.Id, amount, RootOf(player)));
-        player.Healing.Healed = (item, amount) => NoteHeal(player, player.Id, item.TechnicalName, amount);
+        player.Healing.Healed = (item, by, amount) => NoteHeal(player, by, item.TechnicalName, amount);
         player.Vitals.StatusChanged += status =>
         {
             if (status == PlayerStateStatus.Alive)
