@@ -149,7 +149,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         string? mapCondition = scenario.Conditions?.At(time.GetUtcNow())?.Key;
         if (_ticket is { } left && left.ScenarioName == scenario.Name && _assignment is null)
         {
-            await DropEarlierTurnLockedAsync(left, mapCondition, cancellationToken).ConfigureAwait(false);
+            await DropOutdatedLockedAsync(left, mapCondition, cancellationToken).ConfigureAwait(false);
         }
 
         if (_ticket is not null)
@@ -185,13 +185,14 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         return ServiceReply.Ok(_ticket);
     }
 
-    // Ends a ticket without a raid from another turn of the map's conditions, which its client left without cancelling: the
-    // menu now shows another raid. A party's ticket is its leader's to start again; the others then confirm the new one.
-    private async Task DropEarlierTurnLockedAsync(MatchTicket ticket, string? mapCondition, CancellationToken cancellationToken)
+    // Ends a ticket without a raid that its client left without cancelling and that no longer fits what the player starts now: it is
+    // from another turn of the map's conditions, or a player has chosen a free loadout, or their own, since. A party's ticket is its
+    // leader's to start again; the others then confirm the new one.
+    private async Task DropOutdatedLockedAsync(MatchTicket ticket, string? mapCondition, CancellationToken cancellationToken)
     {
         if (_match is { } match)
         {
-            if (match.MapCondition == mapCondition || match.Members[0].UserId != userId)
+            if ((match.MapCondition == mapCondition && !match.LoadoutChoiceChanged()) || match.Members[0].UserId != userId)
             {
                 return;
             }
@@ -201,7 +202,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
             return;
         }
 
-        if (_mapCondition == mapCondition)
+        if (_mapCondition == mapCondition && _freeLoadout == (settings?.IsFreeLoadoutSelected() == true))
         {
             return;
         }
