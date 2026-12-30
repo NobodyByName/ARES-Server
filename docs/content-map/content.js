@@ -514,12 +514,16 @@ globalThis.AresContent = {
               "name": "Feats",
               "id": "feats",
               "status": "present",
-              "note": "Not yet shown in a live run. Every player gets an Easy, a Medium and a Hard feat for a day, and the three milestones of the week. Raids count them, whether the player gets out or not, and once the raid is over they pay pass points and milestone points on their own. Three feats a day can be swapped. Guesses: that feats change at 00:00 UTC and milestones on Mondays, that the milestone points go with the week, the three swaps, and which feats a player gets. The three feats raids can't count yet, destroying a Vaporizer, several ARCs with one Wolfpack and melee damage, are not given out, and damage to raiders doesn't count for the feats about ammunition. There is no pass yet, so its points do nothing."
+              "note": "Not yet shown in a live run. Every player gets an Easy, a Medium and a Hard feat for a day, and the three milestones of the week. Raids count them, whether the player gets out or not, and once the raid is over they pay pass points and milestone points on their own. Three feats a day can be swapped. Guesses: that feats change at 00:00 UTC and milestones on Mondays, that the milestone points go with the week, the three swaps, which feats a player gets, and that damage to raiders counts what it takes from their shield too. The two feats raids can't count yet, destroying a Vaporizer and several ARCs with one Wolfpack, are not given out. There is no pass yet, so its points do nothing."
             },
             {
               "name": "Amplified research",
               "id": "research",
-              "status": "missing"
+              "status": "present",
+              "note": "For an account that owns the Research Station, the 15 research quests can be accepted, are done by playing raids, and unlock an offer at the station that costs Research Points; what it gives allows further upgrades of amplified weapons. The console sets an account's points and completes a research. Players can't get the station yet, whose place is the Outpost. That damage to raiders counts what it takes from their shield too is a guess. Covered by server-side tests only; not yet shown in a live run.",
+              "waitingOn": [
+                "outpost"
+              ]
             },
             {
               "name": "Expeditions",
@@ -2302,13 +2306,13 @@ globalThis.AresContent = {
                   "name": "Amplified Hullcracker (Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_Medium_01_IncendiaryRounds",
                   "status": "present",
-                  "note": "Its rounds explode but leave no fire on the ground."
+                  "note": "Its rounds explode on ARCs and leave a fire that burns ARCs and raiders. Not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hullcracker (Incendiary Rounds, Mag Reload)",
                   "technical": "DA_Item_Launcher_AntiArc_Medium_01_IncendiaryRounds_MagReload",
                   "status": "present",
-                  "note": "Its rounds explode but leave no fire on the ground."
+                  "note": "Its rounds explode on ARCs and leave a fire that burns ARCs and raiders. Not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Hullcracker (Mag Reload)",
@@ -2338,7 +2342,7 @@ globalThis.AresContent = {
                   "name": "Amplified Rascal (High Velocity, Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_HighVelocity_IncendiaryRounds",
                   "status": "present",
-                  "note": "Its rounds explode but leave no fire on the ground."
+                  "note": "Its rounds explode on ARCs and leave a fire that burns ARCs and raiders. Not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rascal (High Velocity, Sprint Shooting)",
@@ -2350,13 +2354,13 @@ globalThis.AresContent = {
                   "name": "Amplified Rascal (High Velocity, Sprint Shooting, Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_HighVelocity_SprintShooting_IncendiaryRounds",
                   "status": "present",
-                  "note": "Its rounds explode but leave no fire on the ground."
+                  "note": "Its rounds explode on ARCs and leave a fire that burns ARCs and raiders. Not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rascal (Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_IncendiaryRounds",
                   "status": "present",
-                  "note": "Its rounds explode but leave no fire on the ground."
+                  "note": "Its rounds explode on ARCs and leave a fire that burns ARCs and raiders. Not yet shown in a live run."
                 },
                 {
                   "name": "Amplified Rascal (Sprint Shooting)",
@@ -2368,7 +2372,7 @@ globalThis.AresContent = {
                   "name": "Amplified Rascal (Sprint Shooting, Incendiary Rounds)",
                   "technical": "DA_Item_Launcher_AntiArc_SingleShot_01_SprintShooting_IncendiaryRounds",
                   "status": "present",
-                  "note": "Its rounds explode but leave no fire on the ground."
+                  "note": "Its rounds explode on ARCs and leave a fire that burns ARCs and raiders. Not yet shown in a live run."
                 },
                 {
                   "name": "Equalizer",
@@ -8908,97 +8912,97 @@ globalThis.AresContent = {
               "name": "Research points",
               "technical": "DA_Item_Currency_ResearchPoints",
               "status": "present",
-              "note": "The server knows how they are earned and spent, but both happen at the Research Station, which waits on the Outpost."
+              "note": "Earned by handing in study items and spent on researches, both at the Research Station, whose place is the Outpost. The console can set an account's points. Not yet shown in a live run."
             },
             {
               "name": "Research: Anti Shield",
               "technical": "DA_Item_Research_Ascended_AntiShield",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Anti Weak Point",
               "technical": "DA_Item_Research_Ascended_AntiWeakPoint",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Burst Fire",
               "technical": "DA_Item_Research_Ascended_BurstFire",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Charged Burst",
               "technical": "DA_Item_Research_Ascended_ChargedBurst",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Drum Mag",
               "technical": "DA_Item_Research_Ascended_DrumMag",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Incendiary Grenades",
               "technical": "DA_Item_Research_Ascended_IncendiaryGrenades",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Incendiary Rounds",
               "technical": "DA_Item_Research_Ascended_IncendiaryRounds",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Increased Burst",
               "technical": "DA_Item_Research_Ascended_IncreasedBurst",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Ramping Damage",
               "technical": "DA_Item_Research_Ascended_RampingDamage",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Scoped",
               "technical": "DA_Item_Research_Ascended_Scoped",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Semi Auto",
               "technical": "DA_Item_Research_Ascended_SemiAuto",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Slug Rounds",
               "technical": "DA_Item_Research_Ascended_SlugRounds",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Sprint Shooting",
               "technical": "DA_Item_Research_Ascended_SprintShooting",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Straight Bolt",
               "technical": "DA_Item_Research_Ascended_StraightBolt",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: X Rounds",
               "technical": "DA_Item_Research_Ascended_XRounds",
-              "status": "missing",
-              "note": "It is done at the Research Station, whose place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
             }
           ]
         },

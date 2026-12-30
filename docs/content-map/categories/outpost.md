@@ -23,22 +23,22 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-7-1-0"></a>Research points | Present | The server knows how they are earned and spent, but both happen at the Research Station, which waits on the Outpost. |
-| <a id="content-root-7-1-1"></a>Research: Anti Shield | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-2"></a>Research: Anti Weak Point | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-3"></a>Research: Burst Fire | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-4"></a>Research: Charged Burst | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-5"></a>Research: Drum Mag | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-6"></a>Research: Incendiary Grenades | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-7"></a>Research: Incendiary Rounds | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-8"></a>Research: Increased Burst | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-9"></a>Research: Ramping Damage | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-10"></a>Research: Scoped | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-11"></a>Research: Semi Auto | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-12"></a>Research: Slug Rounds | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-13"></a>Research: Sprint Shooting | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-14"></a>Research: Straight Bolt | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
-| <a id="content-root-7-1-15"></a>Research: X Rounds | Not implemented | It is done at the Research Station, whose place is the Outpost, which doesn't exist yet. |
+| <a id="content-root-7-1-0"></a>Research points | Present | Earned by handing in study items and spent on researches, both at the Research Station, whose place is the Outpost. The console can set an account's points. Not yet shown in a live run. |
+| <a id="content-root-7-1-1"></a>Research: Anti Shield | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-2"></a>Research: Anti Weak Point | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-3"></a>Research: Burst Fire | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-4"></a>Research: Charged Burst | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-5"></a>Research: Drum Mag | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-6"></a>Research: Incendiary Grenades | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-7"></a>Research: Incendiary Rounds | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-8"></a>Research: Increased Burst | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-9"></a>Research: Ramping Damage | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-10"></a>Research: Scoped | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-11"></a>Research: Semi Auto | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-12"></a>Research: Slug Rounds | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-13"></a>Research: Sprint Shooting | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-14"></a>Research: Straight Bolt | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
+| <a id="content-root-7-1-15"></a>Research: X Rounds | Present | Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run. |
 
 <a id="content-root-7-2"></a>
 
