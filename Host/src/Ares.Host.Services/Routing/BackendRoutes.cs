@@ -183,7 +183,7 @@ public sealed partial class BackendRoutes
         Add(Get, ProgressionPaths.PcCafeList, _ => new PcCafeEventResponse([], [], new PcCafeAttendance(0, []),
             new PcCafeMission(0, []), time.GetUtcNow().ToUnixTimeSeconds(), StartAt: 0, EndAt: 0));
         AddQuests(log, time);
-        Player(Get, ProgressionPaths.Inventory, async (_, player, token) => ServiceReply.Ok(await player.Matchmaking.InventoryAsync(token).ConfigureAwait(false)));
+        Player(Get, ProgressionPaths.Inventory, async (_, player, token) => ServiceReply.Ok(await player.Matchmaking.InventoryAsync(time.GetUtcNow(), token).ConfigureAwait(false)));
         Player(Post, ProgressionPaths.BatchOperation, async (request, player, token) =>
         {
             LogUndecodedOperations(request, log);
@@ -273,7 +273,6 @@ public sealed partial class BackendRoutes
         (Get, PlatformPaths.Quilkin),
         (Get, ProgressionPaths.Expeditions),
         (Get, ProgressionPaths.ExpeditionsCatchUp),
-        (Get, ProgressionPaths.QuestRerollCost),
         (Get, ProgressionPaths.Compensations),
         (Post, SocialPaths.InboxMessages),
         (Get, ProgressionPaths.BattlePasses),

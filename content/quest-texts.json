@@ -1248,6 +1248,123 @@
         "413380862": {"title": "Search for the Nomad recording at Almatera Station", "description": "Search for the Nomad recording at Almatera Station"},
         "440629432": {"title": "Search for the Nomad recording at the Dispatch Tower", "description": "Search for the Nomad recording at the Dispatch Tower"}
       }
+    },
+    "134475051": {
+      "title": "Damage dealt using Light Ammo Weapons"
+    },
+    "214045323": {
+      "title": "Damage dealt to Flying ARC"
+    },
+    "404803322": {
+      "title": "Returned safely to Speranza"
+    },
+    "423314253": {
+      "title": "Damage dealt using Heavy Ammo weapons"
+    },
+    "514414616": {
+      "title": "Damage dealt to Wasps"
+    },
+    "548741951": {
+      "title": "Flying ARC destroyed"
+    },
+    "585481988": {
+      "title": "Damage dealt using Medium Ammo Weapons"
+    },
+    "673595622": {
+      "title": "Damage dealt to ARC enemies"
+    },
+    "687282873": {
+      "title": "ARC machines destroyed"
+    },
+    "706126182": {
+      "title": "Unopened containers searched"
+    },
+    "836005866": {
+      "title": "Ground ARC destroyed"
+    },
+    "889789000": {
+      "title": "Damage dealt to Ground ARC"
+    },
+    "910650791": {
+      "title": "Wasps destroyed"
+    },
+    "130311121": {
+      "title": "Damage dealt to Flying ARC"
+    },
+    "228013753": {
+      "title": "Unopened containers searched"
+    },
+    "263343661": {
+      "title": "Damage dealt to Ground ARC"
+    },
+    "275303650": {
+      "title": "Returned safely to Speranza"
+    },
+    "454563226": {
+      "title": "Ground ARC destroyed"
+    },
+    "507211838": {
+      "title": "Damage dealt using Light Ammo Weapons"
+    },
+    "624910346": {
+      "title": "ARC machines destroyed"
+    },
+    "781629168": {
+      "title": "Damage dealt using Medium Ammo Weapons"
+    },
+    "787146537": {
+      "title": "Lockers searched"
+    },
+    "869465499": {
+      "title": "Flying ARC destroyed"
+    },
+    "883343469": {
+      "title": "Damage dealt to ARC enemies"
+    },
+    "944118504": {
+      "title": "Damage dealt to Hornets"
+    },
+    "998102360": {
+      "title": "Damage dealt using Heavy Ammo weapons"
+    },
+    "121317373": {
+      "title": "Damage dealt to Rocketeers"
+    },
+    "215191236": {
+      "title": "Rocketeers destroyed"
+    },
+    "354096271": {
+      "title": "Leapers destroyed"
+    },
+    "405396006": {
+      "title": "Damage dealt to Shredders"
+    },
+    "527011308": {
+      "title": "Multiple ARC destroyed with one Wolfpack"
+    },
+    "621141089": {
+      "title": "Vaporizers destroyed"
+    },
+    "845565317": {
+      "title": "Damage dealt to ARC using Hullcracker"
+    },
+    "849510744": {
+      "title": "Bastions destroyed"
+    },
+    "894441269": {
+      "title": "Melee damage dealt to ARC"
+    },
+    "945884303": {
+      "title": "Bombardiers destroyed"
+    },
+    "806390138": {
+      "title": "Milestone 1"
+    },
+    "955906488": {
+      "title": "Milestone 1"
+    },
+    "174909036": {
+      "title": "Milestone 1"
     }
   },
   "de": {
@@ -2494,6 +2611,114 @@
         "413380862": {"title": "Suche in der Almatera-Station nach der Aufnahme der Nomaden.", "description": "Suche in der Almatera-Station nach der Aufnahme der Nomaden."},
         "440629432": {"title": "Suche im Einsatzturm nach der Aufnahme der Nomaden.", "description": "Suche im Einsatzturm nach der Aufnahme der Nomaden."}
       }
+    },
+    "134475051": {
+      "title": "Mit Waffen mit leichter Munition Schaden zugefügt"
+    },
+    "214045323": {
+      "title": "Fliegenden ARC Schaden zugefügt"
+    },
+    "404803322": {
+      "title": "Wohlbehalten nach Speranza zurückgekehrt"
+    },
+    "423314253": {
+      "title": "Mit Waffen mit schwerer Munition Schaden zugefügt"
+    },
+    "514414616": {
+      "title": "Wespen Schaden zugefügt"
+    },
+    "548741951": {
+      "title": "Fliegende ARC zerstört"
+    },
+    "585481988": {
+      "title": "Mit Waffen mit mittlerer Munition Schaden zugefügt"
+    },
+    "673595622": {
+      "title": "ARC-Gegnern Schaden zugefügt"
+    },
+    "687282873": {
+      "title": "ARC-Maschinen zerstört"
+    },
+    "706126182": {
+      "title": "Ungeöffnete Container durchsucht"
+    },
+    "836005866": {
+      "title": "Boden-ARC zerstört"
+    },
+    "889789000": {
+      "title": "Boden-ARC Schaden zugefügt"
+    },
+    "910650791": {
+      "title": "Wespen zerstört"
+    },
+    "130311121": {
+      "title": "Fliegenden ARC Schaden zugefügt"
+    },
+    "228013753": {
+      "title": "Ungeöffnete Container durchsucht"
+    },
+    "263343661": {
+      "title": "Boden-ARC Schaden zugefügt"
+    },
+    "275303650": {
+      "title": "Wohlbehalten nach Speranza zurückgekehrt"
+    },
+    "454563226": {
+      "title": "Boden-ARC zerstört"
+    },
+    "507211838": {
+      "title": "Mit Waffen mit leichter Munition Schaden zugefügt"
+    },
+    "624910346": {
+      "title": "ARC-Maschinen zerstört"
+    },
+    "781629168": {
+      "title": "Mit Waffen mit mittlerer Munition Schaden zugefügt"
+    },
+    "787146537": {
+      "title": "Schließfächer durchsucht"
+    },
+    "869465499": {
+      "title": "Fliegende ARC zerstört"
+    },
+    "883343469": {
+      "title": "ARC-Gegnern Schaden zugefügt"
+    },
+    "944118504": {
+      "title": "Hornissen Schaden zugefügt"
+    },
+    "998102360": {
+      "title": "Mit Waffen mit schwerer Munition Schaden zugefügt"
+    },
+    "121317373": {
+      "title": "Raketenkanonieren Schaden zugefügt"
+    },
+    "215191236": {
+      "title": "Raketenkanoniere zerstört"
+    },
+    "354096271": {
+      "title": "Springer zerstört"
+    },
+    "405396006": {
+      "title": "Schreddern Schaden zugefügt"
+    },
+    "527011308": {
+      "title": "Mehrere ARC-Gegner mit einer Wolfpack zerstört."
+    },
+    "621141089": {
+      "title": "Verdampfer zerstört"
+    },
+    "845565317": {
+      "title": "Schaden an ARC-Gegnern mit einem Hüllenbrecher zugefügt"
+    },
+    "849510744": {
+      "title": "Bastionen zerstört"
+    },
+    "894441269": {
+      "title": "Nahkampfschaden an ARC-Gegnern zugefügt"
+    },
+    "945884303": {
+      "title": "Kanoniere zerstört"
     }
   },
   "es": {
@@ -3740,6 +3965,114 @@
         "413380862": {"title": "Busca la grabación de un nómada en la estación Almatera", "description": "Busca la grabación de un nómada en la estación Almatera"},
         "440629432": {"title": "Busca la grabación de un nómada en la torre de mando", "description": "Busca la grabación de un nómada en la torre de mando"}
       }
+    },
+    "134475051": {
+      "title": "Daño infligido con armas de munición ligera"
+    },
+    "214045323": {
+      "title": "Daño infligido a ARC voladoras"
+    },
+    "404803322": {
+      "title": "Regresa a salvo a Speranza"
+    },
+    "423314253": {
+      "title": "Daño infligido con armas de munición pesada"
+    },
+    "514414616": {
+      "title": "Daño infligido a las avispas"
+    },
+    "548741951": {
+      "title": "ARC voladoras destruidas"
+    },
+    "585481988": {
+      "title": "Daño infligido con armas de munición mediana"
+    },
+    "673595622": {
+      "title": "Daño infligido a enemigos ARC"
+    },
+    "687282873": {
+      "title": "Máquinas ARC destruidas"
+    },
+    "706126182": {
+      "title": "Contenedores sin abrir registrados"
+    },
+    "836005866": {
+      "title": "ARC terrestres destruidas"
+    },
+    "889789000": {
+      "title": "Daño infligido a ARC terrestres"
+    },
+    "910650791": {
+      "title": "Avispas destruidas"
+    },
+    "130311121": {
+      "title": "Daño infligido a ARC voladoras"
+    },
+    "228013753": {
+      "title": "Contenedores sin abrir registrados"
+    },
+    "263343661": {
+      "title": "Daño infligido a ARC terrestres"
+    },
+    "275303650": {
+      "title": "Regresa a salvo a Speranza."
+    },
+    "454563226": {
+      "title": "ARC terrestres destruidas"
+    },
+    "507211838": {
+      "title": "Daño infligido con armas de munición ligera"
+    },
+    "624910346": {
+      "title": "Máquinas ARC destruidas"
+    },
+    "781629168": {
+      "title": "Daño infligido con armas de munición mediana"
+    },
+    "787146537": {
+      "title": "Taquillas registradas"
+    },
+    "869465499": {
+      "title": "ARC voladoras destruidas"
+    },
+    "883343469": {
+      "title": "Daño infligido a enemigos ARC"
+    },
+    "944118504": {
+      "title": "Daño infligido a los avispones"
+    },
+    "998102360": {
+      "title": "Daño infligido con armas de munición pesada"
+    },
+    "121317373": {
+      "title": "Daño infligido a los coheteros"
+    },
+    "215191236": {
+      "title": "Coheteros destruidos"
+    },
+    "354096271": {
+      "title": "Saltadores destruidos"
+    },
+    "405396006": {
+      "title": "Daño infligido a los trituradores"
+    },
+    "527011308": {
+      "title": "Varias ARC destruidas con una manada de lobos"
+    },
+    "621141089": {
+      "title": "Atomizadores destruidos"
+    },
+    "845565317": {
+      "title": "Daño infligido a las ARC con el Partecascos"
+    },
+    "849510744": {
+      "title": "Bastiones destruidos"
+    },
+    "894441269": {
+      "title": "Daño cuerpo a cuerpo infligido a las ARC"
+    },
+    "945884303": {
+      "title": "Bombarderos destruidos"
     }
   },
   "fr": {
@@ -4986,6 +5319,114 @@
         "413380862": {"title": "Trouver l'enregistrement nomade à la Station Almatera", "description": "Trouver l'enregistrement nomade à la Station Almatera"},
         "440629432": {"title": "Chercher l'enregistrement nomade à la Tour de commandement", "description": "Chercher l'enregistrement nomade à la Tour de commandement"}
       }
+    },
+    "134475051": {
+      "title": "Dégâts infligés en utilisant des armes à munitions légères"
+    },
+    "214045323": {
+      "title": "Dégâts infligés aux ARC aériens"
+    },
+    "404803322": {
+      "title": "Revenu(e) en sécurité à Speranza"
+    },
+    "423314253": {
+      "title": "Dégâts infligés en utilisant des armes à munitions lourdes"
+    },
+    "514414616": {
+      "title": "Dégâts infligés aux Guêpes"
+    },
+    "548741951": {
+      "title": "ARC aériens détruits"
+    },
+    "585481988": {
+      "title": "Dégâts infligés en utilisant des armes à munitions moyennes"
+    },
+    "673595622": {
+      "title": "Dégâts infligés aux ennemis ARC"
+    },
+    "687282873": {
+      "title": "Machines ARC détruites"
+    },
+    "706126182": {
+      "title": "Conteneurs fermés fouillés"
+    },
+    "836005866": {
+      "title": "ARC terrestres détruits"
+    },
+    "889789000": {
+      "title": "Dégâts infligés aux ARC terrestres"
+    },
+    "910650791": {
+      "title": "Guêpes détruites"
+    },
+    "130311121": {
+      "title": "Dégâts infligés aux ARC aériens"
+    },
+    "228013753": {
+      "title": "Conteneurs fermés fouillés"
+    },
+    "263343661": {
+      "title": "Dégâts infligés aux ARC terrestres"
+    },
+    "275303650": {
+      "title": "Revenu(e) en sécurité à Speranza"
+    },
+    "454563226": {
+      "title": "ARC terrestres détruits"
+    },
+    "507211838": {
+      "title": "Dégâts infligés en utilisant des armes à munitions légères"
+    },
+    "624910346": {
+      "title": "Machines ARC détruites"
+    },
+    "781629168": {
+      "title": "Dégâts infligés en utilisant des armes à munitions moyennes"
+    },
+    "787146537": {
+      "title": "Casiers fouillés"
+    },
+    "869465499": {
+      "title": "ARC aériens détruits"
+    },
+    "883343469": {
+      "title": "Dégâts infligés aux ennemis ARC"
+    },
+    "944118504": {
+      "title": "Dégâts infligés aux Frelons"
+    },
+    "998102360": {
+      "title": "Dégâts infligés en utilisant des armes à munitions lourdes"
+    },
+    "121317373": {
+      "title": "Dégâts infligés aux Artificiers"
+    },
+    "215191236": {
+      "title": "Artificiers détruits"
+    },
+    "354096271": {
+      "title": "Bondisseurs détruits"
+    },
+    "405396006": {
+      "title": "Dégâts infligés aux Déchiqueteuses"
+    },
+    "527011308": {
+      "title": "Détruire plusieurs ARC avec une seule grenade de type meute"
+    },
+    "621141089": {
+      "title": "Vaporisateurs détruits"
+    },
+    "845565317": {
+      "title": "Dégâts infligés à l'ARC à l'aide du Brise-fuselage"
+    },
+    "849510744": {
+      "title": "Bastion détruits"
+    },
+    "894441269": {
+      "title": "Dégâts de corps à corps infligés à l'ARC"
+    },
+    "945884303": {
+      "title": "Bombardiers détruits"
     }
   },
   "it": {
@@ -6232,6 +6673,114 @@
         "413380862": {"title": "Cerca la registrazione dei Nomadi alla stazione di Almatera", "description": "Cerca la registrazione dei Nomadi alla stazione di Almatera"},
         "440629432": {"title": "Cerca la registrazione dei Nomadi presso la torre di smistamento", "description": "Cerca la registrazione dei Nomadi presso la torre di smistamento"}
       }
+    },
+    "134475051": {
+      "title": "Danni inflitti usando armi con munizioni leggere"
+    },
+    "214045323": {
+      "title": "Danni inflitti ad ARC volanti"
+    },
+    "404803322": {
+      "title": "Ritorno a Speranza incolume"
+    },
+    "423314253": {
+      "title": "Danni inflitti usando armi con munizioni pesanti"
+    },
+    "514414616": {
+      "title": "Danni inflitti alle Vespe"
+    },
+    "548741951": {
+      "title": "ARC volanti distrutti"
+    },
+    "585481988": {
+      "title": "Danni inflitti usando armi con munizioni medie"
+    },
+    "673595622": {
+      "title": "Danni inflitti ai nemici ARC"
+    },
+    "687282873": {
+      "title": "Macchine ARC distrutte"
+    },
+    "706126182": {
+      "title": "Contenitori non aperti ispezionati"
+    },
+    "836005866": {
+      "title": "ARC a terra distrutti"
+    },
+    "889789000": {
+      "title": "Danni inflitti ad ARC a terra"
+    },
+    "910650791": {
+      "title": "Vespe distrutte"
+    },
+    "130311121": {
+      "title": "Danni inflitti ad ARC volanti"
+    },
+    "228013753": {
+      "title": "Contenitori non aperti ispezionati"
+    },
+    "263343661": {
+      "title": "Danni inflitti ad ARC a terra"
+    },
+    "275303650": {
+      "title": "Ritorno a Speranza incolume"
+    },
+    "454563226": {
+      "title": "ARC a terra distrutti"
+    },
+    "507211838": {
+      "title": "Danni inflitti usando armi con munizioni leggere"
+    },
+    "624910346": {
+      "title": "Macchine ARC distrutte"
+    },
+    "781629168": {
+      "title": "Danni inflitti usando armi con munizioni medie"
+    },
+    "787146537": {
+      "title": "Armadietti ispezionati"
+    },
+    "869465499": {
+      "title": "ARC volanti distrutti"
+    },
+    "883343469": {
+      "title": "Danni inflitti ai nemici ARC"
+    },
+    "944118504": {
+      "title": "Danni inflitti ai Calabroni"
+    },
+    "998102360": {
+      "title": "Danni inflitti usando armi con munizioni pesanti"
+    },
+    "121317373": {
+      "title": "Danni inflitti ai Lanciarazzi"
+    },
+    "215191236": {
+      "title": "Lanciarazzi distrutti"
+    },
+    "354096271": {
+      "title": "Leaper distrutti"
+    },
+    "405396006": {
+      "title": "Danni inflitti ai Trituratori"
+    },
+    "527011308": {
+      "title": "Diversi ARC distrutti con un Branco di lupi"
+    },
+    "621141089": {
+      "title": "Vaporizzatori distrutti"
+    },
+    "845565317": {
+      "title": "Danni inflitti all'ARC usando lo Spaccascudi"
+    },
+    "849510744": {
+      "title": "Bastioni distrutti"
+    },
+    "894441269": {
+      "title": "Danni da mischia inflitti all'ARC"
+    },
+    "945884303": {
+      "title": "Bombardieri distrutti"
     }
   },
   "ja": {
@@ -7478,6 +8027,114 @@
         "413380862": {"title": "アルマテラ駅で放浪民の記録を探す", "description": "アルマテラ駅で放浪民の記録を探す"},
         "440629432": {"title": "指令塔で放浪民の記録を探す", "description": "指令塔で放浪民の記録を探す"}
       }
+    },
+    "134475051": {
+      "title": "小型弾薬を使う武器で与えたダメージ"
+    },
+    "214045323": {
+      "title": "飛行型ARCに与えたダメージ"
+    },
+    "404803322": {
+      "title": "スペランザに無事帰還した"
+    },
+    "423314253": {
+      "title": "大型弾薬を使う武器で与えたダメージ"
+    },
+    "514414616": {
+      "title": "ワスプに与えたダメージ"
+    },
+    "548741951": {
+      "title": "破壊した飛行型ARC"
+    },
+    "585481988": {
+      "title": "中型弾薬を使う武器で与えたダメージ"
+    },
+    "673595622": {
+      "title": "ARCエネミーに与えたダメージ"
+    },
+    "687282873": {
+      "title": "破壊したARCマシン"
+    },
+    "706126182": {
+      "title": "調査済みの未開封容器"
+    },
+    "836005866": {
+      "title": "破壊した地上型ARC"
+    },
+    "889789000": {
+      "title": "地上型ARCに与えたダメージ"
+    },
+    "910650791": {
+      "title": "破壊したワスプ"
+    },
+    "130311121": {
+      "title": "飛行型ARCに与えたダメージ"
+    },
+    "228013753": {
+      "title": "調査済みの未開封容器"
+    },
+    "263343661": {
+      "title": "地上型ARCに与えたダメージ"
+    },
+    "275303650": {
+      "title": "スペランザに無事帰還した"
+    },
+    "454563226": {
+      "title": "破壊した地上型ARC"
+    },
+    "507211838": {
+      "title": "小型弾薬を使う武器で与えたダメージ"
+    },
+    "624910346": {
+      "title": "破壊したARCマシン"
+    },
+    "781629168": {
+      "title": "中型弾薬を使う武器で与えたダメージ"
+    },
+    "787146537": {
+      "title": "調査したロッカー"
+    },
+    "869465499": {
+      "title": "破壊した飛行型ARC"
+    },
+    "883343469": {
+      "title": "ARCエネミーに与えたダメージ"
+    },
+    "944118504": {
+      "title": "ホーネットに与えたダメージ"
+    },
+    "998102360": {
+      "title": "大型弾薬を使う武器で与えたダメージ"
+    },
+    "121317373": {
+      "title": "ロケッティアに与えたダメージ"
+    },
+    "215191236": {
+      "title": "破壊したロケッティア"
+    },
+    "354096271": {
+      "title": "破壊したリーパー"
+    },
+    "405396006": {
+      "title": "シュレッダーに与えたダメージ"
+    },
+    "527011308": {
+      "title": "ウルフパック1回で複数のARCを破壊した"
+    },
+    "621141089": {
+      "title": "破壊したヴェイパライザー"
+    },
+    "845565317": {
+      "title": "ハルクラッカーを使ってARCに与えたダメージ"
+    },
+    "849510744": {
+      "title": "破壊したバスティオン"
+    },
+    "894441269": {
+      "title": "ARCに与えた近接ダメージ"
+    },
+    "945884303": {
+      "title": "破壊したボンバルディア"
     }
   },
   "ko-KR": {
@@ -8724,6 +9381,114 @@
         "413380862": {"title": "알마테라 역에서 유랑민의 녹음 기록 찾기", "description": "알마테라 역에서 유랑민의 녹음 기록 찾기"},
         "440629432": {"title": "운행 관제탑에서 유랑민의 녹음 기록 찾기", "description": "운행 관제탑에서 유랑민의 녹음 기록 찾기"}
       }
+    },
+    "134475051": {
+      "title": "경량 탄약용 무기로 가한 대미지"
+    },
+    "214045323": {
+      "title": "비행형 아크에 가한 대미지"
+    },
+    "404803322": {
+      "title": "스페란자에 무사히 귀환"
+    },
+    "423314253": {
+      "title": "중량 탄약용 무기로 가한 대미지"
+    },
+    "514414616": {
+      "title": "와스프에 가한 대미지"
+    },
+    "548741951": {
+      "title": "비행형 아크 파괴"
+    },
+    "585481988": {
+      "title": "준중량 탄약용 무기로 가한 대미지"
+    },
+    "673595622": {
+      "title": "아크 머신에 가한 대미지"
+    },
+    "687282873": {
+      "title": "아크 머신 파괴"
+    },
+    "706126182": {
+      "title": "미개봉 컨테이너 수색"
+    },
+    "836005866": {
+      "title": "지상형 아크 파괴"
+    },
+    "889789000": {
+      "title": "지상형 아크에 가한 대미지"
+    },
+    "910650791": {
+      "title": "와스프 파괴"
+    },
+    "130311121": {
+      "title": "비행형 아크에 가한 대미지"
+    },
+    "228013753": {
+      "title": "미개봉 컨테이너 수색"
+    },
+    "263343661": {
+      "title": "지상형 아크에 가한 대미지"
+    },
+    "275303650": {
+      "title": "스페란자에 무사히 귀환"
+    },
+    "454563226": {
+      "title": "지상형 아크 파괴"
+    },
+    "507211838": {
+      "title": "경량 탄약용 무기로 가한 대미지"
+    },
+    "624910346": {
+      "title": "아크 머신 파괴"
+    },
+    "781629168": {
+      "title": "준중량 탄약용 무기로 가한 대미지"
+    },
+    "787146537": {
+      "title": "수색한 사물함"
+    },
+    "869465499": {
+      "title": "비행형 아크 파괴"
+    },
+    "883343469": {
+      "title": "아크 머신에 가한 대미지"
+    },
+    "944118504": {
+      "title": "호넷에 가한 대미지"
+    },
+    "998102360": {
+      "title": "중량 탄약용 무기로 가한 대미지"
+    },
+    "121317373": {
+      "title": "로켓티어에 가한 대미지"
+    },
+    "215191236": {
+      "title": "파괴한 로켓티어"
+    },
+    "354096271": {
+      "title": "파괴한 리퍼"
+    },
+    "405396006": {
+      "title": "슈레더에 가한 대미지"
+    },
+    "527011308": {
+      "title": "울프팩 1개로 아크 여러 개 파괴"
+    },
+    "621141089": {
+      "title": "파괴한 베이퍼라이저"
+    },
+    "845565317": {
+      "title": "헐크래커로 아크에 가한 대미지"
+    },
+    "849510744": {
+      "title": "파괴한 바스티온"
+    },
+    "894441269": {
+      "title": "아크에 가한 근접 대미지"
+    },
+    "945884303": {
+      "title": "파괴한 봄바디어"
     }
   },
   "pl": {
@@ -9970,6 +10735,114 @@
         "413380862": {"title": "Poszukaj nagrania koczowników na stacji Almatera", "description": "Poszukaj nagrania koczowników na stacji Almatera"},
         "440629432": {"title": "Poszukaj nagrania koczowników w wieży taktycznej", "description": "Poszukaj nagrania koczowników w wieży taktycznej"}
       }
+    },
+    "134475051": {
+      "title": "Obrażenia zadane za pomocą broni na lekką amunicję"
+    },
+    "214045323": {
+      "title": "Obrażenia zadane latającym maszynom ARC"
+    },
+    "404803322": {
+      "title": "Powrócono bezpiecznie do Speranzy"
+    },
+    "423314253": {
+      "title": "Obrażenia zadane za pomocą broni na ciężką amunicję"
+    },
+    "514414616": {
+      "title": "Zadano obrażenia osom"
+    },
+    "548741951": {
+      "title": "Zniszczono latającą maszynę ARC"
+    },
+    "585481988": {
+      "title": "Obrażenia zadane za pomocą broni na średnią amunicję"
+    },
+    "673595622": {
+      "title": "Zadano obrażenia wrogim maszynom ARC"
+    },
+    "687282873": {
+      "title": "Zniszczono maszyny ARC"
+    },
+    "706126182": {
+      "title": "Przeszukano nieotwarte pojemniki"
+    },
+    "836005866": {
+      "title": "Zniszczono naziemną maszynę ARC"
+    },
+    "889789000": {
+      "title": "Obrażenia zadane naziemnym maszynom ARC"
+    },
+    "910650791": {
+      "title": "Zniszczone osy"
+    },
+    "130311121": {
+      "title": "Obrażenia zadane latającym maszynom ARC"
+    },
+    "228013753": {
+      "title": "Przeszukano nieotwarte pojemniki"
+    },
+    "263343661": {
+      "title": "Obrażenia zadane naziemnym maszynom ARC"
+    },
+    "275303650": {
+      "title": "Powrócono bezpiecznie do Speranzy"
+    },
+    "454563226": {
+      "title": "Zniszczono naziemną maszynę ARC"
+    },
+    "507211838": {
+      "title": "Obrażenia zadane za pomocą broni na lekką amunicję"
+    },
+    "624910346": {
+      "title": "Zniszczono maszyny ARC"
+    },
+    "781629168": {
+      "title": "Obrażenia zadane za pomocą broni na średnią amunicję"
+    },
+    "787146537": {
+      "title": "Przeszukane szafki"
+    },
+    "869465499": {
+      "title": "Zniszczono latającą maszynę ARC"
+    },
+    "883343469": {
+      "title": "Zadano obrażenia wrogim maszynom ARC"
+    },
+    "944118504": {
+      "title": "Zadano obrażenia szerszeniom"
+    },
+    "998102360": {
+      "title": "Obrażenia zadane za pomocą broni na ciężką amunicję"
+    },
+    "121317373": {
+      "title": "Obrażenia zadane rakietowcom"
+    },
+    "215191236": {
+      "title": "Zniszczeni rakietowcy"
+    },
+    "354096271": {
+      "title": "Zniszczone skoczki"
+    },
+    "405396006": {
+      "title": "Obrażenia zadane siekaczom"
+    },
+    "527011308": {
+      "title": "Liczne maszyny ARC zniszczone za pomocą jednej Watahy"
+    },
+    "621141089": {
+      "title": "Zniszczone spopielacze"
+    },
+    "845565317": {
+      "title": "Obrażenia zadane maszynom ARC za pomocą Rozłupywacza"
+    },
+    "849510744": {
+      "title": "Zniszczone bastiony"
+    },
+    "894441269": {
+      "title": "Obrażenia zadane maszynom ARC za pomocą ataków wręcz"
+    },
+    "945884303": {
+      "title": "Zniszczeni bombardierzy"
     }
   },
   "pt-BR": {
@@ -11216,6 +12089,114 @@
         "413380862": {"title": "Procure pela gravação Nômade na Estação Almatera", "description": "Procure pela gravação Nômade na Estação Almatera"},
         "440629432": {"title": "Procure pela gravação Nômade na Torre de Despacho", "description": "Procure pela gravação Nômade na Torre de Despacho"}
       }
+    },
+    "134475051": {
+      "title": "Dano causado usando armas de Munição Leve"
+    },
+    "214045323": {
+      "title": "Dano causado em ARCs voadoras"
+    },
+    "404803322": {
+      "title": "Voltou em segurança para Speranza"
+    },
+    "423314253": {
+      "title": "Dano causado usando armas de Munição Pesada"
+    },
+    "514414616": {
+      "title": "Dano causado em Vespas"
+    },
+    "548741951": {
+      "title": "ARC voadora destruída"
+    },
+    "585481988": {
+      "title": "Dano causado usando armas de Munição Média"
+    },
+    "673595622": {
+      "title": "Dano causado em inimigos ARC"
+    },
+    "687282873": {
+      "title": "Máquinas ARC destruídas"
+    },
+    "706126182": {
+      "title": "Contentores fechados vasculhados"
+    },
+    "836005866": {
+      "title": "ARC terrestre destruída"
+    },
+    "889789000": {
+      "title": "Dano causado em ARCs terrestres"
+    },
+    "910650791": {
+      "title": "Vespas destruídas"
+    },
+    "130311121": {
+      "title": "Dano causado em ARCs voadoras"
+    },
+    "228013753": {
+      "title": "Contentores fechados vasculhados"
+    },
+    "263343661": {
+      "title": "Dano causado em ARCs terrestres"
+    },
+    "275303650": {
+      "title": "Voltou em segurança para Speranza"
+    },
+    "454563226": {
+      "title": "ARC terrestre destruída"
+    },
+    "507211838": {
+      "title": "Dano causado usando armas de Munição Leve"
+    },
+    "624910346": {
+      "title": "Máquinas ARC destruídas"
+    },
+    "781629168": {
+      "title": "Dano causado usando armas de Munição Média"
+    },
+    "787146537": {
+      "title": "Armários vasculhados"
+    },
+    "869465499": {
+      "title": "ARC voadora destruída"
+    },
+    "883343469": {
+      "title": "Dano causado em inimigos ARC"
+    },
+    "944118504": {
+      "title": "Dano causado em Marimbondos"
+    },
+    "998102360": {
+      "title": "Dano causado usando armas de Munição Pesada"
+    },
+    "121317373": {
+      "title": "Dano causado em Fogueteiros"
+    },
+    "215191236": {
+      "title": "Fogueteiros destruídos"
+    },
+    "354096271": {
+      "title": "Saltadores destruídos"
+    },
+    "405396006": {
+      "title": "Dano causado em Trituradores"
+    },
+    "527011308": {
+      "title": "Múltiplas ARCs destruídas com uma Matilha"
+    },
+    "621141089": {
+      "title": "Vaporizadores destruídos"
+    },
+    "845565317": {
+      "title": "Dano causado a ARC usando Quebra-Casco"
+    },
+    "849510744": {
+      "title": "Baluartes destruídos"
+    },
+    "894441269": {
+      "title": "Dano corpo a corpo causado a ARC"
+    },
+    "945884303": {
+      "title": "Bombardeiros destruídos"
     }
   },
   "ru": {
@@ -12462,6 +13443,114 @@
         "413380862": {"title": "Найдите запись кочевников на станции Альматера.", "description": "Найдите запись кочевников на станции Альматера."},
         "440629432": {"title": "Найдите запись кочевников у командной вышки.", "description": "Найдите запись кочевников у командной вышки."}
       }
+    },
+    "134475051": {
+      "title": "Урон из малокалиберного оружия"
+    },
+    "214045323": {
+      "title": "Урон по летающим машинам ARC"
+    },
+    "404803322": {
+      "title": "Возвращение в Сперанцу"
+    },
+    "423314253": {
+      "title": "Урон из крупнокалиберного оружия"
+    },
+    "514414616": {
+      "title": "Урон по «Осам»"
+    },
+    "548741951": {
+      "title": "Уничтожена летающая машина ARC"
+    },
+    "585481988": {
+      "title": "Урон из среднекалиберного оружия"
+    },
+    "673595622": {
+      "title": "Урон по машинам ARC"
+    },
+    "687282873": {
+      "title": "Машин ARC уничтожено"
+    },
+    "706126182": {
+      "title": "Обыскано закрытых контейнеров"
+    },
+    "836005866": {
+      "title": "Уничтожена наземная машина ARC"
+    },
+    "889789000": {
+      "title": "Урон по наземным машинам ARC"
+    },
+    "910650791": {
+      "title": "«Ос» уничтожено"
+    },
+    "130311121": {
+      "title": "Урон по летающим машинам ARC"
+    },
+    "228013753": {
+      "title": "Обыскано закрытых контейнеров"
+    },
+    "263343661": {
+      "title": "Урон по наземным машинам ARC"
+    },
+    "275303650": {
+      "title": "Возвращение в Сперанцу"
+    },
+    "454563226": {
+      "title": "Уничтожена наземная машина ARC"
+    },
+    "507211838": {
+      "title": "Урон из малокалиберного оружия"
+    },
+    "624910346": {
+      "title": "Машин ARC уничтожено"
+    },
+    "781629168": {
+      "title": "Урон из среднекалиберного оружия"
+    },
+    "787146537": {
+      "title": "Осмотрено шкафчиков"
+    },
+    "869465499": {
+      "title": "Уничтожена летающая машина ARC"
+    },
+    "883343469": {
+      "title": "Урон по машинам ARC"
+    },
+    "944118504": {
+      "title": "Урон по «Шершням»"
+    },
+    "998102360": {
+      "title": "Урон из крупнокалиберного оружия"
+    },
+    "121317373": {
+      "title": "Урон по «Ракетчикам»"
+    },
+    "215191236": {
+      "title": "«Ракетчиков» уничтожено"
+    },
+    "354096271": {
+      "title": "«Прыгунов» уничтожено"
+    },
+    "405396006": {
+      "title": "Урон по «Измельчителям»"
+    },
+    "527011308": {
+      "title": "Уничтожьте несколько машин ARC одной «Волчьей стаей»."
+    },
+    "621141089": {
+      "title": "Уничтожено «Испепелителей»"
+    },
+    "845565317": {
+      "title": "Урон по машинам ARC с помощью Взломщика корпусов"
+    },
+    "849510744": {
+      "title": "Уничтожено «Бастионов»"
+    },
+    "894441269": {
+      "title": "Нанесено урона по машинам ARC в ближнем бою"
+    },
+    "945884303": {
+      "title": "«Бомбардиров» уничтожено"
     }
   },
   "tr": {
@@ -13708,6 +14797,114 @@
         "413380862": {"title": "Almatera İstasyonu'nda Göçebe kaydını ara", "description": "Almatera İstasyonu'nda Göçebe kaydını ara"},
         "440629432": {"title": "Sevk Kulesi'nde Göçebe kaydını ara", "description": "Sevk Kulesi'nde Göçebe kaydını ara"}
       }
+    },
+    "134475051": {
+      "title": "Hafif Cephaneli silah kullanılarak verilen hasar"
+    },
+    "214045323": {
+      "title": "Uçan ARC'a verilen hasar"
+    },
+    "404803322": {
+      "title": "Speranza'ya güvenli bir şekilde dönüldü"
+    },
+    "423314253": {
+      "title": "Ağır Cephaneli silah kullanılarak verilen hasar"
+    },
+    "514414616": {
+      "title": "Eşek Arılarına verilen hasar"
+    },
+    "548741951": {
+      "title": "Uçan ARC yok edildi"
+    },
+    "585481988": {
+      "title": "Orta Cephaneli silah kullanılarak verilen hasar"
+    },
+    "673595622": {
+      "title": "ARC düşmanlarına verilen hasar"
+    },
+    "687282873": {
+      "title": "Yok edilen ARC makinesi"
+    },
+    "706126182": {
+      "title": "Aranan açılmamış ganimet kaynağı"
+    },
+    "836005866": {
+      "title": "Kara ARC'ı yok edildi"
+    },
+    "889789000": {
+      "title": "Kara ARC'ına verilen hasar"
+    },
+    "910650791": {
+      "title": "Yok edilen Eşek Arısı"
+    },
+    "130311121": {
+      "title": "Uçan ARC'a verilen hasar"
+    },
+    "228013753": {
+      "title": "Aranan açılmamış ganimet kaynağı"
+    },
+    "263343661": {
+      "title": "Kara ARC'ına verilen hasar"
+    },
+    "275303650": {
+      "title": "Speranza'ya güvenli bir şekilde dönüldü"
+    },
+    "454563226": {
+      "title": "Kara ARC'ı yok edildi"
+    },
+    "507211838": {
+      "title": "Hafif Cephaneli silah kullanılarak verilen hasar"
+    },
+    "624910346": {
+      "title": "Yok edilen ARC makinesi"
+    },
+    "781629168": {
+      "title": "Orta Cephaneli silah kullanılarak verilen hasar"
+    },
+    "787146537": {
+      "title": "Aranan dolaplar"
+    },
+    "869465499": {
+      "title": "Uçan ARC yok edildi"
+    },
+    "883343469": {
+      "title": "ARC düşmanlarına verilen hasar"
+    },
+    "944118504": {
+      "title": "Yaban Arılarına verilen hasar"
+    },
+    "998102360": {
+      "title": "Ağır Cephaneli silah kullanılarak verilen hasar"
+    },
+    "121317373": {
+      "title": "Roketçilere verilen hasar"
+    },
+    "215191236": {
+      "title": "Yok edilen Roketçiler"
+    },
+    "354096271": {
+      "title": "Yok edilen Sıçrayıcılar"
+    },
+    "405396006": {
+      "title": "Öğütücülere verilen hasar"
+    },
+    "527011308": {
+      "title": "Tek bir Kurt Sürüsü ile yok edilen çoklu ARC"
+    },
+    "621141089": {
+      "title": "Yok edilen Buharlaştırıcılar"
+    },
+    "845565317": {
+      "title": "Kabukkıran ile ARC'a verilen hasar"
+    },
+    "849510744": {
+      "title": "Yok edilen Burçlar"
+    },
+    "894441269": {
+      "title": "ARC'a verilen yakın dövüş hasarı"
+    },
+    "945884303": {
+      "title": "Yok edilen Bombardımancılar"
     }
   },
   "uk": {
@@ -14954,6 +16151,114 @@
         "413380862": {"title": "Знайдіть запис кочівника на станції «Альматера».", "description": "Знайдіть запис кочівника на станції «Альматера»."},
         "440629432": {"title": "Знайти запис кочівника на диспетчерській вежі", "description": "Знайти запис кочівника на диспетчерській вежі"}
       }
+    },
+    "134475051": {
+      "title": "Шкода, завдана зброєю з набоями малої потужності"
+    },
+    "214045323": {
+      "title": "Шкода, завдана летючим машинам ARC"
+    },
+    "404803322": {
+      "title": "Успішне повернення до Сперанци"
+    },
+    "423314253": {
+      "title": "Шкода, завдана зброєю з набоями великої потужності"
+    },
+    "514414616": {
+      "title": "Завдано шкоди Осам"
+    },
+    "548741951": {
+      "title": "Знищено летючу машину ARC"
+    },
+    "585481988": {
+      "title": "Шкода, завдана зброєю з набоями середньої потужності"
+    },
+    "673595622": {
+      "title": "Завдано шкоди ворогам ARC"
+    },
+    "687282873": {
+      "title": "Знищено ARC"
+    },
+    "706126182": {
+      "title": "Невідкритих контейнерів обібрано"
+    },
+    "836005866": {
+      "title": "Знищено наземну машину ARC"
+    },
+    "889789000": {
+      "title": "Шкода, завдана наземним машинам ARC"
+    },
+    "910650791": {
+      "title": "Знищено Ос"
+    },
+    "130311121": {
+      "title": "Шкода, завдана летючим машинам ARC"
+    },
+    "228013753": {
+      "title": "Невідкритих контейнерів обібрано"
+    },
+    "263343661": {
+      "title": "Шкода, завдана наземним машинам ARC"
+    },
+    "275303650": {
+      "title": "Успішне повернення до Сперанци"
+    },
+    "454563226": {
+      "title": "Знищено наземну машину ARC"
+    },
+    "507211838": {
+      "title": "Шкода, завдана зброєю з набоями малої потужності"
+    },
+    "624910346": {
+      "title": "Знищено ARC"
+    },
+    "781629168": {
+      "title": "Шкода, завдана зброєю з набоями середньої потужності"
+    },
+    "787146537": {
+      "title": "Обшукано шафок у роздягальні"
+    },
+    "869465499": {
+      "title": "Знищено летючу машину ARC"
+    },
+    "883343469": {
+      "title": "Завдано шкоди ворогам ARC"
+    },
+    "944118504": {
+      "title": "Завдано шкоди Шершням"
+    },
+    "998102360": {
+      "title": "Шкода, завдана зброєю з набоями великої потужності"
+    },
+    "121317373": {
+      "title": "Завдано шкоди Ракетникам"
+    },
+    "215191236": {
+      "title": "Ракетників знищено"
+    },
+    "354096271": {
+      "title": "Стрибунів знищено"
+    },
+    "405396006": {
+      "title": "Завдано шкоди Роздиральникам"
+    },
+    "527011308": {
+      "title": "Кілька машин ARC, знищені однією гранатою «Вовча зграя»"
+    },
+    "621141089": {
+      "title": "Знищено Випарників"
+    },
+    "845565317": {
+      "title": "Завдано шкоди машинам ARC за допомогою Бронелама"
+    },
+    "849510744": {
+      "title": "Знищено Бастіонів"
+    },
+    "894441269": {
+      "title": "Завдано шкоди машинам ARC зблизька"
+    },
+    "945884303": {
+      "title": "Бомбардирів знищено"
     }
   },
   "zh-Hans": {
@@ -16200,6 +17505,114 @@
         "413380862": {"title": "在阿尔玛特拉站搜寻游民录音", "description": "在阿尔玛特拉站搜寻游民录音"},
         "440629432": {"title": "在调度塔处搜寻游民录音", "description": "在调度塔处搜寻游民录音"}
       }
+    },
+    "134475051": {
+      "title": "使用轻型弹药武器造成的伤害"
+    },
+    "214045323": {
+      "title": "对空中ARC造成的伤害"
+    },
+    "404803322": {
+      "title": "安全返回斯佩兰扎"
+    },
+    "423314253": {
+      "title": "使用重型弹药武器造成的伤害"
+    },
+    "514414616": {
+      "title": "对“黄蜂”造成的伤害"
+    },
+    "548741951": {
+      "title": "已摧毁空中ARC"
+    },
+    "585481988": {
+      "title": "使用中型弹药武器造成的伤害"
+    },
+    "673595622": {
+      "title": "对ARC敌人造成的伤害"
+    },
+    "687282873": {
+      "title": "已摧毁的ARC机器"
+    },
+    "706126182": {
+      "title": "搜索未开启容器"
+    },
+    "836005866": {
+      "title": "已摧毁地面ARC"
+    },
+    "889789000": {
+      "title": "对地面ARC造成的伤害"
+    },
+    "910650791": {
+      "title": "已摧毁的“黄蜂”"
+    },
+    "130311121": {
+      "title": "对空中ARC造成的伤害"
+    },
+    "228013753": {
+      "title": "搜索未开启容器"
+    },
+    "263343661": {
+      "title": "对地面ARC造成的伤害"
+    },
+    "275303650": {
+      "title": "安全返回斯佩兰扎"
+    },
+    "454563226": {
+      "title": "已摧毁地面ARC"
+    },
+    "507211838": {
+      "title": "使用轻型弹药武器造成的伤害"
+    },
+    "624910346": {
+      "title": "已摧毁的ARC机器"
+    },
+    "781629168": {
+      "title": "使用中型弹药武器造成的伤害"
+    },
+    "787146537": {
+      "title": "搜索更衣室柜子"
+    },
+    "869465499": {
+      "title": "已摧毁空中ARC"
+    },
+    "883343469": {
+      "title": "对ARC敌人造成的伤害"
+    },
+    "944118504": {
+      "title": "对“马蜂”造成的伤害"
+    },
+    "998102360": {
+      "title": "使用重型弹药武器造成的伤害"
+    },
+    "121317373": {
+      "title": "对“火箭手”造成的伤害"
+    },
+    "215191236": {
+      "title": "摧毁“火箭手”"
+    },
+    "354096271": {
+      "title": "摧毁“跳跃者”"
+    },
+    "405396006": {
+      "title": "对“粉碎者”造成的伤害"
+    },
+    "527011308": {
+      "title": "用单个“狼群”手雷摧毁多个ARC单位"
+    },
+    "621141089": {
+      "title": "摧毁“汽化者”"
+    },
+    "845565317": {
+      "title": "使用“裂甲者”对ARC造成伤害"
+    },
+    "849510744": {
+      "title": "摧毁“堡垒”"
+    },
+    "894441269": {
+      "title": "对ARC造成近战伤害"
+    },
+    "945884303": {
+      "title": "摧毁“投弹手”"
     }
   },
   "zh-Hant": {
@@ -17446,6 +18859,114 @@
         "413380862": {"title": "在阿爾馬特拉車站搜尋遊牧者錄音", "description": "在阿爾馬特拉車站搜尋遊牧者錄音"},
         "440629432": {"title": "在調度塔搜尋遊牧者錄音", "description": "在調度塔搜尋遊牧者錄音"}
       }
+    },
+    "134475051": {
+      "title": "使用輕型彈藥武器造成的傷害"
+    },
+    "214045323": {
+      "title": "對飛行ARC造成的傷害"
+    },
+    "404803322": {
+      "title": "安全返回斯佩蘭薩"
+    },
+    "423314253": {
+      "title": "使用重型彈藥武器造成的傷害"
+    },
+    "514414616": {
+      "title": "對黃蜂造成傷害"
+    },
+    "548741951": {
+      "title": "已摧毀飛行ARC"
+    },
+    "585481988": {
+      "title": "使用中型彈藥武器造成的傷害"
+    },
+    "673595622": {
+      "title": "對ARC敵人造成傷害"
+    },
+    "687282873": {
+      "title": "摧毀ARC機器"
+    },
+    "706126182": {
+      "title": "搜索未開啟的容器"
+    },
+    "836005866": {
+      "title": "已摧毀地面ARC"
+    },
+    "889789000": {
+      "title": "對地面ARC造成的傷害"
+    },
+    "910650791": {
+      "title": "摧毀黃蜂"
+    },
+    "130311121": {
+      "title": "對飛行ARC造成的傷害"
+    },
+    "228013753": {
+      "title": "搜索未開啟的容器"
+    },
+    "263343661": {
+      "title": "對地面ARC造成的傷害"
+    },
+    "275303650": {
+      "title": "安全返回斯佩蘭薩"
+    },
+    "454563226": {
+      "title": "已摧毀地面ARC"
+    },
+    "507211838": {
+      "title": "使用輕型彈藥武器造成的傷害"
+    },
+    "624910346": {
+      "title": "摧毀ARC機器"
+    },
+    "781629168": {
+      "title": "使用中型彈藥武器造成的傷害"
+    },
+    "787146537": {
+      "title": "搜索的置物櫃"
+    },
+    "869465499": {
+      "title": "已摧毀飛行ARC"
+    },
+    "883343469": {
+      "title": "對ARC敵人造成傷害"
+    },
+    "944118504": {
+      "title": "對虎頭蜂造成傷害"
+    },
+    "998102360": {
+      "title": "使用重型彈藥武器造成的傷害"
+    },
+    "121317373": {
+      "title": "對火箭兵造成的傷害"
+    },
+    "215191236": {
+      "title": "摧毀的火箭兵"
+    },
+    "354096271": {
+      "title": "摧毀的跳躍者"
+    },
+    "405396006": {
+      "title": "對切碎機造成的傷害"
+    },
+    "527011308": {
+      "title": "用一發狼群摧毀多台ARC"
+    },
+    "621141089": {
+      "title": "摧毀的雷射汽化兵"
+    },
+    "845565317": {
+      "title": "使用碎甲者對ARC造成的傷害"
+    },
+    "849510744": {
+      "title": "摧毀的堡壘"
+    },
+    "894441269": {
+      "title": "對ARC造成的近戰傷害"
+    },
+    "945884303": {
+      "title": "摧毀的投彈手"
     }
   }
 }

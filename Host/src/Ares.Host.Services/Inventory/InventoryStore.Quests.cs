@@ -13,13 +13,13 @@ public sealed record PlayerQuestLine(QuestDefinition Quest, string? State, bool 
 
 public sealed partial class InventoryStore
 {
-    /// <summary>The player's quests (<c>GET /v1/pioneer/quests</c>).</summary>
+    /// <summary>The player's quests, feats and milestones (<c>GET /v1/pioneer/quests</c>).</summary>
     public QuestsResponse QuestsResponse()
     {
         lock (_lock)
         {
             Refresh();
-            return new QuestsResponse(Catalog.QuestBook.Project(_userId, ShownQuests()));
+            return new QuestsResponse([.. Catalog.QuestBook.Project(_userId, ShownQuests()), .. Catalog.FeatBook.Project(_userId, _state.Feats)]);
         }
     }
 
@@ -173,14 +173,14 @@ public sealed partial class InventoryStore
         return goal => _rules.QuestAmount(inventory, quest.Goals[goal], counted);
     }
 
-    // What the player takes into a raid of their quests, and how many of the items those want lie in the stash.
+    // What the player takes into a raid of their quests and feats, and how many of the items those want they keep at home: in the stash and the wallet.
     private PlayerLoadout WithQuests(PlayerLoadout loadout)
     {
-        IReadOnlySet<long> wanted = Catalog.QuestBook.WantedItems(_state.Quests);
+        HashSet<long> wanted = [.. Catalog.QuestBook.WantedItems(_state.Quests), .. Catalog.FeatBook.WantedItems(_state.Feats)];
         return loadout with
         {
-            Quests = Catalog.QuestBook.Accepted(_state.Quests),
-            QuestItemsInStash = [.. _state.Stash.Items.GroupBy(item => Catalog.AssetId(item.Type)).Where(group => wanted.Contains(group.Key))
+            Quests = [.. Catalog.QuestBook.Accepted(_state.Quests), .. Catalog.FeatBook.Accepted(_state.Feats)],
+            QuestItemsInStash = [.. _state.Stash.Items.Concat(_state.Wallet).GroupBy(item => Catalog.AssetId(item.Type)).Where(group => wanted.Contains(group.Key))
                 .Select(group => new ItemAssetAmount(group.Key, group.Sum(item => item.Quantity)))],
         };
     }

@@ -36,6 +36,20 @@ public sealed class PlayerQuestsTests
         Assert.Equal([2, 4], quests.OpenGoals());
     }
 
+    [Theory]
+    [InlineData(true, 1)]
+    [InlineData(false, 0)]
+    public void Getting_out_of_the_raid_counts_once(bool extracted, int times)
+    {
+        PlayerQuests quests = Accepted(new QuestGoal(1, QuestGoalKind.Atomic, new QuestAction(QuestActionTypes.Extract, 2, [], new Dictionary<string, string>()), [], 0, false, false, false));
+        Assert.Equal([1], quests.OpenGoals());
+
+        IReadOnlyList<QuestProgress> kept = quests.Finish(extracted);
+
+        Assert.Equal(times, kept.Sum(goal => goal.Amount));
+        Assert.Same(kept, quests.Finish(extracted: true));
+    }
+
     [Fact]
     public void A_goal_the_player_brought_done_is_closed_and_not_reported()
     {

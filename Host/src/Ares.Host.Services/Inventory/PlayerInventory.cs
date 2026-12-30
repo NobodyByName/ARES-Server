@@ -139,6 +139,10 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     /// <summary>Per-account quest state and objective progress.</summary>
     public IReadOnlyList<PlayerQuestState> Quests { get; init; } = [];
 
+    /// <summary>The feats of the day and the milestones of the week; null until the player first got some.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlayerFeats? Feats { get; init; }
+
     [JsonIgnore]
     public int ItemCount => Enum.GetValues<InventoryArea>().Sum(area => InventoryAreas.Items(this, area).Count);
 

@@ -508,12 +508,13 @@ globalThis.AresContent = {
               "name": "Quests",
               "id": "quests",
               "status": "working",
-              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. Daily, weekly, mastery, project and Outpost quests are missing."
+              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. Mastery, project and Outpost quests are missing."
             },
             {
               "name": "Feats",
               "id": "feats",
-              "status": "missing"
+              "status": "present",
+              "note": "Not yet shown in a live run. Every player gets an Easy, a Medium and a Hard feat for a day, and the three milestones of the week. Raids count them, whether the player gets out or not, and once the raid is over they pay pass points and milestone points on their own. Three feats a day can be swapped. Guesses: that feats change at 00:00 UTC and milestones on Mondays, that the milestone points go with the week, the three swaps, and which feats a player gets. The three feats raids can't count yet, destroying a Vaporizer, several ARCs with one Wolfpack and melee damage, are not given out, and damage to raiders doesn't count for the feats about ammunition. There is no pass yet, so its points do nothing."
             },
             {
               "name": "Amplified research",

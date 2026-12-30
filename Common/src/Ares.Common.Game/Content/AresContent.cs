@@ -169,7 +169,10 @@ public sealed class AresContent
     /// <summary>The quests: who gives them, their goals and rewards, and which quests come before them.</summary>
     public const string QuestsFile = "quests.json";
 
-    /// <summary>The words of the quests, by language.</summary>
+    /// <summary>The feats and the weekly milestones, and when they change.</summary>
+    public const string FeatsFile = "feats.json";
+
+    /// <summary>The words of the quests and feats, by language.</summary>
     public const string QuestTextsFile = "quest-texts.json";
 
     private readonly LootSpawnDocument _lootSpawn;
@@ -206,7 +209,8 @@ public sealed class AresContent
         _skillTree = Read<SkillTreeDocument>(SkillTreeFile);
         QuestTexts = new QuestTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, QuestText?>?>>(QuestTextsFile), problem => Invalid(QuestTextsFile, problem));
         Quests = QuestContent.Resolve(Read<IReadOnlyList<QuestDescription?>>(QuestsFile), QuestTexts, problem => Invalid(QuestsFile, problem));
-        QuestTexts.Check(Quests, problem => Invalid(QuestTextsFile, problem));
+        Feats = new FeatContent(Read<FeatsDocument>(FeatsFile), QuestTexts, Quests, problem => Invalid(FeatsFile, problem));
+        QuestTexts.Check([.. Quests, .. Feats.All], problem => Invalid(QuestTextsFile, problem));
         BreachItems = BreachItemsContent.Settings(Read<BreachItemsDocument>(BreachItemsFile), problem => Invalid(BreachItemsFile, problem));
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
@@ -376,7 +380,7 @@ public sealed class AresContent
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
-        SkillTreeFile, QuestsFile, QuestTextsFile, .. Arcs.All.Select(ArcFile),
+        SkillTreeFile, QuestsFile, FeatsFile, QuestTextsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
@@ -529,7 +533,10 @@ public sealed class AresContent
     /// <summary>The quests, in serving order.</summary>
     public IReadOnlyList<QuestDefinition> Quests { get; }
 
-    /// <summary>The words of the quests, by language. The definitions of <see cref="Quests"/> have the English ones already.</summary>
+    /// <summary>The feats and the weekly milestones.</summary>
+    public FeatContent Feats { get; }
+
+    /// <summary>The words of the quests and feats, by language. The definitions of <see cref="Quests"/> and <see cref="Feats"/> have the English ones already.</summary>
     public QuestTexts QuestTexts { get; }
 
     /// <summary>Loads the content of a content folder, which must hold every content file.</summary>
@@ -589,7 +596,7 @@ public sealed class AresContent
         return new BackendItemContent(Stash.Definitions, Loadout.Definitions, Loadout.FrameSlotAssetId, Loadout.StandardFrameAssetId, RecycleOutputs,
             qualityLevels.AsReadOnly())
         {
-            Currencies = Workshop.Currencies,
+            Currencies = [.. Workshop.Currencies, .. Feats.Currencies],
         };
     }
 

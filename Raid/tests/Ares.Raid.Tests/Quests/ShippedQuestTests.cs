@@ -64,6 +64,18 @@ public sealed class ShippedQuestTests
         Assert.Equal(s_missing, Goals.Where(goal => !maps.Any(map => map.Reaches(goal))).Select(goal => goal.Id).Order());
     }
 
+    /// <summary>When this fails for a feat, <c>content/feats.json</c> marks its goal as <c>notCounted</c> although raids count it, or lacks the mark: players would get a feat nobody can do.</summary>
+    [RealDataFact]
+    public void Every_feat_players_get_can_be_done_on_a_map()
+    {
+        GameDataSet data = RealGameData.Require();
+        Assert.SkipWhen(data.QuestTargets.ById.Count == 0 || data.LeftOutMaps.Length > 0, "The game data has no quest targets, or not every map.");
+        Reach[] maps = [.. data.Maps.Select(map => new Reach(data, map))];
+        QuestGoal[] goals = [.. ShippedContent.Value.Feats.All.Select(feat => feat.Root)];
+
+        Assert.Equal(goals.Where(goal => goal.NotCounted).Select(goal => goal.Id), goals.Where(goal => !maps.Any(map => map.Reaches(goal))).Select(goal => goal.Id));
+    }
+
     /// <summary>
     /// When this fails for a goal, <c>content/quests.json</c> marks one as <c>notCounted</c> that raids count or a quest can do
     /// without, or lacks the mark on one that is needed.
@@ -122,6 +134,7 @@ public sealed class ShippedQuestTests
                 RaidGoalKind.Ping => Enemies(goal).Any() || Areas(goal.Target).Any(),
                 RaidGoalKind.Photo => _photos.Find(goal.Target).Any(target => goal.Place == 0 || _places.Contains(goal.Place, target.Location)),
                 RaidGoalKind.Own or RaidGoalKind.Heal => Has(goal.Item),
+                RaidGoalKind.Extract => true,
                 _ => false,
             };
         }

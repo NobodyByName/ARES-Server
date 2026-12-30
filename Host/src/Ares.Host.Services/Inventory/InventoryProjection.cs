@@ -327,11 +327,15 @@ internal sealed class InventoryProjection
         }
 
         // Quests and goals the content no longer has are left out when they are shown, not refused here.
-        if (inventory.Quests.DistinctBy(quest => quest.QuestId).Count() != inventory.Quests.Count
-            || inventory.Quests.Any(quest => quest.State is not (QuestStatuses.Accepted or QuestStatuses.Completed)
-                || quest.Goals.Any(goal => goal.Amount < 0) || quest.Goals.DistinctBy(goal => goal.GoalId).Count() != quest.Goals.Count))
+        if (!ValidQuests(inventory.Quests))
         {
             throw new InvalidDataException("Invalid quests");
+        }
+
+        if (inventory.Feats is { } feats && (feats is not { DayEnds: >= 0, WeekEnds: >= 0, Rerolls: >= 0 }
+            || !ValidQuests(feats.Daily) || !ValidQuests(feats.Milestones)))
+        {
+            throw new InvalidDataException("Invalid feats");
         }
 
         // Ranks the tree no longer has are dropped when the inventory is opened for the player, not refused here.
@@ -394,6 +398,12 @@ internal sealed class InventoryProjection
 
         return inventory;
     }
+
+    // Whether saved quests are all accepted or completed, each there once, with goals that can be shown.
+    private static bool ValidQuests(IReadOnlyList<PlayerQuestState> quests) =>
+        quests.DistinctBy(quest => quest.QuestId).Count() == quests.Count
+        && quests.All(quest => quest.State is QuestStatuses.Accepted or QuestStatuses.Completed
+            && quest.Goals.All(goal => goal.Amount >= 0) && quest.Goals.DistinctBy(goal => goal.GoalId).Count() == quest.Goals.Count);
 
     // Whether an owned item, installed or not, is well formed by itself.
     private static bool ValidItem(OwnedItem? item) =>

@@ -87,8 +87,8 @@ Don't take out a limited offer that players already bought:
 | Recycling, repairs, upgrades | `item-recycling.json`, `item-repairs.json`, `item-upgrades.json` | `gameAssetId` |
 | The upgrades of one item | `item-upgrades.json`, `upgrades` | `nextItemGameAssetId` |
 | Definitions, unlocks, Scrappy's levels | `stash.json`, `loadout.json`, `workshop.json`, `unlock-items.json`, `recipe-unlocks.json`, `scrappy.json` | `gameAssetId` |
-| Quests and their goals | `quests.json` | `gameAssetId` |
-| The parameters of a goal | `quests.json`, `action.parameters` | `name` |
+| Quests, feats, milestones and their goals | `quests.json`, `feats.json` | `gameAssetId` |
+| The parameters of a goal | `quests.json`, `feats.json`, `action.parameters` | `name` |
 | Skills and skill groups | `skill-tree.json` | `nodeId`, `groupId` |
 | Loot rules, tiers, pools and profiles | `loot-rules.json`, `loot-contents.json` | `name` |
 | Loot of destroyed ARCs | `arc-loot.json` | `item` |

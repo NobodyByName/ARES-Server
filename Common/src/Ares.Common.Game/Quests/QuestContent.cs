@@ -4,7 +4,7 @@ using Ares.Structs.Backend.Progression;
 
 namespace Ares.Common.Game.Quests;
 
-/// <summary>Checks the quests of <c>content/quests.json</c> and builds their goal trees.</summary>
+/// <summary>Checks the quests of <c>content/quests.json</c> and <c>content/feats.json</c>, and builds their goal trees.</summary>
 internal static class QuestContent
 {
     private static readonly Dictionary<string, QuestGoalKind> s_kinds = new(StringComparer.Ordinal)
@@ -22,9 +22,11 @@ internal static class QuestContent
         QuestActionTypes.Damage,
         QuestActionTypes.Deliver,
         QuestActionTypes.DestroyConstructablePart,
+        QuestActionTypes.Extract,
         QuestActionTypes.HealInstance,
         QuestActionTypes.Interact,
         QuestActionTypes.KillEnemy,
+        QuestActionTypes.MultiKill,
         QuestActionTypes.Obtain,
         QuestActionTypes.Photo,
         QuestActionTypes.Ping,

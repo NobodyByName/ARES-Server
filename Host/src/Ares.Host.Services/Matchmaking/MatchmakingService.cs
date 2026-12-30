@@ -64,10 +64,10 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     /// <c>GET /v1/pioneer/inventory</c>: the saved inventory, first reconciled with a raid result Raid
     /// still holds while a loadout is reserved.
     /// </summary>
-    public async Task<InventoryResponse> InventoryAsync(CancellationToken cancellationToken)
+    public async Task<InventoryResponse> InventoryAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
         await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
-        return new InventoryResponse(inventory.Snapshot.Items);
+        return new InventoryResponse(inventory.Items(now));
     }
 
     /// <summary>
@@ -80,12 +80,26 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         return inventory.TimedOfferTransactions(now);
     }
 
-    /// <summary><c>GET /v1/pioneer/quests</c> (<see cref="InventoryStore.QuestsResponse"/>), first reconciled like the inventory: a raid's result moves quests on.</summary>
-    public async Task<QuestsResponse> QuestsAsync(CancellationToken cancellationToken)
+    /// <summary>
+    /// <c>GET /v1/pioneer/quests</c> (<see cref="InventoryStore.QuestsResponse"/>), first reconciled like the inventory: a raid's result moves quests on. The
+    /// feats of a new day are in it.
+    /// </summary>
+    public async Task<QuestsResponse> QuestsAsync(DateTimeOffset now, CancellationToken cancellationToken)
     {
-        await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
+        _ = await RefreshFeatsAsync(now, cancellationToken).ConfigureAwait(false);
         return inventory.QuestsResponse();
     }
+
+    /// <summary><c>POST /v1/pioneer/quests/reconcile</c>, which the menu also sends once its feats are over: the feats of a new day (<see cref="InventoryStore.RefreshFeats"/>).</summary>
+    public async Task<ReconcileResponse> RefreshFeatsAsync(DateTimeOffset now, CancellationToken cancellationToken)
+    {
+        await TryReconcileInventoryAsync(cancellationToken).ConfigureAwait(false);
+        return new ReconcileResponse(inventory.RefreshFeats(now));
+    }
+
+    /// <summary>Swaps a feat (<see cref="InventoryStore.RerollFeat"/>) before the next allocation freezes the feats.</summary>
+    public Task<ServiceReply> RerollFeatAsync(string? instanceId, DateTimeOffset now, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => inventory.RerollFeat(instanceId, now), cancellationToken);
 
     // If Raid is unreachable or its reply is unusable, the saved inventory is served and the background reconcile retries.
     private async Task TryReconcileInventoryAsync(CancellationToken cancellationToken)

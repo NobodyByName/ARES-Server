@@ -7,7 +7,7 @@ namespace Ares.Raid.World.Quests;
 /// <summary>What a goal of a quest asks a raider to do.</summary>
 public enum RaidGoalKind
 {
-    /// <summary>Something raids do not count: damage to raiders alone, which no trader asks for.</summary>
+    /// <summary>Something raids do not count: damage to raiders alone, which no trader asks for, or several ARCs destroyed with one thrown item.</summary>
     None,
 
     /// <summary>To set foot in a place.</summary>
@@ -36,6 +36,9 @@ public enum RaidGoalKind
 
     /// <summary>To take a photo of something.</summary>
     Photo,
+
+    /// <summary>To get out of raids, from anywhere.</summary>
+    Extract,
 }
 
 /// <summary>Which way the camera of a photo has to look (<c>CameraMode</c>).</summary>
@@ -156,6 +159,8 @@ public sealed record RaidGoal(int Id, RaidGoalKind Kind, int Amount)
                 SquadCounts = !action.Flag(NoSquadHealingParameter),
                 SquadHealed = action.Flag(SquadHealedParameter),
             },
+            // Which exit it has to be is not read: none asks for a place.
+            QuestActionTypes.Extract when read.Place == 0 => read with { Kind = RaidGoalKind.Extract, SquadCounts = false },
             QuestActionTypes.Photo => read with
             {
                 Kind = RaidGoalKind.Photo,

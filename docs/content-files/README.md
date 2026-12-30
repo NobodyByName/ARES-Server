@@ -34,7 +34,8 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | Experience and player levels | `experience.json` | [Players](players.md#experience) |
 | Skill points and the skill tree | `skill-tree.json` | [Players](players.md#skill-tree) |
 | Quests: their goals, rewards and order | `quests.json` | [Quests](quests.md) |
-| What quests and their goals are called, in each language | `quest-texts.json` | [Quests](quests.md#texts) |
+| Feats and weekly milestones, and when they change | `feats.json` | [Feats](feats.md) |
+| What quests, feats and their goals are called, in each language | `quest-texts.json` | [Quests](quests.md#texts) |
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |

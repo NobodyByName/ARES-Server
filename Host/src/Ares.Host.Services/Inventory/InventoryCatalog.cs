@@ -81,7 +81,7 @@ public sealed class InventoryCatalog
         IReadOnlyList<ItemDescription> structures = [.. Workshop.Definitions, .. Scrappy.Definitions];
         _stations = data.Items.All.Where(item => Workshop.IsStation(item.AssetId)).ToDictionary(item => item.TechnicalName, item => item.AssetId, StringComparer.Ordinal);
         _scrappyLevels = data.Items.All.Where(item => Scrappy.Levels.Contains(item.AssetId)).ToDictionary(item => item.TechnicalName, item => item.AssetId, StringComparer.Ordinal);
-        _currencies = [.. data.Menu.Currency.AssetIds.Keys, .. Workshop.Currencies];
+        _currencies = [.. data.Menu.Currency.AssetIds.Keys, .. Workshop.Currencies, .. content.Feats.Currencies];
         _walletCapacity = _currencies.Count;
         _carried = content.Loadout.Branches;
         // Branches of the standard frame without a carried place stay empty: the melee branch.
@@ -180,7 +180,9 @@ public sealed class InventoryCatalog
         Quests = content.Quests;
         _questTexts = content.QuestTexts;
         QuestBook = new QuestBook(Quests);
-        foreach (QuestDescription quest in Quests.Select(quest => quest.Description))
+        Feats = content.Feats;
+        FeatBook = new FeatBook(Feats);
+        foreach (QuestDescription quest in QuestsAndFeats.Select(quest => quest.Description))
         {
             IEnumerable<long> given = new[] { quest.AcceptRewardPackage, quest.CompleteRewardPackage, quest.OptionalsCompleteRewardPackage }
                 .SelectMany(package => package?.RewardedItems ?? []).Select(reward => reward.GameAssetId)
@@ -190,11 +192,11 @@ public sealed class InventoryCatalog
                 .Select(parameter => long.Parse(parameter.Value, CultureInfo.InvariantCulture));
             if (given.Concat(wanted).Where(asset => !Holds(asset)).Cast<long?>().FirstOrDefault() is { } unknown)
             {
-                throw new AresContentException($"Quest {quest.GameAssetId} ({quest.Title}) of {AresContent.QuestsFile} gives or asks for item {unknown}, which players cannot hold.");
+                throw new AresContentException($"Quest {quest.GameAssetId} ({quest.Title}) of {AresContent.QuestsFile} or {AresContent.FeatsFile} gives or asks for item {unknown}, which players cannot hold.");
             }
         }
 
-        CheckAreas(Quests, data.QuestTargets);
+        CheckAreas([.. QuestsAndFeats], data.QuestTargets);
 
         IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table).ItemDescriptions.ItemDescriptions;
         ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
@@ -291,13 +293,22 @@ public sealed class InventoryCatalog
     /// <summary>Which of the quests a player has, and how far they are.</summary>
     internal QuestBook QuestBook { get; }
 
+    /// <summary>The feats and the milestones, and when they change.</summary>
+    public FeatContent Feats { get; }
+
+    /// <summary>Which feats a player has, and how far they are.</summary>
+    internal FeatBook FeatBook { get; }
+
+    // Everything the game takes for a quest.
+    private IEnumerable<QuestDefinition> QuestsAndFeats => Quests.Concat(Feats.All);
+
     /// <summary>
-    /// The words of the quests in the language of a client, in English where there are none in it. The definitions carry the
+    /// The words of the quests and feats in the language of a client, in English where there are none in it. The definitions carry the
     /// English text, so it is both the key and the original of each entry.
     /// </summary>
     /// <param name="language">The language, such as <c>pt-BR</c>.</param>
     public LocalizationResponse QuestLocalization(string? language) => new(
-        [.. _questTexts.Translations(Quests, language).Select(text => new LocalizationEntry(LocalizationNamespaces.Quest, text.Key, text.Key, text.Value))]);
+        [.. _questTexts.Translations(QuestsAndFeats, language).Select(text => new LocalizationEntry(LocalizationNamespaces.Quest, text.Key, text.Key, text.Value))]);
 
     /// <summary>The skill points a player with <paramref name="experience"/> in total has earned, spent or not.</summary>
     internal int SkillPointsEarned(long experience) => Skills.Tree.PointsEarned(Levels.PlayerLevel(experience).Level, experience);
@@ -604,7 +615,7 @@ public sealed class InventoryCatalog
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. Quests.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table);
+            GameDataResponse data = BackendContent.GameData([.. QuestsAndFeats.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table);
             ServedTables served = new(window, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;

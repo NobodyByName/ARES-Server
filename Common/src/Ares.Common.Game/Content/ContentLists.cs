@@ -40,6 +40,20 @@ internal sealed class ContentLists
         upgrade.requirements.projecRequirements     whole
         """;
 
+    // The definition of a quest or feat, with its goals.
+    private const string Quest = """
+        tags                                            whole
+        mapIds                                          whole
+        questEdges                                      whole
+        acceptRewardPackage.rewardedItems               whole
+        completeRewardPackage.rewardedItems             whole
+        optionalsCompleteRewardPackage.rewardedItems    whole
+        questObjectiveNodes                             gameAssetId
+        questObjectiveNodes[].childGameAssetIds         whole
+        questObjectiveNodes[].action.mapIds             whole
+        questObjectiveNodes[].action.parameters         name
+        """;
+
     private static readonly ContentLists s_none = new("");
 
     private static readonly FrozenDictionary<string, ContentLists> s_files = new Dictionary<string, ContentLists>
@@ -109,19 +123,12 @@ internal sealed class ContentLists
             $.tree.groups[].nodeIds                                 whole
             $.tree.groups[].minTotalInvestmentOverridePerUnlock     whole
             """),
-        [AresContent.QuestsFile] = new("""
-            $                                               gameAssetId
-            $[].tags                                        whole
-            $[].mapIds                                      whole
-            $[].questEdges                                  whole
-            $[].acceptRewardPackage.rewardedItems           whole
-            $[].completeRewardPackage.rewardedItems         whole
-            $[].optionalsCompleteRewardPackage.rewardedItems whole
-            $[].questObjectiveNodes                         gameAssetId
-            $[].questObjectiveNodes[].childGameAssetIds     whole
-            $[].questObjectiveNodes[].action.mapIds         whole
-            $[].questObjectiveNodes[].action.parameters     name
-            """),
+        [AresContent.QuestsFile] = new("$ gameAssetId", ("$[]", Quest)),
+        [AresContent.FeatsFile] = new("""
+            $.currencies    whole
+            $.feats         gameAssetId
+            $.milestones    gameAssetId
+            """, ("$.feats[]", Quest), ("$.milestones[]", Quest)),
         [AresContent.ExperienceFile] = new("$.levels whole"),
         [AresContent.CosmeticSeedFile] = new("$.owned whole"),
         [AresContent.CarryingFile] = new("$.leftOut whole"),
