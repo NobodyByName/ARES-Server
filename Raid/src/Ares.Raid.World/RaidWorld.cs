@@ -211,6 +211,7 @@ public sealed partial class RaidWorld
             PlayerLocations = () => [.. PlayerLocations()],
             Dormancy = true,
             SightBlockers = SightBlockers,
+            Smoke = () => Gas.Smoke,
             SightScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Sight : 1,
             HearingScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Hearing : 1,
             GroundPaths = GameData.GroundPaths(worlds.BridgeDecks, Bridges is { } bridges ? bridges.IsFlat : null),
@@ -255,7 +256,6 @@ public sealed partial class RaidWorld
         Grenades = new WorldGrenades(Collision, Detonate, (from, to, radius, owner) => HitBody(from, to, radius, owner),
             (from, to, radius, owner) => HitBody(from, to, radius, owner, foesOnly: true) is not null);
         GrenadeBunches = new GrenadeBunches(replication, State, GameData.Data.Items.Throwables.Where(WorldGrenades.IsSupported));
-        Gas = new WorldGasClouds(Dose);
         EmperorBeaconExports beaconExports = new(GameData.Data.Items.EmperorBeacons);
         BeaconBunches = new BeaconBunches(replication, beaconExports, Beacons);
         BeaconDropBunches = new BeaconDropBunches(replication, beaconExports, Beacons);

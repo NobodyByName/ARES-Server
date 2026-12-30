@@ -60,9 +60,9 @@ public sealed class ChannelLayout
     // that lie about for some seconds, which three such ARCs fill.
     private const int MissileChannels = 32;
 
-    // Channels the burning ground of dead ARCs shares; each patch holds one for about five seconds, so a group of them dying
-    // together fits.
-    private const int FirePatchChannels = 8;
+    // Channels the burning ground of dead ARCs and raiders shares; each patch holds one for about five to ten seconds, so a group of
+    // them dying together and a fight with fire grenades fit.
+    private const int FirePatchChannels = 16;
 
     // Channels the smoke trails of arriving ARCs share; each holds one for about six seconds, so a few groups dropping in
     // together fit.
@@ -83,7 +83,7 @@ public sealed class ChannelLayout
     // Channels the mines from buried loot share; few come up near each other.
     private const int BuriedMineChannels = 16;
 
-    // Channels the clouds of gas share; each holds one for about ten seconds, so a field of mines bursting together fits.
+    // Channels the clouds of gas and smoke share; each holds one for about ten to twenty seconds, so a field of mines bursting together fits.
     private const int GasCloudChannels = 16;
 
     // Channels for the Emperor Beacons, for their drops and for what lands those: one each for every beacon a raid takes. A drop

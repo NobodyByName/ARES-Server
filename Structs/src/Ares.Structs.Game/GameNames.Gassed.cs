@@ -22,5 +22,14 @@ public static partial class GameNames
     {
         /// <summary>The cloud a Gas Mine leaves.</summary>
         public const string GasMine = "/Game/Pioneer/Items/Deployables/JumpMine_StaminaDoT/BP_WItem_Spread_JumpMine_StaminaDoT.BP_WItem_Spread_JumpMine_StaminaDoT_C";
+
+        /// <summary>The Gas Grenade, which is its own cloud.</summary>
+        public const string GasGrenade = "/Game/Pioneer/Items/Throwable/StaminaDoTGrenade/BP_WItem_Throwable_StaminaDoTGrenade.BP_WItem_Throwable_StaminaDoTGrenade_C";
+
+        /// <summary>The Smoke Grenade, which is its own cloud.</summary>
+        public const string SmokeGrenade = "/Game/Pioneer/Items/Throwable/SmokeGrenade/BP_WItem_SmokeGrenade_NEW.BP_WItem_SmokeGrenade_NEW_C";
+
+        /// <summary>The Li'l Smoke Grenade, which is its own cloud.</summary>
+        public const string SmallSmokeGrenade = "/Game/Pioneer/Items/Throwable/SmokeGrenade_Small/BP_WItem_Throwable_SmokeGrenade_Small.BP_WItem_Throwable_SmokeGrenade_Small_C";
     }
 }

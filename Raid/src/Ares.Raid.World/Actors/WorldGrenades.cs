@@ -124,9 +124,11 @@ public sealed class WorldGrenades(
     public static bool IsStandardTimed(ThrowableDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
+
+        // The one that hurts raiders more is the Shrapnel Grenade, whose actor is of a class of its own that clients are not sent yet.
         return !definition.RemoteTrigger
             && string.Equals(definition.TriggerType, "Start", StringComparison.Ordinal)
-            && definition is { FuseSeconds: > 0, MaxLaunchVelocity: > 0, Blast.Damage: not null };
+            && definition is { FuseSeconds: > 0, MaxLaunchVelocity: > 0, Blast.Damage: not null, PlayerDamageFactor: null };
     }
 
     /// <summary>Whether a throwable definition is a supported impact-triggered throwable.</summary>
