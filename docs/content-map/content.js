@@ -1450,7 +1450,7 @@ globalThis.AresContent = {
               "name": "Onboarding",
               "technical": "DA_Level_OnboardingArray",
               "status": "present",
-              "note": "New accounts still start with it finished, unless the operator sends one through it. The intro video, waking up in the rags with the pistol, ammunition and bandages of the start, the stormy night, the hints and the ground all work in a live run. It can't be finished: containers, the door, the raider to search and the elevator do nothing yet, and the raider on the roof doesn't shoot and can't be hit."
+              "note": "New accounts still start with it finished, unless the operator sends one through it. The intro video, waking up in the rags with the pistol, ammunition and bandages of the start, the stormy night, the hints and the ground all work in a live run. The elevator takes the player out: what they carry goes to their stash, the menu follows without an end of round, and the raid doesn't start again; whoever dies or quits starts over with nothing saved. Not yet shown in a live run. The way there is still shut: the door does nothing yet, nor do the containers and the raider to search, and the raider on the roof doesn't shoot and can't be hit. Guesses: the elevator never shuts down, and the name of the option by which the game itself remembers a finished raid."
             }
           ]
         },
@@ -1476,7 +1476,8 @@ globalThis.AresContent = {
             {
               "name": "Onboarding Level",
               "technical": "DA_ExtractionPoint_OnboardingLevel",
-              "status": "missing"
+              "status": "present",
+              "note": "The elevator at the end of the onboarding raid. Not yet shown in a live run."
             },
             {
               "name": "Practice Range",
