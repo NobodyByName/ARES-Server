@@ -113,27 +113,27 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-5-1-0"></a>Empyrean | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-1"></a>Sacrifice | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-2"></a>Verdigris | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-3"></a>Golden Olive | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-4"></a>Garnet | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-5"></a>Ochre | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-6"></a>Slipstream | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-7"></a>Milky Terraccota | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-8"></a>Fulgurite | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-9"></a>Taurus | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-10"></a>Cerulean | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-11"></a>Dusty Camo | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-12"></a>Bulwark | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-13"></a>Sundog | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-14"></a>Dragon's Breath | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-15"></a>Tiger Iron | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-16"></a>Malocchio | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-17"></a>Fortuna | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-18"></a>Exuvia | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-19"></a>Tortoise | Present | Can be carried and sold, but not learned: weapon skins are missing. |
-| <a id="content-root-5-1-20"></a>Serac | Present | Can be carried and sold, but not learned: weapon skins are missing. |
+| <a id="content-root-5-1-0"></a>Empyrean | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-1"></a>Sacrifice | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-2"></a>Verdigris | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-3"></a>Golden Olive | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-4"></a>Garnet | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-5"></a>Ochre | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-6"></a>Slipstream | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-7"></a>Milky Terraccota | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-8"></a>Fulgurite | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-9"></a>Taurus | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-10"></a>Cerulean | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-11"></a>Dusty Camo | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-12"></a>Bulwark | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-13"></a>Sundog | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-14"></a>Dragon's Breath | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-15"></a>Tiger Iron | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-16"></a>Malocchio | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-17"></a>Fortuna | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-18"></a>Exuvia | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-19"></a>Tortoise | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
+| <a id="content-root-5-1-20"></a>Serac | Present | Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run. |
 
 <a id="content-root-5-2"></a>
 

@@ -57,6 +57,20 @@ that level brings.
 `requiredItems` stays locked until then. To give a recipe to everyone, move its unlock item to
 [`unlock-items.json`](stash-and-traders.md#unlock-items).
 
+## Weapon skins
+
+`skin-offers.json` has the same shape as `workshop-offers.json` and holds two groups:
+
+- `Stencils`: learning one. It takes the stencil and gives the skin's invisible unlock item from `recipe-unlocks.json`.
+- `Weapon skins`: putting one on a weapon. It asks for that unlock item, and the `cost` is what the player pays each time.
+
+Which skins a weapon can wear comes from the game itself, so a new skin can't be added here. A skin belongs to the weapon it was
+put on. It goes where the weapon goes, also to a raider who loots it. The game has no way to take a skin off, only to put on
+another.
+
+Adding `!enable_weapon_skins` to `client-feature-flags` in `ares-host.conf` turns weapon skins off in the game. What players
+have learned and put on stays saved.
+
 ## Item upgrades
 
 `item-upgrades.json` lists what each weapon or other item can become.
@@ -153,3 +167,7 @@ of the one the player has. With the technical name of one of Scrappy's levels, i
 
 `station <account>` lists the stations a player has. `station <account> set <technical-name>` builds a station or sets its
 level, like `inventory <account> add` does.
+
+`inventory <account> skins <name>` teaches a player a [weapon skin](#weapon-skins) without its stencil, and
+`inventory <account> stencils <name>` puts the stencil in the stash. Press Tab to go through the names, or write `all` for every
+one. Neither works while the player is in a raid.

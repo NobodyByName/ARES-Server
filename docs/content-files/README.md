@@ -20,6 +20,7 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | Trader tier unlocks | `unlock-items.json` | [Stash and traders](stash-and-traders.md#unlock-items) |
 | Workshop stations and their upgrades | `workshop.json` | [Workshop](workshop.md#stations) |
 | Building stations, crafting, blueprints and research | `workshop-offers.json`, `recipe-unlocks.json` | [Workshop](workshop.md#recipes) |
+| Stencils and weapon skins | `skin-offers.json`, `recipe-unlocks.json` | [Workshop](workshop.md#weapon-skins) |
 | Weapon and item upgrades | `item-upgrades.json` | [Workshop](workshop.md#item-upgrades) |
 | Repairs | `item-repairs.json` | [Workshop](workshop.md#repairs) |
 | Crafting and repairs during a raid | `field-crafting.json` | [Workshop](workshop.md#crafting-in-a-raid) |

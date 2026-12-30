@@ -7625,127 +7625,127 @@ globalThis.AresContent = {
               "name": "Empyrean",
               "technical": "DA_Item_Recipe_ItemSkin_Banshee",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Sacrifice",
               "technical": "DA_Item_Recipe_ItemSkin_Bells",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Verdigris",
               "technical": "DA_Item_Recipe_ItemSkin_CommonBlue",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Golden Olive",
               "technical": "DA_Item_Recipe_ItemSkin_CommonGreen",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Garnet",
               "technical": "DA_Item_Recipe_ItemSkin_CommonRed",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Ochre",
               "technical": "DA_Item_Recipe_ItemSkin_CommonYellow",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Slipstream",
               "technical": "DA_Item_Recipe_ItemSkin_Corto01",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Milky Terraccota",
               "technical": "DA_Item_Recipe_ItemSkin_DustStrokeCamo",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Fulgurite",
               "technical": "DA_Item_Recipe_ItemSkin_Fulgurite",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Taurus",
               "technical": "DA_Item_Recipe_ItemSkin_GreasedIndex",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Cerulean",
               "technical": "DA_Item_Recipe_ItemSkin_MuralTree",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Dusty Camo",
               "technical": "DA_Item_Recipe_ItemSkin_OrganicIsland",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Bulwark",
               "technical": "DA_Item_Recipe_ItemSkin_Outlander",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Sundog",
               "technical": "DA_Item_Recipe_ItemSkin_RelicTerracotta",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Dragon's Breath",
               "technical": "DA_Item_Recipe_ItemSkin_Renzo",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Tiger Iron",
               "technical": "DA_Item_Recipe_ItemSkin_RustScrape",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Malocchio",
               "technical": "DA_Item_Recipe_ItemSkin_ShrineViridian",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Fortuna",
               "technical": "DA_Item_Recipe_ItemSkin_StationMaster",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Exuvia",
               "technical": "DA_Item_Recipe_ItemSkin_Theraphosa",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Tortoise",
               "technical": "DA_Item_Recipe_ItemSkin_Tortoise01",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             },
             {
               "name": "Serac",
               "technical": "DA_Item_Recipe_ItemSkin_Yeti",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: weapon skins are missing."
+              "note": "Can be learned, which lets the player put its skin on weapons. Not yet shown in a live run."
             }
           ]
         },
@@ -17456,6 +17456,12 @@ globalThis.AresContent = {
               ]
             }
           ]
+        },
+        {
+          "name": "Weapon skins",
+          "id": "weapon-skins",
+          "status": "present",
+          "note": "A player who has learned a skin's stencil puts the skin on a weapon that can wear it, for Stencil Parts, or replaces the one it wears. The skin stays on the weapon when it is upgraded, stored, taken into a raid, dropped, looted and brought home, and everyone in the raid sees it. Not yet shown in a live run. That the skin is shown on the screen after a raid the way mods are is a guess, and so is that putting the same skin on again is refused. An operator can turn weapon skins off."
         },
         {
           "name": "Emotes",
