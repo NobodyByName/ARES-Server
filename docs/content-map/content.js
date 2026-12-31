@@ -12,7 +12,7 @@ globalThis.AresContent = {
               "name": "Walking, sprinting, crouching, sliding, jumping",
               "id": "movement",
               "status": "working",
-              "note": "Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. The skills that change stamina are not yet shown in a live run. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still."
+              "note": "Sprinting, jumping, sliding, rolling and vaulting use up stamina, which recharges and leaves an exhausted raider unable to sprint. The skills that change stamina are not yet shown in a live run. It is assumed that sprinting out of a heavy landing costs stamina from the same moment as out of a roll, and that a dead raider's stamina stands still. A raider sometimes gets stuck floating until they dodge roll; the cause isn't known yet."
             },
             {
               "name": "Climbing ladders",
@@ -427,6 +427,7 @@ globalThis.AresContent = {
               "name": "Traders",
               "id": "traders",
               "status": "almost",
+              "note": "After buying some of an offer with a limited stock, the menu shows that none are left, though the server still counts right.",
               "waitingOn": [
                 "xp-levels"
               ]
@@ -508,13 +509,13 @@ globalThis.AresContent = {
               "name": "Quests",
               "id": "quests",
               "status": "working",
-              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. Mastery quests are missing."
+              "note": "The 123 quests of the traders show in the menu in all 14 languages of the game, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. Mastery quests are missing."
             },
             {
               "name": "Feats",
               "id": "feats",
               "status": "present",
-              "note": "Not yet shown in a live run. Every player gets an Easy, a Medium and a Hard feat for a day, and the three milestones of the week. Raids count them, whether the player gets out or not, and once the raid is over they pay pass points and milestone points on their own. Three feats a day can be swapped. Guesses: that feats change at 00:00 UTC and milestones on Mondays, that the milestone points go with the week, the three swaps, which feats a player gets, and that damage to raiders counts what it takes from their shield too. The two feats raids can't count yet, destroying a Vaporizer and several ARCs with one Wolfpack, are not given out. There is no pass yet, so its points do nothing."
+              "note": "Not yet shown in a live run. Every player gets an Easy, a Medium and a Hard feat for a day, and the three milestones of the week. Raids count them, whether the player gets out or not, and once the raid is over they pay pass points and milestone points on their own. Three feats a day can be swapped. Guesses: that feats change at 00:00 UTC and milestones on Mondays, that the milestone points go with the week, the three swaps, which feats a player gets, and that damage to raiders counts what it takes from their shield too. The two feats raids can't count yet, destroying a Vaporizer and several ARCs with one Wolfpack, are not given out. The pass points go into the Reward Pass."
             },
             {
               "name": "Amplified research",
@@ -531,7 +532,7 @@ globalThis.AresContent = {
               "name": "Outpost",
               "id": "outpost",
               "status": "working",
-              "note": "Sheltered Retreat opens it: the player moves in with the stations of the workshop, places furniture, stations and Scrappy, makes furniture and takes it apart, and builds three more rooms, each with its level. 24 of the 103 furniture designs can't be found yet, and nobody can visit another player's Outpost. A live run showed moving in, the Research Station built and opened, and the first room built; making and moving furniture is not yet shown in one."
+              "note": "Sheltered Retreat opens it: the player moves in with the stations of the workshop, places furniture, stations and Scrappy, makes furniture and takes it apart, and builds three more rooms, each with its level. 24 of the 103 furniture designs can't be found yet, items can't be put on furniture, and nobody can visit another player's Outpost. A live run showed moving in, the Research Station built and opened, and the first room built; making and moving furniture is not yet shown in one."
             },
             {
               "name": "Projects",
@@ -553,7 +554,7 @@ globalThis.AresContent = {
               "name": "Parties and squads",
               "id": "parties",
               "status": "working",
-              "note": "Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; a player who signs in again leaves the party, and inviting them back is untested in the game."
+              "note": "Invites, joining, leaving, kicking, ready-up and queueing into one raid together work; a player who signs in again leaves the party, and inviting them back is untested in the game. Two problems whose cause isn't known yet: after a trade a player may not be able to invite or join anyone until they leave their party, and a member who is ready before the others can end up in a raid alone."
             },
             {
               "name": "Friends, blocking and online status",
@@ -577,7 +578,7 @@ globalThis.AresContent = {
               "name": "Pings and map markers",
               "id": "pings",
               "status": "present",
-              "note": "Pings on places, ARCs, raiders and items, markers on the map and squadmates' answers reach the squad, and raiders nearby hear the lines meant for everyone; not yet shown in a live run. It is assumed that a ping on a dead raider has the icon and title of the downed raider of the tutorial, and that a ping goes when the ARC or item it is on is gone."
+              "note": "Pings on places, ARCs, raiders and items, markers on the map and squadmates' answers reach the squad, and raiders nearby hear the lines meant for everyone. Only pinging a place is shown in a live run. The extraction points on Pendola Pass can't be pinged themselves, only the ground next to them. It is assumed that a ping on a dead raider has the icon and title of the downed raider of the tutorial, and that a ping goes when the ARC or item it is on is gone."
             }
           ]
         },
@@ -588,13 +589,13 @@ globalThis.AresContent = {
               "name": "Accounts and sign-in",
               "id": "accounts",
               "status": "working",
-              "note": "Operators create accounts; players sign in through ARES-Launcher."
+              "note": "Operators create accounts; players sign in through ARES-Launcher. An operator can also let players sign up themselves, with an invite code or without, but ARES-Launcher has no form for that yet."
             },
             {
               "name": "Customization",
               "id": "customization",
               "status": "working",
-              "note": "No character creator."
+              "note": "The character creator comes after the onboarding raid, so only accounts that go through that see it. It opened in a live run; that it keeps what was chosen is not yet shown in one."
             },
             {
               "name": "Store",
@@ -1452,8 +1453,8 @@ globalThis.AresContent = {
             {
               "name": "Onboarding",
               "technical": "DA_Level_OnboardingArray",
-              "status": "present",
-              "note": "New accounts still start with it finished, unless the operator sends one through it. The intro video, waking up in the rags with the pistol, ammunition and bandages of the start, the stormy night, the hints and the ground all work in a live run. So do the barricaded door with its breach of five seconds, the film of the ambush behind it, which hurts the player, robs them and puts them on the other side, and the elevator with its fade to black. What the player carries goes to their stash; whoever dies or quits starts over with nothing saved. Two things went wrong in that run and are not yet shown fixed in one: the player got up in the middle of the film, and the menu asked for the raid again right after it, which ended in an endless loading screen. The containers and the raider to search do nothing yet, the raider on the roof doesn't shoot and can't be hit, no ARCs come, and nobody comes back at a checkpoint. Guesses: the elevator never shuts down, the name of the option by which the game itself remembers a finished raid, and that the client's word on the robbery already counts during the last moments of the breach."
+              "status": "working",
+              "note": "New accounts still start with it finished, unless the operator sends one through it. A live run went from the start to the character creator. The intro video, waking up in the rags with the pistol, ammunition and bandages of the start, the stormy night, the hints and the ground all work in it. So do the barricaded door with its breach of five seconds, the film of the ambush behind it, which hurts the player, robs them and puts them on the other side, the elevator with its fade to black, and the video in the menu afterwards. What the player carries goes to their stash; whoever dies or quits starts over with nothing saved. The containers and the raider to search do nothing yet, the raider on the roof doesn't shoot and can't be hit, no ARCs come, and nobody comes back at a checkpoint. Guesses: the elevator never shuts down, the name of the option by which the game itself remembers a finished raid, and that the client's word on the robbery already counts during the last moments of the breach."
             }
           ]
         },
