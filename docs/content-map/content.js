@@ -538,7 +538,8 @@ globalThis.AresContent = {
             {
               "name": "Projects",
               "id": "projects",
-              "status": "missing"
+              "status": "working",
+              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are in but closed since the event ended. The console finishes a project. Raids can't count hits with a snowball yet, which one quest of the event asks for."
             },
             {
               "name": "Trials",
@@ -10020,20 +10021,20 @@ globalThis.AresContent = {
         {
           "name": "Sheltered Retreat",
           "technical": "Project_ShelteredRetreat",
-          "status": "missing",
-          "note": "The server offers no projects yet."
+          "status": "present",
+          "note": "Every step can be done and gives its rewards. It leads to the Outpost, which doesn't exist yet. A live run began it; its raid quests are not yet shown in one."
         },
         {
           "name": "Trophy Display",
           "technical": "Project_TrophyDisplay",
-          "status": "missing",
-          "note": "The server offers no projects yet."
+          "status": "working",
+          "note": "Every step can be done and gives its rewards. A live run gave items for the first two steps and finished the others from the console."
         },
         {
           "name": "Soul's Offering",
           "technical": "Project_SoulsOffering",
           "status": "missing",
-          "note": "The server offers no projects yet."
+          "note": "Not among the projects ARES has."
         },
         {
           "name": "Expedition",

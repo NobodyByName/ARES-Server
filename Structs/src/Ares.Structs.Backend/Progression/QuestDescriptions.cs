@@ -104,6 +104,9 @@ public static class QuestCadences
 
     /// <summary>The traders' quests, each once per player.</summary>
     public const string Narrative = "NARRATIVE";
+
+    /// <summary>The quests of a project, which no trader gives.</summary>
+    public const string Project = "PROJECT";
 }
 
 /// <summary>A quest that must be in a state before another one opens.</summary>
@@ -210,10 +213,13 @@ public sealed record QuestObjectiveParameter(
     [property: JsonPropertyName("name")] string Name,
     [property: JsonPropertyName("value")] string Value);
 
-/// <summary>The actions goals of the traders' quests and of feats ask for.</summary>
+/// <summary>The actions goals of the traders' quests, of feats and of projects ask for.</summary>
 public static class QuestActionTypes
 {
     public const string Damage = "Damage";
+
+    /// <summary>Hitting enemies so many times, whatever the damage. Raids can't count it yet.</summary>
+    public const string DamageInstance = "DamageInstance";
 
     /// <summary>Handing over items, which completing the quest takes. The backend counts what the player owns.</summary>
     public const string Deliver = "Deliver";

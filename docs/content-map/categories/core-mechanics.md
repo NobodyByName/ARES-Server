@@ -138,7 +138,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-6-4"></a>Amplified research | Present | For an account that owns the Research Station, the 15 research quests can be accepted, are done by playing raids, and unlock an offer at the station that costs Research Points; what it gives allows further upgrades of amplified weapons. The console sets an account's points and completes a research. Players can't get the station yet, whose place is the Outpost. That damage to raiders counts what it takes from their shield too is a guess. Covered by server-side tests only; not yet shown in a live run. Waiting on: [Outpost](core-mechanics.md#content-root-0-6-6). |
 | <a id="content-root-0-6-5"></a>Expeditions | Not implemented |  |
 | <a id="content-root-0-6-6"></a>Outpost | Not implemented |  |
-| <a id="content-root-0-6-7"></a>Projects | Not implemented |  |
+| <a id="content-root-0-6-7"></a>Projects | Working | Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are in but closed since the event ended. The console finishes a project. Raids can't count hits with a snowball yet, which one quest of the event asks for. |
 | <a id="content-root-0-6-8"></a>Trials | Not implemented |  |
 
 <a id="content-root-0-7"></a>

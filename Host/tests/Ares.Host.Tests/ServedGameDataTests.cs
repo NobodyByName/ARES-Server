@@ -23,13 +23,14 @@ public sealed class ServedGameDataTests
             CostPackage = new OfferCostPackage([new OfferCostItem(TestCatalog.Data.Names.Coins.AssetId, pair.Second, 1.0)]),
             Cost = new ItemAmountsOfferCost([new ItemAssetAmount(TestCatalog.Data.Names.Coins.AssetId, pair.Second)]),
         });
-        GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.Quests.Concat(ShippedContent.Value.Feats.All).Select(quest => quest.Description)], [.. ShippedContent.Value.TraderOffers, .. ShippedContent.Value.WorkshopOffers, .. ShippedContent.Value.SkinOffers, .. ShippedContent.Value.Scrappy.Offers,
+        GameDataResponse expected = BackendContent.GameData([.. ShippedContent.Value.Quests.Concat(ShippedContent.Value.Feats.All).Concat(ShippedContent.Value.Projects.Quests).Select(quest => quest.Description)], [.. ShippedContent.Value.TraderOffers, .. ShippedContent.Value.WorkshopOffers, .. ShippedContent.Value.SkinOffers, .. ShippedContent.Value.Scrappy.Offers,
                 .. ShippedContent.Value.FieldCrafting.Recipes, .. ShippedContent.Value.FieldCrafting.Salvages, .. catalog.EnvoyOffers(DateTimeOffset.UnixEpoch)],
             ShippedContent.Value.ItemDefinitions(TestCatalog.Data).All.Select(definition =>
                 upgrades.TryGetValue(definition.GameAssetId, out ItemUpgradeDescription? upgrade) ? definition with { Upgrade = upgrade } : definition)
             .Concat(CosmeticDescriptions.Of(TestCatalog.Data.Cosmetics)).Concat(EmoteDescriptions.Of(TestCatalog.Data.Emotes)).Concat(ShippedContent.Value.UnlockItems).Concat(ShippedContent.Value.RecipeUnlocks).Concat(ShippedContent.Value.RewardPasses.Items)
             .Concat(ShippedContent.Value.Workshop.Definitions).Concat(ShippedContent.Value.Scrappy.Definitions).Concat(catalog.Skills.Descriptions),
-            new LevelTracks(ShippedContent.Value.Experience.Levels, TestCatalog.Data.Experience.ItemAssetId, catalog.Skills.LevelReward), catalog.Skills.Tree.Table, ShippedContent.Value.Codex.Table, catalog.RewardPassBook.Table);
+            new LevelTracks(ShippedContent.Value.Experience.Levels, TestCatalog.Data.Experience.ItemAssetId, catalog.Skills.LevelReward), catalog.Skills.Tree.Table, ShippedContent.Value.Codex.Table, catalog.RewardPassBook.Table,
+            new ProjectTable([.. ShippedContent.Value.Projects.All.Select(project => project.Description)]));
         ItemDefinition zipline = TestCatalog.Data.Names.Zipline;
         GameDataResponse served = catalog.GameData(DateTimeOffset.UnixEpoch);
 

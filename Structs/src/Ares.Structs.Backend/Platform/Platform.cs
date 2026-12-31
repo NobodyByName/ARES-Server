@@ -70,6 +70,9 @@ public static class LocalizationNamespaces
 
     /// <summary>The Codex; the client's string table <c>ST_CodexDescription</c>.</summary>
     public const string Codex = "Codex";
+
+    /// <summary>The projects.</summary>
+    public const string Projects = "RaiderProjects";
 }
 
 public sealed record UnknownRestriction;

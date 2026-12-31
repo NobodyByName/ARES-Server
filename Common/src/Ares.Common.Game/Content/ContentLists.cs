@@ -144,6 +144,19 @@ internal sealed class ContentLists
             $.passes[].pages[].entries[].rewards    whole
             $.passes[].pages[].entries[].shown      whole
             """, ("$.items[]", Definition)),
+        [AresContent.ProjectsFile] = new("""
+            $.projects                                                      id
+            $.projects[].requirements.itemRequirements                      whole
+            $.projects[].requirements.projecRequirements                    whole
+            $.projects[].rewards.rewardedItems                              whole
+            $.projects[].phases                                             id
+            $.projects[].phases[].steps                                     id
+            $.projects[].phases[].steps[].rewardPackage.rewardedItems       whole
+            $.projects[].phases[].steps[].goals                             id
+            $.projects[].phases[].steps[].goals[].targetIds                 whole
+            $.projects[].phases[].steps[].goals[].rewardPackage.rewardedItems whole
+            $.quests                                                        gameAssetId
+            """, ("$.quests[]", Quest)),
         [AresContent.CodexFile] = new("""
             $.categories                                                                                       id
             $.categories[].subCategories                                                                       id

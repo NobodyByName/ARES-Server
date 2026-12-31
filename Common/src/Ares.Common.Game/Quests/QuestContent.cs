@@ -4,7 +4,7 @@ using Ares.Structs.Backend.Progression;
 
 namespace Ares.Common.Game.Quests;
 
-/// <summary>Checks the quests of <c>content/quests.json</c> and <c>content/feats.json</c>, and builds their goal trees.</summary>
+/// <summary>Checks the quests of <c>content/quests.json</c>, <c>content/feats.json</c> and <c>content/projects.json</c>, and builds their goal trees.</summary>
 internal static class QuestContent
 {
     private static readonly Dictionary<string, QuestGoalKind> s_kinds = new(StringComparer.Ordinal)
@@ -20,6 +20,7 @@ internal static class QuestContent
     private static readonly HashSet<string> s_actions = new(StringComparer.Ordinal)
     {
         QuestActionTypes.Damage,
+        QuestActionTypes.DamageInstance,
         QuestActionTypes.Deliver,
         QuestActionTypes.DestroyConstructablePart,
         QuestActionTypes.Extract,
@@ -90,7 +91,15 @@ internal static class QuestContent
             throw invalid("has random rewards, which are not supported yet");
         }
 
-        if (quest.AutoAccept != quest.Hidden || quest is { Hidden: true, AutoComplete: false })
+        if (quest.Cadence == QuestCadences.Project)
+        {
+            if (quest is not { AutoAccept: true, AutoComplete: false, Hidden: false } || quest.QuestEdges.Count > 0 || quest.OptionalsCompleteRewardPackage is not null
+                || quest.AcceptRewardPackage.RewardedItems is [_, ..])
+            {
+                throw invalid("is one of a project: of hidden, autoAccept and autoComplete it must set autoAccept alone, wait for no quest, and give only a completeRewardPackage");
+            }
+        }
+        else if (quest.AutoAccept != quest.Hidden || quest is { Hidden: true, AutoComplete: false })
         {
             throw invalid("must set all of hidden, autoAccept and autoComplete, or none, or autoComplete alone: players accept every quest they see themselves");
         }
@@ -156,9 +165,9 @@ internal static class QuestContent
             }
 
             // Only a raid completes a quest that nobody hands in, and accepting one that raids can't count.
-            if ((quest.Hidden && node.NotCounted) || (quest.AutoComplete && action is { CountsOwnedItems: true }))
+            if ((quest.Hidden && node.NotCounted) || ((quest.AutoComplete || quest.Cadence == QuestCadences.Project) && action is { CountsOwnedItems: true }))
             {
-                throw invalid($"is {(quest.Hidden ? "hidden" : "autoComplete")}, but raids don't count its goal {id}");
+                throw invalid($"is {(quest.Hidden ? "hidden" : quest.AutoComplete ? "autoComplete" : "of a project")}, but raids don't count its goal {id}");
             }
 
             QuestGoal goal = new(id, kind, action, [.. node.ChildGameAssetIds.Select(Goal)], node.RequiredCount,

@@ -13,13 +13,13 @@ public sealed record PlayerQuestLine(QuestDefinition Quest, string? State, bool 
 
 public sealed partial class InventoryStore
 {
-    /// <summary>The player's quests, feats and milestones (<c>GET /v1/pioneer/quests</c>).</summary>
+    /// <summary>The player's quests, feats, milestones and quests of projects (<c>GET /v1/pioneer/quests</c>).</summary>
     public QuestsResponse QuestsResponse()
     {
         lock (_lock)
         {
             Refresh();
-            return new QuestsResponse([.. Catalog.QuestBook.Project(_userId, ShownQuests()), .. Catalog.FeatBook.Project(_userId, _state.Feats)]);
+            return new QuestsResponse([.. Catalog.QuestBook.Project(_userId, ShownQuests()), .. Catalog.FeatBook.Project(_userId, _state.Feats), .. Catalog.ProjectBook.Quests(_userId, _state.Projects)]);
         }
     }
 
@@ -180,14 +180,14 @@ public sealed partial class InventoryStore
         return goal => _rules.QuestAmount(inventory, quest.Goals[goal], counted);
     }
 
-    // What the player takes into a raid of their quests and feats, how many of the items those want they keep at home, in the stash and
+    // What the player takes into a raid of their quests, feats and projects, how many of the items those want they keep at home, in the stash and
     // the wallet, and what they have yet to find for the Codex.
     private PlayerLoadout WithGoals(PlayerLoadout loadout)
     {
         HashSet<long> wanted = [.. Catalog.QuestBook.WantedItems(_state.Quests), .. Catalog.FeatBook.WantedItems(_state.Feats)];
         return loadout with
         {
-            Quests = [.. Catalog.QuestBook.Accepted(_state.Quests), .. Catalog.FeatBook.Accepted(_state.Feats)],
+            Quests = [.. Catalog.QuestBook.Accepted(_state.Quests), .. Catalog.FeatBook.Accepted(_state.Feats), .. Catalog.ProjectBook.Accepted(_state.Projects)],
             QuestItemsInStash = [.. _state.Stash.Items.Concat(_state.Wallet).GroupBy(item => Catalog.AssetId(item.Type)).Where(group => wanted.Contains(group.Key))
                 .Select(group => new ItemAssetAmount(group.Key, group.Sum(item => item.Quantity)))],
             LockedCodexTexts = Catalog.CodexBook.ToFind(UnlockedCodex(_state)),
