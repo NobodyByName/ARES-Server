@@ -100,6 +100,38 @@ public sealed class ProjectTests : IDisposable
     }
 
     [Fact]
+    public void A_step_added_to_a_finished_project_does_not_give_its_reward_again()
+    {
+        string directory = Path.Combine(_database.Directory, "content");
+        _ = SyntheticHost.Content(directory);
+        InventoryStore store = WithSteps(1);
+        string project = Done(store.StartProject(new ProjectRequest { ProjectAssetId = First }, s_now)).Project!.ProjectId;
+        _ = Settle(store, [new QuestProgress(Quest, Extract, 1)]);
+        Assert.Equal(ProjectStates.Completed, Done(store.FinishProjectStep(Of(project), s_now)).Project!.State);
+        Assert.Equal(3, Stash(store, ItemTechnicalNames.Oil));
+
+        // The first raid accepts the new step's quest, the second completes it.
+        store = WithSteps(2);
+        _ = Settle(store, []);
+        _ = Settle(store, [new QuestProgress(Quest + 10, Extract + 10, 1)]);
+
+        Refused("project_goals_not_met", store.FinishProjectStep(Of(project), s_now));
+        Assert.Equal(3, Stash(store, ItemTechnicalNames.Oil));
+        return;
+
+        InventoryStore WithSteps(int count)
+        {
+            int[] steps = [.. Enumerable.Range(0, count).Select(step => step * 10)];
+            TestProjects.Write(directory,
+            [
+                TestProjects.Project(First, [.. steps.Select(step => TestProjects.Step(110 + step, TestQuests.Reward(), TestProjects.Quests(111 + step, Quest + step)))])
+                    with { Rewards = TestQuests.Reward((SyntheticHost.Asset(ItemTechnicalNames.Oil), 3)) },
+            ], [.. steps.Select(step => TestProjects.Quest(Quest + step, TestQuests.Goal(Extract + step, QuestActionTypes.Extract, 1)))]);
+            return Reload(SyntheticHost.CatalogOf(AresContent.Load(directory)));
+        }
+    }
+
+    [Fact]
     public void What_is_not_open_not_owned_or_has_no_room_is_refused()
     {
         InventoryStore store = Create(wires: 3);

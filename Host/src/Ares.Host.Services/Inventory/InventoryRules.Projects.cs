@@ -68,7 +68,7 @@ internal sealed partial class InventoryRules
     internal PlayerInventory? FinishProjectStep(PlayerInventory inventory, ProjectDefinition project, string etag, long updatedAt, out string rejection)
     {
         rejection = "project_goals_not_met";
-        if (inventory.Projects?.Of(project.Id) is not { } state || ProjectBook.Step(project, state) is not { } step || step.Goals.Any(goal => !IsReached(state, goal)))
+        if (inventory.Projects?.Of(project.Id) is not { Completed: false } state || ProjectBook.Step(project, state) is not { } step || step.Goals.Any(goal => !IsReached(state, goal)))
         {
             return null;
         }
