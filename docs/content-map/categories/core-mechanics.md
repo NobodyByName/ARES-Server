@@ -163,7 +163,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-8-1"></a>Customization | Working | The character creator comes after the onboarding raid, so only accounts that go through that see it. It opened in a live run; that it keeps what was chosen is not yet shown in one. |
 | <a id="content-root-0-8-2"></a>Store | Not implemented |  |
 | <a id="content-root-0-8-3"></a>Reward Pass | Working | The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself, as a live run showed for the first seven levels of Frozen Trail; choosing another pass is not yet shown in one. Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is over since its event ended. Nobody can buy a pass yet, so the premium rewards are only shown. Waiting on: [Store](core-mechanics.md#content-root-0-8-2). |
-| <a id="content-root-0-8-4"></a>Codex | Not implemented |  |
+| <a id="content-root-0-8-4"></a>Codex | Present | The entries of the game with their texts in its 14 languages, and the player statistics. Texts unlock from quests and from what players do in raids, and stay unlocked; some have no known trigger and stay locked until an operator unlocks them. Not yet shown in a live run. |
 | <a id="content-root-0-8-5"></a>Mail | Not implemented |  |
 
 <a id="content-root-0-9"></a>

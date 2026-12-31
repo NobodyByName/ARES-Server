@@ -614,7 +614,8 @@ globalThis.AresContent = {
             {
               "name": "Codex",
               "id": "codex",
-              "status": "missing"
+              "status": "present",
+              "note": "The entries of the game with their texts in its 14 languages, and the player statistics. Texts unlock from quests and from what players do in raids, and stay unlocked; some have no known trigger and stay locked until an operator unlocks them. Not yet shown in a live run."
             },
             {
               "name": "Mail",
