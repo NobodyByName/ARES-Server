@@ -126,7 +126,7 @@ public sealed class ProjectTests : IDisposable
             [
                 TestProjects.Project(First, [.. steps.Select(step => TestProjects.Step(110 + step, TestQuests.Reward(), TestProjects.Quests(111 + step, Quest + step)))])
                     with { Rewards = TestQuests.Reward((SyntheticHost.Asset(ItemTechnicalNames.Oil), 3)) },
-            ], [.. steps.Select(step => TestProjects.Quest(Quest + step, TestQuests.Goal(Extract + step, QuestActionTypes.Extract, 1)))]);
+            ], [.. steps.Select(step => TestProjects.Quest(Quest + step, TestQuests.Goal(Extract + step, QuestActionTypes.Extract)))]);
             return Reload(SyntheticHost.CatalogOf(AresContent.Load(directory)));
         }
     }
