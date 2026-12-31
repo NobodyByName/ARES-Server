@@ -53,7 +53,7 @@ public sealed class RaidGameData
         LootRules = content.LootRules(data, Items.Definitions);
         ArcLoot = content.ArcLoot(data, Items.Definitions);
         BreachItems = content.BreachItems;
-        Quests = content.Quests.Concat(content.Feats.All).ToDictionary(quest => quest.Id);
+        Quests = content.Quests.Concat(content.Feats.All).Concat(content.Projects.Quests).ToDictionary(quest => quest.Id);
         Codex = content.Codex;
         QuestMap = data.RaidMaps.FirstOrDefault(known => known.World == map.WorldName)?.LocationAssetId;
         QuestTargets = questTargets ?? data.QuestTargets;

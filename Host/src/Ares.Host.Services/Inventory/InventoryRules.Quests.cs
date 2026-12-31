@@ -25,7 +25,7 @@ internal sealed partial class InventoryRules
     /// <summary>
     /// Gives what a quest gives: experience, up to the most an account can have; currencies into the wallet; cosmetics and
     /// unlocks unless the player has them already; everything else into the stash. What a reward names in its slots, such as the
-    /// parts of an outfit, is a reward of its own. Returns null when the stash or the wallet has no room.
+    /// parts of an outfit, is a reward of its own, but a weapon wears the skin it names. Returns null when the stash or the wallet has no room.
     /// </summary>
     internal PlayerInventory? GiveQuestReward(PlayerInventory inventory, QuestRewardPackage? package, string etag, long updatedAt)
     {
@@ -46,7 +46,24 @@ internal sealed partial class InventoryRules
             {
                 inventory = inventory.Unlocks.Contains(asset) ? inventory : inventory with { Unlocks = [.. inventory.Unlocks, asset] };
             }
-            else
+            else if (package!.RewardedItems!.FirstOrDefault(item => item.AliasInstanceId.Length > 0 && reward.Slots.Contains(item.AliasInstanceId) && catalog.IsSkin(item.GameAssetId)) is { } skin)
+            {
+                if (Give(inventory, new OfferRewardPackage([reward]), 1, etag, updatedAt) is not { } given)
+                {
+                    return null;
+                }
+
+                HashSet<string> before = [.. inventory.Stash.Items.Select(item => item.InstanceId)];
+                inventory = given with
+                {
+                    Stash = given.Stash with
+                    {
+                        Items = [.. given.Stash.Items.Select(item => before.Contains(item.InstanceId) ? item
+                            : item with { Skin = new OwnedSkin(Guid.NewGuid().ToString("D"), skin.GameAssetId, etag, updatedAt) })],
+                    },
+                };
+            }
+            else if (!catalog.IsSkin(asset))
             {
                 items.Add(reward);
             }

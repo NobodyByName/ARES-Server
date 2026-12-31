@@ -79,6 +79,24 @@ public sealed class ShippedQuestTests
         Assert.Equal(goals.Where(goal => goal.NotCounted).Select(goal => goal.Id), goals.Where(goal => !maps.Any(map => map.Reaches(goal))).Select(goal => goal.Id));
     }
 
+    /// <summary>When this fails for a goal raids count now, take its mark off in <c>content/projects.json</c>.</summary>
+    [RealDataFact]
+    public void Every_quest_of_a_project_can_be_done_on_a_map()
+    {
+        GameDataSet data = RealGameData.Require();
+        Assert.SkipWhen(data.QuestTargets.ById.Count == 0 || data.LeftOutMaps.Length > 0, "The game data has no quest targets, or not every map.");
+        Reach[] maps = [.. data.Maps.Select(map => new Reach(data, map))];
+        IReadOnlyList<QuestDefinition> quests = ShippedContent.Value.Projects.Quests;
+        int[] missing =
+        [
+            493656975, // Party Like Ferrovia: hit others with snowballs
+            770458584, // Clear The Way: damage ARCs that wield fire, or heal raiders
+        ];
+
+        Assert.Equal(missing, quests.SelectMany(quest => quest.Goals.Values).Where(goal => goal.Action is not null && !maps.Any(map => map.Reaches(goal))).Select(goal => goal.Id).Order());
+        Assert.All(quests, quest => Assert.True(quest.Root.IsDone(goal => quest.Goals[goal] is { NotCounted: false } && missing.Contains(goal) ? 0 : quest.Goals[goal].Action?.Amount ?? 0), quest.Description.Title));
+    }
+
     /// <summary>
     /// When this fails for a goal, <c>content/quests.json</c> marks one as <c>notCounted</c> that raids count or a quest can do
     /// without, or lacks the mark on one that is needed.

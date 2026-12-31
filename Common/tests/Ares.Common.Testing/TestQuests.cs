@@ -67,7 +67,7 @@ public static class TestQuests
         int resetHour = 0, int rerolls = 3, string weeklyResetDay = "Monday") =>
         File.WriteAllText(Path.Combine(directory, AresContent.FeatsFile), JsonSerializer.Serialize(new { enabled, resetHour, weeklyResetDay, rerolls, currencies = Array.Empty<string>(), feats, milestones }));
 
-    /// <summary>Replaces the quests of a content folder, whose own texts are the only ones, and leaves it without feats.</summary>
+    /// <summary>Replaces the quests of a content folder, whose own texts are the only ones, and leaves it without feats and projects.</summary>
     /// <param name="directory">The content folder.</param>
     /// <param name="quests">Its new quests.</param>
     public static void Write(string directory, params IReadOnlyList<QuestDescription> quests)
@@ -75,6 +75,7 @@ public static class TestQuests
         File.WriteAllText(Path.Combine(directory, AresContent.QuestsFile), JsonSerializer.Serialize(quests));
         WriteFeats(directory, [], []);
         WriteTexts(directory, """{"en":{}}""");
+        TestProjects.Write(directory, [], []);
     }
 
     /// <summary>Replaces the quest texts of a content folder.</summary>

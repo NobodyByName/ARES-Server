@@ -339,6 +339,13 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid feats");
         }
 
+        if (inventory.Projects is { } projects && (!ValidQuests(projects.Quests) || projects.Projects.DistinctBy(project => project.ProjectId).Count() != projects.Projects.Count
+            || projects.Projects.Any(project => project.Goals.Any(goal => goal.Amount <= 0) || project.Goals.DistinctBy(goal => goal.GoalId).Count() != project.Goals.Count
+                || project.Steps.Distinct().Count() != project.Steps.Count)))
+        {
+            throw new InvalidDataException("Invalid projects");
+        }
+
         // Ranks the tree no longer has are dropped when the inventory is opened for the player, not refused here.
         _ = SkillRanks.Copy(inventory.Skills);
 

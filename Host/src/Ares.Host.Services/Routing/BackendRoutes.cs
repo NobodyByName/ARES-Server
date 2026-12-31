@@ -240,7 +240,7 @@ public sealed partial class BackendRoutes
         Player(Post, ProgressionPaths.PlayerStats, async (_, player, token) => ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).PlayerStats()));
         Player(Get, ProgressionPaths.RoundStats, async (_, player, token) =>
             ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).RoundStats(time.GetUtcNow())));
-        Add(Post, ProgressionPaths.Projects, new ProjectsResponse([]));
+        AddProjects(log, time);
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
         Add(Post, ProgressionPaths.ReconcileStore, new StoreReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
         Add(Post, ProgressionPaths.ReconcileBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));

@@ -1496,6 +1496,53 @@
     },
     "174909036": {
       "title": "Milestone 1"
+    },
+    "160439747": {
+      "title": "Party Like Ferrovia",
+      "description": "Celebrate Flickering Flames like the Ferrovians do. Time for a snowball fight.",
+      "goals": {
+        "493656975": {"title": "Throw snowballs at {0} other Raiders or ARC."}
+      }
+    },
+    "679920890": {
+      "title": "A Favor For Vaulto",
+      "description": "Vaulto favors those who help others return to Toledo safely. Return with Raiders outside your squad to earn some goodwill.",
+      "goals": {
+        "510595675": {"title": "Return safely with Raiders outside of your squad {0} times."}
+      }
+    },
+    "820484356": {
+      "title": "Decisive Action",
+      "description": "Murteta has been losing many Raiders to the fierce blizzards on Pendola Pass. They want you to help weaken the Queen.",
+      "goals": {
+        "134010810": {"title": "Deal Damage to the Queen on Pendola Pass", "description": "Deal Damage to the Queen on Pendola Pass"}
+      }
+    },
+    "856795931": {
+      "title": "Study old Outposts",
+      "description": "To build Outposts that last, it is wise to draw inspiration from what few structures are still standing. Photograph surviving structures.",
+      "goals": {
+        "591046550": {"title": "Study old Outposts", "description": "To build Outposts that last, it is wise to draw inspiration from what few structures are still standing. Photograph surviving structures."},
+        "249183902": {"title": "Take a photo of any farmland house around the Ruined Homestead"}
+      }
+    },
+    "942776424": {
+      "title": "Clear The Way",
+      "description": "Clear the way for Raiders to head to dinner.",
+      "goals": {
+        "132837347": {"title": "Clear the way for Raiders to head to dinner."},
+        "414947478": {"title": "Heal {0} unique Raiders outside of your squad"},
+        "770458584": {"title": "Deal {0} damage to fire-wielding ARC (Vaporizer, Firefly, Fireball)"}
+      }
+    },
+    "995122859": {
+      "title": "Distract and destroy ARC enemies",
+      "description": "Safety first Raiders! Distract and damage ARC machines to allow for the construction efforts to take place undisturbed",
+      "goals": {
+        "735192627": {"title": "Distract and destroy ARC enemies", "description": "Safeguard the construction site"},
+        "425771247": {"title": "Deal damage to flying ARC enemies"},
+        "355090320": {"title": "Deal damage to Bullies"}
+      }
     }
   },
   "de": {
@@ -13376,6 +13423,53 @@
     },
     "945884303": {
       "title": "Bombardeiros destruídos"
+    },
+    "160439747": {
+      "title": "Festejando à Moda de Ferrovia",
+      "description": "Celebre as Chamas Trêmulas como os ferrovianos fazem. Ou seja, guerra de bola de neve.",
+      "goals": {
+        "493656975": {"title": "Jogue bolas de neve em {0} ARCs ou outros Raiders."}
+      }
+    },
+    "679920890": {
+      "title": "Um Favor para Vaulto",
+      "description": "Vaulto favorece quem ajuda outros a retornar a Toledo em segurança. Retorne com Raiders que não pertençam ao seu esquadrão para conquistar boa vontade.",
+      "goals": {
+        "510595675": {"title": "Retorne em segurança com Raiders que não sejam do seu esquadrão {0} vezes."}
+      }
+    },
+    "820484356": {
+      "title": "Ação Decisiva",
+      "description": "Murteta tem perdido muitos Raiders para as nevascas ferozes na Passagem Pendola. Eles querem que você ajude a enfraquecer a Rainha.",
+      "goals": {
+        "134010810": {"title": "Danifique a Rainha na Passagem Pendola", "description": "Danifique a Rainha na Passagem Pendola"}
+      }
+    },
+    "856795931": {
+      "title": "Estude postos avançados antigos",
+      "description": "Para construir postos avançados duradouros, é recomendável se inspirar nas poucas estruturas que ainda resistem de pé. Fotografe estruturas sobreviventes.",
+      "goals": {
+        "591046550": {"title": "Estude postos avançados antigos", "description": "Para construir postos avançados duradouros, é recomendável se inspirar nas poucas estruturas que ainda resistem de pé. Fotografe estruturas sobreviventes."},
+        "249183902": {"title": "Tire uma foto de qualquer casa de fazenda em torno da Propriedade em Ruínas"}
+      }
+    },
+    "942776424": {
+      "title": "Abra Caminho",
+      "description": "Abra caminho para que Raiders possam ir jantar.",
+      "goals": {
+        "132837347": {"title": "Abra caminho para que Raiders possam ir jantar."},
+        "414947478": {"title": "Cure {0} Raiders diferentes que não sejam do seu time"},
+        "770458584": {"title": "Cause {0} de dano a ARCs incendiárias (Vaporizador, Vaga-lume, Bola de Fogo)"}
+      }
+    },
+    "995122859": {
+      "title": "Distraia e destrua inimigos ARC",
+      "description": "Segurança em primeiro lugar, Raiders! Distraia e cause dano a máquinas ARC para permitir que os esforços de construção prossigam sem perturbações",
+      "goals": {
+        "735192627": {"title": "Distraia e destrua inimigos ARC", "description": "Safeguard the construction site"},
+        "425771247": {"title": "Danifique inimigos ARC voadores"},
+        "355090320": {"title": "Cause dano a Brigões"}
+      }
     }
   },
   "ru": {

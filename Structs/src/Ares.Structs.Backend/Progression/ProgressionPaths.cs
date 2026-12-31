@@ -75,6 +75,15 @@ public static class ProgressionPaths
     /// <summary><c>POST</c>; reply <see cref="ProjectsResponse"/>.</summary>
     public const string Projects = "/v1/pioneer/projects/list";
 
+    /// <summary><c>POST</c> <see cref="ProjectRequest"/>; reply <see cref="ProjectChangeResponse"/>.</summary>
+    public const string StartProject = "/v1/pioneer/projects/start";
+
+    /// <summary><c>POST</c> <see cref="ProjectRequest"/>; reply <see cref="ProjectChangeResponse"/>.</summary>
+    public const string CommitProjectItems = "/v1/pioneer/projects/commit-items";
+
+    /// <summary><c>POST</c> <see cref="ProjectRequest"/>; reply <see cref="ProjectChangeResponse"/>.</summary>
+    public const string CompleteProjectStep = "/v1/pioneer/projects/complete-step";
+
     /// <summary><c>GET</c>; reply <see cref="LevelsResponse"/>.</summary>
     public const string Levels = "/v1/pioneer/levels/list";
 

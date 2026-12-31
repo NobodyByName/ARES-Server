@@ -47,11 +47,12 @@ public sealed record OfferChanges(
     [property: JsonPropertyName("transactionsUpdated")] IReadOnlyList<OfferTransaction> TransactionsUpdated,
     [property: JsonPropertyName("transactionsDeleted")] IReadOnlyList<UnknownDeletedOfferTransaction> TransactionsDeleted);
 
+/// <summary>Projects a change began or moved on, and the goals whose amounts it set for the first time or changed.</summary>
 public sealed record ProjectChanges(
-    [property: JsonPropertyName("createdProjects")] IReadOnlyList<UnknownProject> CreatedProjects,
-    [property: JsonPropertyName("updatedProjects")] IReadOnlyList<UnknownProject> UpdatedProjects,
-    [property: JsonPropertyName("createdGoals")] IReadOnlyList<UnknownProjectGoal> CreatedGoals,
-    [property: JsonPropertyName("updatedGoals")] IReadOnlyList<UnknownProjectGoal> UpdatedGoals);
+    [property: JsonPropertyName("createdProjects")] IReadOnlyList<ChangedProject> CreatedProjects,
+    [property: JsonPropertyName("updatedProjects")] IReadOnlyList<ChangedProject> UpdatedProjects,
+    [property: JsonPropertyName("createdGoals")] IReadOnlyList<ChangedProjectGoal> CreatedGoals,
+    [property: JsonPropertyName("updatedGoals")] IReadOnlyList<ChangedProjectGoal> UpdatedGoals);
 
 /// <summary>Response of <c>POST /v1/pioneer/quests/reconcile</c>, <c>/accept</c> and <c>/complete</c>.</summary>
 public sealed record ReconcileResponse([property: JsonPropertyName("changeset")] Changeset Changeset);
@@ -102,15 +103,11 @@ public sealed record EmbarkUserInventory(
     [property: JsonPropertyName("items")] IReadOnlyList<InventoryItem> Items);
 
 /// <summary>Response of <c>POST /v1/pioneer/projects/list</c>.</summary>
-public sealed record ProjectsResponse([property: JsonPropertyName("projects")] IReadOnlyList<UnknownProject> Projects);
+public sealed record ProjectsResponse([property: JsonPropertyName("projects")] IReadOnlyList<PlayerProject> Projects);
 
 public sealed record UnknownQuestObjective;
 
 public sealed record UnknownDeletedOfferTransaction;
-
-public sealed record UnknownProject;
-
-public sealed record UnknownProjectGoal;
 
 public sealed record UnknownChangesetNotification;
 

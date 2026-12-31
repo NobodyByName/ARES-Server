@@ -3,7 +3,7 @@
 [All content files](README.md)
 
 `quests.json` holds the quests of Shani, Celeste, Apollo, Tian Wen, Lance and the Nomadic Envoys, and those of the
-[amplified research](workshop.md#amplified-research), `quest-texts.json` their words. Items, goals and quests appear as numeric ids, the way the game's backend names them.
+[amplified research](workshop.md#amplified-research), `quest-texts.json` their words. The quests of [projects](projects.md) are in a file of their own. Items, goals and quests appear as numeric ids, the way the game's backend names them.
 
 A quest opens once every quest before it is completed. The player accepts it from its trader, and hands it in there once its
 goals are done. Every account starts with the quests that nothing comes before, whatever its level. A quest can also open with

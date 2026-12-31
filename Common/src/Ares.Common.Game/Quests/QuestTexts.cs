@@ -111,7 +111,7 @@ public sealed class QuestTexts
             {
                 if (!byId.TryGetValue(id, out QuestDefinition? quest))
                 {
-                    throw invalid($"{language} has texts for quest {id}, which neither {AresContent.QuestsFile} nor {AresContent.FeatsFile} has");
+                    throw invalid($"{language} has texts for quest {id}, which none of {AresContent.QuestsFile}, {AresContent.FeatsFile} and {AresContent.ProjectsFile} has");
                 }
 
                 if (text?.Goals?.Keys.Where(goal => !quest.Goals.ContainsKey(goal)).Cast<int?>().FirstOrDefault() is { } unknown)

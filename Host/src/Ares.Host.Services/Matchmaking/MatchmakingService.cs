@@ -301,6 +301,10 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
     public Task<ServiceReply> CompleteQuestAsync(string? instanceId, DateTimeOffset now, CancellationToken cancellationToken) =>
         ChangeInventoryAsync(() => inventory.CompleteQuest(instanceId, now), cancellationToken);
 
+    /// <summary>Changes a project (<see cref="InventoryStore.StartProject"/> and the like) before the next allocation freezes its quests.</summary>
+    public Task<ServiceReply> ChangeProjectAsync(Func<InventoryStore, ServiceReply> change, CancellationToken cancellationToken) =>
+        ChangeInventoryAsync(() => change(inventory), cancellationToken);
+
     // Makes one inventory change under the gate, once a raid result still held is settled and a lost raid's reservation released.
     private async Task<ServiceReply> ChangeInventoryAsync(Func<ServiceReply> change, CancellationToken cancellationToken)
     {
