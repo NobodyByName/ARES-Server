@@ -154,7 +154,7 @@ public sealed partial class InventoryStore
         };
         candidate = WithCodexOfItems(candidate);
 
-        // Every account owns every unlock item: officially they are rewards of player levels, quests and the outpost, of which
+        // Every account owns every unlock item: officially they are rewards of player levels and quests, of which
         // ARES grants only those of quests.
         return Catalog.UnlockItems.Except(candidate.Unlocks).ToList() is [_, ..] missing
             ? candidate with { Unlocks = [.. candidate.Unlocks, .. missing] }
@@ -193,7 +193,7 @@ public sealed partial class InventoryStore
         get
         {
             PlayerInventory inventory = Inventory;
-            return Catalog.Levels.States(inventory.Experience, inventory.KnownRaidsPlayed);
+            return Catalog.Levels.States(inventory.Experience, inventory.KnownRaidsPlayed, inventory.Outpost?.Rooms ?? 0);
         }
     }
 

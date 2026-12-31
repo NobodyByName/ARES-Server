@@ -32,7 +32,7 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
         rejection = "invalid_inventory_operations";
         if ((!string.IsNullOrEmpty(request.RequestId) && !ValidRequestId(request.RequestId))
             || request.Operations is not { Count: <= MaximumOperations } requested
-            || requested.Any(operation => operation is not (SetItemParents { ItemInstanceId.Length: > 0, ParentInstanceIds: [{ Length: > 0 }] }
+            || requested.Any(operation => operation is not (SetItemParents { ItemInstanceId.Length: > 0, ParentInstanceIds: [] or [{ Length: > 0 }] }
                 or MoveItemAmount { FromInstanceId.Length: > 0, ToInstanceId.Length: > 0, Amount: > 0 }
                 or AcceptOffer { Times: > 0 }
                 or ScrapItem { InstanceId.Length: > 0, Amount: null or > 0 }
@@ -218,6 +218,16 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
         if (OfferStock.Buy(inventory.OfferTransactions, offer, purchase.Times, now) is not { } transactions)
         {
             return null;
+        }
+
+        if (offer.OfferId == catalog.Outpost.MoveIn.OfferId)
+        {
+            return MoveIn(inventory, out rejection);
+        }
+
+        if (catalog.GivesPiece(offer))
+        {
+            return Furnish(inventory with { OfferTransactions = transactions }, offer, purchase, before, consumed, etag, updatedAt, out rejection);
         }
 
         rejection = "offer_cost_not_met";
@@ -529,6 +539,11 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog)
     private PlayerInventory? Recycle(PlayerInventory inventory, RecycleItem recycling, HashSet<string> created, HashSet<string> consumed,
         string etag, long updatedAt, out string rejection)
     {
+        if (inventory.Outpost?.Piece(recycling.InstanceId) is { } piece)
+        {
+            return TakeApart(inventory, piece, etag, updatedAt, out rejection);
+        }
+
         rejection = "item_not_recyclable";
         if (Find(inventory, recycling.InstanceId) is not var (area, item) || area == InventoryArea.Wallet
             || catalog.ByAsset[catalog.AssetId(item.Type)].Recycle is not { } package)

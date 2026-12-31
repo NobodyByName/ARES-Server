@@ -82,6 +82,7 @@ public sealed class InventoryCatalog
         _technicalNames = Items.AssetIds.ToDictionary(pair => pair.Value, pair => pair.Key);
         Workshop = content.Workshop;
         Scrappy = content.Scrappy;
+        Outpost = content.Outpost;
         IReadOnlyList<ItemDescription> structures = [.. Workshop.Definitions, .. Scrappy.Definitions];
         _stations = data.Items.All.Where(item => Workshop.IsStation(item.AssetId)).ToDictionary(item => item.TechnicalName, item => item.AssetId, StringComparer.Ordinal);
         _scrappyLevels = data.Items.All.Where(item => Scrappy.Levels.Contains(item.AssetId)).ToDictionary(item => item.TechnicalName, item => item.AssetId, StringComparer.Ordinal);
@@ -162,9 +163,9 @@ public sealed class InventoryCatalog
         // What Scrappy finds, and what a raider crafts and salvages during a raid, are served as offers but never sold.
         _permanentOfferIds =
         [
-            .. content.TraderOffers.Concat(content.WorkshopOffers).Concat(skinOffers).Concat(Scrappy.Offers).Select(offer => offer.OfferId).Where(offer => !Scrappy.IsFind(offer)),
+            .. content.TraderOffers.Concat(content.WorkshopOffers).Concat(content.OutpostOffers).Append(Outpost.MoveIn).Concat(skinOffers).Concat(Scrappy.Offers).Select(offer => offer.OfferId).Where(offer => !Scrappy.IsFind(offer)),
         ];
-        _permanentOffers = [.. content.TraderOffers, .. content.WorkshopOffers, .. skinOffers, .. Scrappy.Offers, .. content.FieldCrafting.Recipes, .. content.FieldCrafting.Salvages];
+        _permanentOffers = [.. content.TraderOffers, .. content.WorkshopOffers, .. skinOffers, .. Scrappy.Offers, .. content.FieldCrafting.Recipes, .. content.FieldCrafting.Salvages, .. content.OutpostOffers, Outpost.MoveIn];
         _fieldRepairMultiplier = content.FieldCrafting.RepairMultiplier;
         _envoyWeeks = content.EnvoyWeeks;
         Skills = new SkillCatalog(content.SkillTree(data), data, skillResetCoins);
@@ -184,11 +185,12 @@ public sealed class InventoryCatalog
             .. content.UnlockItems,
             .. content.RecipeUnlocks,
             .. structures.Select(definition => definition.Upgrade is { } upgrade ? definition with { Upgrades = [upgrade] } : definition),
+            .. Outpost.Definitions,
             .. Skills.Descriptions,
         ];
         UnlockItems = [.. content.UnlockItems.Select(item => item.GameAssetId)];
         RecipeUnlocks = [.. content.RecipeUnlocks.Select(item => item.GameAssetId)];
-        Levels = new LevelTracks(content.Experience.Levels, data.Experience.ItemAssetId, Skills.LevelReward);
+        Levels = new LevelTracks(content.Experience.Levels, data.Experience.ItemAssetId, Skills.LevelReward, Outpost);
         Quests = content.Quests;
         _questTexts = content.QuestTexts;
         QuestBook = new QuestBook(Quests);
@@ -234,6 +236,7 @@ public sealed class InventoryCatalog
                  {
                      (UnlockItems, AresContent.UnlockItemsFile), (RecipeUnlocks, AresContent.RecipeUnlocksFile),
                      (Workshop.Definitions.Select(definition => definition.GameAssetId), AresContent.WorkshopFile), (Scrappy.Levels, AresContent.ScrappyFile),
+                     (Outpost.Definitions.Select(definition => definition.GameAssetId), AresContent.OutpostFile),
                  })
         {
             if (assets.Any(asset => byAsset[asset].Count() != 1))
@@ -261,6 +264,7 @@ public sealed class InventoryCatalog
         HashSet<long> fieldRequirements = [.. Skills.Descriptions.Select(item => item.GameAssetId).Concat(RecipeUnlocks)];
         foreach ((OfferDescription offer, string file) in content.TraderOffers.Select(offer => (offer, AresContent.TraderOffersFile))
                      .Concat(content.WorkshopOffers.Select(offer => (offer, AresContent.WorkshopOffersFile)))
+                     .Concat(content.OutpostOffers.Select(offer => (offer, AresContent.OutpostOffersFile)))
                      .Concat(skinOffers.Select(offer => (offer, AresContent.SkinOffersFile)))
                      .Concat(Scrappy.Offers.Select(offer => (offer, AresContent.ScrappyFile)))
                      .Concat(content.FieldCrafting.Recipes.Select(offer => (offer, AresContent.FieldCraftingFile)))
@@ -275,9 +279,10 @@ public sealed class InventoryCatalog
                 throw new AresContentException($"Offer {offer.OfferId} of {file} requires an item that is not served.");
             }
 
-            if (offer.Cost is ItemAmountsOfferCost cost && cost.ItemAmounts.Any(price => !Holds(price.GameAssetId))
+            if (offer.Cost is ItemAmountsOfferCost cost && cost.ItemAmounts.Any(price => !Holds(price.GameAssetId) && (!GivesPiece(offer) || !IsUnlock(price.GameAssetId)))
                 || offer.RewardPackage.RewardedItems.Any(reward => !Holds(reward.GameAssetId) && !_cosmeticRewards.ContainsKey(reward.GameAssetId)
                     && !Workshop.IsStation(reward.GameAssetId) && !IsUnlock(reward.GameAssetId)
+                    && (file != AresContent.OutpostOffersFile || !Outpost.IsPiece(reward.GameAssetId) && reward.GameAssetId != Outpost.RoomCounterAssetId)
                     && (file != AresContent.SkinOffersFile || SkinOf(offer) != reward.GameAssetId)))
             {
                 throw new AresContentException($"Offer {offer.OfferId} ({offer.Title}) of {file} costs or gives an item players cannot hold.");
@@ -290,6 +295,8 @@ public sealed class InventoryCatalog
 
             _offers.Add(offer.OfferId, offer);
         }
+
+        _offers.Add(Outpost.MoveIn.OfferId, Outpost.MoveIn);
 
         if (Scrappy.Offers.FirstOrDefault(offer => offer.RewardPackage.RewardedItems.Select(reward => reward.GameAssetId).Concat(Scrappy.Extras(offer.OfferId)).Any(asset => !Holds(asset)))
             is { } unstorable)
@@ -473,6 +480,12 @@ public sealed class InventoryCatalog
 
     /// <summary>The workshop structure and its stations.</summary>
     internal WorkshopContent Workshop { get; }
+
+    /// <summary>The Outpost.</summary>
+    internal OutpostContent Outpost { get; }
+
+    /// <summary>Whether <paramref name="offer"/> gives a room or furniture of the Outpost.</summary>
+    internal bool GivesPiece(OfferDescription offer) => offer.RewardPackage.RewardedItems.Any(reward => Outpost.IsPiece(reward.GameAssetId));
 
     /// <summary>Scrappy: his levels, what he gathers and what he eats.</summary>
     internal ScrappyContent Scrappy { get; }

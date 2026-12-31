@@ -110,6 +110,10 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlayerWorkshop? Workshop { get; init; }
 
+    /// <summary>The player's Outpost; null until they moved in.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlayerOutpost? Outpost { get; init; }
+
     /// <summary>Scrappy; null until the inventory is first initialized.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlayerScrappy? Scrappy { get; init; }

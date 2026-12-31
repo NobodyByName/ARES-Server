@@ -26,6 +26,12 @@ internal sealed partial class InventoryRules
             return null;
         }
 
+        // The Outpost has a place for every station; the client says which.
+        if (inventory.Outpost is not null)
+        {
+            return inventory with { Workshop = new PlayerWorkshop([.. workshop.Stations, new PlayerStation(reward.GameAssetId, workshop.Stations.Select(station => station.Slot).DefaultIfEmpty(-1).Max() + 1)]) };
+        }
+
         // With a fixed order the saved slot only has to be free: the order decides where the station stands, if it does.
         rejection = "workshop_full";
         bool ordered = catalog.Workshop.StationOrder.Count > 0;

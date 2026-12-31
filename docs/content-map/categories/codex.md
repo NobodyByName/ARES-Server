@@ -96,7 +96,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-12-1-2-6"></a>Food Cultivation | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-7"></a>Murteta | Not implemented | What unlocks it is not known. Unlock it with the codex command. |
 | <a id="content-root-12-1-2-8"></a>OTTM | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-2-9"></a>Outpost | Not implemented | Unlocks from items of the Outpost, which nobody can get yet. Unlock it with the codex command. |
+| <a id="content-root-12-1-2-9"></a>Outpost | Not implemented | Unlocks from items of the Outpost, which is not counted yet. Unlock it with the codex command. |
 | <a id="content-root-12-1-2-10"></a>Raider Hatches | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-11"></a>Speranza | Not implemented | What unlocks it is not known. Unlock it with the codex command. |
 | <a id="content-root-12-1-2-12"></a>Supply Drops | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |

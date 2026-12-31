@@ -188,7 +188,8 @@ public sealed class WorkshopTests : IDisposable
             string id = "";
             while (true)
             {
-                Prepare(store, Upgrades(level) is [{ } next, ..] ? Cost(next) : [], new PlayerWorkshop([new PlayerStation(level, 3)]), []);
+                Prepare(store, Upgrades(level) is [{ } next, ..] ? Cost(next) : [], new PlayerWorkshop([new PlayerStation(level, 3)]),
+                    Upgrades(level) is [{ } locked, ..] ? [.. locked.Requirements.ItemRequirements.Select(required => required.GameAssetId).Where(TestCatalog.Real.RecipeUnlocks.Contains)] : []);
                 string station = Assert.Single(StationSlots(store)[place].Slots);
                 Assert.True(id.Length == 0 || id == station);
                 id = station;
@@ -286,7 +287,7 @@ public sealed class WorkshopTests : IDisposable
     public void A_recipe_needs_its_blueprint_learned_and_a_blueprint_is_learned_once()
     {
         InventoryStore store = Create();
-        OfferDescription recipe = TestCatalog.Content.WorkshopOffers.First(offer => offer.RequiredItems.Any(required => TestCatalog.Real.RecipeUnlocks.Contains(required.ItemGameAssetId)));
+        OfferDescription recipe = TestCatalog.Content.WorkshopOffers.First(offer => offer.RequiredItems.Any(required => TestCatalog.Content.WorkshopOffers.Any(other => other.RewardPackage.RewardedItems.Any(reward => reward.GameAssetId == required.ItemGameAssetId && TestCatalog.Real.RecipeUnlocks.Contains(reward.GameAssetId)))));
         long unlock = recipe.RequiredItems.Single().ItemGameAssetId;
         OfferDescription learning = TestCatalog.Content.WorkshopOffers.First(offer => offer.RewardPackage.RewardedItems.Any(reward => reward.GameAssetId == unlock));
         Prepare(store, [.. Cost(recipe), .. Cost(learning), .. Cost(learning)], store.Inventory.Workshop!, []);

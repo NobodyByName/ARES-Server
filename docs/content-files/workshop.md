@@ -21,8 +21,8 @@ A player builds the other stations with the offers in `workshop-offers.json`. Ea
 The default `stationOrder` is the game's own: Workbench, Gunsmith, Gear Bench, Utility Station, Medical Lab, Refiner,
 Explosives Station.
 
-**Don't put the Research Station (`117037428`) in this room.** The game's workshop doesn't have it: its place is the Outpost,
-which ARES doesn't have yet. With it in the room, clicking Workshop breaks the main menu. Removing `stationOrder` can bring it
+**Don't put the Research Station (`117037428`) in this room.** The game's workshop doesn't have it: its place is the
+[Outpost](outpost.md). With it in the room, clicking Workshop breaks the main menu. Removing `stationOrder` can bring it
 back, because each station then stands where it was built. An account that already has one keeps it, but doesn't see it.
 
 The game's files also have a Recycle Station with three levels, but nothing builds it and it makes nothing, so ARES doesn't
