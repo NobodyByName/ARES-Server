@@ -40,7 +40,10 @@ each component's `ArchitectureTests` check the compiled assemblies' references.
 
 ## Workflow
 
-1. For larger changes, open an issue first to agree on the approach.
+1. Pick an [issue](https://github.com/NobodyByName/ARES-Server/issues), or open one if there is none for it yet.
+   Comment on it to have it assigned to you; one that is assigned to somebody else is taken. If you stop working
+   on it, say so there. For larger changes, agree on the approach in the issue first, and write `Closes #` and its
+   number in your pull request.
 2. Fork the repository and work on a branch with focused commits.
 3. Run the checks below; all of them must pass.
 4. Open a pull request and fill in its description, see [Pull requests](#pull-requests). For tests with the
