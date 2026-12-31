@@ -77,6 +77,30 @@ public sealed class OutpostTests : IDisposable
     }
 
     [Fact]
+    public void Furniture_the_content_no_longer_has_leaves_its_slot_empty()
+    {
+        InventoryStore store = Create();
+        _ = Buy(store, TestOutpost.MoveIn);
+        string chair = Item(store, TestOutpost.Chair).InstanceId;
+
+        // Another table takes the place of the one that stands in the hall, with the chair on it.
+        string directory = Path.Combine(_database.Directory, "content");
+        foreach (string file in new[] { AresContent.OutpostFile, AresContent.RecyclingFile })
+        {
+            string path = Path.Combine(directory, file);
+            File.WriteAllText(path, File.ReadAllText(path).Replace($"{TestOutpost.Table}", $"{TestOutpost.Table + 1000}", StringComparison.Ordinal));
+        }
+
+        store = Reload(SyntheticHost.CatalogOf(AresContent.Load(directory)));
+        InventoryItem hall = Item(store, TestOutpost.Hall);
+        Assert.Null(Held(store, hall, 0));
+        Assert.DoesNotContain(store.Snapshot.Items, item => item.Slots.Contains(chair));
+
+        Move(store, (chair, hall.Slots[0]));
+        Assert.Equal(chair, Held(store, hall, 0)?.InstanceId);
+    }
+
+    [Fact]
     public void A_room_is_built_at_a_door_with_its_ticket_and_reaches_the_next_level()
     {
         InventoryStore store = Create();

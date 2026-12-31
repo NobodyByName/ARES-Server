@@ -29,9 +29,10 @@ internal sealed class OutpostBranch
             return;
         }
 
-        Dictionary<(string, int), string> held = outpost.Places.ToDictionary(place => (place.HolderId, place.Slot), place => place.InstanceId);
-        // An update of the content can take a piece away that a player has.
-        foreach (OutpostPiece piece in outpost.Pieces.Where(piece => content.IsPiece(piece.AssetId)))
+        // An update of the content can take a piece away that a player has. Its slot is empty then, and what stood on it is stored.
+        HashSet<string> gone = [.. outpost.Pieces.Where(piece => !content.IsPiece(piece.AssetId)).Select(piece => piece.InstanceId)];
+        Dictionary<(string, int), string> held = outpost.Places.Where(place => !gone.Contains(place.InstanceId)).ToDictionary(place => (place.HolderId, place.Slot), place => place.InstanceId);
+        foreach (OutpostPiece piece in outpost.Pieces.Where(piece => !gone.Contains(piece.InstanceId)))
         {
             List<string> slots = [];
             foreach ((int index, long asset) in content.Slots(piece.AssetId).Index())
