@@ -61,10 +61,10 @@ public sealed record StoreReconcileResponse(
     [property: JsonPropertyName("changeset")] Changeset Changeset,
     [property: JsonPropertyName("productIds")] IReadOnlyList<string> ProductIds);
 
-/// <summary>Response of <c>POST /v1/pioneer/battlepass/reconcile</c> and <c>/autoclaim</c>.</summary>
+/// <summary>Response of <c>POST /v1/pioneer/battlepass/reconcile</c>, <c>/autoclaim</c> and <c>/set-active</c>.</summary>
 public sealed record BattlePassReconcileResponse(
     [property: JsonPropertyName("changeset")] Changeset Changeset,
-    [property: JsonPropertyName("battlePassStates")] IReadOnlyList<UnknownBattlePassState> BattlePassStates);
+    [property: JsonPropertyName("battlePassStates")] IReadOnlyList<BattlePassState> BattlePassStates);
 
 /// <summary>Response of <c>POST /v1/pioneer/levels/auto-claim</c>.</summary>
 public sealed record AutoClaimLevelsResponse(
@@ -113,7 +113,5 @@ public sealed record UnknownProject;
 public sealed record UnknownProjectGoal;
 
 public sealed record UnknownChangesetNotification;
-
-public sealed record UnknownBattlePassState;
 
 public sealed record UnknownReward;

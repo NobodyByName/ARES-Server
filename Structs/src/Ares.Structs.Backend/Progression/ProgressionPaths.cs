@@ -87,7 +87,7 @@ public static class ProgressionPaths
     /// <summary><c>GET</c>; reply format not decoded yet.</summary>
     public const string MicrosoftStoreAccessToken = "/v1/pioneer/store/get-microsoft-store-access-token";
 
-    /// <summary><c>GET</c>; reply format not decoded yet.</summary>
+    /// <summary><c>GET</c>; reply <see cref="BattlePassesResponse"/>.</summary>
     public const string BattlePasses = "/v1/pioneer/battlepass/list-battlepasses";
 
     /// <summary><c>POST</c>; reply <see cref="BattlePassReconcileResponse"/>.</summary>
@@ -95,6 +95,9 @@ public static class ProgressionPaths
 
     /// <summary><c>POST</c>; reply <see cref="BattlePassReconcileResponse"/>.</summary>
     public const string AutoClaimBattlePass = "/v1/pioneer/battlepass/autoclaim";
+
+    /// <summary><c>POST</c>; body <see cref="SetActiveBattlePassRequest"/>, reply <see cref="BattlePassReconcileResponse"/>.</summary>
+    public const string SetActiveBattlePass = "/v1/pioneer/battlepass/set-active";
 
     /// <summary><c>GET</c>; reply format not decoded yet.</summary>
     public const string Expeditions = "/v1/pioneer/expeditions";

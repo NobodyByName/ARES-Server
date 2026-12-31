@@ -339,6 +339,11 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid feats");
         }
 
+        if (inventory.RewardPasses is { } passes && passes.Claimed.Distinct().Count() != passes.Claimed.Count)
+        {
+            throw new InvalidDataException("Invalid Reward Passes");
+        }
+
         // Ranks the tree no longer has are dropped when the inventory is opened for the player, not refused here.
         _ = SkillRanks.Copy(inventory.Skills);
 

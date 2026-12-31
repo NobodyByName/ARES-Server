@@ -22,8 +22,9 @@ public static class BackendContent
     /// <param name="levels">The level groups.</param>
     /// <param name="skillTree">The skill tree.</param>
     /// <param name="codex">The Codex.</param>
+    /// <param name="battlePasses">The Reward Passes.</param>
     public static GameDataResponse GameData(IReadOnlyList<QuestDescription> quests, IReadOnlyList<OfferDescription> offers, IEnumerable<ItemDescription> items, LevelTracks levels,
-        SkillTreeTable skillTree, CodexTable codex) => new(
+        SkillTreeTable skillTree, CodexTable codex, BattlePassTable battlePasses) => new(
         new QuestDescriptionTable(quests.Count > 0 ? quests :
             [
                 new QuestDescription(1000001, 0, 0, [], [], new QuestRewardPackage([]), new QuestRewardPackage([])) { Title = "Local bootstrap" },
@@ -37,7 +38,8 @@ public static class BackendContent
         ]),
         new LevelGroupTable(levels.Groups),
         skillTree,
-        codex);
+        codex,
+        battlePasses);
 
     /// <summary>Empty anti-cheat configuration: no data and no signature.</summary>
     public static AnticheatConfigResponse AnticheatConfig { get; } = new("", "");

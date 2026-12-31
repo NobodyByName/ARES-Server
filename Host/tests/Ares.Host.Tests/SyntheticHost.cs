@@ -81,6 +81,9 @@ internal static class SyntheticHost
 
     private static readonly Lazy<GameDataSet> s_data = new(BuildData, LazyThreadSafetyMode.ExecutionAndPublication);
 
+    /// <summary>Technical names of the currencies of two synthetic Reward Passes, and of the one that becomes theirs.</summary>
+    internal static IReadOnlyList<string> PassCurrencies { get; } = ["DA_Item_Synthetic_PassPoints_1", "DA_Item_Synthetic_PassPoints_2", "DA_Item_Synthetic_PassPoints"];
+
     /// <summary>The synthetic game data.</summary>
     internal static GameDataSet Data => s_data.Value;
 
@@ -325,6 +328,7 @@ internal static class SyntheticHost
         });
         Write(directory, AresContent.SkillTreeFile, new { pointsPerLevel = 1, firstRoundPoints = 0, tree = SyntheticSkills.Tree });
         TestQuests.Write(directory, TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping)));
+        TestRewardPasses.Write(directory, ItemTechnicalNames.Coins);
         TestCodex.Write(directory, TestCodex.After(1, 1), TestCodex.Find(2, CodexObjectiveTypes.Extract));
         Write(directory, AresContent.CosmeticSeedFile, new
         {
@@ -378,6 +382,11 @@ internal static class SyntheticHost
         foreach (string name in ItemTechnicalNames.All)
         {
             _ = data.AddItem(name, item => item with { MaxStack = 1000 });
+        }
+
+        foreach (string name in PassCurrencies)
+        {
+            _ = data.AddItem(name, item => item with { Category = ItemCategory.Currency, MaxStack = 1000 });
         }
 
         return data.With(content =>
