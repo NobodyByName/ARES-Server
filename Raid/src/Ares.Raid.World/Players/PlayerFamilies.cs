@@ -79,6 +79,7 @@ internal sealed class PlayerFamilies
             new PlayerCloudHole(raid.Channels.CloudHole),
             new PlayerQuestObjects(raid.Channels.QuestObjects),
             new PlayerQuestLog(),
+            new PlayerTrialLog(),
             new PlayerCodexLog(),
         ])
     {
