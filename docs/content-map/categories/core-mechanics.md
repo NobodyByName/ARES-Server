@@ -162,7 +162,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-8-0"></a>Accounts and sign-in | Working | Operators create accounts; players sign in through ARES-Launcher. |
 | <a id="content-root-0-8-1"></a>Customization | Working | No character creator. |
 | <a id="content-root-0-8-2"></a>Store | Not implemented |  |
-| <a id="content-root-0-8-3"></a>Reward Pass | Present | Not yet shown in a live run. The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself: Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is over since its event ended. Nobody can buy a pass yet, so the premium rewards are only shown. Waiting on: [Store](core-mechanics.md#content-root-0-8-2). |
+| <a id="content-root-0-8-3"></a>Reward Pass | Working | The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself, as a live run showed for the first seven levels of Frozen Trail; choosing another pass is not yet shown in one. Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is over since its event ended. Nobody can buy a pass yet, so the premium rewards are only shown. Waiting on: [Store](core-mechanics.md#content-root-0-8-2). |
 | <a id="content-root-0-8-4"></a>Codex | Not implemented |  |
 | <a id="content-root-0-8-5"></a>Mail | Not implemented |  |
 

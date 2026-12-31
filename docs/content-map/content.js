@@ -605,8 +605,8 @@ globalThis.AresContent = {
             {
               "name": "Reward Pass",
               "id": "reward-pass",
-              "status": "present",
-              "note": "Not yet shown in a live run. The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself: Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is over since its event ended. Nobody can buy a pass yet, so the premium rewards are only shown.",
+              "status": "working",
+              "note": "The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself, as a live run showed for the first seven levels of Frozen Trail; choosing another pass is not yet shown in one. Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is over since its event ended. Nobody can buy a pass yet, so the premium rewards are only shown.",
               "waitingOn": [
                 "store"
               ]
