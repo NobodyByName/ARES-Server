@@ -55,15 +55,13 @@ matchmaking. Direct-start URLs, scripted travel, map previews and client listen 
   together, not one pull request each. Several commits in it are welcome, best one per step. Two changes that work
   without each other are two pull requests.
 - At most 5 open at a time per person, drafts included.
-- More than about 1,000 added lines, tests not counted, need an issue first where the approach is agreed. Link it
-  in the description.
 - No game data typed out as code. ARES-GameDataExtract reads it from each operator's installation, see the
   [client integrity rules](#client-integrity-rules).
 
 "Ready for review" means that you think it is finished: the description is filled in, the checks below pass, and you
 have read the whole change once yourself. Keep it a draft until then.
 
-A check looks at the description and at the size of the change once a pull request is ready for review. If something is
+A check looks at the description and at the changed files once a pull request is ready for review. If something is
 missing, or CI or the check of the commit messages fails, it turns the pull request into a draft and says why in a
 comment. Edit the description or push a change, and the comment is updated; when nothing is left, mark the pull request
 as ready again, which runs all checks once more. The check can be wrong, most of all about game data. Say so in a
