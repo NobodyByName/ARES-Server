@@ -605,7 +605,11 @@ globalThis.AresContent = {
             {
               "name": "Reward Pass",
               "id": "reward-pass",
-              "status": "missing"
+              "status": "working",
+              "note": "The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself, as a live run showed for the first seven levels of Frozen Trail; choosing another pass is not yet shown in one. Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is over since its event ended. Nobody can buy a pass yet, so the premium rewards are only shown.",
+              "waitingOn": [
+                "store"
+              ]
             },
             {
               "name": "Codex",
@@ -18124,7 +18128,7 @@ globalThis.AresContent = {
               "name": "Battle pass points",
               "technical": "DA_Item_Currency_BattlePassPoints",
               "status": "missing",
-              "note": "Never earned: there is no Reward Pass yet.",
+              "note": "Never earned: no pass or feat uses them.",
               "waitingOn": [
                 "reward-pass"
               ]
@@ -18132,8 +18136,8 @@ globalThis.AresContent = {
             {
               "name": "Base reward pass points",
               "technical": "DA_Item_Currency_BaseRewardPassPoints",
-              "status": "missing",
-              "note": "Never earned: there is no Reward Pass yet.",
+              "status": "present",
+              "note": "Paid by feats and milestones, and turned into the points of the pass the player chose.",
               "waitingOn": [
                 "reward-pass"
               ]
@@ -18141,8 +18145,8 @@ globalThis.AresContent = {
             {
               "name": "Legacy reward pass points",
               "technical": "DA_Item_Currency_LegacyRewardPassPoints",
-              "status": "missing",
-              "note": "Never earned: there is no Reward Pass yet.",
+              "status": "present",
+              "note": "What pass points become in Legacy. Its levels take them.",
               "waitingOn": [
                 "reward-pass"
               ]
@@ -18150,8 +18154,8 @@ globalThis.AresContent = {
             {
               "name": "Frozen Trail reward pass points",
               "technical": "DA_Item_Currency_FrozenTrailRewardPassPoints",
-              "status": "missing",
-              "note": "Never earned: there is no Reward Pass yet.",
+              "status": "present",
+              "note": "What pass points become in Frozen Trail. Its levels take them.",
               "waitingOn": [
                 "reward-pass"
               ]
@@ -18159,8 +18163,8 @@ globalThis.AresContent = {
             {
               "name": "Milestone points",
               "technical": "DA_Item_Currency_MilestonePoints",
-              "status": "missing",
-              "note": "Never earned: there is no Reward Pass yet.",
+              "status": "present",
+              "note": "Paid by feats, counted by the milestones and gone with the week.",
               "waitingOn": [
                 "reward-pass"
               ]
