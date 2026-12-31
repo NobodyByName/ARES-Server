@@ -7,6 +7,7 @@ using Ares.Common.Game.Content;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Projects;
 using Ares.Common.Game.Quests;
+using Ares.Common.Game.RewardPasses;
 using Ares.Common.GameData;
 using Ares.Host.Services.Content;
 using Ares.Structs.Backend;
@@ -85,7 +86,7 @@ public sealed class InventoryCatalog
         IReadOnlyList<ItemDescription> structures = [.. Workshop.Definitions, .. Scrappy.Definitions];
         _stations = data.Items.All.Where(item => Workshop.IsStation(item.AssetId)).ToDictionary(item => item.TechnicalName, item => item.AssetId, StringComparer.Ordinal);
         _scrappyLevels = data.Items.All.Where(item => Scrappy.Levels.Contains(item.AssetId)).ToDictionary(item => item.TechnicalName, item => item.AssetId, StringComparer.Ordinal);
-        _currencies = [.. data.Menu.Currency.AssetIds.Keys, .. Workshop.Currencies, .. content.Feats.Currencies];
+        _currencies = [.. data.Menu.Currency.AssetIds.Keys, .. Workshop.Currencies, .. content.Feats.Currencies, .. content.RewardPasses.Currencies];
         _walletCapacity = _currencies.Count;
         _carried = content.Loadout.Branches;
         // Branches of the standard frame without a carried place stay empty: the melee branch.
@@ -183,6 +184,7 @@ public sealed class InventoryCatalog
             .. EmoteDescriptions.Of(data.Emotes),
             .. content.UnlockItems,
             .. content.RecipeUnlocks,
+            .. content.RewardPasses.Items,
             .. structures.Select(definition => definition.Upgrade is { } upgrade ? definition with { Upgrades = [upgrade] } : definition),
             .. Skills.Descriptions,
         ];
@@ -194,10 +196,17 @@ public sealed class InventoryCatalog
         QuestBook = new QuestBook(Quests);
         Feats = content.Feats;
         FeatBook = new FeatBook(Feats);
+        HashSet<long> emotes = [.. data.Emotes.All.Select(emote => emote.AssetId)];
+        RewardPasses = content.RewardPasses;
+        RewardPassUnlocks =
+        [
+            .. RewardPasses.Items.Select(item => item.GameAssetId)
+                .Union(RewardPasses.Passes.SelectMany(pass => pass.Entries).SelectMany(entry => entry.Rewards).Select(reward => reward.Item).Where(emotes.Contains)),
+        ];
+        RewardPassBook = new RewardPassBook(RewardPasses, AssetId);
         Projects = content.Projects;
         _projectTexts = content.ProjectTexts;
         ProjectBook = new ProjectBook(Projects);
-        HashSet<long> emotes = [.. data.Emotes.All.Select(emote => emote.AssetId)];
         long[] projectRewards = [.. Projects.All.SelectMany(project => project.Rewards).SelectMany(package => package.RewardedItems ?? []).Select(reward => reward.GameAssetId)];
         RewardedEmotes = [.. projectRewards.Where(emotes.Contains)];
         IEnumerable<long> projectTargets = Projects.All.SelectMany(project => project.Goals).Where(goal => goal.GoalType == ProjectGoalTypes.ContributeItems).SelectMany(goal => goal.TargetIds);
@@ -227,12 +236,18 @@ public sealed class InventoryCatalog
         }
 
         CheckAreas([.. AllQuests], data.QuestTargets);
+        if (RewardPasses.Passes.SelectMany(pass => pass.Entries).FirstOrDefault(entry =>
+                entry.Rewards.SelectMany(reward => reward.All).Any(reward => !Holds(reward.Item) && !_cosmeticRewards.ContainsKey(reward.Item) && !IsUnlock(reward.Item))) is { } ungivable)
+        {
+            throw new AresContentException($"Entry {ungivable.EntryId} of {AresContent.RewardPassesFile} gives an item players cannot hold.");
+        }
 
-        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table, Codex.Table, ProjectTable).ItemDescriptions.ItemDescriptions;
+        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table, ProjectTable).ItemDescriptions.ItemDescriptions;
         ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
         foreach ((IEnumerable<long> assets, string file) in new[]
                  {
                      (UnlockItems, AresContent.UnlockItemsFile), (RecipeUnlocks, AresContent.RecipeUnlocksFile),
+                     (RewardPasses.Items.Select(item => item.GameAssetId), AresContent.RewardPassesFile),
                      (Workshop.Definitions.Select(definition => definition.GameAssetId), AresContent.WorkshopFile), (Scrappy.Levels, AresContent.ScrappyFile),
                  })
         {
@@ -330,6 +345,12 @@ public sealed class InventoryCatalog
 
     /// <summary>Which feats a player has, and how far they are.</summary>
     internal FeatBook FeatBook { get; }
+
+    /// <summary>The Reward Passes.</summary>
+    public RewardPassContent RewardPasses { get; }
+
+    /// <summary>What a player has of the Reward Passes.</summary>
+    internal RewardPassBook RewardPassBook { get; }
 
     /// <summary>The projects.</summary>
     public ProjectContent Projects { get; }
@@ -471,6 +492,9 @@ public sealed class InventoryCatalog
     /// </summary>
     internal IReadOnlyList<long> RecipeUnlocks { get; }
 
+    /// <summary>Asset ids of what the Reward Passes give that is owned like an unlock item: their own items and emotes.</summary>
+    private HashSet<long> RewardPassUnlocks { get; }
+
     /// <summary>The workshop structure and its stations.</summary>
     internal WorkshopContent Workshop { get; }
 
@@ -537,8 +561,9 @@ public sealed class InventoryCatalog
     /// <summary>Whether the item is a currency, owned in the wallet rather than in a container.</summary>
     internal bool IsCurrency(string name) => _currencies.Contains(name);
 
-    /// <summary>Whether <paramref name="assetId"/> is an unlock item, a recipe unlock or an emote a project gives, owned once and in no container.</summary>
-    internal bool IsUnlock(long assetId) => UnlockItems.Contains(assetId) || RecipeUnlocks.Contains(assetId) || RewardedEmotes.Contains(assetId);
+    /// <summary>Whether <paramref name="assetId"/> is an unlock item, a recipe unlock, one of a Reward Pass or an emote a project gives, owned once and in no container.</summary>
+    internal bool IsUnlock(long assetId) =>
+        UnlockItems.Contains(assetId) || RecipeUnlocks.Contains(assetId) || RewardPassUnlocks.Contains(assetId) || RewardedEmotes.Contains(assetId);
 
     /// <summary>Whether <paramref name="assetId"/> is the skin of a weapon, which only comes on one.</summary>
     internal bool IsSkin(long assetId) => Items.Skins.Find(assetId)?.AssetId == assetId;
@@ -689,7 +714,7 @@ public sealed class InventoryCatalog
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. AllQuests.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table, Codex.Table, ProjectTable);
+            GameDataResponse data = BackendContent.GameData([.. AllQuests.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table, ProjectTable);
             ServedTables served = new(window, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;

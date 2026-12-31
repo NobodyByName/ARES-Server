@@ -243,8 +243,18 @@ public sealed partial class BackendRoutes
         AddProjects(log, time);
         Player(Get, ProgressionPaths.Levels, (_, player) => new LevelsResponse(player.Inventory.Levels));
         Add(Post, ProgressionPaths.ReconcileStore, new StoreReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
-        Add(Post, ProgressionPaths.ReconcileBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
-        Add(Post, ProgressionPaths.AutoClaimBattlePass, new BattlePassReconcileResponse(Changeset.Empty, []), TimeSpan.FromSeconds(2));
+        // The points of a raid's feats go into the pass with the first of these, and their rewards come with the second, which the menu shows them from.
+        Player(Get, ProgressionPaths.BattlePasses, async (_, player, token) =>
+            ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).RewardPasses(time.GetUtcNow())));
+        Player(Post, ProgressionPaths.ReconcileBattlePass, async (_, player, token) =>
+            ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).FillRewardPass(time.GetUtcNow())), TimeSpan.FromSeconds(2));
+        Player(Post, ProgressionPaths.AutoClaimBattlePass, async (_, player, token) =>
+            ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).ClaimRewardPass(time.GetUtcNow())), TimeSpan.FromSeconds(2));
+        Player(Post, ProgressionPaths.SetActiveBattlePass, async (request, player, token) =>
+        {
+            SetActiveBattlePassRequest chosen = request.Read<SetActiveBattlePassRequest>();
+            return (await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).ChooseRewardPass(chosen.BattlePassId, time.GetUtcNow());
+        });
         Player(Post, ProgressionPaths.AutoClaimLevels, (_, player) => new AutoClaimLevelsResponse(Changeset.Empty, player.Inventory.Levels), TimeSpan.FromSeconds(2));
 
         // Platform services.
@@ -285,7 +295,6 @@ public sealed partial class BackendRoutes
         (Get, ProgressionPaths.ExpeditionsCatchUp),
         (Get, ProgressionPaths.Compensations),
         (Post, SocialPaths.InboxMessages),
-        (Get, ProgressionPaths.BattlePasses),
         (Get, ProgressionPaths.MasteryObjectives),
         (Get, ProgressionPaths.League),
         (Post, ProgressionPaths.Ranks),

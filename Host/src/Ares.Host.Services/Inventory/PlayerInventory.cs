@@ -158,6 +158,10 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlayerFeats? Feats { get; init; }
 
+    /// <summary>What the player has of the Reward Passes; null until they first got points.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public PlayerRewardPasses? RewardPasses { get; init; }
+
     /// <summary>What the player has of the projects; null until they began one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlayerProjects? Projects { get; init; }

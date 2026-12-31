@@ -136,6 +136,14 @@ internal sealed class ContentLists
             $.feats         gameAssetId
             $.milestones    gameAssetId
             """, ("$.feats[]", Quest), ("$.milestones[]", Quest)),
+        [AresContent.RewardPassesFile] = new("""
+            $.items                                 gameAssetId
+            $.passes                                battlePassId
+            $.passes[].pages                        pageId
+            $.passes[].pages[].entries              entryId
+            $.passes[].pages[].entries[].rewards    whole
+            $.passes[].pages[].entries[].shown      whole
+            """, ("$.items[]", Definition)),
         [AresContent.ProjectsFile] = new("""
             $.projects                                                      id
             $.projects[].requirements.itemRequirements                      whole

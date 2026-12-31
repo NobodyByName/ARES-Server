@@ -9,6 +9,7 @@ using Ares.Common.Game.Players;
 using Ares.Common.Game.Projects;
 using Ares.Common.Game.Quests;
 using Ares.Common.Game.Raids;
+using Ares.Common.Game.RewardPasses;
 using Ares.Common.Game.Skills;
 using Ares.Common.GameData;
 using Ares.Structs.Backend.Progression;
@@ -177,6 +178,9 @@ public sealed class AresContent
     /// <summary>The feats and the weekly milestones, and when they change.</summary>
     public const string FeatsFile = "feats.json";
 
+    /// <summary>The Reward Passes and what their levels give.</summary>
+    public const string RewardPassesFile = "reward-passes.json";
+
     /// <summary>The projects: their steps, quests and rewards.</summary>
     public const string ProjectsFile = "projects.json";
 
@@ -228,6 +232,7 @@ public sealed class AresContent
         QuestTexts = new QuestTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, QuestText?>?>>(QuestTextsFile), problem => Invalid(QuestTextsFile, problem));
         Quests = QuestContent.Resolve(Read<IReadOnlyList<QuestDescription?>>(QuestsFile), QuestTexts, problem => Invalid(QuestsFile, problem));
         Feats = new FeatContent(Read<FeatsDocument>(FeatsFile), QuestTexts, Quests, problem => Invalid(FeatsFile, problem));
+        RewardPasses = new RewardPassContent(Read<RewardPassesDocument>(RewardPassesFile), problem => Invalid(RewardPassesFile, problem));
         ProjectTexts = new ProjectTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, ProjectText?>?>>(ProjectTextsFile), problem => Invalid(ProjectTextsFile, problem));
         Projects = new ProjectContent(Read<ProjectsDocument>(ProjectsFile), QuestTexts, [.. Quests, .. Feats.All], problem => Invalid(ProjectsFile, problem));
         ProjectTexts.Check(Projects.All, problem => Invalid(ProjectTextsFile, problem));
@@ -405,7 +410,7 @@ public sealed class AresContent
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
-        SkillTreeFile, QuestsFile, FeatsFile, ProjectsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
+        SkillTreeFile, QuestsFile, FeatsFile, RewardPassesFile, ProjectsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
@@ -567,6 +572,9 @@ public sealed class AresContent
     /// <summary>The feats and the weekly milestones.</summary>
     public FeatContent Feats { get; }
 
+    /// <summary>The Reward Passes.</summary>
+    public RewardPassContent RewardPasses { get; }
+
     /// <summary>The projects.</summary>
     public ProjectContent Projects { get; }
 
@@ -639,7 +647,7 @@ public sealed class AresContent
         return new BackendItemContent(Stash.Definitions, Loadout.Definitions, Loadout.FrameSlotAssetId, Loadout.StandardFrameAssetId, RecycleOutputs,
             qualityLevels.AsReadOnly())
         {
-            Currencies = [.. Workshop.Currencies, .. Feats.Currencies],
+            Currencies = [.. Workshop.Currencies, .. Feats.Currencies.Union(RewardPasses.Currencies)],
         };
     }
 
