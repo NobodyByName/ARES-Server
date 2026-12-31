@@ -90,6 +90,7 @@ Don't take out a limited offer that players already bought:
 | Items, passes, pages and entries of the Reward Passes | `reward-passes.json` | `gameAssetId`, `battlePassId`, `pageId`, `entryId` |
 | Quests, feats, milestones and their goals | `quests.json`, `feats.json`, `quests` of `projects.json` | `gameAssetId` |
 | Projects, their phases, steps and goals | `projects.json` | `id` |
+| Live events | `events.json` | `name` |
 | The parameters of a goal | `quests.json`, `feats.json`, `action.parameters` | `name` |
 | Skills and skill groups | `skill-tree.json` | `nodeId`, `groupId` |
 | Loot rules, tiers, pools and profiles | `loot-rules.json`, `loot-contents.json` | `name` |

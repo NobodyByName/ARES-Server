@@ -14,12 +14,13 @@ public sealed record PlayerQuestLine(QuestDefinition Quest, string? State, bool 
 public sealed partial class InventoryStore
 {
     /// <summary>The player's quests, feats, milestones and quests of projects (<c>GET /v1/pioneer/quests</c>).</summary>
-    public QuestsResponse QuestsResponse()
+    /// <param name="now">The time, which decides whether the quests of a project are open; null for the current one.</param>
+    public QuestsResponse QuestsResponse(DateTimeOffset? now = null)
     {
         lock (_lock)
         {
             Refresh();
-            return new QuestsResponse([.. Catalog.QuestBook.Project(_userId, ShownQuests()), .. Catalog.FeatBook.Project(_userId, _state.Feats), .. Catalog.ProjectBook.Quests(_userId, _state.Projects)]);
+            return new QuestsResponse([.. Catalog.QuestBook.Project(_userId, ShownQuests()), .. Catalog.FeatBook.Project(_userId, _state.Feats), .. Catalog.ProjectBook.Quests(_userId, _state.Projects, Seconds(now))]);
         }
     }
 
@@ -180,14 +181,16 @@ public sealed partial class InventoryStore
         return goal => _rules.QuestAmount(inventory, quest.Goals[goal], counted);
     }
 
+    private static long Seconds(DateTimeOffset? now) => (now ?? DateTimeOffset.UtcNow).ToUnixTimeSeconds();
+
     // What the player takes into a raid of their quests, feats and projects, how many of the items those want they keep at home, in the stash and
     // the wallet, and what they have yet to find for the Codex.
-    private PlayerLoadout WithGoals(PlayerLoadout loadout)
+    private PlayerLoadout WithGoals(PlayerLoadout loadout, long now)
     {
         HashSet<long> wanted = [.. Catalog.QuestBook.WantedItems(_state.Quests), .. Catalog.FeatBook.WantedItems(_state.Feats)];
         return loadout with
         {
-            Quests = [.. Catalog.QuestBook.Accepted(_state.Quests), .. Catalog.FeatBook.Accepted(_state.Feats), .. Catalog.ProjectBook.Accepted(_state.Projects)],
+            Quests = [.. Catalog.QuestBook.Accepted(_state.Quests), .. Catalog.FeatBook.Accepted(_state.Feats), .. Catalog.ProjectBook.Accepted(_state.Projects, now)],
             QuestItemsInStash = [.. _state.Stash.Items.Concat(_state.Wallet).GroupBy(item => Catalog.AssetId(item.Type)).Where(group => wanted.Contains(group.Key))
                 .Select(group => new ItemAssetAmount(group.Key, group.Sum(item => item.Quantity)))],
             LockedCodexTexts = Catalog.CodexBook.ToFind(UnlockedCodex(_state)),

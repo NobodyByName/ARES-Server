@@ -114,6 +114,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
         Quests,
         Feats,
         Projects,
+        Events,
         Codex,
         Stations,
         Research,

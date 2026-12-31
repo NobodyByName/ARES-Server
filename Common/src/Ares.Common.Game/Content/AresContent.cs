@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using Ares.Common.Game.Codex;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Events;
 using Ares.Common.Game.Experience;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
@@ -190,6 +191,9 @@ public sealed class AresContent
     /// <summary>The projects: their steps, quests and rewards.</summary>
     public const string ProjectsFile = "projects.json";
 
+    /// <summary>The live events: when each is on, and which Reward Passes and projects belong to it.</summary>
+    public const string EventsFile = "events.json";
+
     /// <summary>The words of the projects, by language.</summary>
     public const string ProjectTextsFile = "project-texts.json";
 
@@ -242,6 +246,7 @@ public sealed class AresContent
         RewardPasses = new RewardPassContent(Read<RewardPassesDocument>(RewardPassesFile), problem => Invalid(RewardPassesFile, problem));
         ProjectTexts = new ProjectTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, ProjectText?>?>>(ProjectTextsFile), problem => Invalid(ProjectTextsFile, problem));
         Projects = new ProjectContent(Read<ProjectsDocument>(ProjectsFile), QuestTexts, [.. Quests, .. Feats.All], problem => Invalid(ProjectsFile, problem));
+        Events = new EventContent(Read<EventsDocument>(EventsFile), RewardPasses, Projects, problem => Invalid(EventsFile, problem));
         ProjectTexts.Check(Projects.All, problem => Invalid(ProjectTextsFile, problem));
         QuestTexts.Check([.. Quests, .. Feats.All, .. Projects.Quests], problem => Invalid(QuestTextsFile, problem));
         Codex = CodexContent.Resolve(Read<CodexTable>(CodexFile), problem => Invalid(CodexFile, problem));
@@ -436,7 +441,7 @@ public sealed class AresContent
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
-        SkillTreeFile, QuestsFile, FeatsFile, RewardPassesFile, ProjectsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
+        SkillTreeFile, QuestsFile, FeatsFile, RewardPassesFile, ProjectsFile, EventsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
@@ -606,6 +611,9 @@ public sealed class AresContent
 
     /// <summary>The Reward Passes.</summary>
     public RewardPassContent RewardPasses { get; }
+
+    /// <summary>The live events.</summary>
+    public EventContent Events { get; }
 
     /// <summary>The projects.</summary>
     public ProjectContent Projects { get; }
