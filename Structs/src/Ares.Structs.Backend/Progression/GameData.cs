@@ -10,6 +10,7 @@ public sealed record GameDataResponse(
     [property: JsonPropertyName("level-groups")] LevelGroupTable LevelGroups,
     [property: JsonPropertyName("skill-trees")] SkillTreeTable SkillTrees,
     [property: JsonPropertyName("codex")] CodexTable Codex,
+    [property: JsonPropertyName("battlepass-description")] BattlePassTable BattlePasses,
     [property: JsonPropertyName("projects")] ProjectTable Projects);
 
 public sealed record OfferDescriptionTable(

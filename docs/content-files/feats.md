@@ -8,6 +8,7 @@
 Every player has one feat of each tier, Easy, Medium and Hard, for a day. They run from the start, count in raids like the
 goals of [quests](quests.md), and pay when the raid that finished them is over, whether the player got out of it or not. Each
 gives pass points and milestone points. The milestones ask for 4, 8 and 12 milestone points in a week, and pay pass points too.
+The points go into a [Reward Pass](reward-passes.md).
 
 ## Fields
 
@@ -42,7 +43,6 @@ Changing the hour or the day gives players new feats, or new milestones, the nex
 - When the official feats and milestones change isn't known: 00:00 UTC and Monday are guesses, and so are the three swaps a
   day and that the milestone points go with the week.
 - Which feats a player gets is drawn for each player and day. How the official game chooses them isn't known.
-- There is no pass yet: pass points are kept, but do nothing.
 - Two feats aren't given out, because raids can't count them yet: destroying a Vaporizer, and several ARCs with one Wolfpack.
 - Damage to raiders counts what it takes from their shield too, which is a guess.
 

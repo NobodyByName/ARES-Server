@@ -354,6 +354,11 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid feats");
         }
 
+        if (inventory.RewardPasses is { } passes && passes.Claimed.Distinct().Count() != passes.Claimed.Count)
+        {
+            throw new InvalidDataException("Invalid Reward Passes");
+        }
+
         if (inventory.Projects is { } projects && (!ValidQuests(projects.Quests) || projects.Projects.DistinctBy(project => project.ProjectId).Count() != projects.Projects.Count
             || projects.Projects.Any(project => project.Goals.Any(goal => goal.Amount <= 0) || project.Goals.DistinctBy(goal => goal.GoalId).Count() != project.Goals.Count
                 || project.Steps.Distinct().Count() != project.Steps.Count)))
