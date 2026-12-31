@@ -32,6 +32,7 @@ internal sealed class ContentLists
         groupIDs                                    whole
         slotConfig.slotAssetIDs                     whole
         slotConfig.allowedSlotAssetIds              whole
+        recycle.rewardedItems                       whole
         upgrade.costPackage.costItems               whole
         upgrade.cost.itemAmounts                    whole
         upgrade.cost.itemIds                        whole
@@ -74,6 +75,18 @@ internal sealed class ContentLists
             $.weeks[].offers    offerId
             """, ("$.weeks[].offers[]", Offer)),
         [AresContent.WorkshopOffersFile] = new("""
+            $                           name
+            $[].offers                  offerId
+            $[].offers[].cost           whole
+            $[].offers[].rewards        whole
+            $[].offers[].requiredItems  whole
+            """),
+        [AresContent.OutpostFile] = new("""
+            $.levels            rooms
+            $.levels[].rewards  whole
+            $.definitions       gameAssetId
+            """, ("$.definitions[]", Definition), ("$.moveIn", Offer)),
+        [AresContent.OutpostOffersFile] = new("""
             $                           name
             $[].offers                  offerId
             $[].offers[].cost           whole

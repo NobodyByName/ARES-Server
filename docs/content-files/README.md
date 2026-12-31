@@ -20,6 +20,8 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | Trader tier unlocks | `unlock-items.json` | [Stash and traders](stash-and-traders.md#unlock-items) |
 | Workshop stations and their upgrades | `workshop.json` | [Workshop](workshop.md#stations) |
 | Building stations, crafting, blueprints and research | `workshop-offers.json`, `recipe-unlocks.json` | [Workshop](workshop.md#recipes) |
+| The Outpost: its rooms and furniture, and moving in | `outpost.json` | [Outpost](outpost.md) |
+| What the Outpost sells | `outpost-offers.json` | [Outpost](outpost.md#offers) |
 | Stencils and weapon skins | `skin-offers.json`, `recipe-unlocks.json` | [Workshop](workshop.md#weapon-skins) |
 | Weapon and item upgrades | `item-upgrades.json` | [Workshop](workshop.md#item-upgrades) |
 | Repairs | `item-repairs.json` | [Workshop](workshop.md#repairs) |
@@ -120,7 +122,7 @@ Don't edit `content/` itself: the next update replaces it. If you keep a complet
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem; for one of your changes it names [your file](my-changes.md#when-host-refuses-to-start). The usual causes:
 
-- A file of `content/` is missing: all 72 must be there, the 21 in `arcs/` and the seven in `maps/` included.
+- A file of `content/` is missing: all 74 must be there, the 21 in `arcs/` and the seven in `maps/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.

@@ -6,12 +6,7 @@
     {"gameAssetId": 1038277689, "itemType": "OnlineItem", "maxAmount": 2, "stackable": true, "unique": true, "tags": ["Item.Flag.Unique", "Online.Item.BattlePass", "Online.Release.2.0"], "groupIDs": [], "baseGameAssetId": 1038277689, "qualityLevel": 0},
     {"gameAssetId": 899318129, "itemType": "OnlineItem", "maxAmount": 1, "stackable": false, "unique": true, "tags": ["Item.Flag.Unique", "Online.Item.BattlePass", "Online.Release.2.0"], "groupIDs": [], "baseGameAssetId": 899318129, "qualityLevel": 0},
     {"gameAssetId": -1695587970, "itemType": "OnlineItem", "maxAmount": 1, "stackable": false, "unique": true, "tags": ["Item.Flag.Unique", "Online.Item.Battlepass", "Online.Release.2.9"], "groupIDs": [], "baseGameAssetId": -1695587970, "qualityLevel": 0},
-    {"gameAssetId": 1861480903, "itemType": "OnlineItem", "maxAmount": 1, "stackable": false, "unique": true, "tags": ["Item.Flag.Unique", "Online.Item.Battlepass", "Online.Release.2.9"], "groupIDs": [], "baseGameAssetId": 1861480903, "qualityLevel": 0},
-    {"gameAssetId": 1204046084, "itemType": "OnlineItem", "maxAmount": 1, "stackable": false, "unique": true, "tags": ["Item.Flag.Unlock", "Item.Flag.Persistent", "Item.Flag.Unique", "Online.Release.2.9"], "groupIDs": [], "baseGameAssetId": 1204046084, "qualityLevel": 0},
-    {"gameAssetId": -828630404, "itemType": "OnlineItem", "maxAmount": 1, "stackable": false, "unique": false, "tags": ["Item.Flag.Unlock", "Item.Flag.Persistent", "Online.Release.2.0"], "groupIDs": [], "baseGameAssetId": -828630404, "qualityLevel": 0},
-    {"gameAssetId": 1612216954, "itemType": "OnlineItem", "maxAmount": 1, "stackable": false, "unique": false, "tags": ["Item.Flag.Unlock", "Item.Flag.Persistent", "Online.Release.2.0"], "groupIDs": [], "baseGameAssetId": 1612216954, "qualityLevel": 0},
-    {"gameAssetId": 1591994055, "itemType": "OnlineItem", "maxAmount": 1, "stackable": false, "unique": false, "tags": ["Item.Flag.Unlock", "Item.Flag.Persistent", "Online.Release.2.0"], "groupIDs": [], "baseGameAssetId": 1591994055, "qualityLevel": 0},
-    {"gameAssetId": -1467748431, "itemType": "OnlineItem", "maxAmount": 1, "stackable": false, "unique": false, "tags": ["Item.Flag.Unlock", "Item.Flag.Persistent", "Online.Release.2.0"], "groupIDs": [], "baseGameAssetId": -1467748431, "qualityLevel": 0}
+    {"gameAssetId": 1861480903, "itemType": "OnlineItem", "maxAmount": 1, "stackable": false, "unique": true, "tags": ["Item.Flag.Unique", "Online.Item.Battlepass", "Online.Release.2.9"], "groupIDs": [], "baseGameAssetId": 1861480903, "qualityLevel": 0}
   ],
   "passes": [
     {

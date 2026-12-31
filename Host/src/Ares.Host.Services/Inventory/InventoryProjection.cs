@@ -104,8 +104,13 @@ internal sealed class InventoryProjection
         items.AddRange(catalog.Skills.Items(userId, catalog.SkillPointsEarned(inventory.Experience), inventory.Skills));
         Cosmetics = new CosmeticBranches(catalog.CosmeticRules, inventory.Cosmetics, Structure);
         items.AddRange(Cosmetics.Items);
-        Workshop = new WorkshopBranch(catalog.Workshop, userId, inventory.Workshop, Structure);
+        Workshop = new WorkshopBranch(catalog.Workshop, userId, inventory.Workshop, inventory.Outpost is not null, Structure);
         items.AddRange(Workshop.Items);
+        Outpost = new OutpostBranch(catalog.Outpost, userId, inventory.Outpost, Structure);
+        items.AddRange(Outpost.Items);
+        // Everybody has who sells the move into the Outpost, moved in or not.
+        long seller = catalog.Outpost.MoveIn.OwnerGameAssetId;
+        items.Add(new InventoryItem(UnlockInstanceId(userId, seller), seller, 1, [], OwnedItem.FullDurability, OwnedItem.FullDurability, "", UnlockETag, 0));
         // Scrappy sits at the top level too, outside the workshop's slots; his version names the level.
         if (inventory.Scrappy is { } scrappy)
         {
@@ -240,6 +245,9 @@ internal sealed class InventoryProjection
     /// <summary>The workshop branch, which holds no owned item stacks.</summary>
     internal WorkshopBranch Workshop { get; }
 
+    /// <summary>The Outpost, which holds no owned item stacks.</summary>
+    internal OutpostBranch Outpost { get; }
+
     internal InventorySnapshot Snapshot { get; }
     internal static InventoryProjection Create(InventoryCatalog catalog, long userId, PlayerInventory inventory) => new(catalog, userId, inventory);
     // A batch may temporarily remove an augment before moving items out of its larger containers.
@@ -301,6 +309,13 @@ internal sealed class InventoryProjection
             || workshop.Stations.DistinctBy(station => catalog.Workshop.FirstLevel(station.AssetId)).Count() != workshop.Stations.Count))
         {
             throw new InvalidDataException("Invalid workshop");
+        }
+
+        if (inventory.Outpost is { } outpost && (outpost.Rooms < 1 || outpost.Pieces.DistinctBy(piece => piece.InstanceId).Count() != outpost.Pieces.Count
+            || outpost.Places.DistinctBy(place => place.InstanceId).Count() != outpost.Places.Count || outpost.Places.DistinctBy(place => (place.HolderId, place.Slot)).Count() != outpost.Places.Count
+            || outpost.Places.Any(place => outpost.Piece(place.HolderId) is null)))
+        {
+            throw new InvalidDataException("Invalid Outpost");
         }
 
         if (inventory.Scrappy is { } scrappy && (!catalog.Scrappy.Levels.Contains(scrappy.Level)

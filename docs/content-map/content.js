@@ -462,7 +462,7 @@ globalThis.AresContent = {
               "name": "Crafting",
               "id": "crafting",
               "status": "working",
-              "note": "Players craft at their Workshop stations and learn blueprints, and missing materials can be recycled and bought from traders in the same step. Recipes of the Research Station can't be used without an Outpost."
+              "note": "Players craft at their Workshop stations and learn blueprints, and missing materials can be recycled and bought from traders in the same step. The Research Station is built in the Outpost."
             },
             {
               "name": "Workshop upgrades",
@@ -508,7 +508,7 @@ globalThis.AresContent = {
               "name": "Quests",
               "id": "quests",
               "status": "working",
-              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. Mastery, project and Outpost quests are missing."
+              "note": "The 123 quests of the traders show in the menu in English, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. Mastery quests are missing."
             },
             {
               "name": "Feats",
@@ -520,10 +520,7 @@ globalThis.AresContent = {
               "name": "Amplified research",
               "id": "research",
               "status": "present",
-              "note": "For an account that owns the Research Station, the 15 research quests can be accepted, are done by playing raids, and unlock an offer at the station that costs Research Points; what it gives allows further upgrades of amplified weapons. The console sets an account's points and completes a research. Players can't get the station yet, whose place is the Outpost. That damage to raiders counts what it takes from their shield too is a guess. Covered by server-side tests only; not yet shown in a live run.",
-              "waitingOn": [
-                "outpost"
-              ]
+              "note": "For an account that owns the Research Station, the 15 research quests can be accepted, are done by playing raids, and unlock an offer at the station that costs Research Points; what it gives allows further upgrades of amplified weapons. The console sets an account's points and completes a research. Players build the station in the Outpost. That damage to raiders counts what it takes from their shield too is a guess. Covered by server-side tests only; not yet shown in a live run."
             },
             {
               "name": "Expeditions",
@@ -533,7 +530,8 @@ globalThis.AresContent = {
             {
               "name": "Outpost",
               "id": "outpost",
-              "status": "missing"
+              "status": "working",
+              "note": "Sheltered Retreat opens it: the player moves in with the stations of the workshop, places furniture, stations and Scrappy, makes furniture and takes it apart, and builds three more rooms, each with its level. 24 of the 103 furniture designs can't be found yet, and nobody can visit another player's Outpost. A live run showed moving in, the Research Station built and opened, and the first room built; making and moving furniture is not yet shown in one."
             },
             {
               "name": "Projects",
@@ -7757,7 +7755,7 @@ globalThis.AresContent = {
               "name": "Alpine Wardrobe Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_AlpineWardrobe_01",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7766,7 +7764,7 @@ globalThis.AresContent = {
               "name": "Ornate Cottage Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_AntiqueItalianSofa_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7775,7 +7773,7 @@ globalThis.AresContent = {
               "name": "Barstool Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_BarStool_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7784,7 +7782,7 @@ globalThis.AresContent = {
               "name": "Bar Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_BarTable_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7793,7 +7791,7 @@ globalThis.AresContent = {
               "name": "Battered Aviary Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_BirdCageProject_Table_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7802,7 +7800,7 @@ globalThis.AresContent = {
               "name": "Sturdy Aviary Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_BirdCageProject_Table_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7811,7 +7809,7 @@ globalThis.AresContent = {
               "name": "Archive Floor Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_CA_LampFloor_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7820,7 +7818,7 @@ globalThis.AresContent = {
               "name": "Cafeteria Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_CafeteriaTable_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7829,7 +7827,7 @@ globalThis.AresContent = {
               "name": "Cast Iron Stove Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_CastIronStove",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7838,7 +7836,7 @@ globalThis.AresContent = {
               "name": "Chambers Nightstand Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Chambers_BedTable_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7847,7 +7845,7 @@ globalThis.AresContent = {
               "name": "Chambers Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Chambers_Lamp_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7856,7 +7854,7 @@ globalThis.AresContent = {
               "name": "Chambers Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Chambers_Shelf_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7865,7 +7863,7 @@ globalThis.AresContent = {
               "name": "Chandelier Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Chandelier_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7874,7 +7872,7 @@ globalThis.AresContent = {
               "name": "Battered Diner Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Chair_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7883,7 +7881,7 @@ globalThis.AresContent = {
               "name": "Polished Diner Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Chair_03_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7892,7 +7890,7 @@ globalThis.AresContent = {
               "name": "Diner Cupboard Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_CupboardCafe_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7901,7 +7899,7 @@ globalThis.AresContent = {
               "name": "Diner Ceiling Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_LampCeiling_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7910,7 +7908,7 @@ globalThis.AresContent = {
               "name": "Diner Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Shelf_03_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7919,7 +7917,7 @@ globalThis.AresContent = {
               "name": "Diner Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Sofa_03_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7928,7 +7926,7 @@ globalThis.AresContent = {
               "name": "Diner Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Cmr_Table_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7937,7 +7935,7 @@ globalThis.AresContent = {
               "name": "Console Chest Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_ConsoleChest_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7946,7 +7944,7 @@ globalThis.AresContent = {
               "name": "Work Light Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_ConstructionLight_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7955,7 +7953,7 @@ globalThis.AresContent = {
               "name": "Draped Debris A Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_01",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7964,7 +7962,7 @@ globalThis.AresContent = {
               "name": "Draped Debris B Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_02",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7973,7 +7971,7 @@ globalThis.AresContent = {
               "name": "Draped Debris C Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_03",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7982,7 +7980,7 @@ globalThis.AresContent = {
               "name": "Draped Debris E Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_04",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -7991,7 +7989,7 @@ globalThis.AresContent = {
               "name": "Draped Debris F Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_05",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8000,7 +7998,7 @@ globalThis.AresContent = {
               "name": "Draped Debris G Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_DebrisDraped_06",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8009,7 +8007,7 @@ globalThis.AresContent = {
               "name": "Floor Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_FloorLamp_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8018,7 +8016,7 @@ globalThis.AresContent = {
               "name": "Glass Ceiling Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_GlassCeilingLamp_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8027,7 +8025,7 @@ globalThis.AresContent = {
               "name": "Battered Bureau Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Chair_01",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8036,7 +8034,7 @@ globalThis.AresContent = {
               "name": "Sturdy Bureau Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Chair_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8045,7 +8043,7 @@ globalThis.AresContent = {
               "name": "Bureau Ceiling Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_LampCeiling_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8054,7 +8052,7 @@ globalThis.AresContent = {
               "name": "Battered Bureau Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Sofa_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8063,7 +8061,7 @@ globalThis.AresContent = {
               "name": "Sturdy Bureau Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Sofa_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8072,7 +8070,7 @@ globalThis.AresContent = {
               "name": "Polished Round Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Gvt_Sofa_03_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8081,7 +8079,7 @@ globalThis.AresContent = {
               "name": "Diner Stool Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Hme_Stool_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8090,7 +8088,7 @@ globalThis.AresContent = {
               "name": "Hotel Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_HOR_Chair_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8099,7 +8097,7 @@ globalThis.AresContent = {
               "name": "Offering Display Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_OfferingsConsole",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8108,7 +8106,7 @@ globalThis.AresContent = {
               "name": "Winter Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_ProjectWinter_Table_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8117,7 +8115,7 @@ globalThis.AresContent = {
               "name": "Battered Den Bed Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Bed_01",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8126,7 +8124,7 @@ globalThis.AresContent = {
               "name": "Sturdy Den Bed Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Bed_02",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8135,7 +8133,7 @@ globalThis.AresContent = {
               "name": "Polished Den Bed Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Bed_03",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8144,7 +8142,7 @@ globalThis.AresContent = {
               "name": "Ornate Den Bed Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Bed_04",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8153,7 +8151,7 @@ globalThis.AresContent = {
               "name": "Battered Den Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Shelves_01",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8162,7 +8160,7 @@ globalThis.AresContent = {
               "name": "Sturdy Den Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Shelves_02",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8171,7 +8169,7 @@ globalThis.AresContent = {
               "name": "Polished Den Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Shelves_03",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8180,7 +8178,7 @@ globalThis.AresContent = {
               "name": "Ornate Den Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RaiderDen_Shelves_04",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8189,7 +8187,7 @@ globalThis.AresContent = {
               "name": "Study Armchair Design (Outpost Furniture Recipe Res Armchair 01 A)",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Armchair_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8198,7 +8196,7 @@ globalThis.AresContent = {
               "name": "Study Ceiling Lamp Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_CeilingLamp_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8207,7 +8205,7 @@ globalThis.AresContent = {
               "name": "Sturdy Faculty Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Chair_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8216,7 +8214,7 @@ globalThis.AresContent = {
               "name": "Polished Faculty Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Chair_03_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8225,7 +8223,7 @@ globalThis.AresContent = {
               "name": "Faculty Dresser Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Drawer_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8234,7 +8232,7 @@ globalThis.AresContent = {
               "name": "Clinic Medical Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_DrawerMedical_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8243,7 +8241,7 @@ globalThis.AresContent = {
               "name": "Study Piano Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Piano_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8252,7 +8250,7 @@ globalThis.AresContent = {
               "name": "Study Armchair Design (Outpost Furniture Recipe Res Sofa 01 Y150 A)",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8261,7 +8259,7 @@ globalThis.AresContent = {
               "name": "Printed Fabric Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_Patterns",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8270,7 +8268,7 @@ globalThis.AresContent = {
               "name": "Geometric Fabric Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_Patterns_Geo",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8279,7 +8277,7 @@ globalThis.AresContent = {
               "name": "Green Geometric Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_Patterns_Green_Grometry",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8288,7 +8286,7 @@ globalThis.AresContent = {
               "name": "Solid Green Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y150_A_ResearchCompany_BC",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8297,7 +8295,7 @@ globalThis.AresContent = {
               "name": "Red Study Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8306,7 +8304,7 @@ globalThis.AresContent = {
               "name": "Printed Lab Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8315,7 +8313,7 @@ globalThis.AresContent = {
               "name": "Multicolored Geometric Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Geo",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8324,7 +8322,7 @@ globalThis.AresContent = {
               "name": "Green Geometric Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_Patterns_Green_Grometry",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8333,7 +8331,7 @@ globalThis.AresContent = {
               "name": "Green Lab Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_01_Y300_A_ResearchCompany_BC",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8342,7 +8340,7 @@ globalThis.AresContent = {
               "name": "Polished Study Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Sofa_03_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8351,7 +8349,7 @@ globalThis.AresContent = {
               "name": "Battered Faculty Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Table_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8360,7 +8358,7 @@ globalThis.AresContent = {
               "name": "Sturdy Faculty Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Table_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8369,7 +8367,7 @@ globalThis.AresContent = {
               "name": "Polished Faculty Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Res_Table_03_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8378,7 +8376,7 @@ globalThis.AresContent = {
               "name": "Sturdy Lab Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Cabinet_M_02_X100cm_B",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8387,7 +8385,7 @@ globalThis.AresContent = {
               "name": "Sturdy Lab Cabinet (Wide) Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Cabinet_M_02_X200cm_B",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8396,7 +8394,7 @@ globalThis.AresContent = {
               "name": "Small Lab Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Cabinet_S_01_B",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8405,7 +8403,7 @@ globalThis.AresContent = {
               "name": "Blue Lab Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Cabinet_S_02_A_Blue",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8414,7 +8412,7 @@ globalThis.AresContent = {
               "name": "Lab Ceiling Light Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_CeilingLight_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8423,7 +8421,7 @@ globalThis.AresContent = {
               "name": "Battered Lab Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Chair_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8432,7 +8430,7 @@ globalThis.AresContent = {
               "name": "Sturdy Lab Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Chair_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8441,7 +8439,7 @@ globalThis.AresContent = {
               "name": "Lab Stool Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Rsr_Stool_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8450,7 +8448,7 @@ globalThis.AresContent = {
               "name": "Restaurant Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_RST_Table_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8459,7 +8457,7 @@ globalThis.AresContent = {
               "name": "Security Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Sct_Chair_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8468,7 +8466,7 @@ globalThis.AresContent = {
               "name": "Battered Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Shelves_02_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8477,7 +8475,7 @@ globalThis.AresContent = {
               "name": "Sturdy Shelf Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Shelves_02_B",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8486,7 +8484,7 @@ globalThis.AresContent = {
               "name": "Faculty Closet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Res_Closet_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8495,7 +8493,7 @@ globalThis.AresContent = {
               "name": "Study TV Stand Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Res_TvUnit_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8504,7 +8502,7 @@ globalThis.AresContent = {
               "name": "Battered Lab Cabinet Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X100cm_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8513,7 +8511,7 @@ globalThis.AresContent = {
               "name": "Battered Lab Cabinet (Wide) Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Rsr_Cabinet_M_02_X200cm_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8522,7 +8520,7 @@ globalThis.AresContent = {
               "name": "Warehouse Desk Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_SM_Wrh_Desk_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8531,7 +8529,7 @@ globalThis.AresContent = {
               "name": "Tufted Sofa Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Sofa_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8540,7 +8538,7 @@ globalThis.AresContent = {
               "name": "Holly Bush Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_South_Forest_Bush_Holly_01_C",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8549,7 +8547,7 @@ globalThis.AresContent = {
               "name": "Battered Stash Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Stash_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8558,7 +8556,7 @@ globalThis.AresContent = {
               "name": "Sturdy Stash Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Stash_01_B",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8567,7 +8565,7 @@ globalThis.AresContent = {
               "name": "Polished Stash Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Stash_01_C",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8576,7 +8574,7 @@ globalThis.AresContent = {
               "name": "Ornate Stash Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Stash_01_D",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8585,7 +8583,7 @@ globalThis.AresContent = {
               "name": "Venetian Dresser Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_VenetianDresser_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8594,7 +8592,7 @@ globalThis.AresContent = {
               "name": "Sturdy Wardrobe Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wardrobe_01_B",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8603,7 +8601,7 @@ globalThis.AresContent = {
               "name": "Polished Wardrobe Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wardrobe_01_C",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8612,7 +8610,7 @@ globalThis.AresContent = {
               "name": "Ornate Wardrobe Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wardrobe_01_D",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8621,7 +8619,7 @@ globalThis.AresContent = {
               "name": "Battered Weapon Rack Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeaponDisplay_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8630,7 +8628,7 @@ globalThis.AresContent = {
               "name": "Sturdy Weapon Rack Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeaponDisplay_01_B",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8639,7 +8637,7 @@ globalThis.AresContent = {
               "name": "Polished Weapon Rack Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeaponDisplay_01_C",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8648,7 +8646,7 @@ globalThis.AresContent = {
               "name": "Weather Station Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeatherMonitor_01_Chair",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8657,7 +8655,7 @@ globalThis.AresContent = {
               "name": "Weather Station Table Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_WeatherMonitor_01_Table",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8666,7 +8664,7 @@ globalThis.AresContent = {
               "name": "Warehouse Chair Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wrh_Chair_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8675,7 +8673,7 @@ globalThis.AresContent = {
               "name": "Warehouse Dresser Design",
               "technical": "DA_Item_OutpostFurnitureRecipe_Wrh_Drawers_01_A",
               "status": "present",
-              "note": "Can be carried and sold, but not learned: there is no Outpost to furnish yet.",
+              "note": "Can be carried, sold and learned.",
               "waitingOn": [
                 "outpost"
               ]
@@ -8888,26 +8886,26 @@ globalThis.AresContent = {
             {
               "name": "Research Station I",
               "technical": "DA_Item_ChamberStation_ResearchStation_01",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet. The workshop can't show it."
+              "status": "working",
+              "note": "Built in the Outpost, and not in the workshop."
             },
             {
               "name": "Research Station II",
               "technical": "DA_Item_ChamberStation_ResearchStation_02",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet. The workshop can't show it."
+              "status": "present",
+              "note": "Built in the Outpost, and not in the workshop."
             },
             {
               "name": "Research Station III",
               "technical": "DA_Item_ChamberStation_ResearchStation_03",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet. The workshop can't show it."
+              "status": "present",
+              "note": "Built in the Outpost, and not in the workshop."
             },
             {
               "name": "Research Station IV",
               "technical": "DA_Item_ChamberStation_ResearchStation_04",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet. The workshop can't show it."
+              "status": "present",
+              "note": "Built in the Outpost, and not in the workshop."
             }
           ]
         },
@@ -8918,97 +8916,97 @@ globalThis.AresContent = {
               "name": "Research points",
               "technical": "DA_Item_Currency_ResearchPoints",
               "status": "present",
-              "note": "Earned by handing in study items and spent on researches, both at the Research Station, whose place is the Outpost. The console can set an account's points. Not yet shown in a live run."
+              "note": "Earned by handing in study items and spent on researches, both at the Research Station in the Outpost. The console can set an account's points. Not yet shown in a live run."
             },
             {
               "name": "Research: Anti Shield",
               "technical": "DA_Item_Research_Ascended_AntiShield",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Anti Weak Point",
               "technical": "DA_Item_Research_Ascended_AntiWeakPoint",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Burst Fire",
               "technical": "DA_Item_Research_Ascended_BurstFire",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Charged Burst",
               "technical": "DA_Item_Research_Ascended_ChargedBurst",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Drum Mag",
               "technical": "DA_Item_Research_Ascended_DrumMag",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Incendiary Grenades",
               "technical": "DA_Item_Research_Ascended_IncendiaryGrenades",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Incendiary Rounds",
               "technical": "DA_Item_Research_Ascended_IncendiaryRounds",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Increased Burst",
               "technical": "DA_Item_Research_Ascended_IncreasedBurst",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Ramping Damage",
               "technical": "DA_Item_Research_Ascended_RampingDamage",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Scoped",
               "technical": "DA_Item_Research_Ascended_Scoped",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Semi Auto",
               "technical": "DA_Item_Research_Ascended_SemiAuto",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Slug Rounds",
               "technical": "DA_Item_Research_Ascended_SlugRounds",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Sprint Shooting",
               "technical": "DA_Item_Research_Ascended_SprintShooting",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: Straight Bolt",
               "technical": "DA_Item_Research_Ascended_StraightBolt",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             },
             {
               "name": "Research: X Rounds",
               "technical": "DA_Item_Research_Ascended_XRounds",
               "status": "present",
-              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station, whose place is the Outpost; not yet shown in a live run."
+              "note": "Its quest, its offer at the Research Station and the weapon upgrades it allows are in, for an account that owns the station in the Outpost; not yet shown in a live run."
             }
           ]
         },
@@ -9018,8 +9016,8 @@ globalThis.AresContent = {
             {
               "name": "Rooms installed",
               "technical": "DA_Item_OutpostRoomsInstalled",
-              "status": "missing",
-              "note": "The Outpost doesn't exist yet."
+              "status": "present",
+              "note": "Counts the rooms of the Outpost, which open its levels."
             }
           ]
         },
@@ -9029,608 +9027,608 @@ globalThis.AresContent = {
             {
               "name": "Alpine Wardrobe 01",
               "technical": "DA_OutpostFurniture_AlpineWardrobe_01",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Bar Stool 01 A",
               "technical": "DA_OutpostFurniture_BarStool_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Bird Cage Project Table 01 A",
               "technical": "DA_OutpostFurniture_BirdCageProject_Table_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Bird Cage Project Table 02 A",
               "technical": "DA_OutpostFurniture_BirdCageProject_Table_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "CA Lamp Floor 02 A",
               "technical": "DA_OutpostFurniture_CA_LampFloor_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Chambers Bed Table 01 A",
               "technical": "DA_OutpostFurniture_Chambers_BedTable_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Chambers Lamp 01 A",
               "technical": "DA_OutpostFurniture_Chambers_Lamp_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Chambers Shelf 01 A",
               "technical": "DA_OutpostFurniture_Chambers_Shelf_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Chandelier 01 A",
               "technical": "DA_OutpostFurniture_Chandelier_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Cmr Cupboard Cafe 01 A",
               "technical": "DA_OutpostFurniture_Cmr_CupboardCafe_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Cmr Lamp Ceiling 01 A",
               "technical": "DA_OutpostFurniture_Cmr_LampCeiling_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Cmr Shelf 03 A",
               "technical": "DA_OutpostFurniture_Cmr_Shelf_03_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Cmr Sofa 03 A",
               "technical": "DA_OutpostFurniture_Cmr_Sofa_03_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Console Chest 01 A",
               "technical": "DA_OutpostFurniture_ConsoleChest_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Construction Light 01 A",
               "technical": "DA_OutpostFurniture_ConstructionLight_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Bar Table 01 A",
               "technical": "DA_Outpost_Furniture_BarTable_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Cafeteria Table 01 A",
               "technical": "DA_Outpost_Furniture_CafeteriaTable_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Cmr Chair 01 A",
               "technical": "DA_Outpost_Furniture_Cmr_Chair_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Cmr Chair 03 A",
               "technical": "DA_Outpost_Furniture_Cmr_Chair_03_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Cmr Table 02 A",
               "technical": "DA_Outpost_Furniture_Cmr_Table_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Gvt Chair 01",
               "technical": "DA_Outpost_Furniture_Gvt_Chair_01",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Gvt Chair 02 A",
               "technical": "DA_Outpost_Furniture_Gvt_Chair_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture HOR Chair 01 A",
               "technical": "DA_Outpost_Furniture_HOR_Chair_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Res Armchair 01 A",
               "technical": "DA_Outpost_Furniture_Res_Armchair_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Res Chair 02 A",
               "technical": "DA_Outpost_Furniture_Res_Chair_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Res Chair 03 A",
               "technical": "DA_Outpost_Furniture_Res_Chair_03_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Res Table 01 A",
               "technical": "DA_Outpost_Furniture_Res_Table_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Res Table 02 A",
               "technical": "DA_Outpost_Furniture_Res_Table_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Res Table 03 A",
               "technical": "DA_Outpost_Furniture_Res_Table_03_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Rsr Chair 01 A",
               "technical": "DA_Outpost_Furniture_Rsr_Chair_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Rsr Chair 02 A",
               "technical": "DA_Outpost_Furniture_Rsr_Chair_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture RST Table 01 A",
               "technical": "DA_Outpost_Furniture_RST_Table_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Sct Chair 01 A",
               "technical": "DA_Outpost_Furniture_Sct_Chair_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Wrh Chair 01 A",
               "technical": "DA_Outpost_Furniture_Wrh_Chair_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Debris Draped 01",
               "technical": "DA_OutpostFurniture_DebrisDraped_01",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Debris Draped 02",
               "technical": "DA_OutpostFurniture_DebrisDraped_02",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Debris Draped 03",
               "technical": "DA_OutpostFurniture_DebrisDraped_03",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Debris Draped 04",
               "technical": "DA_OutpostFurniture_DebrisDraped_04",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Debris Draped 05",
               "technical": "DA_OutpostFurniture_DebrisDraped_05",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Debris Draped 06",
               "technical": "DA_OutpostFurniture_DebrisDraped_06",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Floor Lamp 02 A",
               "technical": "DA_OutpostFurniture_FloorLamp_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Glass Ceiling Lamp 01 A",
               "technical": "DA_OutpostFurniture_GlassCeilingLamp_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Gvt Lamp Ceiling 01 A",
               "technical": "DA_OutpostFurniture_Gvt_LampCeiling_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Gvt Sofa 01 A",
               "technical": "DA_OutpostFurniture_Gvt_Sofa_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Gvt Sofa 02 A",
               "technical": "DA_OutpostFurniture_Gvt_Sofa_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Gvt Sofa 03 A",
               "technical": "DA_OutpostFurniture_Gvt_Sofa_03_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Hme Stool 01 A",
               "technical": "DA_OutpostFurniture_Hme_Stool_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Offerings Console",
               "technical": "DA_OutpostFurniture_OfferingsConsole",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Project Winter Table 01 A",
               "technical": "DA_OutpostFurniture_ProjectWinter_Table_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Raider Den Bed 01",
               "technical": "DA_Outpost_Furniture_RaiderDen_Bed_01",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Raider Den Bed 02",
               "technical": "DA_Outpost_Furniture_RaiderDen_Bed_02",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Raider Den Bed 03",
               "technical": "DA_Outpost_Furniture_RaiderDen_Bed_03",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "DA Outpost Furniture Raider Den Bed 04",
               "technical": "DA_Outpost_Furniture_RaiderDen_Bed_04",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Raider Den Shelves 01",
               "technical": "DA_OutpostFurniture_RaiderDen_Shelves_01",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Raider Den Shelves 02",
               "technical": "DA_OutpostFurniture_RaiderDen_Shelves_02",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Raider Den Shelves 03",
               "technical": "DA_OutpostFurniture_RaiderDen_Shelves_03",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Raider Den Shelves 04",
               "technical": "DA_OutpostFurniture_RaiderDen_Shelves_04",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Ceiling Lamp 01 A",
               "technical": "DA_OutpostFurniture_Res_CeilingLamp_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Closet 01 A",
               "technical": "DA_OutpostFurniture_Res_Closet_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Drawer 01 A",
               "technical": "DA_OutpostFurniture_Res_Drawer_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Drawer Medical 01 A",
               "technical": "DA_OutpostFurniture_Res_DrawerMedical_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Piano 01 A",
               "technical": "DA_OutpostFurniture_Res_Piano_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y150 A",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y150 A Patterns",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A_Patterns",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y150 A Patterns Geo",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A_Patterns_Geo",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y150 A Patterns Green Grometry",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A_Patterns_Green_Grometry",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y150 A Research Company BC",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y150_A_ResearchCompany_BC",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y300 A",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y300 A Patterns",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A_Patterns",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y300 A Patterns Geo",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A_Patterns_Geo",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y300 A Patterns Green Grometry",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A_Patterns_Green_Grometry",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 01 Y300 A Research Company BC",
               "technical": "DA_OutpostFurniture_Res_Sofa_01_Y300_A_ResearchCompany_BC",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Sofa 03 A",
               "technical": "DA_OutpostFurniture_Res_Sofa_03_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Res Tv Unit 01 A",
               "technical": "DA_OutpostFurniture_Res_TvUnit_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Rsr Cabinet M 02 X100cm A",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_M_02_X100cm_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Rsr Cabinet M 02 X100cm B",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_M_02_X100cm_B",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Rsr Cabinet M 02 X200cm A",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_M_02_X200cm_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Rsr Cabinet M 02 X200cm B",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_M_02_X200cm_B",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Rsr Cabinet S 01 B",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_S_01_B",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Rsr Cabinet S 02 A Blue",
               "technical": "DA_OutpostFurniture_Rsr_Cabinet_S_02_A_Blue",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Rsr Ceiling Light 01 A",
               "technical": "DA_OutpostFurniture_Rsr_CeilingLight_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Rsr Stool 01 A",
               "technical": "DA_OutpostFurniture_Rsr_Stool_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Shelves 02 A",
               "technical": "DA_OutpostFurniture_Shelves_02_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Shelves 02 B",
               "technical": "DA_OutpostFurniture_Shelves_02_B",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Sofa 01 A",
               "technical": "DA_OutpostFurniture_Sofa_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "South Forest Bush Holly 01 C",
               "technical": "DA_OutpostFurniture_South_Forest_Bush_Holly_01_C",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Stash 01 A",
               "technical": "DA_OutpostFurniture_Stash_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Stash 01 B",
               "technical": "DA_OutpostFurniture_Stash_01_B",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Stash 01 C",
               "technical": "DA_OutpostFurniture_Stash_01_C",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Stash 01 D",
               "technical": "DA_OutpostFurniture_Stash_01_D",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Venetian Dresser 01 A",
               "technical": "DA_OutpostFurniture_VenetianDresser_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Wardrobe 01 B",
               "technical": "DA_OutpostFurniture_Wardrobe_01_B",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Wardrobe 01 C",
               "technical": "DA_OutpostFurniture_Wardrobe_01_C",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Wardrobe 01 D",
               "technical": "DA_OutpostFurniture_Wardrobe_01_D",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Weapon Display 01 A",
               "technical": "DA_OutpostFurniture_WeaponDisplay_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Weapon Display 01 B",
               "technical": "DA_OutpostFurniture_WeaponDisplay_01_B",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Weapon Display 01 C",
               "technical": "DA_OutpostFurniture_WeaponDisplay_01_C",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Weather Monitor 01 Chair",
               "technical": "DA_OutpostFurniture_WeatherMonitor_01_Chair",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Weather Monitor 01 Table",
               "technical": "DA_OutpostFurniture_WeatherMonitor_01_Table",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Wrh Desk 01 A",
               "technical": "DA_OutpostFurniture_Wrh_Desk_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
               "name": "Wrh Drawers 01 A",
               "technical": "DA_OutpostFurniture_Wrh_Drawers_01_A",
-              "status": "missing",
-              "note": "Its place is the Outpost, which doesn't exist yet."
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
             }
           ]
         }
@@ -10022,7 +10020,7 @@ globalThis.AresContent = {
           "name": "Sheltered Retreat",
           "technical": "Project_ShelteredRetreat",
           "status": "present",
-          "note": "Every step can be done and gives its rewards. It leads to the Outpost, which doesn't exist yet. A live run began it; its raid quests are not yet shown in one."
+          "note": "Every step can be done and gives its rewards. It leads to the Outpost. A live run began it; its raid quests are not yet shown in one."
         },
         {
           "name": "Trophy Display",
@@ -12127,7 +12125,7 @@ globalThis.AresContent = {
                   "name": "Outpost",
                   "technical": "Codex_Toledo_Outpost",
                   "status": "missing",
-                  "note": "Unlocks from items of the Outpost, which nobody can get yet. Unlock it with the codex command."
+                  "note": "Unlocks from items of the Outpost, which is not counted yet. Unlock it with the codex command."
                 },
                 {
                   "name": "Raider Hatches",

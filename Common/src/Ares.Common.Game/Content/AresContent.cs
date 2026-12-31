@@ -181,6 +181,12 @@ public sealed class AresContent
     /// <summary>The Reward Passes and what their levels give.</summary>
     public const string RewardPassesFile = "reward-passes.json";
 
+    /// <summary>The Outpost: its rooms, their slots, the furniture and how a player moves in.</summary>
+    public const string OutpostFile = "outpost.json";
+
+    /// <summary>What the Outpost sells: rooms, furniture and its designs.</summary>
+    public const string OutpostOffersFile = "outpost-offers.json";
+
     /// <summary>The projects: their steps, quests and rewards.</summary>
     public const string ProjectsFile = "projects.json";
 
@@ -215,6 +221,7 @@ public sealed class AresContent
         UnlockItems = Read<IReadOnlyList<ItemDescription>>(UnlockItemsFile);
         WorkshopDocument workshop = Read<WorkshopDocument>(WorkshopFile);
         WorkshopOffers = [.. Read<IReadOnlyList<WorkshopOfferGroup>>(WorkshopOffersFile).SelectMany(group => group.Descriptions())];
+        OutpostOffers = [.. Read<IReadOnlyList<WorkshopOfferGroup>>(OutpostOffersFile).SelectMany(group => group.Descriptions())];
         SkinOffers = [.. Read<IReadOnlyList<WorkshopOfferGroup>>(SkinOffersFile).SelectMany(group => group.Descriptions())];
         RecipeUnlocks = Read<IReadOnlyList<ItemDescription>>(RecipeUnlocksFile);
         Scrappy = new ScrappyContent(Read<ScrappyDocument>(ScrappyFile), problem => Invalid(ScrappyFile, problem));
@@ -275,6 +282,7 @@ public sealed class AresContent
         }
 
         RecycleOutputs = Unique(recycling.Select(row => (row.GameAssetId, row.Outputs)), RecyclingFile, "recycles");
+        Outpost = new OutpostContent(Read<OutpostDocument>(OutpostFile), RecycleOutputs, problem => Invalid(OutpostFile, problem));
         if (recycling.FirstOrDefault(row => row.Outputs.Count == 0 || row.Outputs.Any(output => output.Amount <= 0)) is { } empty)
         {
             throw Invalid(RecyclingFile, $"item {empty.GameAssetId} must give at least one item, each a positive amount");
@@ -309,6 +317,24 @@ public sealed class AresContent
         if (Scrappy.Offers.FirstOrDefault(offer => TraderOffers.Concat(WorkshopOffers).Concat(EnvoyWeeks.SelectMany(week => week.Offers)).Any(other => other.OfferId == offer.OfferId)) is { } found)
         {
             throw Invalid(ScrappyFile, $"lists offer {found.OfferId}, which another offer file lists too");
+        }
+
+        CheckOffers(OutpostOffers, OutpostOffersFile);
+        if (OutpostOffers.Append(Outpost.MoveIn).FirstOrDefault(offer => TraderOffers.Concat(WorkshopOffers).Concat(Scrappy.Offers).Concat(EnvoyWeeks.SelectMany(week => week.Offers))
+                .Any(other => other.OfferId == offer.OfferId)) is { } known)
+        {
+            throw Invalid(OutpostOffersFile, $"lists offer {known.OfferId}, which another offer file lists too");
+        }
+
+        HashSet<long> unlocks = [.. RecipeUnlocks.Select(item => item.GameAssetId)];
+        if (Outpost.Levels.SelectMany(level => level.Rewards).FirstOrDefault(reward => !unlocks.Contains(reward)) is var foreign and not 0)
+        {
+            throw Invalid(OutpostFile, $"gives {foreign} for a level, which {RecipeUnlocksFile} does not define");
+        }
+
+        if (Outpost.Project != 0 && Projects.All.All(project => project.Id != Outpost.Project))
+        {
+            throw Invalid(OutpostFile, $"waits for project {Outpost.Project}, which {ProjectsFile} does not have");
         }
 
         CheckOffers(FieldCrafting.Recipes, FieldCraftingFile);
@@ -406,7 +432,7 @@ public sealed class AresContent
     }
 
     /// <summary>Every content file, by its path in the content folder.</summary>
-    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, SkinOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
+    public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, OutpostFile, OutpostOffersFile, SkinOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
@@ -460,6 +486,12 @@ public sealed class AresContent
     /// offer file.
     /// </summary>
     public IReadOnlyList<OfferDescription> WorkshopOffers { get; }
+
+    /// <summary>The Outpost.</summary>
+    public OutpostContent Outpost { get; }
+
+    /// <summary>What the Outpost sells, in serving order: rooms, furniture, and the designs and what they teach. Not <see cref="OutpostContent.MoveIn"/>.</summary>
+    public IReadOnlyList<OfferDescription> OutpostOffers { get; }
 
     /// <summary>
     /// The offers of weapon skins, in serving order: those that turn a stencil into the unlock that teaches its skin, and those
