@@ -9,8 +9,10 @@ gives an item at once. The points of the week put a player into a table with eve
 moves the rank when the week ends. A week without points takes it one down. The end of a season gives what the rank is worth, and the next
 season begins two ranks lower.
 
-The weeks have the official dates. The last one ends on 12 January 2027, and on the 14th they start over with the first. A
-star without room in the stash waits until the menu asks for the Trials again.
+The weeks have the official dates. The last one ends on 12 January 2027, and on the 14th they start over with the first.
+
+A full stash takes rewards over its slots. A currency that is too much for the wallet is kept with the player's data and comes once there is
+room and the menu asks for the Trials again, also after the weeks started over.
 
 An operator can try stars and ranks without a raid:
 

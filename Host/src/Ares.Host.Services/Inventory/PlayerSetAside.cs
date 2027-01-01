@@ -1,12 +1,13 @@
 namespace Ares.Host.Services.Inventory;
 
 /// <summary>
-/// What a player has that the content or the game data does not know, as after an operator took something out again. It is only stored: nothing
-/// shows, counts or spends it. <see cref="InventoryFit"/> puts it here, and gives it back once it is known again.
+/// What a player has that the content or the game data does not know, as after an operator took something out again, or that has no room, such as
+/// coins Trials gave to a full wallet. It is only stored: nothing shows, counts or spends it. <see cref="InventoryFit"/> gives it back once it is
+/// known and has room.
 /// </summary>
 public sealed record PlayerSetAside
 {
-    /// <summary>Items, and what of a stack is over the limit and has no room.</summary>
+    /// <summary>Items, currencies, and what of a stack is over the limit and has no room.</summary>
     public IReadOnlyList<OwnedItem> Items { get; init; } = [];
 
     /// <summary>Unlock items.</summary>

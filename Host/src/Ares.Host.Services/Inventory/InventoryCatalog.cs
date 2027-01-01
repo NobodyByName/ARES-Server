@@ -655,6 +655,9 @@ public sealed class InventoryCatalog
     /// <summary>Whether the item is a currency, owned in the wallet rather than in a container.</summary>
     internal bool IsCurrency(string name) => _currencies.Contains(name);
 
+    /// <summary>Whether the item <paramref name="assetId"/> is a currency.</summary>
+    internal bool IsCurrency(long assetId) => _technicalNames.TryGetValue(assetId, out string? name) && IsCurrency(name);
+
     /// <summary>Whether <paramref name="assetId"/> is an unlock item, a recipe unlock, one of a Reward Pass or an emote a project gives, owned once and in no container.</summary>
     internal bool IsUnlock(long assetId) =>
         UnlockItems.Contains(assetId) || RecipeUnlocks.Contains(assetId) || RewardPassUnlocks.Contains(assetId) || _emotes.Contains(assetId);

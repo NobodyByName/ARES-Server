@@ -186,13 +186,7 @@ public sealed partial class InventoryStore
         lock (_lock)
         {
             Refresh();
-            (PlayerInventory given, int returned) = InventoryFit.GiveBack(Catalog, _userId, _state);
-            if (returned > 0)
-            {
-                LogOnce("set_aside_returned", new JsonObject { ["count"] = returned });
-            }
-
-            PlayerInventory candidate = WithLayout(given, now);
+            PlayerInventory candidate = WithLayout(WithReturned(_state, now), now);
             if (candidate != _state)
             {
                 Save(candidate with { Revision = checked(_state.Revision + 1) });
@@ -204,6 +198,24 @@ public sealed partial class InventoryStore
                 _log?.Write(new JsonObject { ["player_data"] = "fuller_than_stash", ["player"] = _userId, ["stash_items"] = _state.Stash.Items.Count, ["stash_slots"] = slots });
             }
         }
+    }
+
+    // The inventory with what was set aside, is known by now and has room; the same one when there is nothing to give back.
+    private PlayerInventory WithReturned(PlayerInventory inventory, DateTimeOffset now)
+    {
+        (PlayerInventory given, int returned) = InventoryFit.GiveBack(Catalog, _userId, inventory);
+        if (returned == 0)
+        {
+            return given;
+        }
+
+        _log?.Write(new JsonObject { ["player_data"] = "set_aside_returned", ["player"] = _userId, ["count"] = returned });
+
+        // A stack of the wallet that grew is another version of it.
+        return given with
+        {
+            Wallet = [.. given.Wallet.Select(stack => inventory.Wallet.Contains(stack) ? stack : stack with { ETag = NextETag(), UpdatedAt = now.ToUnixTimeMilliseconds() })],
+        };
     }
 
     // The inventory with what every account has and this one lacks; the same one when it lacks nothing.

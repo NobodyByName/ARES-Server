@@ -26,8 +26,8 @@ internal sealed partial class InventoryRules
     /// Gives what a quest gives: experience, up to the most an account can have; currencies into the wallet; cosmetics and
     /// unlocks unless the player has them already; everything else into the stash. What a reward names in its slots, such as the
     /// parts of an outfit, is a reward of its own, but a weapon wears the skin it names. Returns null when the wallet has no room, or the
-    /// stash unless <paramref name="overflow"/> is set. Quests and projects set it: the game tells the player nothing useful when one of them
-    /// is refused, and shows the items a full stash has no slot for with a warning.
+    /// stash unless <paramref name="overflow"/> is set. Quests, projects and Trials set it: the game tells the player nothing useful when one of
+    /// them is refused, and shows the items a full stash has no slot for with a warning.
     /// </summary>
     internal PlayerInventory? GiveQuestReward(PlayerInventory inventory, QuestRewardPackage? package, string etag, long updatedAt, bool overflow = false)
     {
