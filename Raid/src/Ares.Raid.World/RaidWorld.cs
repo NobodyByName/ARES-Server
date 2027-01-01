@@ -221,11 +221,13 @@ public sealed partial class RaidWorld
             Dormancy = true,
             SightBlockers = SightBlockers,
             Smoke = () => Gas.Smoke,
+            Lures = LuresNow,
             SightScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Sight : 1,
             HearingScale = now => Hazards.Wind?.StrongAt(WorldSeconds(now)) == true ? GameData.StormSenses.Hearing : 1,
             GroundPaths = GameData.GroundPaths(worlds.BridgeDecks, Bridges is { } bridges ? bridges.IsFlat : null),
             BulletLanded = hit => ApplyArcBullet(hit),
             WorldStruck = HurtObjects,
+            BulletFlew = HurtLures,
             Blasted = BlastObjects,
             FlameLanded = ApplyArcFlame,
             GroundFireLanded = ApplyGroundFire,
@@ -269,7 +271,7 @@ public sealed partial class RaidWorld
         Barricades = new WorldBarricades(Collision, ChannelLayout.BarricadeChannels, AreFriends);
         BarricadeBunches = new BarricadeBunches(replication, State, GameData.Data.Items.Barricades);
         Grenades = new WorldGrenades(Collision, Detonate, (from, to, radius, owner) => HitBody(from, to, radius, owner),
-            (from, to, radius, owner) => HitBody(from, to, radius, owner, foesOnly: true) is not null, StickTo);
+            (from, to, radius, owner) => HitBody(from, to, radius, owner, foesOnly: true) is not null, StickTo, Call);
         GrenadeBunches = new GrenadeBunches(replication, State, GameData.Data.Items.Throwables.Where(WorldGrenades.IsSupported));
         EmperorBeaconExports beaconExports = new(GameData.Data.Items.EmperorBeacons);
         BeaconBunches = new BeaconBunches(replication, beaconExports, Beacons);

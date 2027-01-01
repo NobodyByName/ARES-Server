@@ -50,7 +50,10 @@ public static class ThrownItems
     /// <summary>The Shrapnel Grenade, whose fuse starts with the throw.</summary>
     public static ThrownItem Shrapnel { get; } = new("DA_Item_Throwable_ShrapnelGrenade", ClassPaths.ShrapnelGrenadeWorldItem, FunctionNames.MulticastUnderscoreDetonate);
 
-    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel];
+    /// <summary>The Lure Grenade, which sticks to what it hits first, calls ARCs and ends by itself (<see cref="LureGrenades"/>).</summary>
+    public static ThrownItem Lure { get; } = new("DA_Item_ThrowableDecoy", ClassPaths.WorldItem, null);
+
+    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel, Lure];
 
     /// <summary>The class and the end of a throwable.</summary>
     /// <param name="technicalName">Its item, by technical name.</param>

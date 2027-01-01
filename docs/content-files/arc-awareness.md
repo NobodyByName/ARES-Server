@@ -68,7 +68,7 @@ them. Walls and other solid objects block sight completely.
 
 | Field in `hearing` | Meaning |
 | --- | --- |
-| `ranges` | How far each noise carries: `crouchWalk`, `walk`, `run`, `sprint`, `slide`, `landing`, `gunshot`. `gunshot` is for a gun of ordinary loudness. Louder guns carry farther, silenced ones less far. |
+| `ranges` | How far each noise carries: `crouchWalk`, `walk`, `run`, `sprint`, `slide`, `landing`, `gunshot`. `gunshot` is for a gun of ordinary loudness. Louder guns carry farther, silenced ones less far. Throwables that go off and the calls of a Lure Grenade are measured against it too. |
 | `stepInterval` | Time between a moving player's steps. |
 | `bump` | Awareness each noise adds. |
 | `maxAwareness` | Noise can't raise awareness past this. Keep it below 255, or noise alone can start combat. |
@@ -97,6 +97,9 @@ them. Walls and other solid objects block sight completely.
 | `targetStickiness` | How much it prefers its current target. 1 is no preference. |
 
 It targets the nearest player it has identified, or else the one it's most aware of.
+
+A Lure Grenade within 50 metres comes before any player while it sees the lure. While it doesn't, a player it saw or was hit by
+in the last three seconds comes first. Reach, calls and health of a lure can't be changed.
 
 ## Downed players
 
@@ -154,4 +157,4 @@ angle, how clear the sight line was, the awareness, and the cause:
 | Sight | `sight`, `instant` |
 | Noise | `step-crouch`, `step-walk`, `step-run`, `step-sprint`, `slide`, `landing`, `gunshot`, `near-miss` |
 | World | `world-elevator-call`, `world-elevator-departure`, `world-door-breach`, `world-noisemaker`, `world-throwable` |
-| Other | `hit`, `group`, `distress`, `decay` (also when its target goes down), `forced` |
+| Other | `hit`, `lure` (a Lure Grenade is near), `group`, `distress`, `decay` (also when its target goes down), `forced` |

@@ -372,17 +372,14 @@ public sealed partial class WorldState
         }
     }
 
-    /// <summary>Names the character's component ARCs target, so an ARC's AI state can name the character as its target.</summary>
-    /// <param name="player">The player.</param>
+    /// <summary>Names the component of an actor that ARCs target, so an ARC's AI state can name the actor as its target.</summary>
+    /// <param name="actor">The actor: a character, or a lure.</param>
+    /// <param name="target">The component.</param>
     /// <returns>The exports.</returns>
-    public static ObjectExports AiTargetExports(WorldPlayer player)
-    {
-        ArgumentNullException.ThrowIfNull(player);
-        return new ObjectExports([
-            new DynamicActorExport(player.Pawn),
-            new StableSubobjectExport(player.AiTarget, player.Pawn, ArcAiState.TargetComponentName, 0),
-        ]);
-    }
+    public static ObjectExports AiTargetExports(ulong actor, ulong target) => new([
+        new DynamicActorExport(actor),
+        new StableSubobjectExport(target, actor, ArcAiState.TargetComponentName, 0),
+    ]);
 
     /// <summary>
     /// Another player's player state as an observer sees it: simulated, with its id and unique id; a squadmate's also

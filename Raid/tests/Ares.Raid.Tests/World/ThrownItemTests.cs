@@ -169,7 +169,7 @@ public sealed class ThrownItemTests
         Queue<double> holder = new([500]);
         List<RaidGrenade> gone = [];
         WorldGrenades world = new(null, gone.Add,
-            stick: (_, to, _, _) => to.X >= 500 ? new StuckTo(new Vector3D(500, 0, 0), () => holder.TryPeek(out double x) ? new Vector3D(x, 0, 0) : null) : null);
+            stick: (_, to, _) => to.X >= 500 ? new StuckTo(new Vector3D(500, 0, 0), () => holder.TryPeek(out double x) ? new Vector3D(x, 0, 0) : null) : null);
         RaidGrenade thrown = world.Throw(new RoundShooter(Self, 100, 1, default, false), s_snapBlast, default, new Vector3D(1, 0, 0), 7, 0);
 
         world.Tick(0.2);

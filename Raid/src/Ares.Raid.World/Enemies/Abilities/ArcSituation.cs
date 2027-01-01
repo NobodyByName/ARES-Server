@@ -29,6 +29,9 @@ public readonly record struct ArcSituation(bool Dead, IReadOnlyList<double> Heal
     /// <summary>Where it takes its target to be, on the ground, in world centimetres; null without a target.</summary>
     public Vector3D? TargetLocation { get; init; }
 
+    /// <summary>Whether its target is a lure, whose location is where to aim, and not the feet of a character.</summary>
+    public bool TargetIsPoint { get; init; }
+
     /// <summary>Whether it sees its target. This and what follows also tell of one it does not fight, unlike <see cref="Target"/>.</summary>
     public bool TargetVisible { get; init; }
 

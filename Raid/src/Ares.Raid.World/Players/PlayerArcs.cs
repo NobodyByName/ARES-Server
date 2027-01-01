@@ -206,7 +206,7 @@ internal sealed partial class PlayerArcs : ILootingFamily
     }
 
     // Whether this client can resolve an ARC's target: the target's component is named to it and it has the names. The first
-    // time, the names are queued and the frames wait for them. A target that is no player's goes as it is.
+    // time, the names are queued and the frames wait for them. A target that is neither a player's nor a lure's goes as it is.
     private bool TargetNamed(IPlayerChannelsContext player, ReliableSender sender, ulong target)
     {
         if (target == 0)
@@ -219,12 +219,12 @@ internal sealed partial class PlayerArcs : ILootingFamily
             return !sender.Pending(key);
         }
 
-        if (player.Raid.State.FindAiTarget(target) is not { } targeted)
+        if ((player.Raid.State.FindAiTarget(target)?.Pawn ?? player.Raid.LureTargeted(target)) is not { } targeted)
         {
             return true;
         }
 
-        _exports[target] = sender.Queue(Bunches.Exports(WorldState.AiTargetExports(targeted), [target]));
+        _exports[target] = sender.Queue(Bunches.Exports(WorldState.AiTargetExports(targeted, target), [target]));
         return false;
     }
 

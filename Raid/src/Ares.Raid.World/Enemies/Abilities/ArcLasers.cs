@@ -70,6 +70,9 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
     private Double3 _origin;
     private Double3 _forward;
 
+    // How far above its feet the middle of its target is: none for a lure, which has no feet.
+    private double _rise;
+
     // How many beams it fired, since when the last one is out, how fast it chases, when it was moved on and how often it hurt anyone.
     private int _beams;
     private double _beamAt;
@@ -130,6 +133,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
             return;
         }
 
+        _rise = situation.TargetIsPoint ? 0 : body.MiddleHeight;
         if ((situation.Choice is { } choice ? Chosen(choice, situation, Double3.From(feet)) : situation.TargetVisible ? Best(now, situation, Double3.From(feet), world) : null) is { } next)
         {
             Start(now, next, situation, world.Collision);
@@ -400,7 +404,7 @@ internal sealed class ArcLasers(IReadOnlyList<ArcLaserOption> options, ArcLaserP
 
     private Double3 Muzzle(ArcLaserOption option) => Double3.From(ArcGunnery.Muzzle(ground.GunPose, option.Laser.Muzzles[0].Transform));
 
-    private Double3 Middle(Double3 feet) => feet with { Z = feet.Z + body.MiddleHeight };
+    private Double3 Middle(Double3 feet) => feet with { Z = feet.Z + _rise };
 
     private static bool Clear(Double3 muzzle, Double3 place, CollisionWorld? collision)
     {

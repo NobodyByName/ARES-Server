@@ -65,21 +65,23 @@ public sealed partial class RaidWorld
     private ThrownHit? HitBody(Vector3D from, Vector3D to, double radius, RoundShooter owner, bool foesOnly = false) => MeetBody(from, to, radius, owner, foesOnly);
 
     // Has a sticky throwable stick to the first ARC or raider of another squad on its way: it goes along with them from there, and an ARC
-    // learns who threw it.
-    private StuckTo? StickTo(Vector3D from, Vector3D to, double radius, RoundShooter owner)
+    // learns who threw it. A lure sticks to no raider, and no ARC learns whose it is.
+    private StuckTo? StickTo(Vector3D from, Vector3D to, RaidGrenade grenade)
     {
-        if (MeetBody(from, to, radius, owner, foesOnly: true) is not { Point: var point, Target: var target, Arc: var arc } || Place() is not var (at, facing))
+        RoundShooter owner = grenade.Owner;
+        if (MeetBody(from, to, grenade.Radius, owner, foesOnly: true, arcsOnly: grenade.IsLure) is not { Point: var point, Target: var target, Arc: var arc }
+            || Place() is not var (at, facing))
         {
             return null;
         }
 
-        if (arc is { } alerted && !owner.Vanished)
+        if (arc is { } alerted && !grenade.IsLure && !owner.Vanished)
         {
             Arcs.Provoke(Arcs.All[alerted], owner.Target, owner.Location, Clock());
         }
 
         Vector3D offset = facing.Unrotate(Difference(point, at));
-        return new StuckTo(point, () => Place() is var (now, turned) ? Sum(now, turned.Rotate(offset)) : null);
+        return new StuckTo(point, () => Place() is var (now, turned) ? Sum(now, turned.Rotate(offset)) : null) { Arc = arc };
 
         // Where whoever it sticks to is and faces; null once they are gone.
         (Vector3D At, Rotator Facing)? Place()
@@ -99,11 +101,11 @@ public sealed partial class RaidWorld
     private static Vector3D Sum(Vector3D a, Vector3D b) => new(a.X + b.X, a.Y + b.Y, a.Z + b.Z);
 
     // The first raider (by their target) or ARC (by its index) a throwable touches on its way, and where.
-    private ThrownHit? MeetBody(Vector3D from, Vector3D to, double radius, RoundShooter owner, bool foesOnly)
+    private ThrownHit? MeetBody(Vector3D from, Vector3D to, double radius, RoundShooter owner, bool foesOnly, bool arcsOnly = false)
     {
         double nearest = double.PositiveInfinity;
         ThrownHit? met = null;
-        foreach (ArcSensedPlayer player in SensedPlayers())
+        foreach (ArcSensedPlayer player in arcsOnly ? [] : SensedPlayers())
         {
             if (player.Target == owner.Target || player.Status is not (PlayerStateStatus.Alive or PlayerStateStatus.Dbno)
                 || (foesOnly && PlayerOf(player.Target) is { } other && AreFriends(owner.Id, other.Id)))

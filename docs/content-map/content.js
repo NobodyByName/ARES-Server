@@ -344,7 +344,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "working",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade and both Smoke Grenades turn into their clouds where they hit, the Blaze Grenade sets fire there, and the Snap Blast Grenade sticks there and goes off later. The Shrapnel Grenade goes off after its time. These are not yet shown in a live run, and neither is that ARCs hear throwables go off. Every other throwable can be carried, but not thrown."
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade and both Smoke Grenades turn into their clouds where they hit, the Blaze Grenade sets fire there, the Lure Grenade sticks there and draws ARCs, and the Snap Blast Grenade sticks there and goes off later. The Shrapnel Grenade goes off after its time. These are not yet shown in a live run, and neither is that ARCs hear throwables go off. Every other throwable can be carried, but not thrown."
             },
             {
               "name": "Deployables and traps",
@@ -3372,10 +3372,7 @@ globalThis.AresContent = {
               "name": "Lure Grenade",
               "technical": "DA_Item_ThrowableDecoy",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown, sticks to the ground, a wall or an ARC, and calls for 15 seconds or until shots or an explosion break it. Lasers and flames of ARCs do not break it. ARCs within 50 metres go for it rather than for raiders as long as they see it. That they fight it as they do a raider is a guess. ARCs that are touched by a raider do not prefer them yet, and the Codex does not count ARCs that hit each other over a lure. Not yet shown in a live run."
             },
             {
               "name": "Unkown item",

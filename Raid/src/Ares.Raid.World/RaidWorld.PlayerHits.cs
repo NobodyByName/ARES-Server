@@ -47,8 +47,8 @@ public sealed partial class RaidWorld
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
 
-    // Lands a bullet that hit neither an ARC nor a player on what else can take damage: a mine, a trap, a barricade, a weak point, a missile,
-    // a wall of ice, a shield or the raider on the roof.
+    // Lands a bullet that hit neither an ARC nor a player on what else can take damage: a mine, a trap, a barricade, a lure, a weak point, a
+    // missile, a wall of ice, a shield or the raider on the roof.
     private void HitDevice(BulletHit hit)
     {
         // A missile has a single point of health, so any shot that hurts will do.
@@ -60,6 +60,7 @@ public sealed partial class RaidWorld
         HitMine(hit);
         HitTrap(hit);
         HurtBarricade(hit);
+        HurtLure(hit);
         HitBuriedMine(hit);
         HurtWeakPoint(hit);
         HurtWall(hit);

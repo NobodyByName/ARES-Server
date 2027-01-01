@@ -53,7 +53,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-1-18"></a>Tagging Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-19"></a>Yank Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-20"></a>Trailblazer | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
-| <a id="content-root-4-1-21"></a>Lure Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-1-21"></a>Lure Grenade | Present | Can be thrown, sticks to the ground, a wall or an ARC, and calls for 15 seconds or until shots or an explosion break it. Lasers and flames of ARCs do not break it. ARCs within 50 metres go for it rather than for raiders as long as they see it. That they fight it as they do a raider is a guess. ARCs that are touched by a raider do not prefer them yet, and the Codex does not count ARCs that hit each other over a lure. Not yet shown in a live run. |
 | <a id="content-root-4-1-22"></a>Unkown item | Present | Not an item players carry: the game files list it among the missiles that ARCs fire. |
 | <a id="content-root-4-1-23"></a>Volcanic Rock | Present | Thrown, hurts and pushes back on impact. |
 

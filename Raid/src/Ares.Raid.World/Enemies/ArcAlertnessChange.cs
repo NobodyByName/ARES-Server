@@ -51,6 +51,9 @@ public enum ArcSense
     /// <summary>The player's bullet hit it.</summary>
     Hit,
 
+    /// <summary>A lure is near enough to be its target.</summary>
+    Lure,
+
     /// <summary>The operator held or released it.</summary>
     Forced,
 
@@ -97,6 +100,7 @@ public readonly record struct ArcSensing(ArcSense Sense, ulong Player, double? D
         },
         ArcSense.Called => "called",
         ArcSense.Hit => "hit",
+        ArcSense.Lure => "lure",
         ArcSense.Forced => "forced",
         _ => "decay",
     };

@@ -65,6 +65,18 @@ public sealed class QueenLaserTests
     }
 
     [Fact]
+    public void A_laser_aims_at_a_lure_itself_and_not_above_it()
+    {
+        (WalkerYard yard, ArcLaser laser) = Yard(QueenLasers.FocusedCapabilityId);
+        Vector3D place = yard.Players[0].Location with { Z = WalkerYard.FloorHeight + 10 };
+        yard.Players.Clear();
+        yard.Lures.Add(new ArcLure(WalkerYard.Target, place, 2 * Distance));
+        yard.Until(() => yard.Started().Contains((byte)laser.CapabilityId), 20);
+        yard.Run(0.2);
+        Assert.Equal(place, yard.Arcs.TurretAim(yard.Arc).Guns.Single(aim => aim.PartId == laser.PartIds[0]).AimPoint);
+    }
+
+    [Fact]
     public void The_swipe_goes_from_before_the_player_over_where_they_were_when_it_started()
     {
         (WalkerYard yard, ArcLaser laser) = Yard(QueenLasers.SwipeCapabilityId);
