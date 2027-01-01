@@ -77,6 +77,30 @@ public sealed class ArcLaserSets
         {
             throw Invalid($"{where} needs either a chase or a sweep of positive speeds and times, and scorched ground of a positive size");
         }
+
+        if (!Fits(laser.Volley) || !Fits(laser.Pattern, laser.BeamSeconds)
+            || new[] { laser.Volley, laser.Pattern, (object?)laser.Chase ?? laser.Swipe, laser.Beams == 1 ? null : laser }.Count(static way => way is not null) > 1)
+        {
+            throw Invalid($"{where} needs a drawn pattern of beams that do not overlap, or a volley at one target or more within a half circle with finite times and scores from 0 to 1 by rising number of targets, and no other way to fire besides");
+        }
+    }
+
+    private static bool Fits(ArcActivationPattern? pattern, double beamSeconds) =>
+        pattern is null || (pattern.Kind == ArcActivationPatternKind.Procedural && Enum.IsDefined(pattern.BurstType) && pattern.TimeBetweenActivationsRandomness >= 0
+            && pattern.TimeBetweenActivations - pattern.TimeBetweenActivationsRandomness >= beamSeconds && Positive(pattern.TimeBetweenActivations) && Positive(pattern.DesiredPatternDuration)
+            && pattern.DesiredPatternDuration / pattern.TimeBetweenActivations <= MaxBeams);
+
+    private static bool Fits(ArcLaserVolley? volley)
+    {
+        if (volley is null)
+        {
+            return true;
+        }
+
+        double[] times = [volley.WarningGapSeconds, volley.AimSeconds, volley.ShotGapSeconds];
+        return volley.MaxTargets is > 0 and <= MaxBeams && volley.ConeDegrees is > 0 and <= 180 && times.All(static time => time >= 0 && double.IsFinite(time))
+            && volley.Scores.Count > 0 && volley.Scores.All(static score => score is { Targets: >= 0, Score: >= 0 and <= 1 } && double.IsFinite(score.Targets))
+            && volley.Scores.Zip(volley.Scores.Skip(1)).All(static pair => pair.First.Targets < pair.Second.Targets);
     }
 
     private static bool Fits(ArcLaserChase? chase) =>
