@@ -43,6 +43,10 @@ public sealed record InventoryOperationReceipt(string RequestId, string Sha256)
 {
     /// <summary>Removed structural nodes to repeat when a client retries after losing the response.</summary>
     public IReadOnlyList<string> DeletedItemIds { get; init; } = [];
+
+    /// <summary>The JSON body the request was answered with, for <see cref="InventoryStore.Once"/>; null when it is not kept.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public string? Reply { get; init; }
 }
 
 /// <summary>Owns compact persistent inventory and projects the game's protocol tree on demand.</summary>
@@ -57,8 +61,9 @@ public sealed partial class InventoryStore
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
 
-    // Room for the largest stash full of weapons with every mod and a skin. A raid's result must never be refused because of it; the database takes 16 MiB.
-    private const int MaximumSavedBytes = 4 * 1048576;
+    // Room for the largest stash full of weapons with every mod and a skin, and for the replies kept with it. A raid's result must never be refused
+    // because of it; the database takes 16 MiB.
+    private const int MaximumSavedBytes = 6 * 1048576;
 
     private readonly Lock _lock = new();
     private readonly HostDatabase _database;
@@ -148,6 +153,12 @@ public sealed partial class InventoryStore
 
     private void Refresh()
     {
+        // A request that is carried out goes on from what it changed already.
+        if (_held is not null)
+        {
+            return;
+        }
+
         (_state, _version) = Read();
         _projection = Project(_state);
     }
@@ -658,6 +669,25 @@ public sealed partial class InventoryStore
     }
 
     private void Save(PlayerInventory candidate, InventoryProjection projection, InventoryReservation? reservation = null)
+    {
+        if (_held is null)
+        {
+            Write(candidate, projection, reservation);
+            return;
+        }
+
+        if (reservation is not null || candidate.RaidTicketId != _state.RaidTicketId)
+        {
+            throw new InvalidOperationException("A request of the game cannot reserve or release a raid");
+        }
+
+        _ = Serialize(candidate);
+        _held.HasSaved = true;
+        _state = candidate;
+        _projection = projection;
+    }
+
+    private void Write(PlayerInventory candidate, InventoryProjection projection, InventoryReservation? reservation = null)
     {
         using JsonDocument document = JsonDocument.Parse(Serialize(candidate));
         _database.SaveInventory(Catalog, _userId, candidate, _version, reservation, _state.RaidTicketId, document.RootElement);

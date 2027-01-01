@@ -32,7 +32,7 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog, HostPlugi
         out string rejection)
     {
         rejection = "invalid_inventory_operations";
-        if ((!string.IsNullOrEmpty(request.RequestId) && !ValidRequestId(request.RequestId))
+        if ((!string.IsNullOrEmpty(request.RequestId) && !RequestKey.IsValidId(request.RequestId))
             || request.Operations is not { Count: <= MaximumOperations } requested
             || requested.Any(operation => operation is not (SetItemParents { ItemInstanceId.Length: > 0, ParentInstanceIds: [] or [{ Length: > 0 }] }
                 or MoveItemAmount { FromInstanceId.Length: > 0, ToInstanceId.Length: > 0, Amount: > 0 }
@@ -138,10 +138,6 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog, HostPlugi
         return new AppliedOperations(inventory, changed, created, consumed);
     }
 
-    /// <summary>Whether <paramref name="id"/> is usable as a request id or a new split stack id.</summary>
-    private static bool ValidRequestId(string? id) => id is { Length: > 0 and <= 128 }
-        && !id.Any(character => char.IsControl(character) || char.IsWhiteSpace(character));
-
     /// <summary>
     /// Moves part of a stackable stack into an existing stack of the same item or into a new stack named
     /// by the target id. A source moved in full is removed. New stacks wait in the source's area for
@@ -171,7 +167,7 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog, HostPlugi
         }
         else
         {
-            if (!ValidRequestId(transfer.ToInstanceId) || before.ContainsKey(transfer.ToInstanceId) || consumed.Contains(transfer.ToInstanceId))
+            if (!RequestKey.IsValidId(transfer.ToInstanceId) || before.ContainsKey(transfer.ToInstanceId) || consumed.Contains(transfer.ToInstanceId))
             {
                 throw new InvalidDataException("Invalid split stack id");
             }

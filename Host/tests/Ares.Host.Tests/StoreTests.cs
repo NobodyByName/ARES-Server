@@ -59,6 +59,21 @@ public sealed class StoreTests : IDisposable
     }
 
     [Fact]
+    public void A_purchase_sent_again_is_paid_once_and_one_bought_again_twice()
+    {
+        InventoryStore store = Create(tokens: 1000);
+        RequestKey first = new("a", new string('0', 64));
+
+        ServiceReply bought = store.Once(first, () => Buy(store, Wires));
+        ServiceReply repeated = Reload(store.Catalog).Once(first, () => Buy(store, Wires));
+        Assert.Equal(JsonSerializer.Serialize(bought.Body, BackendJson.Options), JsonSerializer.Serialize(repeated.Body, BackendJson.Options));
+        Assert.Equal((900, 5), (Tokens(store), Stash(store, ItemTechnicalNames.Wires)));
+
+        Assert.Equal(200, store.Once(first with { Id = "b" }, () => Buy(store, Wires)).StatusCode);
+        Assert.Equal((800, 10), (Tokens(store), Stash(store, ItemTechnicalNames.Wires)));
+    }
+
+    [Fact]
     public void Nothing_is_bought_with_too_few_tokens_or_without_room()
     {
         InventoryStore store = Create(tokens: 399);

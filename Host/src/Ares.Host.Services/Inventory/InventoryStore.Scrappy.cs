@@ -11,8 +11,7 @@ public sealed partial class InventoryStore
     private string? _leftOutOfScrappy;
 
     /// <summary>
-    /// Moves what Scrappy gathered to the stash, all or nothing. When there is nothing, as after a repeated request, the reply
-    /// has no changes.
+    /// Moves what Scrappy gathered to the stash, all or nothing. When there is nothing, the reply has no changes.
     /// </summary>
     public ServiceReply CollectScrappy(DateTimeOffset now)
     {

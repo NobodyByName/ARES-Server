@@ -192,45 +192,49 @@ public sealed partial class BackendRoutes
         Player(Post, ProgressionPaths.BatchOperation, async (request, player, token) =>
         {
             LogUndecodedOperations(request, log);
-            ServiceReply reply = await player.Matchmaking.CommitInventoryAsync(request.Read<InventoryOperationsRequest>(), time.GetUtcNow(), token).ConfigureAwait(false);
+            InventoryOperationsRequest operations = request.Read<InventoryOperationsRequest>();
+            ServiceReply reply = await player.Matchmaking.ChangeInventoryAsync(request.Key, inventory => inventory.Commit(operations, time.GetUtcNow()), token).ConfigureAwait(false);
             LogRefusedOperations(request, reply, log);
             return reply;
         });
         Player(Post, ProgressionPaths.UpgradeInventoryItem, async (request, player, token) =>
         {
             UpgradeInventoryItemRequest upgrade = request.Read<UpgradeInventoryItemRequest>();
-            ServiceReply reply = await player.Matchmaking.CommitInventoryAsync(InventoryStore.UpgradeOperations(upgrade), time.GetUtcNow(), token)
-                .ConfigureAwait(false);
+            ServiceReply reply = await player.Matchmaking.ChangeInventoryAsync(request.Key, inventory =>
+                InventoryStore.UpgradeReply(inventory.Commit(InventoryStore.UpgradeOperations(upgrade), time.GetUtcNow()), upgrade.InstanceId ?? ""), token).ConfigureAwait(false);
             LogRefusedUpgrade(upgrade, player.Inventory, reply, log);
-            return InventoryStore.UpgradeReply(reply, upgrade.InstanceId ?? "");
+            return reply;
         });
         Player(Post, ProgressionPaths.AcceptOffer, async (request, player, token) =>
         {
             AcceptOfferRequest offer = request.Read<AcceptOfferRequest>();
-            ServiceReply reply = await player.Matchmaking.CommitInventoryAsync(player.Inventory.OfferOperations(offer), time.GetUtcNow(), token).ConfigureAwait(false);
+            ServiceReply reply = await player.Matchmaking.ChangeInventoryAsync(request.Key, inventory =>
+                inventory.Commit(inventory.OfferOperations(offer), time.GetUtcNow()), token).ConfigureAwait(false);
             LogRefusedOffer(offer.OfferId, reply, log);
             return reply;
         });
         Player(Post, ProgressionPaths.AcceptBuildOffer, async (request, player, token) =>
         {
             AcceptBuildOfferRequest build = request.Read<AcceptBuildOfferRequest>();
-            ServiceReply reply = await player.Matchmaking.CommitInventoryAsync(player.Inventory.BuildOperations(build), time.GetUtcNow(), token).ConfigureAwait(false);
+            ServiceReply reply = await player.Matchmaking.ChangeInventoryAsync(request.Key, inventory =>
+                inventory.BuildReply(inventory.Commit(inventory.BuildOperations(build), time.GetUtcNow()), build.OfferId), token).ConfigureAwait(false);
             LogRefusedOffer(build.OfferId, reply, log);
-            return player.Inventory.BuildReply(reply, build.OfferId);
+            return reply;
         });
         Player(Get, ProgressionPaths.TimedOfferTransactions, async (_, player, token) =>
             ServiceReply.Ok(await player.Matchmaking.TimedOfferTransactionsAsync(time.GetUtcNow(), token).ConfigureAwait(false)));
-        Player(Post, ProgressionPaths.ClaimRoundCraftingOffers, (_, player, token) => player.Matchmaking.CollectScrappyAsync(time.GetUtcNow(), token));
+        Player(Post, ProgressionPaths.ClaimRoundCraftingOffers, (request, player, token) =>
+            player.Matchmaking.ChangeInventoryAsync(request.Key, inventory => inventory.CollectScrappy(time.GetUtcNow()), token));
         Player(Post, ProgressionPaths.UpgradeSkill, async (request, player, token) =>
         {
             UpgradeSkillRequest upgrade = request.Read<UpgradeSkillRequest>();
-            ServiceReply reply = await player.Matchmaking.UpgradeSkillAsync(upgrade, token).ConfigureAwait(false);
+            ServiceReply reply = await player.Matchmaking.ChangeInventoryAsync(request.Key, inventory => inventory.UpgradeSkill(upgrade.NodeId), token).ConfigureAwait(false);
             LogRefusedSkillChange("upgrade", upgrade.NodeId, reply, log);
             return reply;
         });
-        Player(Post, ProgressionPaths.RefundSkills, async (_, player, token) =>
+        Player(Post, ProgressionPaths.RefundSkills, async (request, player, token) =>
         {
-            ServiceReply reply = await player.Matchmaking.RefundSkillsAsync(time.GetUtcNow(), token).ConfigureAwait(false);
+            ServiceReply reply = await player.Matchmaking.ChangeInventoryAsync(request.Key, inventory => inventory.RefundSkills(time.GetUtcNow()), token).ConfigureAwait(false);
             LogRefusedSkillChange("refund", null, reply, log);
             return reply;
         });
@@ -254,7 +258,7 @@ public sealed partial class BackendRoutes
         Player(Post, ProgressionPaths.PurchaseProducts, async (request, player, token) =>
         {
             PurchaseProductsRequest wanted = request.Read<PurchaseProductsRequest>();
-            ServiceReply reply = await player.Matchmaking.BuyProductsAsync(wanted, time.GetUtcNow(), token).ConfigureAwait(false);
+            ServiceReply reply = await player.Matchmaking.ChangeInventoryAsync(request.Key, inventory => inventory.BuyProducts(wanted, time.GetUtcNow()), token).ConfigureAwait(false);
             if (reply.Body is ErrorResponse error)
             {
                 log.Write(new JsonObject { ["refused_purchase"] = string.Join(", ", wanted.ProductIds ?? []), ["error"] = error.Error });
@@ -265,14 +269,21 @@ public sealed partial class BackendRoutes
         // The points of a raid's feats go into the pass with the first of these, and their rewards come with the second, which the menu shows them from.
         Player(Get, ProgressionPaths.BattlePasses, async (_, player, token) =>
             ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).RewardPasses(time.GetUtcNow())));
-        Player(Post, ProgressionPaths.ReconcileBattlePass, async (_, player, token) =>
-            ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).FillRewardPass(time.GetUtcNow())), TimeSpan.FromSeconds(2));
-        Player(Post, ProgressionPaths.AutoClaimBattlePass, async (_, player, token) =>
-            ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).ClaimRewardPass(time.GetUtcNow())), TimeSpan.FromSeconds(2));
+        Player(Post, ProgressionPaths.ReconcileBattlePass, async (request, player, token) =>
+        {
+            InventoryStore inventory = await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false);
+            return inventory.Once(request.Key, () => ServiceReply.Ok(inventory.FillRewardPass(time.GetUtcNow())));
+        }, TimeSpan.FromSeconds(2));
+        Player(Post, ProgressionPaths.AutoClaimBattlePass, async (request, player, token) =>
+        {
+            InventoryStore inventory = await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false);
+            return inventory.Once(request.Key, () => ServiceReply.Ok(inventory.ClaimRewardPass(time.GetUtcNow())));
+        }, TimeSpan.FromSeconds(2));
         Player(Post, ProgressionPaths.SetActiveBattlePass, async (request, player, token) =>
         {
             SetActiveBattlePassRequest chosen = request.Read<SetActiveBattlePassRequest>();
-            return (await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).ChooseRewardPass(chosen.BattlePassId, time.GetUtcNow());
+            InventoryStore inventory = await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false);
+            return inventory.Once(request.Key, () => inventory.ChooseRewardPass(chosen.BattlePassId, time.GetUtcNow()));
         });
         Player(Post, ProgressionPaths.AutoClaimLevels, (_, player) => new AutoClaimLevelsResponse(Changeset.Empty, player.Inventory.Levels), TimeSpan.FromSeconds(2));
 

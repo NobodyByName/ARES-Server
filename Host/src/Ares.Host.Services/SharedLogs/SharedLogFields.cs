@@ -93,7 +93,7 @@ internal static class SharedLogFields
     private const string Words = """
         admin_command arguments auth_scheme body_keys client_close console_error content_type database_error error event game_server grant host_admin
         local_matchmaking_cancel_error local_party message method party party_max_size path proximity query_keys raid raid_admin raid_error reason
-        quest received refused_offer response result rich_presence room shared_log_failed squad type unimplemented_local_route
+        quest received refused_offer repeated_request request_id response result retry_attempt rich_presence room shared_log_failed squad type unimplemented_local_route
         unknown_level unknown_quest_request warning
         """;
 
