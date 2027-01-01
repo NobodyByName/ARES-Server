@@ -1,4 +1,5 @@
 using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
@@ -12,7 +13,7 @@ using Ares.Structs.Net.Session;
 
 namespace Ares.Raid.Tests.World;
 
-/// <summary>What clients are told of ARCs beside their state: the tags they pose them by and whom they hang on.</summary>
+/// <summary>What clients are told of ARCs beside their state: the tags they pose them by, whom they hang on, and the parts a stun shows on.</summary>
 public sealed class ArcStatusTests
 {
     private const double Step = 0.1;
@@ -68,6 +69,74 @@ public sealed class ArcStatusTests
             Assert.NotEqual(0UL, arcs.HeldBy(scene.Tick));
         }
     }
+
+    [Theory]
+    [InlineData(nameof(Arcs.Wasp), 4)]
+    [InlineData(nameof(Arcs.Shredder), 4)]
+    [InlineData(nameof(Arcs.Rocketeer), 5)]
+    [InlineData(nameof(Arcs.Leaper), 8)]
+    public void A_stun_shows_on_every_thruster_and_leg_it_has_left_until_it_is_over(string name, int parts)
+    {
+        WorldArcs arcs = new ArcYard { Moves = false }.Build();
+        WorldArc arc = arcs.Spawn(Arcs.Find(name)!, new Vector3D(0, 0, 300), default)!;
+        arcs.Advance(0);
+        ArcDamagePart[] shown = [.. arcs.Health(arc)!.Model.Parts.Where(part => ArcHealthService.ShowsStun(arc.Class, part))];
+        Assert.NotNull(arcs.Break(arc, shown[0].Bone));
+        Assert.True(arcs.Stun(arc, 7, 0.3));
+        Assert.True(arcs.Stun(arc, 8, 0.3));
+        ArcPartStunMessage begun = Assert.Single(Stuns(arcs, arc));
+        Assert.Equal((true, parts - 1), (begun.Stunned, begun.Parts.Count));
+        Assert.DoesNotContain(shown[0].PartId, begun.Parts);
+
+        // A client that comes now is told of it too, and a part that breaks meanwhile is named free of it with the others.
+        arcs.Advance(7.9);
+        Assert.Contains(begun, arcs.FireLog(arc).Running());
+        Assert.NotNull(arcs.Break(arc, shown[1].Bone));
+        Assert.Single(Stuns(arcs, arc));
+        arcs.Advance(8.1);
+        ArcPartStunMessage over = Stuns(arcs, arc)[^1];
+        Assert.False(over.Stunned);
+        Assert.Equal(begun.Parts, over.Parts);
+        Assert.Empty(arcs.FireLog(arc).Running().OfType<ArcPartStunMessage>());
+    }
+
+    [Fact]
+    public void A_stun_no_longer_shows_on_an_arc_that_dies()
+    {
+        WorldArcs arcs = new ArcYard { Moves = false }.Build();
+        WorldArc arc = arcs.Spawn(Arcs.Shredder, new Vector3D(0, 0, 300), default)!;
+        arcs.Advance(0);
+        Assert.True(arcs.Stun(arc, 7, 0.3));
+        arcs.Advance(1);
+        Assert.True(arcs.Kill(arc));
+        arcs.Advance(1.1);
+        List<ArcPartStunMessage> told = Stuns(arcs, arc);
+        Assert.Equal([true, false], told.Select(static message => message.Stunned));
+        Assert.Equal(told[0].Parts, told[1].Parts);
+    }
+
+    [Fact]
+    public void Each_stunned_part_is_a_call_of_its_own_on_the_health_service()
+    {
+        ScriptedPlayer session = new();
+        WorldArcs arcs = session.Raid.Arcs;
+        WorldArc arc = arcs.Spawn(Arcs.Shredder, session.Member.Spawn.Location, default)!;
+        ArcPartStunMessage message = new(0, [3, 5], true);
+        Assert.True(WorldArcs.IsCall(message));
+        ChannelBunch bunch = arcs.CallBunch(arc, 5, [message]);
+        BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+        foreach (int part in message.Parts)
+        {
+            StableSubobjectContent content = StableSubobjectContent.Read(reader);
+            (string function, Dictionary<string, object?> told) = session.Raid.State.Replication.Calls().ReadCall(ArcHealthService.ComponentClass, content.Content, RpcDirection.Multicast);
+            Assert.Equal((arc.HealthService, ArcHealthService.PartStunChanged), (content.Guid, function));
+            Assert.Equal(ArcHealthService.PartStun(part, true), told);
+        }
+
+        Assert.Equal(0, reader.Remaining);
+    }
+
+    private static List<ArcPartStunMessage> Stuns(WorldArcs arcs, WorldArc arc) => [.. arcs.FireLog(arc).Since(0).OfType<ArcPartStunMessage>()];
 
     // What the client was sent reliably on a channel it has open.
     private static List<ChannelBunch> Told(ScriptedPlayer player, int channel) =>
