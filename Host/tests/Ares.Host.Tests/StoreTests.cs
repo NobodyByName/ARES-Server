@@ -193,8 +193,7 @@ public sealed class StoreTests : IDisposable
     {
         InventoryStore store = Reload(TestCatalog.Real);
         StoreContent sold = store.Catalog.Store;
-        store.Import(store.Inventory with { Stash = store.Inventory.Stash with { Items = [] }, Wallet = [Item(sold.Currency, 500_000), Item(ItemTechnicalNames.Coins, 10_000_000)] },
-            store.Inventory.Revision);
+        store.Import(store.Inventory with { Stash = store.Inventory.Stash with { Items = [] }, Wallet = [Item(sold.Currency, 500_000)] }, store.Inventory.Revision);
 
         // What is in a bundle comes with it.
         HashSet<long> bundled = [.. sold.Products.SelectMany(product => product.Bundle ?? [])];
@@ -205,8 +204,8 @@ public sealed class StoreTests : IDisposable
         Assert.All(sold.Products.SelectMany(sold.Gives).SelectMany(item => item.All).Select(item => item.Item)
             .Where(asset => store.Catalog.IsUnlock(asset) || store.Catalog.CosmeticReward(asset) is not null), asset => Assert.Contains(asset, owned));
 
-        // Only a pack of nothing but tokens can be bought again.
-        Assert.Equal(5, sold.Products.Count(product => Buy(store, product.ProductId).StatusCode == 200));
+        // Everything is owned once.
+        Assert.All(sold.Products, product => Refused("product_already_owned", store, product.ProductId));
         _ = Reload(store.Catalog).Snapshot;
     }
 

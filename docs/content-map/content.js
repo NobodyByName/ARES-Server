@@ -601,7 +601,7 @@ globalThis.AresContent = {
               "name": "Store",
               "id": "store",
               "status": "working",
-              "note": "Players buy outfits, emotes, stencils, bundles and the Premium Pass with Raider Tokens, at the official prices; a bundle costs less by what they own of it. Packs of Raider Tokens, which the official store sells for real money, cost coins, and an operator can take them away. Emotes from the store are owned, but raids play only the eight every raider has. A live run showed an outfit bought, its bundle at the lower price, the Premium Pass and a pack of tokens."
+              "note": "Players buy outfits, emotes, stencils, bundles and the Premium Pass with Raider Tokens, at the official prices; a bundle costs less by what they own of it. What the official store sells for real money, such as packs of Raider Tokens, is left out, and an operator can sell it for coins. Emotes from the store are owned, but raids play only the eight every raider has. A live run showed an outfit bought, its bundle at the lower price, the Premium Pass and a pack of tokens."
             },
             {
               "name": "Reward Pass",
