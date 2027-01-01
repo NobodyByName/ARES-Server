@@ -144,6 +144,7 @@ public sealed partial class CharacterSimulation
         State = State with
         {
             Body = body,
+            LastScramble = (down.Node.Scramble, frame),
             Velocity = moved,
             Yaw = down.Facing,
             SimulationSeconds = State.SimulationSeconds + seconds,

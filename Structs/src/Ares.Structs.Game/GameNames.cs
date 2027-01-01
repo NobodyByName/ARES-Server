@@ -272,6 +272,9 @@ public static partial class GameNames
         /// <summary>The skill that lengthens the burst a sprint starts with (Swift Start).</summary>
         public const string SprintBoostDuration = "CharacterSkillData.SprintBoostDurationIncrease";
 
+        /// <summary>The skill that lets a sprint up steep ground last longer (Sure-Footed Scrambler).</summary>
+        public const string ScrambleDuration = "CharacterSkillData.ScrambleStateDurationIncrease";
+
         /// <summary>The skill that slows slides down less (Slip and Slide).</summary>
         public const string SlideFriction = "CharacterSkillData.SlideFrictionMultiplier";
 

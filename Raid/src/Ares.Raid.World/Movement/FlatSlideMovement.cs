@@ -14,6 +14,9 @@ public readonly record struct SlideState(Vector3D InitialVelocity, float Slowdow
     /// <summary>Input frame of the tick whose crouch press started the slide.</summary>
     public uint StartFrame { get; init; }
 
+    /// <summary>Whether a tumble down steep ground turned into the slide, without a press or a sprint.</summary>
+    public bool FromTumble { get; init; }
+
     /// <summary>The slide's maximum speed, once its first step has run.</summary>
     public double MaximumSpeed { get; init; }
 }

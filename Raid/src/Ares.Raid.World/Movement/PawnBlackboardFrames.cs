@@ -209,6 +209,12 @@ public static class PawnBlackboardFrames
                         actionFlags = tired.Stamina.Fumes is not null ? actionFlags | PawnBlackboard.FumesActionFlag : actionFlags & ~PawnBlackboard.FumesActionFlag;
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.FumesRechargeBlockField, (ulong)tired.Stamina.FumesRechargeBlock));
                         Replace(values, new PendulumIntegerValue(PawnBlackboard.FlowMeterField, (ulong)Math.Round(tired.FlowMeter * (s_flowMeter.Maximum - 1))));
+                        // The client goes on from these on steep ground.
+                        ScrambleStatus scramble = tired.Scramble;
+                        Replace(values, new PendulumIntegerValue(PawnBlackboard.ScrambleStateField, (ulong)scramble.State));
+                        Replace(values, new PendulumIntegerValue(PawnBlackboard.ScrambleTimerField, (ulong)scramble.Timer));
+                        Replace(values, new PendulumIntegerValue(PawnBlackboard.ScrambleDecayField, (ulong)scramble.DecayTimer));
+                        Replace(values, ActionShare(PawnBlackboard.SlopeForceField, scramble.Force));
                     }
 
                     if (motion.Cold is { } cold)

@@ -66,7 +66,7 @@ public static class DownedMovementParameters
 
     /// <summary>
     /// Lowest ground normal height the downed node treats as walkable floor (rough movement mode ground, the crouched
-    /// capsule): the downed character keeps to the ground down to it, steeper than ordinary walkable floor.
+    /// capsule): the downed character keeps to the ground down to it.
     /// </summary>
     public const double WalkableNormalZ = 0.54;
 
