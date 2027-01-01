@@ -18,7 +18,11 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Unlock">Its unlock button component when the door starts locked with unlock items, else null.</param>
 /// <param name="Keys">The items its unlock button asks for.</param>
 /// <param name="Area">Its locked room's exploit prevention area actor, or null.</param>
-public sealed record Door(int Index, string Cell, ulong Guid, IReadOnlyList<ulong> Buttons, ulong Breach, ulong? Unlock, IReadOnlyList<DoorKey> Keys, ulong? Area);
+public sealed record Door(int Index, string Cell, ulong Guid, IReadOnlyList<ulong> Buttons, ulong Breach, ulong? Unlock, IReadOnlyList<DoorKey> Keys, ulong? Area)
+{
+    /// <summary>The open/close button that never works, the one outside of a door that only opens from inside, or null.</summary>
+    public ulong? Off { get; init; }
+}
 
 /// <summary>A locked room's exploit prevention area, replicated with its own cell, which need not be its doors'.</summary>
 /// <param name="Index">Index in <see cref="DoorCatalog.Areas"/>.</param>
@@ -127,10 +131,14 @@ public sealed class DoorCatalog
         {
             ulong actor = paths.MapObject(paths.Level(placement.Cell), placement.Actor);
             bool lockedWithKeys = placement is { StartAsLocked: true, UnlockItems.Length: > 0 };
-            return new Door(index, placement.Cell, actor, [.. DoorClasses.InteractionComponents.Select(name => paths.MapObject(actor, name))],
+            ulong[] buttons = [.. DoorClasses.InteractionComponents.Select(name => paths.MapObject(actor, name))];
+            return new Door(index, placement.Cell, actor, buttons,
                 placement.Held is null ? paths.MapObject(actor, DoorClasses.BreachInteractionComponent) : 0,
                 lockedWithKeys ? paths.MapObject(actor, DoorClasses.UnlockInteractionComponent) : null, keys.Of(placement.UnlockItems, $"Door {placement.Actor}"),
-                placement.ExploitPreventionArea is { } area ? paths.MapObject(paths.Level(placement.ExploitPreventionAreaCell ?? placement.Cell), area) : null);
+                placement.ExploitPreventionArea is { } area ? paths.MapObject(paths.Level(placement.ExploitPreventionAreaCell ?? placement.Cell), area) : null)
+            {
+                Off = placement.OnlyFromInside ? buttons[0] : null,
+            };
         }
     }
 
@@ -269,7 +277,10 @@ public sealed class DoorCatalog
 
     private StaticSubobjectContent[] ButtonContent(Door door, DoorButtons buttons)
     {
-        StaticSubobjectContent[] content = [.. door.Buttons.Select(guid => new StaticSubobjectContent(guid, Button(buttons.OpenClose)))];
+        StaticSubobjectContent[] content =
+        [
+            .. door.Buttons.Select(guid => new StaticSubobjectContent(guid, Button(guid == door.Off ? CurrentInteractionState.Disabled : buttons.OpenClose))),
+        ];
         if (door.Breach != 0)
         {
             content = [.. content, new StaticSubobjectContent(door.Breach, Button(buttons.Breach))];
