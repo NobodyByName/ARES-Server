@@ -1234,6 +1234,7 @@ public static class PropertyNames
     public const string AffectsHud = "bAffectsHUD";
     public const string AffectsMovement = "bAffectsMovement";
     public const string AffectsTurning = "bAffectsTurning";
+    public const string AlarmOn = "bAlarmOn";
     public const string AllowAutoClimbOffTop = "bAllowAutoClimbOffTop";
     public const string AllowInCrouch = "bAllowInCrouch";
     public const string AllowMaskedMaterials = "bAllowMaskedMaterials";

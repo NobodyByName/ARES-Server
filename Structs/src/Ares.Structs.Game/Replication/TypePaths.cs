@@ -24,6 +24,7 @@ public static class ClassPaths
     public const string BpMultiPowerStationC = "/Game/Pioneer/Environment/Props/Interactables/MultiPowerStation_01/BP_MultiPowerStation.BP_MultiPowerStation_C";
     public const string BpPowerStationC = "/Game/Pioneer/Environment/Props/Interactables/PowerStation_01/BP_PowerStation.BP_PowerStation_C";
     public const string BpPowerStationCleanC = "/Game/Pioneer/Environment/Props/Interactables/PowerStation_01/BP_PowerStation_Clean.BP_PowerStation_Clean_C";
+    public const string BpBlizzardLightC = "/Game/Pioneer/GameMode/DynamicEvents/BP_BlizzardLight.BP_BlizzardLight_C";
     public const string BpFlashFreezeLightC = "/Game/Pioneer/GameMode/DynamicEvents/BP_FlashFreezeLight.BP_FlashFreezeLight_C";
     public const string BpSignalButtonC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalButton.BP_SignalButton_C";
     public const string BpSignalDropzoneC = "/Game/Pioneer/Interactables/Puzzles/BP_SignalDropzone.BP_SignalDropzone_C";
