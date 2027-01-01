@@ -198,6 +198,19 @@ public sealed class RaidGameData
             IGroundPaths (mesh) => new GroundNavigation(mesh.Value) { Bridges = isFlat is not null && decks?.GetValueOrDefault(mesh.Key) is { } on ? (on, isFlat) : null },
             StringComparer.Ordinal);
 
+    /// <summary>
+    /// Whether the map has Storm Huts whose shelters keep their own doors, which block the way in, because the game data is older
+    /// than what belongs to a hut.
+    /// </summary>
+    /// <param name="condition">The map condition, or null for regular raids.</param>
+    /// <returns>True when raids under the condition have such huts.</returns>
+    public bool LacksStormHuts(RoundConfiguration? condition)
+    {
+        HashSet<string> layers = [.. Map.Doors.Where(door => door.Hut is null && door.UnlockItems.Any(item => item.ItemClass == StormHutClasses.CodeClass)).Select(door => door.DataLayer).OfType<string>()];
+        return condition is not null && Map.DataLayers.Any(layer => layers.Contains(layer.Name)
+            && condition.DataLayers.Any(brought => layer.Asset.StartsWith(brought.Package + '.', StringComparison.Ordinal)));
+    }
+
     /// <summary>Whether raids under a map condition have launch towers to power but no boxes on their roofs, because the game data is older than those.</summary>
     /// <param name="condition">The map condition, or null for regular raids.</param>
     /// <returns>True when the boxes are missing.</returns>

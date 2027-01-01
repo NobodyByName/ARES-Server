@@ -9,7 +9,10 @@ namespace Ares.Structs.Game.World;
 /// </summary>
 /// <param name="ShelterCell">Level that places the shelter's own door.</param>
 /// <param name="Shelter">That door's actor name.</param>
-/// <param name="Lamp">The lamp on the hut (<c>BP_BlizzardLight</c>), which sounds its alarm once it has power.</param>
+/// <param name="Lamp">
+/// The lamp on the hut (<c>BP_BlizzardLight</c>). Unlike a shelter's, its Blueprint turns it on as it starts, so the hut is
+/// marked on the map all the time. The power sets off its alarm.
+/// </param>
 public sealed record StormHut(string ShelterCell, string Shelter, FlashFreezeLamp Lamp);
 
 /// <summary>The classes of the Storm Huts.</summary>
@@ -23,6 +26,9 @@ public static class StormHutClasses
 
     /// <summary>Class of their lamps, which adds the alarm to that of the shelters' lamps (<see cref="FlashFreezeClasses.LampClass"/>).</summary>
     public const string LampClass = ClassPaths.BpBlizzardLightC;
+
+    /// <summary>Class of the item their doors take.</summary>
+    public const string CodeClass = "/Game/Pioneer/Items/Salvage/BlizzardKeyItem/BP_Item_Salvage_BlizzardKeyItem.BP_Item_Salvage_BlizzardKeyItem_C";
 
     /// <summary>Component of a door that powers other actors.</summary>
     public const string PowerComponent = "PowerComponent";

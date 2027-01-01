@@ -145,6 +145,22 @@ public sealed class StormHutTests
     }
 
     [Fact]
+    public void Game_data_older_than_the_huts_says_so_for_the_raids_that_have_them()
+    {
+        RaidGameData data = Data();
+        RoundConfiguration snowblind = data.Data.MapConditions["Blizzard"];
+        Assert.False(data.LacksStormHuts(snowblind));
+        RaidGameData older = SyntheticHarvester.EmptyMap("/Game/Synthetic/Cells/StormHuts", content => content with
+        {
+            DataLayers = data.Map.DataLayers,
+            Doors = [.. data.Map.Doors.Where(door => door.Hut is not null).Select(door => door with { Hut = null })],
+        });
+        Assert.True(older.LacksStormHuts(snowblind));
+        Assert.False(older.LacksStormHuts(data.Data.MapConditions["Frigate"]));
+        Assert.False(older.LacksStormHuts(null));
+    }
+
+    [Fact]
     public void The_hatch_on_a_shelter_opens_from_inside_only()
     {
         ScriptedRaiders raid = new(Player());

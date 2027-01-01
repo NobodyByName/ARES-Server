@@ -294,6 +294,15 @@ if (raidData.LacksFrigateCloudHole(condition))
     });
 }
 
+if (raidData.LacksStormHuts(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "nobody can enter the Storm Huts: the game data does not hold all of them; extract the game data again",
+        ["file"] = MapTables.Doors(raidData.Map.WorldName),
+    });
+}
+
 if (raidData.LacksTowerBoxes(condition))
 {
     log.Write(new JsonObject

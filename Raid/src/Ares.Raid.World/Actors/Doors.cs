@@ -294,7 +294,7 @@ public sealed class DoorCatalog
 }
 
 /// <summary>States of a door's buttons.</summary>
-/// <param name="OpenClose">Both open/close buttons.</param>
+/// <param name="OpenClose">Both open/close buttons, but for one that never works (<see cref="Door.Off"/>).</param>
 /// <param name="Breach">The breach button.</param>
 /// <param name="Unlock">The unlock button (replicated only on doors that have one).</param>
 public readonly record struct DoorButtons(CurrentInteractionState OpenClose, CurrentInteractionState Breach, CurrentInteractionState Unlock);

@@ -58,7 +58,7 @@ public sealed class StormHutStates
     public bool Alarm(int hut) => !_doors.RoomLocked(_huts[hut]);
 }
 
-/// <summary>The lamps on the map's Storm Huts, by hut, as clients get them: lit all the time, with the alarm on or off.</summary>
+/// <summary>The lamps on the map's Storm Huts, by hut, as clients get them: on from the start, as their Blueprint has it, with the alarm on or off.</summary>
 public sealed class StormHutCatalog : IPlacedDevices<bool>
 {
     private readonly ReplicationContext _replication;
