@@ -47,7 +47,7 @@ public sealed class WolfpackTests
     public void Missiles_fly_off_within_45_degrees_of_the_way_it_flew()
     {
         Random random = new(1);
-        foreach (Double3 ahead in (Double3[])[new(1, 0, 0), new(0, 0, 1), new Double3(1, 2, -3).Normalized()])
+        foreach (Double3 ahead in (Double3[])[new Double3(1, 0, 0), new Double3(0, 0, 1), new Double3(1, 2, -3).Normalized()])
         {
             double[] off = [.. Enumerable.Range(0, 400).Select(_ => MissileScatter.Way(ahead, random)).Select(way =>
             {

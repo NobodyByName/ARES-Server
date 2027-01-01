@@ -158,8 +158,7 @@ internal sealed class ArcHull
     {
         foreach (PosedPart posed in _parts)
         {
-            Double3[] corners = [.. posed.Body.Shapes.Where(shape => shape.PartId == partId).SelectMany(shape => shape.Shape.Points)];
-            if (corners.Length == 0)
+            if (!posed.Body.PartMiddles.TryGetValue(partId, out Double3 middle))
             {
                 continue;
             }
@@ -170,7 +169,7 @@ internal sealed class ArcHull
             }
 
             (Double3 place, Quaternion turn) = PoseOf(posed, _walking.GunPose);
-            return _lifted() + place + ArcHoverMath.Rotate(turn, corners.Aggregate((one, other) => one + other) * (1.0 / corners.Length));
+            return _lifted() + place + ArcHoverMath.Rotate(turn, middle);
         }
 
         return null;

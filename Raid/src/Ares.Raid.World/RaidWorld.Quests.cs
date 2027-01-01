@@ -220,20 +220,20 @@ public sealed partial class RaidWorld
     // Something a player threw, or a missile of it, went off where it hit an ARC or a raider, unless it hit neither.
     private void CreditHit(RoundShooter owner, string thrown, ThrownHit? hit)
     {
-        if (hit is not { } met || !Quests.Listens(RaidGoalKind.Hit))
+        if (hit is null || !Quests.Listens(RaidGoalKind.Hit))
         {
             return;
         }
 
         Func<long, bool> item = StandsForItem(thrown);
-        if (met.Arc is { } index)
+        if (hit.Arc is { } index)
         {
             WorldArc arc = Arcs.All[index];
             Quests.Hit(owner.Id, new QuestArc(arc.Guid, StandsFor(arc.Class), Arcs.Pose(arc).Location, item));
         }
-        else if (PlayerOf(met.Target) is { } raider)
+        else if (PlayerOf(hit.Target) is { } raider)
         {
-            Quests.Hit(owner.Id, new QuestRaider(raider.Id, met.Point, item));
+            Quests.Hit(owner.Id, new QuestRaider(raider.Id, hit.Point, item));
         }
     }
 

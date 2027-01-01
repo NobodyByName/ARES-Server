@@ -48,7 +48,7 @@ public sealed record ThrowableDefinition(
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Leaves { get; init; }
 
-    /// <summary>The missiles it sends at ARCs; null for none.</summary>
+    /// <summary>The missiles it sends; null for none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ThrowableMissiles? Missiles { get; init; }
 
@@ -57,7 +57,7 @@ public sealed record ThrowableDefinition(
     public string? Noise { get; init; }
 }
 
-/// <summary>The missiles a throwable sends at ARCs, each of which flies at its target by itself.</summary>
+/// <summary>The missiles a throwable sends. Each flies at its target by itself; a Comet Igniter's has none.</summary>
 /// <param name="ActorClass">Class path of a missile.</param>
 /// <param name="Count">How many it sends at once.</param>
 /// <param name="LaunchSpeed">How fast each leaves, in centimetres per second.</param>
@@ -78,7 +78,7 @@ public sealed record ThrowableMissiles(string ActorClass, int Count, double Laun
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Noise { get; init; }
 
-    /// <summary>How it shares its missiles out among several ARCs; null for a throwable that sends one at the ARC that set it off.</summary>
+    /// <summary>How it shares its missiles out among several ARCs; null for a throwable that sends just one.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public MissileSharing? Sharing { get; init; }
 

@@ -48,11 +48,6 @@ public sealed class ThrownMissileBunches
         _exports = new ObjectExports(records);
     }
 
-    /// <summary>The dynamic actor id of a missile.</summary>
-    /// <param name="index">Index of the missile.</param>
-    /// <returns>Its dynamic id.</returns>
-    public static ulong Guid(int index) => FirstGuid + (GuidStride * (ulong)index);
-
     /// <summary>The class default of a throwable's missiles, which a client needs before one spawns.</summary>
     /// <param name="missiles">What the throwable sends.</param>
     /// <returns>Its static id.</returns>
@@ -159,6 +154,9 @@ public sealed class ThrownMissileBunches
     private static string? Own(ThrownMissile missile) => ThrownItems.Of(missile.Grenade.Definition.TechnicalName)?.MissileClass;
 
     private static string Layout(ThrownMissile missile) => Own(missile) ?? ThrowableMissileComponent.ActorClass;
+
+    // The dynamic id of the missile with an index.
+    private static ulong Guid(int index) => FirstGuid + (GuidStride * (ulong)index);
 
     private static ulong Mover(ThrownMissile missile) => Guid(missile.Index) + 2;
 

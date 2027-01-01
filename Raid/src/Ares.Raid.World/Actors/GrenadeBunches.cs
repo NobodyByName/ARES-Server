@@ -209,7 +209,7 @@ public sealed class GrenadeBunches
     // A call without parameters, or with only why the throwable is gone.
     private ChannelBunch CallBunch(int channel, string actorClass, string call, ulong? reason = null)
     {
-        Dictionary<string, object?> parameters = reason is { } why ? new() { [PropertyNames.DestructionTriggerType] = why } : [];
+        Dictionary<string, object?> parameters = reason is { } why ? new Dictionary<string, object?> { [PropertyNames.DestructionTriggerType] = why } : [];
         return Bunches.Actor(channel, _replication.Calls().Call(actorClass, call, parameters, RpcDirection.Multicast));
     }
 

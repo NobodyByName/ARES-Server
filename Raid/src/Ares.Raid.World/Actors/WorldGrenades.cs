@@ -41,7 +41,7 @@ public sealed class RaidGrenade(
     /// <summary>Raid world time (seconds) when it left the hand.</summary>
     public double ThrownAt { get; } = thrownAt;
 
-    /// <summary>Seconds from throw until detonation; infinite for one whose time runs from its first touch, until then.</summary>
+    /// <summary>Seconds from throw until detonation; infinite for one whose time runs from its first touch, until then, and for a Seeker Grenade.</summary>
     public double FuseSeconds { get; internal set; } = fuseSeconds;
 
     /// <summary>Current world location, in centimetres.</summary>
@@ -222,7 +222,7 @@ public sealed class WorldGrenades(
     /// <param name="definition">Extracted definition.</param>
     /// <returns>
     /// True for standard timed blast and impact throwables, the <see cref="Showstopper"/>, the Lure Grenade, those that go off by a touch
-    /// (<see cref="ThrownItem.SecondsFromTouch"/>) and the Seeker Grenade.
+    /// (<see cref="ThrownItem.SecondsFromTouch"/>) and those that send missiles: the Seeker Grenade, the Wolfpack and the Comet Igniter.
     /// </returns>
     public static bool IsSupported(ThrowableDefinition definition) =>
         IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition) || IsLure(definition) || IsSeeker(definition) || IsTimedLauncher(definition)

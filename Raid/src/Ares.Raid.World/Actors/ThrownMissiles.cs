@@ -171,6 +171,7 @@ internal readonly record struct ThrownMissileLaunch(Vector3D Velocity, double Ma
 /// <summary>
 /// The missiles throwables send (<see cref="ThrowableMissiles"/>). The raid flies them: each steers to its ARC by itself and
 /// ends at the first thing in its way, which can also be a raider. Once it got its target it explodes there, before that it is a dud.
+/// A Comet Igniter's has no target: it flies straight down and always explodes.
 /// The dome of an ARC that stops what raiders throw takes them too.
 /// </summary>
 /// <param name="arcs">The raid's ARCs.</param>

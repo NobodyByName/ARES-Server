@@ -46,13 +46,14 @@ internal static class MissileScatter
                 return null;
             }
 
-            if (!free.TryGetValue(target.Arc, out Queue<int>? parts) || parts.Count == 0)
+            if (free.TryGetValue(target.Arc, out Queue<int>? parts) && parts.Count > 0)
             {
-                int[] shuffled = [.. target.Parts];
-                random.Shuffle(shuffled);
-                free[target.Arc] = parts = new Queue<int>(shuffled);
+                return parts.Dequeue();
             }
 
+            int[] shuffled = [.. target.Parts];
+            random.Shuffle(shuffled);
+            free[target.Arc] = parts = new Queue<int>(shuffled);
             return parts.Dequeue();
         }
     }
