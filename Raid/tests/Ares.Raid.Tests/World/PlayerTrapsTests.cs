@@ -253,6 +253,28 @@ public sealed class PlayerTrapsTests
     }
 
     [Fact]
+    public void A_white_flag_stands_in_one_place_for_everybody_until_it_is_taken_back()
+    {
+        ScriptedRaiders raid = Pair(out ScriptedPlayer foe);
+        RaidTrap flag = Place(raid, TrapKind.WhiteFlag, Self, Beside);
+        raid.Run(5);
+        Assert.False(raid.First.Raid.Traps.Hit(flag.Index, 1000, Other, raid.World));
+        TrapBunches bunches = raid.First.Raid.TrapBunches;
+        Assert.Equal((1, 1), (Spawned(raid.First), Spawned(foe)));
+        Assert.Equal((TrapPhase.Standing, 0), (Now(raid, flag).Phase, Now(raid, flag).Calls.Count));
+
+        raid.Press(raid.First, TrapBunches.DisarmInteraction(flag.Index));
+        raid.Run(flag.TakingBack!.Value.HoldSeconds + 1);
+        Assert.Equal((TrapPhase.Gone, 1), (Now(raid, flag).Phase, Destroyed(foe)));
+        Assert.Single(Left(foe));
+        return;
+
+        // The client may be told who put it up at once or once it has their character.
+        int Spawned(ScriptedPlayer player) => player.Sent.Count(bunch => bunch.Opened && ((bool[])[true, false])
+            .Any(named => Alike(bunch, bunches.OpenBunch(flag, bunch.Channel, bunch.Sequence ?? 0, named))));
+    }
+
+    [Fact]
     public void A_deadline_goes_off_by_itself_and_hurts_less_further_away()
     {
         ScriptedRaiders raid = Pair(out ScriptedPlayer foe);
@@ -290,6 +312,7 @@ public sealed class PlayerTrapsTests
     [InlineData(TrapKind.SurgeCoil)]
     [InlineData(TrapKind.Noisemaker)]
     [InlineData(TrapKind.Deadline)]
+    [InlineData(TrapKind.WhiteFlag)]
     public void A_raider_puts_a_trap_down_with_their_controls(TrapKind kind)
     {
         Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.IsEmpty, "The game data has no traps.");

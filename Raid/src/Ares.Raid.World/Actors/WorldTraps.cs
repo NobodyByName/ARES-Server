@@ -185,7 +185,7 @@ public sealed class WorldTraps(int most, ITrapSurroundings raid, Random random)
     public static bool IsSupported(DeployableTrapDefinition trap)
     {
         ArgumentNullException.ThrowIfNull(trap);
-        return DeployedTraps.KindOf(trap.ActorClass) is TrapKind.SurgeCoil or TrapKind.Noisemaker or TrapKind.Deadline;
+        return DeployedTraps.KindOf(trap.ActorClass) is TrapKind.SurgeCoil or TrapKind.Noisemaker or TrapKind.Deadline or TrapKind.WhiteFlag;
     }
 
     /// <summary>Every trap of the raid by index, also those that are gone.</summary>
