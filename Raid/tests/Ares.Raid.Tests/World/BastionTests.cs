@@ -210,7 +210,9 @@ public class BastionTests
     public void Nobody_around_the_state_its_clients_get_changes_once_a_second_at_most()
     {
         WalkerYard yard = Yard();
-        yard.Arcs.Dormancy = true;
+
+        // One that physics moves sways for as long as it is awake.
+        yard.Arcs.Dormancy = Change is not null;
         yard.Run(15);
         HashSet<int> stamps = [];
         yard.Until(() =>

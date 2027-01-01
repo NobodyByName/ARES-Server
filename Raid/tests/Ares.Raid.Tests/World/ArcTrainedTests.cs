@@ -309,10 +309,18 @@ public sealed class ArcTrainedTests
         Assert.Null(Of([Step(walk with { Drives = walk.Drives with { Grip = new ArcWalkGrip(0, 10) } }), .. steps.Skip(1)]));
 
         // Game data of before it held what the parts weigh.
-        Assert.Null(ArcTrainedGaits.Of(WalkerShape.Walker, steps, 0));
+        Assert.Null(ArcTrainedGaits.Of(WalkerShape.Walker, steps));
+
+        // One that never learned to sprint goes as fast as it can walk.
+        Assert.Equal((500, double.PositiveInfinity), (Of(steps)!.WalkSpeed, Of(steps)!.MostSpeed));
+        ArcTrainedGaits walks = Of([steps[0], steps[2]])!;
+        Assert.Equal((500, 500), (walks.WalkSpeed, walks.MostSpeed));
+        ArcTrainedRig rig = new(Profile, walks, new ArcWalkScratch(), null, null, 1);
+        Run(rig, 1, new ArcStrideOrder(new Double3(5000, 0, 0), 900, 1e6, null));
+        Assert.Equal(rig.LookAhead(100), rig.LookAhead(900));
         return;
 
-        static ArcTrainedGaits? Of(IEnumerable<ArcTrainedStep> steps) => ArcTrainedGaits.Of(TrainedShape.Walker, steps, 0);
+        static ArcTrainedGaits? Of(IEnumerable<ArcTrainedStep> steps) => ArcTrainedGaits.Of(TrainedShape.Walker, steps);
 
         static ArcTrainedStep Step(ArcTrainedWalk walk) => new(walk, new ArcWalkNetwork(walk, new float[walk.WeightCount()]));
     }

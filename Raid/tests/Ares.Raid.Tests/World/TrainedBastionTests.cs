@@ -1,6 +1,9 @@
+using Ares.Common.Game.Enemies;
 using Ares.Common.Testing;
+using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Movement;
+using Ares.Raid.World.Enemies.Movement.Trained;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Pendulum;
@@ -11,6 +14,25 @@ namespace Ares.Raid.Tests.World;
 public sealed class TrainedBastionTests : BastionTests
 {
     private protected override Func<ArcBuild, ArcBuild> Change => static build => build with { Gaits = TrainedWalks.Of(Arcs.Bastion) };
+
+    [RealDataFact]
+    public void Told_to_go_faster_than_it_learned_to_it_goes_as_fast_as_it_can()
+    {
+        ArcTrainedGaits gaits = TrainedWalks.Of(Arcs.Bastion);
+        Assert.Equal(Way(gaits.MostSpeed), Way(gaits.MostSpeed * 2));
+        return;
+
+        Double3 Way(double speed)
+        {
+            ArcTrainedRig rig = new((ArcWalkingProfile)ShippedContent.Value.ArcProfiles[Arcs.Bastion].Movement!, gaits, new ArcWalkScratch(), null, null, 1);
+            for (int tick = 0; tick < 150; tick++)
+            {
+                rig.Step(ArcWalking.StepSeconds, new ArcStrideOrder(new Double3(5000, 0, 0), speed, 1e6, null));
+            }
+
+            return rig.Location;
+        }
+    }
 
     [RealDataFact]
     public void Its_legs_give_way_while_it_staggers_and_its_head_hangs_to_the_side()

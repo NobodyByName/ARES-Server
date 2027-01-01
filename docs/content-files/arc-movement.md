@@ -418,7 +418,9 @@ stands up high on its legs where it stops, and drops while it is stunned or stag
 sideways and backward, so that their body faces the player they noticed, and their head sways on its neck. The game
 data has to hold these networks, which needs [an older copy of the game](../game-data.md). Of the fields below,
 only the speeds, `turnRate`, `stopDistance`, `replanSeconds`, `height`, `bodyRadius`, `head` and `maneuvers` count then, and
-the networks decide themselves how near they get to the speeds; lost legs slow an ARC down by
+the networks decide themselves how near they get to the speeds. A Bastion and a Bombardier never learned to run: any speed
+over 500 is 500 to them, and they hardly get faster than they are. `turnRate` does nothing for a Leaper, and for the other two
+it only counts while they turn on the spot. Lost legs slow an ARC down by
 themselves, and it stays where it is once the `speed` of `limps` is 0. Without the networks,
 or with `trained` set to `false`, all three walk by the numbers below.
 

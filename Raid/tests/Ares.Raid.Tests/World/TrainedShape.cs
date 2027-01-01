@@ -26,7 +26,7 @@ internal static class TrainedShape
     /// <param name="actions">What they decide, before it is cut; 0 for the actions that are not here.</param>
     /// <returns>The ways.</returns>
     public static ArcTrainedGaits Gaits(params float[] actions) =>
-        ArcTrainedGaits.Of(Walker, [Step(ArcTrainedGait.Walk, actions), Step(ArcTrainedGait.Sprint, actions), Step(ArcTrainedGait.Stand, actions)], double.MaxValue)!;
+        ArcTrainedGaits.Of(Walker, [Step(ArcTrainedGait.Walk, actions), Step(ArcTrainedGait.Sprint, actions), Step(ArcTrainedGait.Stand, actions)])!;
 
     /// <summary>A way of walking for the made-up ARC.</summary>
     /// <param name="gait">When it walks this way.</param>

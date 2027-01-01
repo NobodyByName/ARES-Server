@@ -73,8 +73,9 @@ internal sealed class ArcTrainedRig : IArcJumper
     private readonly ArcLeg[] _legs;
     private readonly ArcLegPose[] _poses;
 
-    // The fastest it learned to go at its walk, and how near the way to something it has learned to call facing it, in degrees.
+    // The fastest it learned to go at its walk and at all, and how near the way to something it has learned to call facing it, in degrees.
     private readonly double _walkSpeed;
+    private readonly double _mostSpeed;
     private readonly double _facing;
 
     private int _lost;
@@ -106,9 +107,8 @@ internal sealed class ArcTrainedRig : IArcJumper
         IReadOnlyList<ArcWalkerBody> bodies = gaits.Frame.Walker.Bodies;
         _legs = [.. gaits.Frame.Limbs.Select(limb => new ArcLeg(bodies.First(body => body.PartId == limb.Upper), bodies.First(body => body.PartId == limb.Lower)))];
         _poses = new ArcLegPose[_legs.Length];
-        ArcTrainedWalk walk = gaits.Choose(ArcTrainedGait.Walk, maimed: false).Walk;
-        _walkSpeed = ArcTrainedGaits.FastestOf(walk);
-        Sidesteps = walk.Senses.Any(static sense => sense is ArcPaceSense { Way: true, Facing: true });
+        (_walkSpeed, _mostSpeed) = (gaits.WalkSpeed, gaits.MostSpeed);
+        Sidesteps = gaits.Choose(ArcTrainedGait.Walk, maimed: false).Walk.Senses.Any(static sense => sense is ArcPaceSense { Way: true, Facing: true });
         Neck = _body.Neck is { } neck ? new ArcNeck(_body, neck) : null;
         _facing = gaits.Choose(ArcTrainedGait.Stand, maimed: false).Walk.Senses.OfType<ArcTurnStuckSense>().Select(static sense => sense.Facing).FirstOrDefault(TurnFrom / 2);
         Place(default, 0);
@@ -330,6 +330,11 @@ internal sealed class ArcTrainedRig : IArcJumper
         _dead += seconds;
         _body.Drives = ArcJointDrives.Slack;
         _body.Twist = default;
+        foreach (ArcLimb limb in _body.Limbs)
+        {
+            limb.Grip = null;
+        }
+
         Double3 from = _body.Place;
         _body.Tick(seconds);
         _resting = IsCalm(from, RestSpeed * seconds, RestSpin) ? _resting + seconds : 0;
@@ -351,14 +356,14 @@ internal sealed class ArcTrainedRig : IArcJumper
             _body.Has(feeler.Body) && ArcSliding.LayOn(_collision, gone, _body.PlaceOf(feeler.Body, feeler.From), _body.PlaceOf(feeler.Body, feeler.To), feeler.Radius);
     }
 
-    private ArcTrainedGait GaitAt(double speed) => speed > _walkSpeed ? ArcTrainedGait.Sprint : ArcTrainedGait.Walk;
+    private ArcTrainedGait GaitAt(double speed) => Math.Min(speed, _mostSpeed) > _walkSpeed ? ArcTrainedGait.Sprint : ArcTrainedGait.Walk;
 
     private ArcWalkGoal Go(Double3 place, double speed, Double3? face)
     {
         _turning = false;
         _walker.Change(GaitAt(speed));
         Double3 middle = place + (ArcHoverMath.Up * _profile.Height);
-        return new ArcWalkGoal(middle, face ?? middle, speed, _profile.TurnRate, false);
+        return new ArcWalkGoal(middle, face ?? middle, Math.Min(speed, _mostSpeed), _profile.TurnRate, false);
     }
 
     private ArcWalkGoal Stand(Double3? face)

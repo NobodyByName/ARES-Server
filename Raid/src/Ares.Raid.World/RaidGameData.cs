@@ -257,8 +257,8 @@ public sealed class RaidGameData
 
     // The ways of walking an ARC learned; null for one that is to walk by its profile, and where the game data does not hold them.
     private static ArcTrainedGaits? GaitsOf(GameDataSet data, ArcClass arc, ArcProfile profile, Func<ArcTrainedWalk, float[]>? weights) =>
-        profile.Movement is ArcWalkingProfile { Trained: true } walking && weights is not null && data.ArcWalkers.ByClass.GetValueOrDefault(arc.Class.Class) is { } walker
-            ? ArcTrainedGaits.Of(walker, data.ArcTrainedWalks.ByClass[arc.Class.Class].Select(walk => new ArcTrainedStep(walk, new ArcWalkNetwork(walk, weights(walk)))), walking.ChaseSpeed)
+        profile.Movement is ArcWalkingProfile { Trained: true } && weights is not null && data.ArcWalkers.ByClass.GetValueOrDefault(arc.Class.Class) is { } walker
+            ? ArcTrainedGaits.Of(walker, data.ArcTrainedWalks.ByClass[arc.Class.Class].Select(walk => new ArcTrainedStep(walk, new ArcWalkNetwork(walk, weights(walk)))))
             : null;
 
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
