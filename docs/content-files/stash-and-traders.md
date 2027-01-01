@@ -25,6 +25,8 @@ These files use the game backend's own format, so items appear as numeric asset 
   `"player_data":"fuller_than_stash"`.
 - A player who bought a size that is no longer in the file gets the largest one that is. Host logs
   `"player_data":"unknown_stash_container"`.
+- What a player extracts with from a free loadout is lost when it doesn't fit into a full stash. Host logs
+  `"player_data":"loot_without_room"` with the number of stacks.
 - Bonus stash slots count as stash slots.
 - Both overrides take one price per upgrade in the file.
 
