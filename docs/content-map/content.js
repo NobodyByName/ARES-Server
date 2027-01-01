@@ -383,7 +383,7 @@ globalThis.AresContent = {
               "name": "Augment skills",
               "id": "augment-skills",
               "status": "present",
-              "note": "The skill of the worn augment works in raids for Health Regen, Health Regen++, Emergency Tourniquet, Anti-Tick Field, Emergency Adrenaline, Quickdraw and Cloud of Renewal, not yet shown in a live run. The others do nothing yet."
+              "note": "The skills of all augments work in raids: Health Regen, Health Regen++, Emergency Tourniquet, Anti-Tick Field, Emergency Adrenaline, Emergency Smoke, Quickdraw, Running Repair and Cloud of Renewal. Not yet shown in a live run."
             }
           ]
         },
@@ -3189,7 +3189,7 @@ globalThis.AresContent = {
               "name": "Integrated Defibrillator",
               "technical": "DA_Item_IntegratedDefibrillator",
               "status": "present",
-              "note": "Part of an augment. Revives the nearest downed raider within reach. Not yet shown in a live run.",
+              "note": "Comes with the augment Tactical Mk. 3 (Revival), in a slot of its own that it can't leave. Revives the nearest downed raider within reach, as often as its cooldown allows. Not yet shown in a live run.",
               "waitingOn": [
                 "downed-revive",
                 "augment-skills"
@@ -3198,7 +3198,8 @@ globalThis.AresContent = {
             {
               "name": "Integrated Shield Recharger",
               "technical": "DA_Item_IntegratedShieldRepair",
-              "status": "almost",
+              "status": "present",
+              "note": "Comes with the augment Tactical Mk. 3 (Defensive), in a slot of its own that it can't leave. Recharges the shield as often as its cooldown allows. Not yet shown in a live run.",
               "waitingOn": [
                 "augment-skills"
               ]
@@ -3611,7 +3612,7 @@ globalThis.AresContent = {
               "name": "Integrated Binoculars",
               "technical": "DA_Item_IntegratedBinoculars",
               "status": "present",
-              "note": "Part of an augment. They work like the normal binoculars. Not tried in a raid yet.",
+              "note": "They come with the augment Looting Mk. 3 (Cautious), in a slot of their own that they can't leave, and work like the normal binoculars. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets",
                 "augment-skills"
@@ -9964,11 +9965,8 @@ globalThis.AresContent = {
             {
               "name": "Emergency Smoke",
               "technical": "DA_CharacterSkill_EmergencySmoke",
-              "status": "missing",
-              "note": "Not in the skill tree: it comes with an augment. It does nothing in raids yet.",
-              "waitingOn": [
-                "augment-skills"
-              ]
+              "status": "present",
+              "note": "Not in the skill tree: it comes with the augments Tactical Mk. 2 and Tactical Mk. 3 (Smoke). A Li'l Smoke Grenade falls from the raider when their shield breaks. How long it takes before another break does so is a guess; not yet shown in a live run."
             },
             {
               "name": "Health Regen",
