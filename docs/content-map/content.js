@@ -544,7 +544,7 @@ globalThis.AresContent = {
               "name": "Trials",
               "id": "trials",
               "status": "present",
-              "note": "Five Trials a week from player level 15 on, with the official weeks, stars, rewards, ranks and seasons. Raids count them for whoever extracts, the best raid of the week stands, and the client is told of every star. Everybody with the same rank is in one table, which moves ranks when the week ends. 40 of the 295 Trials ask for something raids don't have yet, such as Wolfpacks and Supply Drops. The console gives points and ends a week. Not yet shown in a live run."
+              "note": "Five Trials a week from player level 15 on, with the official weeks, stars, rewards, ranks and seasons. Raids count them for whoever extracts, the best raid of the week stands, and the client is told what counts. Everybody with the same rank is in one table, which moves ranks when the week ends. 40 of the 295 Trials ask for something raids don't have yet, such as Wolfpacks and Supply Drops. The console gives points and ends a week. Not yet shown in a live run."
             }
           ]
         },
