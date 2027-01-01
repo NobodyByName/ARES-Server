@@ -11,6 +11,14 @@ public sealed partial class DoorStates
     // The doors whose last barricade or blocker was breached, for the breach to end well on clients.
     private readonly HashSet<int> _breached = [];
 
+    // The doors that were barred again after somebody had breached them.
+    private readonly HashSet<int> _barredAgain = [];
+
+    /// <summary>Whether nobody had breached a door before its latest breach.</summary>
+    /// <param name="index">Door index.</param>
+    /// <returns>False for one that got a Door Blocker after a breach.</returns>
+    public bool FirstBreach(int index) => !_barredAgain.Contains(index);
+
     /// <summary>Whether a Door Blocker hangs on a door.</summary>
     /// <param name="index">Door index.</param>
     /// <returns>True until it is breached, or the door opens by itself.</returns>
@@ -35,7 +43,11 @@ public sealed partial class DoorStates
         }
 
         _watched.Remove(index);
-        _breached.Remove(index);
+        if (_breached.Remove(index))
+        {
+            _barredAgain.Add(index);
+        }
+
         (DoorState state, int revision, double? until) = Get(index);
         _states[index] = (state with { Seal = DoorSealState.SealedWithDoorBlocker }, revision + 1, until);
         return true;

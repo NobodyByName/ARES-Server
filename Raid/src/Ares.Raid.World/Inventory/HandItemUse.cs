@@ -279,9 +279,10 @@ public sealed class MinePlacing(CollisionWorld collision, CameraView view, Func<
     }
 
     /// <summary>Whether a Door Blocker can still go where the raider began to hang it up.</summary>
+    /// <param name="blocker">The Door Blocker.</param>
     /// <param name="door">Network id of the door.</param>
-    /// <returns>Whether the door still takes one.</returns>
-    public bool StillAllowed(ulong door) => Doors(door) is not null;
+    /// <returns>Whether the door still takes one and the raider is still near it.</returns>
+    public bool StillAllowed(DoorBlockerDefinition blocker, ulong door) => Begin(blocker, door) is not null;
 
     private BarricadeSite Site(BarricadeDefinition barricade) => new(collision, barricade, Barricades, characters(), Arcs);
 }

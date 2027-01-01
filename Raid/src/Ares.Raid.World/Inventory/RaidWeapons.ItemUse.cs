@@ -333,7 +333,7 @@ public sealed partial class RaidWeapons
         ({ Trap.Placement: { } rules }, { Place: var place }, { } now) => now.StillAllowed(rules, Height(node), place),
         ({ Beacon: { } beacon }, { Place: var place }, { } now) => now.StillAllowed(beacon, Height(node), place),
         ({ Barricade: { } barricade }, { Place: var place }, { } now) => now.StillAllowed(barricade, place),
-        ({ DoorBlocker: not null }, not null, { } now) => now.StillAllowed(use.Target),
+        ({ DoorBlocker: { } blocker }, not null, { } now) => now.StillAllowed(blocker, use.Target),
         _ => !use.Item.NeedsPlace,
     };
 

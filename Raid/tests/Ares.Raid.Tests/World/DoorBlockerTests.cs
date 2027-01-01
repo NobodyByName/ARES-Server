@@ -31,6 +31,20 @@ public sealed class DoorBlockerTests
         BlockerPlaces = new DoorBlockerPlaces(new DoorBlockerPlace(new Vector3D(-5, 0, 0), default), new DoorBlockerPlace(new Vector3D(5, 0, 0), default)),
     };
 
+    [Fact]
+    public void A_door_barred_after_a_breach_is_not_breached_for_the_first_time()
+    {
+        DoorStates doors = new([s_door with { BreachOpensDoor = false }], []);
+        for (int round = 0; round < 3; round++)
+        {
+            Assert.True(doors.Bar(0));
+            Assert.True(doors.StartBreach(0, round * 100));
+            doors.Advance((round * 100) + Breach);
+            Assert.False(doors.Barred(0));
+            Assert.Equal(round == 0, doors.FirstBreach(0));
+        }
+    }
+
     [Theory]
     [InlineData(true)]
     [InlineData(false)]
@@ -194,9 +208,9 @@ public sealed class DoorBlockerTests
             && (closed ? bunch.CloseReason == Bunches.Destroyed : bunch.Opened));
 
         // One frame of both clients at a time.
-        void Both(int steps, Func<int, ulong> controls)
+        void Both(int count, Func<int, ulong> controls)
         {
-            for (int step = 0; step < steps; step++)
+            for (int step = 0; step < count; step++)
             {
                 session.Input(frame, ++frame, position: stand, weaponFlags: controls(step));
                 foe.Input(foeFrame, ++foeFrame, position: stand);

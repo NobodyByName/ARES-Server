@@ -265,7 +265,8 @@ These are ARES's guesses:
 - Traps stay, and are noticed by ARCs, as mines are. What is left of a Surge Coil, a Remote Raider Flare or a Fireworks Box stays
   until the raid ends.
 - A Door Blocker fits every door the game says it does, locked doors and doors without power too. Anybody can breach the door,
-  which then opens if it would without the blocker. A door that power opens by itself opens and loses its blocker.
+  which then opens if it would without the blocker. A door that power opens by itself opens and loses its blocker. A door that
+  was breached before gives no breach items and no first-time quest progress when a blocker on it is breached.
 - No mine or trap does anything to a player in the pod of an extraction capsule while `podProtection` in
   [`extraction-capsules.json`](extraction-capsules.md) is on.
 
