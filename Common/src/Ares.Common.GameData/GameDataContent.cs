@@ -244,6 +244,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.ArcWalkers"/>; empty for a folder extracted before there were any.</summary>
     public ImmutableArray<ArcWalker> ArcWalkers { get; init; } = [];
 
+    /// <summary><see cref="GameTables.ArcTrainedWalks"/>; empty for a folder extracted before there were any.</summary>
+    public ImmutableArray<ArcTrainedWalk> ArcTrainedWalks { get; init; } = [];
+
     /// <summary><see cref="GameTables.EnemyTables"/>.</summary>
     public ImmutableArray<EnemyTable> EnemyTables { get; init; } = [];
 

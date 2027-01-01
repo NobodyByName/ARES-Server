@@ -36,6 +36,9 @@ internal sealed class ArcWalkerReader
     private const double DefaultLimit = 45;
     private const double FreeLimit = 180;
 
+    // What a body weighs whose own weight is not stored, in kilograms.
+    private const double DefaultMass = 100;
+
     // How many joints the lower part of a leg hangs from. The next one is the ankle.
     private const int LowerLegJoints = 2;
 
@@ -103,10 +106,14 @@ internal sealed class ArcWalkerReader
         List<ArcWalkerBody> bodies = [];
         for (int bone = 0; bone < skeleton.Count; bone++)
         {
-            if (simulated.Contains(skeleton[bone].Name))
+            string name = skeleton[bone].Name;
+            if (!simulated.Contains(name))
             {
-                bodies.Add(Body(asset, skeleton, feet, bone, joints.GetValueOrDefault(skeleton[bone].Name), simulated));
+                continue;
             }
+
+            PropertyBag? setup = Array.Find(setups, body => body.Get<string>("BoneName") == name);
+            bodies.Add(Body(asset, skeleton, feet, bone, joints.GetValueOrDefault(name), simulated) with { Mass = Mass(setup) });
         }
 
         if (bodies.Count != simulated.Count || bodies.Count(body => body.Joint is null) != 1)
@@ -134,6 +141,10 @@ internal sealed class ArcWalkerReader
             Shapes = [.. setups.SelectMany(body => Shapes(skeleton, simulated, body, traced: true))],
         };
     }
+
+    // What a physics body weighs, or null for one whose weight comes from its shapes.
+    private static double? Mass(PropertyBag? setup) =>
+        setup?.Get<PropertyBag?>("DefaultInstance", null) is { } instance && instance.Get("bOverrideMass", false) ? ArcDamageModelReader.Number(instance, "MassInKgOverride", DefaultMass) : null;
 
     // How many joints a bone hangs from, one below the other.
     private static int Joints(Dictionary<string, PropertyBag> joints, string bone)

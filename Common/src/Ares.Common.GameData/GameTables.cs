@@ -326,6 +326,12 @@ public static class GameTables
     /// </summary>
     public const string ArcWalkers = "arc-walkers.json";
 
+    /// <summary>
+    /// The ways of walking the ARCs learned (<see cref="ArcTrainedWalk"/>), ordered by name (ordinal); empty without an older
+    /// copy of the game to read them from. The weights of each are in a file of their own (<see cref="ArcTrainedWalk.WeightsFile"/>).
+    /// </summary>
+    public const string ArcTrainedWalks = "arc-trained-walks.json";
+
     /// <summary>What the game's ARC spawners can spawn (<see cref="EnemyTable"/>), ordered by name (ordinal).</summary>
     public const string EnemyTables = "enemy-tables.json";
 
