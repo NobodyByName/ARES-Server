@@ -26,6 +26,9 @@ public sealed partial class PlayerChannels
     private static string[] BlastStunEffectClasses => [.. ElectrifiedEffects.BlastStuns.Select(stun => stun.EffectClass)];
     private static string[] GiantStunEffectClasses => [ElectrifiedEffects.GiantStun.EffectClass];
 
+    // What a Surge Coil's stun brings with it instead of the usual slow and immunity.
+    private static string[] SurgeCoilEffectClasses => [ElectrifiedEffects.SurgeCoilSlow.EffectClass, ElectrifiedEffects.SurgeCoilImmunity.EffectClass];
+
     private bool Stunned(double now) => _member.Electrification.IsStunned(_raid.WorldSeconds(now));
 
     // Shows the client each change of the character's shock: the effects of the phase that ended go, the speed attribute
@@ -65,8 +68,8 @@ public sealed partial class PlayerChannels
         SelfEffect[] effects = phase switch
         {
             ElectrifiedPhase.StunnedOnly => [Effect(shock.Stun)],
-            ElectrifiedPhase.Stunned => [Effect(shock.Stun), Effect(ElectrifiedEffects.Slow) with { ModifierMagnitudes = [ElectrifiedEffects.SlowMaxSpeedModifier] }],
-            ElectrifiedPhase.Immune => [Effect(ElectrifiedEffects.Immunity)],
+            ElectrifiedPhase.Stunned => [Effect(shock.Stun), Effect(ElectrifiedEffects.SlowOf(shock.Stun)) with { ModifierMagnitudes = [ElectrifiedEffects.SlowMaxSpeedModifier] }],
+            ElectrifiedPhase.Immune => [Effect(ElectrifiedEffects.ImmunityOf(shock.Stun))],
             _ => [],
         };
         if (effects.Length > 0)

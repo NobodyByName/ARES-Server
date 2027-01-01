@@ -1,0 +1,308 @@
+using System.Numerics;
+using Ares.Common.Game.Inventory;
+using Ares.Raid.Tests.World.Movement;
+using Ares.Raid.World;
+using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
+using Ares.Structs.Game.Replication;
+using Ares.Structs.Game.World;
+using Ares.Structs.Net.Replication;
+using Ares.Structs.Net.Session;
+
+namespace Ares.Raid.Tests.World;
+
+/// <summary>The traps raiders put down as clients get them: what they are shown, whom a trap hurts, what breaks it and who may take it back.</summary>
+public sealed class PlayerTrapsTests
+{
+    private const long Self = 42;
+    private const long Other = 43;
+
+    // How far beside the raiders a trap stands that they can reach.
+    private const double Beside = 100;
+
+    // The primary control: up, held and just pressed.
+    private const ulong Up = 1UL << WeaponProtocol.AllowPrimaryBit;
+    private const ulong Down = Up | (1UL << WeaponProtocol.FireDownBit);
+    private const ulong Pressed = Down | (1UL << WeaponProtocol.FirePressedBit);
+
+    [Fact]
+    public void A_surge_coil_shocks_its_owner_once_it_is_armed_and_everybody_near_sees_it()
+    {
+        ScriptedRaiders raid = Pair(out ScriptedPlayer foe);
+        ScriptedPlayer owner = raid.First;
+        raid.StandAt(foe, owner.Member.Spawn.Location with { X = owner.Member.Spawn.Location.X + SurgeCoils.Reach + 500 });
+        RaidTrap coil = Place(raid, TrapKind.SurgeCoil, Self, -Beside);
+        raid.Run(SurgeCoils.ArmDelay - 0.3);
+        Assert.True(owner.Member.Vitals.IsFullHealth);
+        Assert.Empty(Now(raid, coil).Calls);
+
+        raid.Run(0.6);
+        RaidTrap after = Now(raid, coil);
+        TrapCall zap = Assert.Single(after.Calls);
+        Assert.Equal(FunctionNames.MulticastOnZap, zap.Function);
+        Assert.True(Assert.IsType<sbyte>(zap.Values[PropertyNames.LocationX]) > 0);
+        Assert.Equal(coil.Health - SurgeCoils.Wear, after.Health);
+        ChannelBunch told = owner.Raid.TrapBunches.CallBunch(after, zap, 0);
+        Assert.Equal((1, 1), (Count(owner, told), Count(foe, told)));
+        Assert.False(owner.Member.Vitals.IsFullHealth && owner.Member.Vitals.ShieldIsFull);
+        Assert.Equal(ElectrifiedEffects.SurgeCoilStun, owner.Member.Electrification.Stun);
+
+        // Nobody outside its reach.
+        raid.Run(2);
+        Assert.InRange(Now(raid, coil).Calls.Count, 4, 6);
+        Assert.True(foe.Member.Vitals is { IsFullHealth: true, ShieldIsFull: true } or { IsFullHealth: true, HasShield: false });
+        Assert.Null(foe.Member.Electrification.Stun);
+    }
+
+    [Fact]
+    public void A_surge_coil_hurts_and_stuns_an_arc_near_it_but_none_out_of_its_reach()
+    {
+        ScriptedRaiders raid = Pair(out _);
+        Vector3D spawn = raid.First.Member.Spawn.Location;
+        WorldArcs arcs = raid.First.Raid.Arcs;
+        WorldArc near = arcs.Spawn(Arcs.Wasp, new Vector3D(spawn.X + 3300, spawn.Y, spawn.Z + 300), default)!;
+        WorldArc far = arcs.Spawn(Arcs.Wasp, new Vector3D(spawn.X + 6000, spawn.Y, spawn.Z + 300), default)!;
+        double full = arcs.Health(near)!.Health.Sum();
+        RaidTrap coil = Place(raid, TrapKind.SurgeCoil, Self, 3000);
+        raid.Run(SurgeCoils.ArmDelay + 0.3);
+
+        Assert.NotEmpty(Now(raid, coil).Calls);
+        Assert.True(arcs.Health(near)!.Health.Sum() < full);
+        Assert.Equal(full, arcs.Health(far)!.Health.Sum());
+        Assert.Equal((true, false), (arcs.IsStunned(near), arcs.IsStunned(far)));
+        Assert.True(raid.First.Member.Vitals.IsFullHealth);
+    }
+
+    [Fact]
+    public void A_surge_coil_without_anybody_near_wears_nothing_and_one_that_ran_out_leaves_remains()
+    {
+        ScriptedRaiders raid = Pair(out _);
+        RaidTrap idle = Place(raid, TrapKind.SurgeCoil, Self, 5000);
+        raid.Run(SurgeCoils.ArmDelay + 2);
+        Assert.Equal((idle.Health, TrapPhase.Standing), (Now(raid, idle).Health, Now(raid, idle).Phase));
+
+        RaidTrap spent = Place(raid, TrapKind.SurgeCoil, Self, Beside);
+        raid.Run(0.5);
+        Assert.True(raid.First.Raid.Traps.Hit(spent.Index, spent.Health!.Value - SurgeCoils.Wear, Other, raid.World));
+        raid.Run(SurgeCoils.ArmDelay + 1);
+
+        RaidTrap after = Now(raid, spent);
+        Assert.Equal(TrapPhase.Gone, after.Phase);
+        Assert.Equal([FunctionNames.MulticastOnZap, FunctionNames.MulticastOnEnd], after.Calls.Select(call => call.Function));
+        Assert.Equal(1, Count(raid.First, raid.First.Raid.TrapBunches.CallBunch(after, after.Calls[^1], 0)));
+        RaidTrap remains = raid.First.Raid.Traps.All[^1];
+        Assert.Equal((TrapKind.Remains, spent.Location, null), (remains.Kind, remains.Location, remains.TakingBack));
+        Assert.Equal(DeployedTraps.Remains[TrapKind.SurgeCoil], remains.ActorClass);
+        Assert.Empty(Left(raid.First));
+    }
+
+    [Theory]
+    [InlineData(Self)]
+    [InlineData(Other)]
+    public void Bullets_of_anybody_break_a_surge_coil(long shooter)
+    {
+        ScriptedRaiders raid = Pair(out _);
+        RaidTrap coil = Place(raid, TrapKind.SurgeCoil, Self, 5000);
+        raid.Run(1);
+        IBulletHitSink sink = raid.First.Raid.BulletHits.Sink!;
+        BulletHit hit = Shot(raid, coil, shooter);
+        sink.Hit(hit with { Actor = TrapBunches.Guid(coil.Index + 1) });
+        sink.Hit(hit with { Shot = null });
+        Assert.Equal(coil.Health, Now(raid, coil).Health);
+        for (int shot = 0; shot < 50 && Now(raid, coil).Phase == TrapPhase.Standing; shot++)
+        {
+            sink.Hit(hit);
+        }
+
+        Assert.Equal(TrapPhase.Broken, Now(raid, coil).Phase);
+        raid.Run(0.5);
+        Assert.Equal(TrapPhase.Gone, Now(raid, coil).Phase);
+    }
+
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void Its_owner_takes_a_surge_coil_back_and_a_foe_with_the_skill_can_too(bool foe)
+    {
+        ScriptedRaiders raid = Pair(out ScriptedPlayer other);
+        ScriptedPlayer taker = foe ? other : raid.First;
+        ScriptedPlayer watcher = foe ? raid.First : other;
+        RaidTrap coil = Place(raid, TrapKind.SurgeCoil, Self, Beside);
+        raid.Run(1);
+        watcher.Sent.Clear();
+        raid.Press(taker, TrapBunches.DisarmInteraction(coil.Index));
+        raid.Run(0.5);
+        RaidTrap held = Now(raid, coil);
+        Assert.Equal((CurrentInteractionState.Ongoing, taker.Member.Id), (held.Interaction, held.Hold?.Player));
+        Assert.Equal(1, Count(watcher, watcher.Raid.TrapBunches.InteractionBunch(held, 0)));
+
+        // It folds, then its item lies there. It shocks nobody any more.
+        raid.Run(coil.TakingBack!.Value.HoldSeconds - 0.3);
+        Assert.Equal((TrapPhase.Folding, CurrentInteractionState.SuccessDisabled), (Now(raid, coil).Phase, Now(raid, coil).Interaction));
+        Assert.Empty(Left(taker));
+        raid.Run(SurgeCoils.ArmDelay);
+        Assert.Equal((TrapPhase.Gone, taker.Member.Id), (Now(raid, coil).Phase, Now(raid, coil).DisarmedBy));
+        Assert.Empty(Now(raid, coil).Calls);
+        WorldPickup left = Assert.Single(Left(taker));
+        Assert.Equal(TestGameData.Data.Items.ByTechnicalName[coil.Trap.TechnicalName].UsableIndex, left.Item.AssetIndex);
+        Assert.True(watcher.Channels.HasPickup(left.Index));
+        Assert.Equal(1, Destroyed(watcher));
+    }
+
+    [Fact]
+    public void Nobody_takes_back_the_trap_of_a_squadmate()
+    {
+        Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.IsEmpty, "The game data has no traps.");
+        ScriptedRaiders raid = new(new ScriptedPlayer(loadout: Skilled(Self), party: [Self, Other]));
+        _ = raid.JoinParty(Other);
+        RaidTrap coil = Place(raid, TrapKind.SurgeCoil, Other, Beside);
+        raid.Run(0.5);
+        raid.Press(raid.First, TrapBunches.DisarmInteraction(coil.Index));
+        raid.Run(1);
+        Assert.Equal((TrapPhase.Standing, null), (Now(raid, coil).Phase, Now(raid, coil).Hold));
+    }
+
+    [Fact]
+    public void Who_comes_late_gets_a_trap_as_it_is_without_what_happened_before()
+    {
+        ScriptedRaiders raid = Pair(out _);
+        RaidTrap coil = Place(raid, TrapKind.SurgeCoil, Self, Beside);
+        raid.Run(SurgeCoils.ArmDelay + 0.3);
+        RaidTrap before = Now(raid, coil);
+        TrapCall zap = before.Calls[0];
+
+        ScriptedPlayer late = raid.Join(44, InventoryTests.StandardLoadout() with { UserId = 44 });
+        raid.StandAt(late, raid.First.Member.Spawn.Location with { X = raid.First.Member.Spawn.Location.X + 3000 });
+        ChannelBunch opened = Assert.Single(late.Sent, bunch => bunch.Opened && late.Raid.Channels.Traps.Contains(bunch.Channel));
+        TrapBunches bunches = late.Raid.TrapBunches;
+        Assert.Equal(1, Count(late, bunches.ComponentBunch(coil)));
+        Assert.Equal(opened.Channel, late.Sent.Last(bunch => Alike(bunch, bunches.InteractionBunch(coil, 0))).Channel);
+        int told = late.Sent.Count(bunch => bunch.Channel == opened.Channel && Now(raid, coil).Calls.Any(call => Alike(bunch, bunches.CallBunch(coil, call, 0))));
+        Assert.InRange(told, 0, Now(raid, coil).Calls.Count - before.Calls.Count);
+        Assert.Equal(FunctionNames.MulticastOnZap, zap.Function);
+    }
+
+    [Theory]
+    [InlineData(TrapKind.SurgeCoil)]
+    public void A_raider_puts_a_trap_down_with_their_controls(TrapKind kind)
+    {
+        Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.IsEmpty, "The game data has no traps.");
+        DeployableTrapDefinition trap = Definition(kind);
+        Vector3D spawn = new ScriptedPlayer().Member.Spawn.Location;
+        ScriptedPlayer session = new(
+            loadout: HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, TestGameData.Data.Items.ByTechnicalName[trap.TechnicalName].AssetId, 2),
+            collision: ScriptedClient.Map((spawn with { Z = spawn.Z - 11 }, new Vector3(9000, 9000, 10))))
+        { Camera = (160, Math.PI / 4) };
+        session.Possess();
+        ScriptedPlayer foe = new(session, Other);
+        foe.Possess();
+        (uint frame, double at) = session.Settle(30, 100, spawn);
+        (uint foeFrame, _) = foe.Settle(30, 100, spawn with { X = spawn.X - 3000 });
+        at += SpawnInEffect.Seconds;
+
+        RaidInventory inventory = session.Member.Inventory;
+        session.Equip(frame + 1, session.Player.HeldItems[inventory.Containers[inventory.Belt].Items[0]!.Id], 1);
+        Both(60, _ => Up);
+        Both((int)(trap.HoldDuration / PawnBlackboard.TickSeconds) + 20, step => step == 0 ? Pressed : Down);
+        Both(20, _ => Up);
+
+        RaidTrap placed = Assert.Single(session.Raid.Traps.All);
+        Assert.Equal((kind, TrapPhase.Standing, Self), (placed.Kind, placed.Phase, placed.Owner.Id));
+        Assert.InRange(placed.Location.X, spawn.X + 100, spawn.X + 220);
+        Assert.Equal(1, inventory.Containers[inventory.Belt].Items[0]!.Amount);
+        ChannelBunch interaction = session.Raid.TrapBunches.InteractionBunch(placed, 0);
+        Assert.Equal((1, 1), (Count(session, interaction), Count(foe, interaction)));
+        return;
+
+        // One frame of both clients at a time.
+        void Both(int steps, Func<int, ulong> controls)
+        {
+            for (int step = 0; step < steps; step++)
+            {
+                session.Input(frame, ++frame, position: spawn, weaponFlags: controls(step));
+                foe.Input(foeFrame, ++foeFrame, position: spawn with { X = spawn.X - 3000 });
+                session.Service(at);
+                foe.Service(at);
+                at += PawnBlackboard.TickSeconds;
+            }
+        }
+    }
+
+    /// <summary>A trap of a kind near the first raider, put down by one of them.</summary>
+    /// <param name="raid">The raiders.</param>
+    /// <param name="kind">What it does.</param>
+    /// <param name="owner">User id of who put it down.</param>
+    /// <param name="ahead">How far from the first raider, in centimetres.</param>
+    /// <returns>The trap.</returns>
+    internal static RaidTrap Place(ScriptedRaiders raid, TrapKind kind, long owner, double ahead)
+    {
+        RaidWorld world = raid.First.Raid;
+        Vector3D spawn = raid.First.Member.Spawn.Location;
+        Vector3D place = spawn with { X = spawn.X + ahead };
+        uint pawn = checked((uint)(world.State.FindPlayer(owner)?.Pawn ?? 0));
+        return world.Traps.Place(new RoundShooter(owner, pawn, 0, place, false), Definition(kind), kind, place, default, raid.World);
+    }
+
+    /// <summary>The first trap of the game of a kind.</summary>
+    /// <param name="kind">What it does.</param>
+    /// <returns>The trap.</returns>
+    internal static DeployableTrapDefinition Definition(TrapKind kind) =>
+        TestGameData.Data.Items.DeployableTraps.First(trap => DeployedTraps.KindOf(trap.ActorClass) == kind);
+
+    /// <summary>Two raiders of different squads in one place, both of whom may disarm what the first put down.</summary>
+    /// <param name="foe">The second.</param>
+    /// <returns>Both.</returns>
+    internal static ScriptedRaiders Pair(out ScriptedPlayer foe)
+    {
+        Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.IsEmpty, "The game data has no traps.");
+        ScriptedRaiders raid = new(new ScriptedPlayer(loadout: InventoryTests.StandardLoadout()));
+        foe = raid.Join(Other, Skilled(Other));
+        raid.StandAt(foe, raid.First.Member.Spawn.Location);
+        raid.Run(SpawnInEffect.Seconds);
+        return raid;
+    }
+
+    private static PlayerLoadout Skilled(long id) => InventoryTests.StandardLoadout() with
+    {
+        UserId = id,
+        Skills = [PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.MineDisarm))],
+    };
+
+    // A rifle bullet that a client says hit a trap.
+    private static BulletHit Shot(ScriptedRaiders raid, RaidTrap trap, long shooter)
+    {
+        HitResult result = new()
+        {
+            BlockingHit = true,
+            Location = trap.Location,
+            ImpactPoint = trap.Location,
+            TraceStart = trap.Location with { X = trap.Location.X - 500 },
+            TraceEnd = trap.Location with { X = trap.Location.X + 500 },
+        };
+        return new BulletHit(shooter, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.World, TrapBunches.Guid(trap.Index), null, result, 19000,
+            trap.Location, raid.First.Now).FromHand(raid.First.Raid);
+    }
+
+    private static RaidTrap Now(ScriptedRaiders raid, RaidTrap trap) => raid.First.Raid.Traps.All[trap.Index];
+
+    // The traps the client saw destroyed.
+    private static int Destroyed(ScriptedPlayer session) =>
+        session.Sent.Count(bunch => bunch.CloseReason == Bunches.Destroyed && session.Raid.Channels.Traps.Contains(bunch.Channel));
+
+    // The items disarmed traps left, oldest first.
+    private static List<WorldPickup> Left(ScriptedPlayer session) => [.. session.Raid.Pickups.All.Where(pickup => pickup.Left)];
+
+    // Bunches the client got with this content, on whatever channel.
+    private static int Count(ScriptedPlayer session, ChannelBunch expected) => session.Sent.Count(bunch => Alike(bunch, expected));
+
+    private static bool Alike(ChannelBunch bunch, ChannelBunch expected) => bunch.PayloadBits == expected.PayloadBits
+        && bunch.Payload.AsSpan(0, expected.Payload.Length).SequenceEqual(expected.Payload);
+}

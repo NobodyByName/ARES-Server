@@ -466,6 +466,11 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 _raid.PutDown(_member, placed, now);
             }
 
+            foreach (PlacedTrap placed in _member.Weapons.TakePlacedTraps())
+            {
+                _raid.PutDown(_member, placed, now);
+            }
+
             foreach (PlacedBarricade placed in _member.Weapons.TakePlacedBarricades())
             {
                 _raid.PutDown(_member, placed, now);
@@ -992,7 +997,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         [
             .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
             .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses, .. BlastStunEffectClasses, .. GassedEffectClasses,
-            .. GiantStunEffectClasses, .. SeatedEffectClasses,
+            .. GiantStunEffectClasses, .. SeatedEffectClasses, .. SurgeCoilEffectClasses,
         ];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Concat(statuses).Select(WorldState.EffectClass)))
         {

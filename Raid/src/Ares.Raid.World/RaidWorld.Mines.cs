@@ -60,8 +60,7 @@ public sealed partial class RaidWorld
         }
 
         RaidMine mine = Mines.All[index];
-        ushort item = checked((ushort)GameData.Data.Items.ByTechnicalName[mine.Mine.TechnicalName].UsableIndex);
-        Pickups.Leave(by, new ContainerItem(item, Guid.NewGuid(), 1, 1), mine.Location, mine.Rotation, world);
+        LeaveItem(by, mine.Mine.TechnicalName, mine.Location, mine.Rotation, world);
         return true;
     }
 
@@ -140,12 +139,15 @@ public sealed partial class RaidWorld
         Leave(mine.Mine.Burst.Leaves, mine.Location, mine.Owner, mine.Mine.TechnicalName, mine.Since);
     }
 
-    // Stuns the raiders and ARCs around a mine or a grenade that applies such effects. An ARC does not learn from it whose it was.
+    // Stuns the raiders and ARCs around a mine, a trap or a grenade that applies such effects. An ARC does not learn from it whose it was.
     private void Stun(long owner, Vector3D place, JumpMineBlast blast)
     {
         GameplayEffectDefinition? stun = ElectrifiedEffects.BlastStuns.FirstOrDefault(stun => blast.Effects.Contains(stun.EffectClass, StringComparer.Ordinal));
-        bool arcs = blast.Effects.Contains(GameNames.ElectrifiedEffects.StrongArcStun, StringComparer.Ordinal);
-        BlastReach? reach = stun is not null || arcs ? Arcs.Around(place, blast.Area.Radius, !blast.Area.Occluded) : null;
+        ArcStunRules rules = GameData.Mines.ArcStun;
+        double arcSeconds = blast.Effects.Contains(GameNames.ElectrifiedEffects.StrongArcStun, StringComparer.Ordinal) ? rules.Seconds
+            : blast.Effects.Contains(GameNames.ElectrifiedEffects.WeakArcStun, StringComparer.Ordinal) ? rules.CoilSeconds
+            : 0;
+        BlastReach? reach = stun is not null || arcSeconds > 0 ? Arcs.Around(place, blast.Area.Radius, !blast.Area.Occluded) : null;
         double now = Clock();
         foreach (ReachedPlayer reached in reach?.Players ?? [])
         {
@@ -155,10 +157,9 @@ public sealed partial class RaidWorld
             }
         }
 
-        ArcStunRules rules = GameData.Mines.ArcStun;
-        foreach (ReachedArc reached in arcs ? reach?.Arcs ?? [] : [])
+        foreach (ReachedArc reached in arcSeconds > 0 ? reach?.Arcs ?? [] : [])
         {
-            Arcs.Stun(Arcs.All[reached.Index], now + rules.Seconds, rules.Thrust);
+            Arcs.Stun(Arcs.All[reached.Index], now + arcSeconds, rules.Thrust);
         }
     }
 

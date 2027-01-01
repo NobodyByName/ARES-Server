@@ -58,6 +58,7 @@ public sealed partial class RaidWeapons
     private readonly Func<RaiderVitals> _healingVitals = healingVitals ?? (() => UnmodelledVitals(inventory, data.PlayerHealth.MaxHealth));
     private readonly List<CompletedUse> _completedUses = [];
     private readonly List<PlacedMine> _placedMines = [];
+    private readonly List<PlacedTrap> _placedTraps = [];
     private readonly List<PlacedBeacon> _placedBeacons = [];
     private readonly List<PlacedBarricade> _placedBarricades = [];
     private readonly List<PutUpZipline> _putUpZiplines = [];
@@ -177,6 +178,15 @@ public sealed partial class RaidWeapons
         return placed;
     }
 
+    /// <summary>The traps, flags and boxes put down since the last call, oldest first.</summary>
+    /// <returns>The traps.</returns>
+    public IReadOnlyList<PlacedTrap> TakePlacedTraps()
+    {
+        PlacedTrap[] placed = [.. _placedTraps];
+        _placedTraps.Clear();
+        return placed;
+    }
+
     /// <summary>The Emperor Beacons set down since the last call, oldest first.</summary>
     /// <returns>The beacons.</returns>
     public IReadOnlyList<PlacedBeacon> TakePlacedBeacons()
@@ -259,7 +269,8 @@ public sealed partial class RaidWeapons
 
         NodeUse started = new(item, frame, item switch
         {
-            { Mine: { } mine } => placing?.Begin(mine, Height(held)),
+            { Mine: { } mine } => placing?.Begin(mine.Placement, Height(held)),
+            { Trap: { } trap } => placing?.Begin(trap.Placement, Height(held)),
             { Beacon: { } beacon } => placing?.Begin(beacon, Height(held)),
             { Barricade: { } barricade } => placing?.Begin(barricade),
             _ => null,
@@ -301,7 +312,8 @@ public sealed partial class RaidWeapons
     // Whether what is being put down can still go where its place was found.
     private bool StillAllowed(ItemNode node, NodeUse use, MinePlacing? placing) => (use.Item, use.Placing, placing) switch
     {
-        ({ Mine: { } mine }, { Place: var place }, { } now) => now.StillAllowed(mine, Height(node), place),
+        ({ Mine.Placement: { } rules }, { Place: var place }, { } now) => now.StillAllowed(rules, Height(node), place),
+        ({ Trap.Placement: { } rules }, { Place: var place }, { } now) => now.StillAllowed(rules, Height(node), place),
         ({ Beacon: { } beacon }, { Place: var place }, { } now) => now.StillAllowed(beacon, Height(node), place),
         ({ Barricade: { } barricade }, { Place: var place }, { } now) => now.StillAllowed(barricade, place),
         _ => !use.Item.PutsDown,
@@ -334,6 +346,11 @@ public sealed partial class RaidWeapons
         if (item.Mine is { } mine && use.Placing is { Place: var at })
         {
             _placedMines.Add(new PlacedMine(mine, at, frame));
+        }
+
+        if (item.Trap is { } trap && DeployedTraps.KindOf(trap.ActorClass) is { } kind && use.Placing is { Place: var ground })
+        {
+            _placedTraps.Add(new PlacedTrap(trap, kind, ground, frame));
         }
 
         if (item.Beacon is { } beacon && use.Placing is { Place: var site })
