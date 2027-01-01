@@ -40,7 +40,7 @@ public delegate Task<ServiceReply> RouteHandler(BackendRequest request, Cancella
 public sealed record BackendRoute(RouteHandler Handler, bool RequiresIdentity = true, TimeSpan Delay = default);
 
 /// <summary>
-/// Every route Host serves, matched exactly on method and path but for those below the quests' path: the game's
+/// Every route Host serves, matched exactly on method and path but for those below the quests' and the compensations' paths: the game's
 /// backend API and ARES's own endpoints. Anything else is HTTP 501.
 /// </summary>
 public sealed partial class BackendRoutes
@@ -294,7 +294,9 @@ public sealed partial class BackendRoutes
         Add(Get, PlatformPaths.IsRestricted, new RestrictionsResponse([]));
         Add(Get, PlatformPaths.VideoEncryptionKeys, new VideoEncryptionKeysResponse(new UnknownVideoEncryptionKeys()));
         Player(Get, PlatformPaths.GameSettings, (_, player) => player.Inventory.Catalog.GameSettings);
-        Player(Post, PlatformPaths.Localizations, (request, player) => player.Inventory.Catalog.Localization(request.Read<LocalizationRequest>().Locale));
+        Player(Post, PlatformPaths.Localizations, (request, player) =>
+            new LocalizationResponse([.. player.Inventory.Catalog.Localization(request.Read<LocalizationRequest>().Locale).Entries, .. player.Inventory.MessageTexts()]));
+        AddMail(log, time);
 
         // Accepted with an empty object; their reply formats are not decoded yet.
         foreach ((string method, string path) in s_emptyReplies)
@@ -305,12 +307,13 @@ public sealed partial class BackendRoutes
 
     /// <summary>
     /// The route for <paramref name="method"/> and <paramref name="path"/>, or one registered for any
-    /// method on that path, or null. Every path below the quests' has one.
+    /// method on that path, or null. Every path below the quests' has one, and what is sent to any below the compensations' claims them.
     /// </summary>
     public BackendRoute? Find(string method, string path)
     {
         return _routes.GetValueOrDefault(Key(method, path)) ?? _routes.GetValueOrDefault(Key(AnyMethod, path))
-            ?? (path.StartsWith(OtherQuestPaths, StringComparison.Ordinal) ? _otherQuests : null);
+            ?? (path.StartsWith(OtherQuestPaths, StringComparison.Ordinal) ? _otherQuests : null)
+            ?? (method == Post && path.StartsWith(OtherCompensationPaths, StringComparison.Ordinal) ? _routes[Key(Post, ProgressionPaths.ClaimCompensations)] : null);
     }
 
     private static readonly (string Method, string Path)[] s_emptyReplies =
@@ -322,8 +325,6 @@ public sealed partial class BackendRoutes
         (Get, PlatformPaths.Quilkin),
         (Get, ProgressionPaths.Expeditions),
         (Get, ProgressionPaths.ExpeditionsCatchUp),
-        (Get, ProgressionPaths.Compensations),
-        (Post, SocialPaths.InboxMessages),
         (Get, ProgressionPaths.Bonuses),
         (Get, ProgressionPaths.CommunityEvent),
         (Post, PlatformPaths.Announcements),

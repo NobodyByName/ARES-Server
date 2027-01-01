@@ -619,7 +619,8 @@ globalThis.AresContent = {
             {
               "name": "Mail",
               "id": "mail",
-              "status": "missing"
+              "status": "present",
+              "note": "An operator sends a message to one player or to everybody with the console command mail, also with items, currencies and cosmetics, which the player claims once. It shows from the next sign-in on. Guess: the address the game claims items at. Not yet shown in a live run."
             }
           ]
         },

@@ -117,6 +117,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
         Events,
         Trials,
         Codex,
+        Mail,
         Stations,
         Research,
         Friends,

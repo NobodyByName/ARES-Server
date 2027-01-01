@@ -186,6 +186,9 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     /// <summary>The raids the player finished lately, the oldest first.</summary>
     public IReadOnlyList<PlayerRound> Rounds { get; init; } = [];
 
+    /// <summary>The messages in the player's inbox, the oldest first. They are kept here so that claiming their items is one change.</summary>
+    public IReadOnlyList<PlayerMessage> Messages { get; init; } = [];
+
     /// <summary>What the player has that the content does not know, which nothing shows or spends; null for nothing.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public PlayerSetAside? SetAside { get; init; }

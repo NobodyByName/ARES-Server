@@ -772,7 +772,7 @@ public sealed class InventoryCatalog
             tag.StartsWith(accepted, StringComparison.Ordinal) && (tag.Length == accepted.Length || tag[accepted.Length] == '.')));
 
     /// <summary>Whether players can hold item <paramref name="assetId"/>: a supported item with a served definition.</summary>
-    private bool Holds(long assetId) => _technicalNames.ContainsKey(assetId) && Items.ByAsset.ContainsKey(assetId);
+    internal bool Holds(long assetId) => _technicalNames.ContainsKey(assetId) && Items.ByAsset.ContainsKey(assetId);
 
     // Every area a goal sends the player to must be one of the game. Game data from before it held the areas can't tell.
     private static void CheckAreas(IReadOnlyList<QuestDefinition> quests, QuestTargets targets)

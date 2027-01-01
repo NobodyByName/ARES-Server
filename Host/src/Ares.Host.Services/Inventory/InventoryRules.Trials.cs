@@ -192,8 +192,11 @@ internal sealed partial class InventoryRules
         return inventory;
     }
 
-    // Gives a reward whatever room there is: a full stash takes it over its slots, and a currency that is too much for the wallet is set aside.
-    private PlayerInventory GiveOrSetAside(PlayerInventory inventory, QuestRewardPackage package, string etag, long updatedAt)
+    /// <summary>
+    /// Gives a reward of Trials, or the items of a message, whatever room there is: a full stash takes it over its slots, and a currency that is too much for the
+    /// wallet is set aside.
+    /// </summary>
+    internal PlayerInventory GiveOrSetAside(PlayerInventory inventory, QuestRewardPackage package, string etag, long updatedAt)
     {
         ILookup<bool, OfferRewardedItem> rewards = (package.RewardedItems ?? []).ToLookup(reward => catalog.IsCurrency(reward.GameAssetId));
         PlayerInventory paid = rewards[true].Aggregate(inventory, (owned, reward) => GiveCurrency(owned, reward.GameAssetId, reward.Amount, etag, updatedAt) ?? owned with

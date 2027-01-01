@@ -303,6 +303,7 @@ public sealed partial class InventoryStore
                 Revision = inventory.Revision,
                 RaidTicketId = null,
                 OperationReceipts = inventory.OperationReceipts,
+                Messages = inventory.Messages,
             }, now);
             InventoryProjection changedProjection = ProjectSettled(complete, inventory.Stash);
             _ = Serialize(complete);

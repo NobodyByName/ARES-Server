@@ -415,6 +415,13 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid feats");
         }
 
+        // Items the content no longer has can't be claimed, and are not refused here.
+        if (inventory.Messages.Any(message => message is not { Id: > 0 } || message.Items.Any(item => item is not { Amount: > 0 }))
+            || inventory.Messages.DistinctBy(message => message.Id).Count() != inventory.Messages.Count)
+        {
+            throw new InvalidDataException("Invalid messages");
+        }
+
         if (inventory.RewardPasses is { } passes && passes.Claimed.Distinct().Count() != passes.Claimed.Count)
         {
             throw new InvalidDataException("Invalid Reward Passes");
