@@ -375,12 +375,17 @@ internal sealed class InventoryProjection
         }
 
         if (inventory.Scrappy is { } scrappy && (!catalog.Scrappy.Levels.Contains(scrappy.Level)
-            || scrappy.Finds.Any(find => find is not { Rounds: > 0, FoundAt: >= 0 } || !catalog.Scrappy.IsFind(find.OfferId))
+            || !scrappy.Finds.All(find => ValidFind(find) && catalog.Scrappy.IsFind(find.OfferId))
             || scrappy.Finds.DistinctBy(find => find.OfferId).Count() != scrappy.Finds.Count
-            || scrappy.Food.Any(food => food is not { FedAt: >= 0 } || !Guid.TryParseExact(food.Id, "D", out _) || !catalog.Scrappy.IsFood(food.OfferId))
+            || !scrappy.Food.All(food => ValidFood(food) && catalog.Scrappy.IsFood(food.OfferId))
             || scrappy.Food.DistinctBy(food => food.Id).Count() != scrappy.Food.Count))
         {
             throw new InvalidDataException("Invalid Scrappy");
+        }
+
+        if (inventory.SetAside is { } aside && !(aside.ScrappyFinds.All(ValidFind) && aside.ScrappyFood.All(ValidFood)))
+        {
+            throw new InvalidDataException("What is set aside of Scrappy is malformed");
         }
 
         if (inventory.Experience is < 0 or > LevelTracks.MaximumAmount)
@@ -509,6 +514,10 @@ internal sealed class InventoryProjection
             && quest.Goals.All(goal => goal.Amount >= 0) && quest.Goals.DistinctBy(goal => goal.GoalId).Count() == quest.Goals.Count);
 
     private static string TypeOf(OwnedItem? item) => item?.Type ?? "nothing";
+
+    private static bool ValidFind(ScrappyFind? find) => find is { Rounds: > 0, FoundAt: >= 0 };
+
+    private static bool ValidFood(ScrappyFood? food) => food is { FedAt: >= 0 } && Guid.TryParseExact(food.Id, "D", out _);
 
     // Whether an owned item, installed or not, is well formed by itself.
     private static bool ValidItem([NotNullWhen(true)] OwnedItem? item) =>

@@ -105,7 +105,7 @@ public sealed partial class InventoryStore
     private (PlayerInventory State, long Version) Read()
     {
         (PlayerInventory state, long version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
-        return (Fitting(WithKnownScrappy(state)), version);
+        return (Fitting(state), version);
     }
 
     // The saved inventory as it fits the content (InventoryFit). The save itself changes with the player's next inventory change.
@@ -135,6 +135,8 @@ public sealed partial class InventoryStore
                 ["unlocks"] = Array(fitted.SetAside.Unlocks),
                 ["stations"] = Array(fitted.SetAside.Stations.Select(station => station.AssetId)),
                 ["offers"] = Array(fitted.SetAside.OfferTransactions.Select(transaction => transaction.OfferId)),
+                ["scrappy"] = Array(fitted.SetAside.ScrappyLevels.Select(level => level.Level).Concat(fitted.SetAside.ScrappyFinds.Select(find => find.OfferId))
+                    .Concat(fitted.SetAside.ScrappyFood.Select(food => food.OfferId)).Distinct()),
             });
         }
 
@@ -244,7 +246,7 @@ public sealed partial class InventoryStore
         candidate = candidate with
         {
             Workshop = candidate.Workshop ?? new PlayerWorkshop([.. Catalog.Workshop.StartingStations.Select((station, slot) => new PlayerStation(station, slot))]),
-            Scrappy = candidate.Scrappy ?? new PlayerScrappy(Catalog.Scrappy.Levels[0], [], []),
+            Scrappy = candidate.Scrappy is { } scrappy ? scrappy.At(Catalog.Scrappy, scrappy.Level) : new PlayerScrappy(Catalog.Scrappy.Levels[0], [], []),
             Skills = Catalog.Skills.Tree.Fit(candidate.Skills),
         };
         candidate = WithCodexOfItems(candidate);

@@ -79,7 +79,7 @@ internal sealed partial class InventoryRules
 
         if (inventory.Scrappy is { } scrappy && node.GameAssetId == scrappy.Level)
         {
-            return PayUpgrade(node.GameAssetId, out rejection) is var (paid, next) ? paid with { Scrappy = scrappy with { Level = next } } : null;
+            return PayUpgrade(node.GameAssetId, out rejection) is var (paid, next) ? paid with { Scrappy = scrappy.At(catalog.Scrappy, next) } : null;
         }
 
         if (inventory.Workshop is not { } workshop)

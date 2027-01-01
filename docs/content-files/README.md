@@ -138,14 +138,14 @@ problem; for one of your changes it names [your file](my-changes.md#when-host-re
 
 ## What players have that you remove
 
-You can remove an item, mod, station level, unlock item or limited offer that a player has or bought. Host keeps it with the player's
-data, but the game doesn't show it, and it can't be sold or used. When you put it back and restart Host, the player has it again the
-next time Host loads them; an item comes back to the stash, once that has room. Host's log tells about it, each line with the
-player's id:
+You can remove an item, mod, station level, unlock item or limited offer that a player has or bought, and a level, find or food of their
+Scrappy. Host keeps it with the player's data, but the game doesn't show it, and it can't be sold or used. When you put it back and
+restart Host, the player has it again the next time Host loads them; an item comes back to the stash, once that has room. Host's log
+tells about it, each line with the player's id:
 
 | `player_data` | What happened |
 | --- | --- |
-| `set_aside` | These `items`, `unlocks`, `stations` and `offers` are kept but not shown: they are unknown by now, or no stash or wallet has room for them |
+| `set_aside` | These `items`, `unlocks`, `stations`, `offers` and what is Scrappy's (`scrappy`) are kept but not shown: they are unknown by now, or no stash or wallet has room for them |
 | `set_aside_returned` | The player has `count` of them back |
 | `stack_over_limit` | A stack of these `items` was over today's limit. The rest is in stacks of its own in the stash, or set aside until there is room |
 | `carried_without_slot` | `count` items went to the stash, because their slot is gone or no longer takes them |

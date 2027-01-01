@@ -15,7 +15,7 @@ internal sealed record FittedInventory(PlayerInventory Inventory, int Moved, IRe
 /// set aside (<see cref="PlayerSetAside"/>). Nothing is lost. The same save always gives the same result, so it need not be stored at once.
 /// What no change of the content explains, such as two items with one id, stays as it is and is refused later (<see cref="InventoryProjection"/>).
 /// </summary>
-internal sealed class InventoryFit
+internal sealed partial class InventoryFit
 {
     private readonly InventoryCatalog _catalog;
     private readonly long _userId;
@@ -61,8 +61,9 @@ internal sealed class InventoryFit
         PlayerStation[] stations = inventory.Workshop is { } workshop ? [.. aside.Stations.Where(station => IsBetter(workshop, station))] : [];
         PlayerOfferTransaction[] offers = [.. aside.OfferTransactions.Where(transaction => _catalog.IsLimited(transaction.OfferId)
             && inventory.OfferTransactions.All(other => other.OfferId != transaction.OfferId))];
-        int returned = items.Count + unlocks.Length + stations.Length + offers.Length;
-        if (returned == 0)
+        (PlayerScrappy? scrappy, PlayerSetAside ofScrappy) = WithReturned(inventory.Scrappy, aside);
+        int returned = items.Count + unlocks.Length + stations.Length + offers.Length + ofScrappy.Count;
+        if (returned == 0 && scrappy == inventory.Scrappy)
         {
             return (inventory, 0);
         }
@@ -73,6 +74,9 @@ internal sealed class InventoryFit
             Unlocks = [.. aside.Unlocks.Except(unlocks)],
             Stations = [.. aside.Stations.Except(stations)],
             OfferTransactions = [.. aside.OfferTransactions.Except(offers)],
+            ScrappyLevels = [.. aside.ScrappyLevels.Except(ofScrappy.ScrappyLevels)],
+            ScrappyFinds = [.. aside.ScrappyFinds.Except(ofScrappy.ScrappyFinds)],
+            ScrappyFood = [.. aside.ScrappyFood.Except(ofScrappy.ScrappyFood)],
         };
         // A weapon can be known again before its mods are.
         OwnedItem[] fitting = [.. items.Select(item => WithFittingMods(InventoryArea.Stash, item))];
@@ -82,6 +86,7 @@ internal sealed class InventoryFit
             Unlocks = [.. inventory.Unlocks.Union(unlocks)],
             Workshop = stations.Aggregate(inventory.Workshop, (built, station) => new PlayerWorkshop([.. built!.Stations, InFreeSlot(built, station)])),
             OfferTransactions = [.. inventory.OfferTransactions, .. offers],
+            Scrappy = scrappy,
             SetAside = rest.Count == 0 ? null : rest,
         }).Inventory;
         return (given, returned);
@@ -123,7 +128,7 @@ internal sealed class InventoryFit
         }
 
         fitted = WithSurplus(fitted);
-        PlayerSetAside unknown = new()
+        PlayerSetAside unknown = Unknown(fitted.Scrappy) with
         {
             Items = [.. _unknown],
             Unlocks = [.. fitted.Unlocks.Where(asset => !_catalog.IsUnlock(asset))],
@@ -134,11 +139,12 @@ internal sealed class InventoryFit
     }
 
     // The inventory with what the content does not know set aside. Its items are out already.
-    private static PlayerInventory Without(PlayerInventory inventory, PlayerSetAside unknown) => inventory with
+    private PlayerInventory Without(PlayerInventory inventory, PlayerSetAside unknown) => inventory with
     {
         Unlocks = [.. inventory.Unlocks.Where(asset => !unknown.Unlocks.Contains(asset))],
         Workshop = inventory.Workshop is { } workshop ? new PlayerWorkshop([.. workshop.Stations.Where(station => !unknown.Stations.Contains(station))]) : null,
         OfferTransactions = [.. inventory.OfferTransactions.Where(transaction => !unknown.OfferTransactions.Contains(transaction))],
+        Scrappy = inventory.Scrappy is { } scrappy ? Known(scrappy) : null,
         SetAside = (inventory.SetAside ?? new PlayerSetAside()).With(unknown),
     };
 
