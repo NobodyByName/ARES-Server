@@ -175,7 +175,9 @@ public sealed partial class CharacterSimulation
         }
 
         // Under a slide the ground movement only runs while the slide takes over from it. Rolls and landings scramble in their own way.
-        ScrambleStatus? scramble = rollRunning || landing is not null || State.Slide is { Ticks: >= SlideMovementParameters.BlendTicks - 1 } ? null : ScrambleOnGround(movement);
+        ScrambleStatus? scramble = null;
+        Vector3D? leftAnimation = rollRunning || landing is not null ? null : MoveLeftAnimation(airborne, seconds, out scramble);
+        scramble = rollRunning || landing is not null || State.Slide is { Ticks: >= SlideMovementParameters.BlendTicks - 1 } ? scramble : ScrambleOnGround(movement, scramble);
         bool tumbling = scramble is { Tumbling: true };
         double runningSpeed = parameters.MaximumSpeed;
 
@@ -338,8 +340,7 @@ public sealed partial class CharacterSimulation
                 break;
             case { Roll: { } ending, RollExitTicks: > 0 and < DodgeRollParameters.ExitBlendTicks }:
                 // After the roll's last animated tick, ground movement takes over from that tick's velocity in equal steps.
-                Vector3D animated = DodgeRollMovement.Step(_data, ending with { Ticks = ending.Ticks - 1 }, State.Velocity, true, 0, seconds).Velocity;
-                velocity = Blend(InShipWind(animated, airborne, seconds), velocity, State.RollExitTicks / (double)DodgeRollParameters.ExitBlendTicks);
+                velocity = Blend(leftAnimation ?? velocity, velocity, State.RollExitTicks / (double)DodgeRollParameters.ExitBlendTicks);
                 rollExit = State.RollExitTicks + 1 < DodgeRollParameters.ExitBlendTicks ? State.RollExitTicks + 1 : 0;
                 roll = rollExit > 0 ? ending : null;
                 break;
@@ -384,8 +385,7 @@ public sealed partial class CharacterSimulation
         else if (State is { Landing: { } ending, LandingBlend: { Total: > 0 } blend })
         {
             // After the last step, ground movement takes over from the animation's velocity in equal steps.
-            Vector3D animated = HeavyLandingMovement.Step(ending, State.Velocity, !airborne, -AirMovementParameters.FallAcceleration, seconds).Velocity;
-            velocity = Blend(InShipWind(animated, airborne, seconds), velocity, blend.Taken / (double)blend.Total);
+            velocity = Blend(leftAnimation ?? velocity, velocity, blend.Taken / (double)blend.Total);
             landingBlend = blend.Taken + 1 < blend.Total ? (blend.Taken + 1, blend.Total) : default;
             landing = landingBlend.Total > 0 ? ending with { Ticks = ending.Ticks + 1 } : null;
         }
@@ -858,7 +858,7 @@ public sealed partial class CharacterSimulation
         bool sprintsOn = AdvanceNodes(movement, State.SimulationSeconds + seconds, runScale,
             started is not null ? VaultNodeStep.Start : step.Finished ? VaultNodeStep.Exit : VaultNodeStep.Vaulting, started);
         VaultJumpRequest? asked = AskedOff(step.State, movement, yaw);
-        ScrambleStatus? held = ScrambleInVault(movement, moved, over, seconds);
+        ScrambleStatus? held = ScrambleInVault(movement, over, seconds);
         State = WithoutOtherMoves(State) with
         {
             LastScramble = held is { } scramble ? (scramble, input.Frame) : State.LastScramble,

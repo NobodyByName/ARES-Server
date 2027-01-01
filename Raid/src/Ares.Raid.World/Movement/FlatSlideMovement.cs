@@ -78,8 +78,10 @@ public static class FlatSlideMovement
         GroundMovementParameters ground = SlideMovementParameters.Ground with { MaximumSpeed = parameters.MaximumSpeed };
         Vector3D desired = default;
         bool finished = false;
-        bool cancel = forceCancel || (elapsed >= SlideMovementParameters.MinimumCancelSeconds - SlideMovementParameters.ElapsedTolerance
-            && SlideMovement.WantsToCancel(relativeInput.X, input.Buttons.HasFlag(MovementButtons.Crouch), speed, GroundMovementParameters.Crouched.MaximumSpeed, false));
+        // Nothing ends a slide down ground too steep to stand on.
+        bool slips = !falling && speed > SlideMovementParameters.SteepSlideSpeed && groundNormal != default && DownedMovement.SlopeDegrees(groundNormal) > ScrambleParameters.TriggerDegrees;
+        bool cancel = !slips && (forceCancel || (elapsed >= SlideMovementParameters.MinimumCancelSeconds - SlideMovementParameters.ElapsedTolerance
+            && SlideMovement.WantsToCancel(relativeInput.X, input.Buttons.HasFlag(MovementButtons.Crouch), speed, GroundMovementParameters.Crouched.MaximumSpeed, false)));
         if (cancel)
         {
             finished = forceCancel || speed <= SlideMovementParameters.CancelSpeed;

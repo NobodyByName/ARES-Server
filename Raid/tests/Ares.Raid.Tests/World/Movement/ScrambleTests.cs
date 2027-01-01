@@ -162,6 +162,76 @@ public sealed class ScrambleTests
     }
 
     [Fact]
+    public void A_slide_down_steep_ground_goes_on_without_the_crouch_button()
+    {
+        (CharacterSimulation simulation, uint frame) = Tumbling(52);
+        while (simulation.State.Slide is null && frame < 200)
+        {
+            frame++;
+            Step(simulation, frame, MovementButtons.None, 0);
+        }
+
+        const int Cancelled = (int)(SlideMovementParameters.MinimumCancelSeconds / Tick);
+        for (int tick = 0; tick < Cancelled + 30; tick++)
+        {
+            frame++;
+            Step(simulation, frame, MovementButtons.None, 0);
+        }
+
+        Assert.True(simulation.State.Slide!.Value.Ticks > Cancelled);
+        Assert.Equal(CharacterStance.Slide, simulation.State.Stance);
+    }
+
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_tumble_goes_on_while_ground_movement_takes_over_from_a_landing_or_a_roll(bool lands)
+    {
+        (CharacterSimulation tumbling, uint frame) = Tumbling(52);
+        CharacterState before = tumbling.State;
+        Vector3D falling = new(0, 0, -1500);
+        CharacterState left = lands
+            ? before with { Landing = HeavyLandingMovement.Begin(TestGameData.Data, 700, falling, falling, 0) with { Ticks = 200 }, LandingBlend = (0, 15) }
+            : before with
+            {
+                Roll = DodgeRollMovement.Begin(DodgeRollMovement.Select(false), new MovementInput(frame, 0, 0, MovementButtons.None), 0, before.Velocity, 0),
+                RollExitTicks = 1,
+            };
+        CharacterSimulation simulation = CharacterSimulation.From(TestGameData.Data, left, Ramp(52));
+        for (uint tick = 1; tick <= 2; tick++)
+        {
+            CharacterState plain = Step(tumbling, frame + tick, MovementButtons.None, 0);
+            CharacterState blended = Step(simulation, frame + tick, MovementButtons.None, 0);
+
+            // The slope pushes for both movements, while the time runs down only once.
+            Assert.Equal(plain.Scramble.Timer, blended.Scramble.Timer);
+            Assert.True(blended.Scramble.Force > plain.Scramble.Force);
+            Assert.InRange(Speed(blended), Speed(before), ScrambleParameters.MaximumTumbleSpeed + 70);
+        }
+    }
+
+    [Theory]
+    [InlineData(52)]
+    [InlineData(60)]
+    public void A_raider_shot_down_on_steep_ground_goes_on_tumbling(double degrees)
+    {
+        (CharacterSimulation simulation, uint frame) = Tumbling(degrees);
+        CharacterState before = simulation.State;
+        List<CharacterState> dying = [];
+        while (simulation.State.Downed is not { Stage: DownedStage.Downed, Node.Ticks: > 3 } && dying.Count < 300)
+        {
+            frame++;
+            dying.Add(simulation.StepDowned(new CharacterInput(frame, 0), new MovementInput(frame, 0, 0, MovementButtons.None), 0, Tick, new VitalInput(VitalStatus.Downed), true, true));
+        }
+
+        Assert.Equal(DownedStage.Downed, simulation.State.Downed!.Stage);
+        Assert.All(dying, state => Assert.True(state.Scramble.Tumbling));
+        Assert.All(dying, state => Assert.True(state.Scramble.Force >= before.Scramble.Force));
+        // The raider keeps its speed down the slope, which near the most a tumble reaches varies a little.
+        Assert.All(dying.Where(state => state.Downed!.Stage == DownedStage.Dying), state => Assert.True(state.Velocity.X < before.Velocity.X * 0.9));
+    }
+
+    [Fact]
     public void A_jump_out_of_a_scramble_goes_away_from_the_slope()
     {
         CharacterSimulation simulation = OnRamp(52, s_skilled);
@@ -276,8 +346,8 @@ public sealed class ScrambleTests
     public void A_take_off_pushes_by_half_the_speed_when_it_goes_uphill(double x, double y, double z, double push)
     {
         // Downhill is -Y.
-        double radians = 50.3 * Math.PI / 180;
-        Vector3D normal = new(0, -Math.Sin(radians), Math.Cos(radians));
+        const double Radians = 50.3 * Math.PI / 180;
+        Vector3D normal = new(0, -Math.Sin(Radians), Math.Cos(Radians));
         Vector3D velocity = ScrambleMovement.TakeOff(new ScrambleStatus(ScrambleState.Decaying), normal, new Vector3D(x, y, z));
         Assert.Equal((x, z), (velocity.X, velocity.Z));
         Assert.Equal(y + push, velocity.Y, 1.0);
@@ -322,6 +392,21 @@ public sealed class ScrambleTests
     {
         CharacterSimulation simulation = OnRamp(degrees, skilled ? s_skilled : MovementSkills.None);
         return [.. Enumerable.Range(1, (int)ticks).Select(frame => Step(simulation, (uint)frame, buttons))];
+    }
+
+    // A raider who fell onto a ramp and has tumbled down it for a few ticks, and the latest tick.
+    private static (CharacterSimulation Simulation, uint Frame) Tumbling(double degrees)
+    {
+        CharacterSimulation simulation = CharacterSimulation.From(TestGameData.Data, new CharacterState(0, new Vector3D(0, 0, 60), false), Ramp(degrees));
+        uint frame = 0;
+        while (simulation.State.Scramble is not { Tumbling: true, Timer: < 400 })
+        {
+            frame++;
+            Assert.True(frame < 100);
+            Step(simulation, frame, MovementButtons.None, 0);
+        }
+
+        return (simulation, frame);
     }
 
     // How long the sprint keeps the first scramble up.

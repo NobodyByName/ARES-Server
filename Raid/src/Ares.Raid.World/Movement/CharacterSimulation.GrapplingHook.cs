@@ -101,6 +101,7 @@ public sealed partial class CharacterSimulation
         {
             Position = position,
             Body = body,
+            LastScramble = default,
             Velocity = velocity,
             Yaw = step.Yaw ?? State.Yaw,
             SimulationSeconds = State.SimulationSeconds + seconds,

@@ -36,9 +36,10 @@ public static class ScrambleMovement
     /// <param name="inAir">Whether the character is in the air.</param>
     /// <param name="noInput">Whether the movement input has no direction.</param>
     /// <param name="sustainSeconds">How long the character's sprint keeps a scramble up that starts now, or null when it does not sprint.</param>
+    /// <param name="again">Whether another movement already updated the state on this tick: the timer then doesn't run down again.</param>
     /// <returns>The state after the tick.</returns>
     public static ScrambleStatus Update(ScrambleStatus status, Vector3D groundNormal, bool forceTumble, Vector3D velocity, bool inAir, bool noInput,
-        double? sustainSeconds = null)
+        double? sustainSeconds = null, bool again = false)
     {
         if (inAir)
         {
@@ -67,7 +68,7 @@ public static class ScrambleMovement
             }
         }
 
-        next = Drain(next, slope);
+        next = again ? next : Drain(next, slope);
         if (next.Active || slope <= ScrambleParameters.TriggerDegrees)
         {
             return next;
