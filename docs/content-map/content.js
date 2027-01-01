@@ -481,7 +481,7 @@ globalThis.AresContent = {
               "name": "Stash upgrades",
               "id": "stash-upgrades",
               "status": "working",
-              "note": "The expedition and secret stashes are missing."
+              "note": "The secret stash is missing."
             },
             {
               "name": "Upgrading weapons",
@@ -526,7 +526,8 @@ globalThis.AresContent = {
             {
               "name": "Expeditions",
               "id": "expeditions",
-              "status": "missing"
+              "status": "present",
+              "note": "From level 20 a player can build the caravan, sign up and leave: a new Raider starts from scratch, with the skill points, the buff and the rewards of the departure. The console opens the departure at any time, keeps a copy of the account from before each one, and can put it back. Off until an operator switches them on, as the official game has them on a pause. Catching up on skill points and leaving after a missed sign-up are missing. What becomes of the bonus stash, the Outpost, limited offers and researched upgrades is a guess. Covered by server-side tests only; not yet shown in a live run."
             },
             {
               "name": "Outpost",
@@ -10018,19 +10019,20 @@ globalThis.AresContent = {
             {
               "name": "Expedition project",
               "technical": "Project_Expedition",
-              "status": "missing",
-              "note": "There are no expeditions yet."
+              "status": "present",
+              "note": "Five caravans with the steps of the official ones; the Load Stage takes items by their worth, and which items count for its four kinds is a guess. The last step signs the player up for the departure. Covered by server-side tests only; not yet shown in a live run."
             },
             {
               "name": "Expedition reward",
               "technical": "DA_Item_Currency_ExpeditionReward",
-              "status": "missing",
-              "note": "There are no expeditions yet."
+              "status": "present",
+              "note": "One for each part of the departure challenge that is done, and its offer gives Raider Tokens and a random blueprint for it. Covered by server-side tests only; not yet shown in a live run."
             },
             {
               "name": "Expedition stash",
               "technical": "DA_Inventory_ExpeditionStashContainer",
-              "status": "missing"
+              "status": "present",
+              "note": "Every departure adds 12 slots to the stash, up to 60, and they stay. Covered by server-side tests only; not yet shown in a live run."
             }
           ]
         }

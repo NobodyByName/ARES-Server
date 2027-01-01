@@ -15,6 +15,9 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   `session-control-token-file` can stay empty.
 - ARES-Host also finds the `ares-host.conf` next to it when you start it from another folder, and looks for the game data in
   `gamedata` next to that file.
+- **Expeditions:** players build a caravan, leave with everything they have and start over with a new Raider and lasting rewards.
+  They are off, as in the official game: `event on Expeditions` in the console opens them, and
+  [the docs](docs/content-files/expeditions.md) say what a departure takes.
 
 ### Changed
 

@@ -45,6 +45,7 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | What Trials and ranks are called, in each language | `trial-texts.json` | [Trials](trials.md#texts) |
 | Projects: their steps, quests and rewards | `projects.json` | [Projects](projects.md) |
 | Live events: when each is on, and its passes and projects | `events.json` | [Live events](events.md) |
+| Expeditions: when players can leave, what it takes and what it gives | `expeditions.json` | [Expeditions](expeditions.md) |
 | What projects and their steps are called, in each language | `project-texts.json` | [Projects](projects.md#texts) |
 | What quests, feats and their goals are called, in each language | `quest-texts.json` | [Quests](quests.md#texts) |
 | Codex entries and what unlocks them | `codex.json` | [Codex](codex.md) |
