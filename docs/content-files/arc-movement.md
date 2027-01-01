@@ -204,6 +204,10 @@ A crash damages an ARC that is fighting or already hit, by its
 Its body, and the controller that keeps it in the air (`physics`). This takes over from idle flight when it's hit. The values
 depend on each other, so change one at a time.
 
+The Vaporizer's shape, its thrusters, its `speeds`, its `hitMultipliers` and how broken thrusters slow it down come from the game.
+Its weight is worked out from its shape. The force of its thrusters and its `turnRate` are guesses, and what isn't known of how it steadies
+itself is the Rocketeer's, as are its senses.
+
 ### Reaction to hits
 
 | Field | Meaning |

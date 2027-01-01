@@ -43,7 +43,7 @@ Changing the hour or the day gives players new feats, or new milestones, the nex
 - When the official feats and milestones change isn't known: 00:00 UTC and Monday are guesses, and so are the three swaps a
   day and that the milestone points go with the week.
 - Which feats a player gets is drawn for each player and day. How the official game chooses them isn't known.
-- Two feats aren't given out, because raids can't count them yet: destroying a Vaporizer, and several ARCs with one Wolfpack.
+- One feat isn't given out, because raids can't count it yet: destroying several ARCs with one Wolfpack.
 - Damage to raiders counts what it takes from their shield too, which is a guess.
 
 ## Console commands

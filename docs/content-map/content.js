@@ -247,7 +247,7 @@ globalThis.AresContent = {
             {
               "name": "Close Scrutiny",
               "status": "present",
-              "note": "Open rooms, Surveyors and its loot. ARCs bring extractors down one after another, whose hatches open in turn. Breaching one calls ARCs, stops its rocket and gives loot. The place each lands at, the order of the hatches, when the ARCs come, what is behind a hatch and how long the extractor takes to shut down are inferred. Landing hurts nobody yet, and the Vaporizers are missing. An extractor stops bullets, sight and ARCs, flying or walking; walking ones are not yet shown in a live run."
+              "note": "Open rooms, Surveyors and its loot. ARCs bring extractors down one after another, whose hatches open in turn. Breaching one calls ARCs, stops its rocket and gives loot. The place each lands at, the order of the hatches, when the ARCs come, what is behind a hatch and how long the extractor takes to shut down are inferred. Landing hurts nobody yet. An extractor stops bullets, sight and ARCs, flying or walking; walking ones are not yet shown in a live run."
             },
             {
               "name": "Redirection",
@@ -515,7 +515,7 @@ globalThis.AresContent = {
               "name": "Feats",
               "id": "feats",
               "status": "present",
-              "note": "Not yet shown in a live run. Every player gets an Easy, a Medium and a Hard feat for a day, and the three milestones of the week. Raids count them, whether the player gets out or not, and once the raid is over they pay pass points and milestone points on their own. Three feats a day can be swapped. Guesses: that feats change at 00:00 UTC and milestones on Mondays, that the milestone points go with the week, the three swaps, which feats a player gets, and that damage to raiders counts what it takes from their shield too. The two feats raids can't count yet, destroying a Vaporizer and several ARCs with one Wolfpack, are not given out. The pass points go into the Reward Pass."
+              "note": "Not yet shown in a live run. Every player gets an Easy, a Medium and a Hard feat for a day, and the three milestones of the week. Raids count them, whether the player gets out or not, and once the raid is over they pay pass points and milestone points on their own. Three feats a day can be swapped. Guesses: that feats change at 00:00 UTC and milestones on Mondays, that the milestone points go with the week, the three swaps, which feats a player gets, and that damage to raiders counts what it takes from their shield too. The feat raids can't count yet, destroying several ARCs with one Wolfpack, is not given out. The pass points go into the Reward Pass."
             },
             {
               "name": "Amplified research",
@@ -1541,7 +1541,8 @@ globalThis.AresContent = {
             {
               "name": "Vaporizer",
               "technical": "DA_EnemyType_HeavyDrone_Laser",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: flies and fights like the Rocketeer, with three lasers instead of missiles. One goes after its target and burns the ground, one fires short beams at a far target, and Dead Eye fires once at each of several players. Its dome goes up by itself when it loses much health at once or something is thrown at it, and takes twenty hits. Its parts break off, and its body, two plates and two flaps can be searched. Guesses: how strong its thrusters are, how hard its beams push it back, how near something thrown has to be, and what its plates and flaps hold."
             },
             {
               "name": "ARC Reclaimer",
@@ -11751,8 +11752,8 @@ globalThis.AresContent = {
                 {
                   "name": "Vaporizer",
                   "technical": "ARC_Vaporizer",
-                  "status": "missing",
-                  "note": "Its texts unlock from meeting it, and raids don't have it yet. Unlock it with the codex command."
+                  "status": "present",
+                  "note": "Its three texts unlock from damaging, pinging and destroying one. Not yet shown in a live run."
                 },
                 {
                   "name": "Leaper",

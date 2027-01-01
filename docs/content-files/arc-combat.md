@@ -13,8 +13,8 @@
 - [Throwing players off](#throwing-players-off): how some ARCs get rid of players who stand on them
 - [Jumping at players](#jumping-at-players): when a Tick jumps, and how it holds on
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
-- [Lasers](#lasers): which laser a Queen fires, and when
-- [Shield](#shield): when a Matriarch puts up her dome
+- [Lasers](#lasers): which laser a Queen or a Vaporizer fires, and when
+- [Shield](#shield): when a Matriarch or a Vaporizer puts up a dome
 - [Stomping](#stomping): when a Queen or a Matriarch stomps at a player
 - [Trampling](#trampling): how the feet of a Queen and a Matriarch hurt
 - [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, how a Spotter alerts, and whom a Bombardier and a Matriarch call
@@ -28,8 +28,9 @@ a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws 
 [jumps at players](#jumping-at-players), a Leaper [jumps and lets out shockwaves](#shockwaves-and-long-jumps), a Snitch
 [calls others in](#calling-others-in) and a Spotter alerts them. A Queen and a Matriarch also [stomp](#stomping) at players and
 [trample](#trampling) whoever is near their feet, a Queen [lets out a shockwave](#shockwaves-and-long-jumps)
-and fires [lasers](#lasers), and a Matriarch [shields herself](#shield). Her gas, flashbangs and smoke are not in yet. The Frigate's cannon
-[shells the ground](#barrage) below the ship.
+and fires [lasers](#lasers), and a Matriarch [shields herself](#shield). Her gas, flashbangs and smoke are not in yet. A Vaporizer
+only fires [lasers](#lasers), and [shields itself](#shield) when it is hurt. The Frigate's cannon [shells the ground](#barrage)
+below the ship.
 
 ## Shooting
 
@@ -45,8 +46,8 @@ speed and range) comes from the game data. To change how much damage players tak
 | `start.reengageSeconds` | Wait between bursts. |
 | `start.sightRequired` | `true`: only starts a burst while it sees its target. |
 | `start.maxTiltDegrees` | Doesn't start a burst while tilted more than this. |
-| `start.maxFacingDegrees` | Only for a Wasp, a Hornet or a Rocketeer: doesn't fire while it faces further away from its target than this, to either side. 180, any direction, when left out. |
-| `start.minPitchDegrees`, `start.maxPitchDegrees` | Only for a Wasp, a Hornet or a Rocketeer: how far down and up its gun reaches, in degrees from its body; negative is down. Doesn't fire at a target outside this. -90 and 90, any height, when left out. The Rocketeer's launcher hangs below it and reaches from 60 down to 10 up. |
+| `start.maxFacingDegrees` | Only for a Wasp, a Hornet, a Rocketeer or a Vaporizer: doesn't fire while it faces further away from its target than this, to either side. 180, any direction, when left out. |
+| `start.minPitchDegrees`, `start.maxPitchDegrees` | Only for a Wasp, a Hornet, a Rocketeer or a Vaporizer: how far down and up its gun reaches, in degrees from its body; negative is down. Doesn't fire at a target outside this. -90 and 90, any height, when left out. The Rocketeer's launcher hangs below it and reaches from 60 down to 10 up. That of a Vaporizer, 60 down to 30 up, is a guess. |
 | `start.minDistance`, `start.maxDistance` | Only starts a burst on a target in this range. The nearest is 0 when left out. |
 | `start.holdsPosition` | `true`: stops where it can fire at its target and stays there until it no longer can, instead of going nearer between its bursts. `false` when left out. |
 | `timing.windUpExtraSeconds` | Added to the weapon's wind-up. |
@@ -375,19 +376,33 @@ Aiming, damage, width, reach and speed come from the game data, and so does [whe
 `arcs/queen.json`, only `aimDegrees`, `spreadDegrees` and which lasers are in `choices` count. The scores and the seconds are for
 game data from an older version, which lacks that: each laser and her grenades then get a score, and the highest wins.
 
-**To take one of her lasers away:** delete its entry in `choices`.
+A Vaporizer has one barrel under its nose and fires three lasers from it, one at a time, while it flies on:
+
+- one that goes after its target for five seconds, hurts ten times a second and leaves the ground burning,
+- a few short beams, a different number each time, at a target that is far away,
+- Dead Eye: with two or more players ahead of it, it marks up to nine of them one after the other and then fires once at each, in
+  the same order. It misses who runs, slides or rolls across its line of fire.
+
+Damage, width, times and distances come from the game data, and the scores and seconds of `lasers` in `arcs/vaporizer.json` from the
+game. Guesses are how hard a beam pushes it back, and that the speed of the two doesn't matter for which laser it picks.
+
+**To take one of her or its lasers away:** delete its entry in `choices`, or `deadEye`.
 
 | Field | Meaning |
 | --- | --- |
-| `leastScore` | She fires no laser with a lower score. A guess. |
-| `combatSeconds` | The scores reach their full height once she has fought for this long. |
-| `againSeconds` | The score of an attack reaches its full height this long after she last used it. |
-| `aimDegrees` | She only starts a laser while her head points this near to her target. A guess. |
-| `spreadDegrees` | How far off its target each of the eight short beams may go. A guess. |
-| `grenades` | The score of her grenades by the distance of her target: a list of `distance` and `score`, from 0 to 1. Between two entries it changes evenly. |
-| `choices.….capability` | The game's number for the laser: 0 follows, 3 sweeps, 5 is the one with eight beams. |
+| `leastScore` | It fires no laser with a lower score. A guess for the Queen. |
+| `combatSeconds` | The scores reach their full height once it has fought for this long. |
+| `startSeconds` | Optional: it fires no laser before it has fought for this long. |
+| `againSeconds` | The score of an attack reaches its full height this long after it was last used. |
+| `aimDegrees` | The Queen only starts a laser while her head points this near to her target. A guess. A Vaporizer goes by `start.maxFacingDegrees` of its [`shooting`](#shooting). |
+| `spreadDegrees` | How far off its target each of several short beams may go. A guess. |
+| `grenades` | Optional: the score of her grenades by the distance of her target: a list of `distance` and `score`, from 0 to 1. Between two entries it changes evenly. |
+| `choices.….capability` | The game's number for the laser. Queen: 0 follows, 3 sweeps, 5 is the one with eight beams. Vaporizer: 0 follows, 1 is the one with short beams. |
 | `choices.….scores` | Its score by distance, as for the grenades. |
-| `choices.….maxUpAngle` | Optional: she doesn't use it on a target this far above her head, in degrees. |
+| `choices.….maxUpAngle` | Optional: it isn't used on a target this far above the head, in degrees. |
+| `choices.….leastScore` | Optional: another `leastScore` for this laser. |
+| `deadEye` | Optional, only for a Vaporizer: `againSeconds`, `scores` and `leastScore` of Dead Eye. How many players it takes comes from the game data. |
+| `recoilSpeed` | Optional, only for a Vaporizer: how fast each short beam pushes it back, in centimetres per second. A guess. |
 
 Raid logs each laser as a `raid_arc_laser` event.
 
@@ -411,6 +426,27 @@ does a leg that breaks.
 | `combatSeconds` | She fights this long before she does it for the first time. |
 | `sensedSeconds` | Only while she sensed her target at most this long ago. |
 | `radius`, `height` | Size of the dome, and how far above her body its middle is, in centimetres. Players see the original size whatever is set here. |
+
+A Vaporizer puts its dome up by itself, when it loses much health at once or when something thrown or launched comes near. It stops
+shots, launched rounds and grenades, takes twenty of them, and each makes it last a little longer. No laser is fired while it is up, and
+it doesn't go up during Dead Eye. So either wait for it to end, or break it with many quick hits.
+
+`reactiveShield` in `arcs/vaporizer.json` sets how it works. All of it comes from the game except `objectDistance`. That
+`damageShare` is a share of the health of its body is a guess too.
+
+**To fight it without a dome:** leave `reactiveShield` out.
+
+| Field | Meaning |
+| --- | --- |
+| `hits` | How many hits it takes. |
+| `leastHits` | It only goes up with at least this many left. |
+| `refillSeconds` | While it is down, one hit comes back in this time. |
+| `seconds`, `hitSeconds`, `mostSeconds` | How long it stays, how much longer for each hit, and how long at most. |
+| `timeOutHits` | How many hits it loses when its time is over. |
+| `cooldownSeconds` | Time after it went down before it can go up again. |
+| `damageShare`, `damageSeconds` | It goes up after losing this share of its health, from 0 to 1, within that time. |
+| `objectDistance`, `objectSpeed` | It goes up when something thrown or launched is this near to the dome, in centimetres, and at least this fast, in centimetres per second. |
+| `radius` | Size of the dome, in centimetres. Players see the original size whatever is set here. |
 
 Raid logs each time it goes up or down as a `raid_arc_shield` event.
 
