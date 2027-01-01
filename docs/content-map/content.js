@@ -17033,7 +17033,7 @@ globalThis.AresContent = {
               "name": "Rooster Body Austria White",
               "technical": "DA_OI_RoosterBody_AustriaWhite",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17043,7 +17043,7 @@ globalThis.AresContent = {
               "name": "Rooster Body Ayam Cemani",
               "technical": "DA_OI_RoosterBody_AyamCemani",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17053,7 +17053,7 @@ globalThis.AresContent = {
               "name": "Rooster Body Buff Rock",
               "technical": "DA_OI_RoosterBody_BuffRock",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17069,7 +17069,7 @@ globalThis.AresContent = {
               "name": "Rooster Body Speckled Sussex",
               "technical": "DA_OI_RoosterBody_SpeckledSussex",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17079,7 +17079,7 @@ globalThis.AresContent = {
               "name": "Rooster Body Welsummer Red",
               "technical": "DA_OI_RoosterBody_WelsummerRed",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17089,7 +17089,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Agile Astronaut",
               "technical": "DA_OI_RoosterOutfit_AgileAstronaut",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17099,7 +17099,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Arc Core",
               "technical": "DA_OI_RoosterOutfit_ArcCore",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17109,7 +17109,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Aviator Glasses",
               "technical": "DA_OI_RoosterOutfit_AviatorGlasses",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17119,7 +17119,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Banshee Helmet",
               "technical": "DA_OI_RoosterOutfit_BansheeHelmet",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17129,7 +17129,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Batter",
               "technical": "DA_OI_RoosterOutfit_Batter",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17139,7 +17139,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Bomber",
               "technical": "DA_OI_RoosterOutfit_Bomber",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17149,7 +17149,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Boonie Hat",
               "technical": "DA_OI_RoosterOutfit_BoonieHat",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17159,7 +17159,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Bucket",
               "technical": "DA_OI_RoosterOutfit_Bucket",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17169,7 +17169,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Buttero",
               "technical": "DA_OI_RoosterOutfit_Buttero",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17179,7 +17179,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Cowboy",
               "technical": "DA_OI_RoosterOutfit_Cowboy",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17189,7 +17189,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Diver",
               "technical": "DA_OI_RoosterOutfit_Diver",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17199,7 +17199,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Drafty",
               "technical": "DA_OI_RoosterOutfit_Drafty",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17209,7 +17209,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Fencer",
               "technical": "DA_OI_RoosterOutfit_Fencer",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17219,7 +17219,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Fez",
               "technical": "DA_OI_RoosterOutfit_Fez",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17229,7 +17229,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Helix",
               "technical": "DA_OI_RoosterOutfit_Helix",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17239,7 +17239,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Hoplomachus",
               "technical": "DA_OI_RoosterOutfit_Hoplomachus",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17249,7 +17249,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Hornet Hunter",
               "technical": "DA_OI_RoosterOutfit_HornetHunter",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17259,7 +17259,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Ironclad",
               "technical": "DA_OI_RoosterOutfit_Ironclad",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17269,7 +17269,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Janitor Cap",
               "technical": "DA_OI_RoosterOutfit_JanitorCap",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17279,7 +17279,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Mask Shift",
               "technical": "DA_OI_RoosterOutfit_MaskShift",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17295,7 +17295,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Nurse",
               "technical": "DA_OI_RoosterOutfit_Nurse",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17305,7 +17305,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Outlander",
               "technical": "DA_OI_RoosterOutfit_Outlander",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17315,7 +17315,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Pilot",
               "technical": "DA_OI_RoosterOutfit_Pilot",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17325,7 +17325,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Pirate",
               "technical": "DA_OI_RoosterOutfit_Pirate",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17335,7 +17335,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Pirate Dark",
               "technical": "DA_OI_RoosterOutfit_PirateDark",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17345,7 +17345,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Popstar",
               "technical": "DA_OI_RoosterOutfit_Popstar",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17355,7 +17355,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Rain Hat",
               "technical": "DA_OI_RoosterOutfit_RainHat",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17365,7 +17365,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Renzo",
               "technical": "DA_OI_RoosterOutfit_Renzo",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17375,7 +17375,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Ruin Walker",
               "technical": "DA_OI_RoosterOutfit_RuinWalker",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17385,7 +17385,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Station Master Hat",
               "technical": "DA_OI_RoosterOutfit_StationMasterHat",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17395,7 +17395,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Turban",
               "technical": "DA_OI_RoosterOutfit_Turban",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu, but only an operator can give it.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17405,7 +17405,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Vanguard",
               "technical": "DA_OI_RoosterOutfit_Vanguard",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -17415,7 +17415,7 @@ globalThis.AresContent = {
               "name": "Rooster Outfit Yeti",
               "technical": "DA_OI_RoosterOutfit_Yeti",
               "status": "almost",
-              "note": "Can be put on Scrappy in the menu, but only an operator can give it for now.",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
                 "store",
                 "reward-pass"
