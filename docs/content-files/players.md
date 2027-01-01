@@ -258,6 +258,8 @@ These are ARES's guesses:
 - ARCs hear a Noisemaker from about one and a half times as far as an ordinary gun. The game says how much louder it is; that
   this works as it does for guns is the guess.
 - Traps stay, and are noticed by ARCs, as mines are. What is left of a broken Surge Coil stays until the raid ends.
+- A Door Blocker fits every door the game says it does, locked doors and doors without power too. Anybody can breach the door,
+  which then opens if it would without the blocker. A door that power opens by itself opens and loses its blocker.
 - No mine or trap does anything to a player in the pod of an extraction capsule while `podProtection` in
   [`extraction-capsules.json`](extraction-capsules.md) is on.
 

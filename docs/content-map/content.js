@@ -350,7 +350,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "working",
-              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. They put down Surge Coils, Noisemakers, Deadlines and White Flags, which is not yet shown in a live run. The other traps are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. They put down Surge Coils, Noisemakers, Deadlines and White Flags and bar doors with Door Blockers, which is not yet shown in a live run. The other traps are missing."
             },
             {
               "name": "Gadgets",
@@ -3503,10 +3503,7 @@ globalThis.AresContent = {
               "name": "Door Blocker",
               "technical": "DA_Item_DoorBlocker",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders hang it on a closed door that takes one. The door then stays shut for everybody until somebody breaches it, which takes the blocker away. That a door behind it still needs its key or power afterwards, and that power which opens a door by itself takes the blocker off, are guesses. Not yet shown in a live run."
             },
             {
               "name": "Surge Coil",
