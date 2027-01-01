@@ -12675,11 +12675,6 @@ globalThis.AresContent = {
               "note": "Can be searched on Buried City, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
-              "name": "Cmr Cupboard Cafe 01 Drawer 02 A",
-              "technical": "DA_LootContainer_Cmr_CupboardCafe_01_Drawer_02_A",
-              "status": "missing"
-            },
-            {
               "name": "Cmr Freezer 01 Lid 01 A",
               "technical": "DA_LootContainer_Cmr_Freezer_01_Lid_01_A",
               "status": "present",
@@ -12700,18 +12695,14 @@ globalThis.AresContent = {
             {
               "name": "Large Ticket Booth Lid",
               "technical": "DA_LootContainer_LargeTicketBooth_Lid",
-              "status": "missing"
+              "status": "missing",
+              "note": "The booth stands on Pendola Pass. Whether it can be searched there is not known."
             },
             {
               "name": "Phone Booth Lid",
               "technical": "DA_LootContainer_PhoneBoothLid",
               "status": "working",
               "note": "Can be searched on Pendola Pass. Drop rates are provisional."
-            },
-            {
-              "name": "Shrub 03 H",
-              "technical": "DA_LootContainer_Shrub_03_H",
-              "status": "missing"
             },
             {
               "name": "Cmr Shelf 03 Drawer C",
@@ -12780,21 +12771,6 @@ globalThis.AresContent = {
               "note": "Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
-              "name": "Coms Console 03 A",
-              "technical": "DA_LootContainer_Coms_Console_03_A",
-              "status": "missing"
-            },
-            {
-              "name": "Coms Servers 01 A",
-              "technical": "DA_LootContainer_Coms_Servers_01_A",
-              "status": "missing"
-            },
-            {
-              "name": "Coms Servers 02 A",
-              "technical": "DA_LootContainer_Coms_Servers_02_A",
-              "status": "missing"
-            },
-            {
               "name": "CUL Museum Crate 01 A",
               "technical": "DA_LootContainer_CUL_MuseumCrate_01_A",
               "status": "present",
@@ -12809,23 +12785,14 @@ globalThis.AresContent = {
             {
               "name": "Fertilizer",
               "technical": "DA_LootContainer_Fertilizer",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on the Dam, Buried City and Blue Gate; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Moss",
               "technical": "DA_LootContainer_Moss",
               "status": "present",
               "note": "Not yet shown in a live run."
-            },
-            {
-              "name": "Antenaa XL 01 Lid 01 A",
-              "technical": "DA_LootContainer_Antenaa_XL_01_Lid_01_A",
-              "status": "missing"
-            },
-            {
-              "name": "Antenaa XL 01 Lid 02 A",
-              "technical": "DA_LootContainer_Antenaa_XL_01_Lid_02_A",
-              "status": "missing"
             },
             {
               "name": "Gvt Bin Trash 01 A",
@@ -12932,22 +12899,14 @@ globalThis.AresContent = {
             {
               "name": "Android 01 Lid A",
               "technical": "DA_LootContainer_Android_01_Lid_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Android 01 Lid B",
               "technical": "DA_LootContainer_Android_01_Lid_B",
-              "status": "missing"
-            },
-            {
-              "name": "Arc Payload 01",
-              "technical": "DA_LootContainer_ArcPayload_01",
-              "status": "missing"
-            },
-            {
-              "name": "Destroyed Robot 01 Torso Lid A",
-              "technical": "DA_LootContainer_Destroyed_Robot_01_TorsoLid_A",
-              "status": "missing"
+              "status": "present",
+              "note": "Can be searched on Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Wasabi Panel",
@@ -12992,16 +12951,6 @@ globalThis.AresContent = {
               "note": "Drop rates are provisional."
             },
             {
-              "name": "Rsr Cart Shelf M 01 Drawer 05",
-              "technical": "DA_LootContainer_Rsr_CartShelf_M_01_Drawer_05",
-              "status": "missing"
-            },
-            {
-              "name": "Rsr Cart Shelf M 01 Drawer 06",
-              "technical": "DA_LootContainer_Rsr_CartShelf_M_01_Drawer_06",
-              "status": "missing"
-            },
-            {
               "name": "Console 03 A",
               "technical": "DA_LootContainer_Console_03_A",
               "status": "working",
@@ -13036,11 +12985,6 @@ globalThis.AresContent = {
               "technical": "DA_LootContainer_Lockers_02_B",
               "status": "present",
               "note": "Can be searched on Stella Montis; not yet shown in a live run. Drop rates are provisional."
-            },
-            {
-              "name": "Lockers 03",
-              "technical": "DA_LootContainer_Lockers_03",
-              "status": "missing"
             },
             {
               "name": "Rsr Machine M 01 A",
@@ -13095,16 +13039,6 @@ globalThis.AresContent = {
               "technical": "DA_LootContainer_Wrh_WallAdd_L_01_A_SmallPanel",
               "status": "working",
               "note": "Drop rates are provisional."
-            },
-            {
-              "name": "Rsr Weapons Rack 01 Door Left A",
-              "technical": "DA_LootContainer_Rsr_WeaponsRack_01_DoorLeft_A",
-              "status": "missing"
-            },
-            {
-              "name": "Rsr Weapons Rack 01 Door Right A",
-              "technical": "DA_LootContainer_Rsr_WeaponsRack_01_DoorRight_A",
-              "status": "missing"
             },
             {
               "name": "Workbench 01 A",
@@ -13203,20 +13137,10 @@ globalThis.AresContent = {
               "note": "Drop rates are provisional."
             },
             {
-              "name": "SM Res Cupboard Kitchen Lid 01 175x100 A",
-              "technical": "DA_LootContainer_SM_Res_CupboardKitchen_Lid_01_175x100_A",
-              "status": "missing"
-            },
-            {
               "name": "SM Res Cupboard Kitchen Lid 01 175x100 B",
               "technical": "DA_LootContainer_SM_Res_CupboardKitchen_Lid_01_175x100_B",
               "status": "working",
               "note": "Drop rates are provisional."
-            },
-            {
-              "name": "SM Res Cupboard Kitchen Lid 01 300x100 A",
-              "technical": "DA_LootContainer_SM_Res_CupboardKitchen_Lid_01_300x100_A",
-              "status": "missing"
             },
             {
               "name": "SM Res Cupboard Kitchen Lid 01 300x100 B",
@@ -13391,11 +13315,6 @@ globalThis.AresContent = {
               "technical": "DA_LootContainer_MushroomCluster_01_A",
               "status": "present",
               "note": "Not yet shown in a live run."
-            },
-            {
-              "name": "Volcanic Rock Temp",
-              "technical": "DA_LootContainer_VolcanicRock_Temp",
-              "status": "missing"
             },
             {
               "name": "Snow piles",
