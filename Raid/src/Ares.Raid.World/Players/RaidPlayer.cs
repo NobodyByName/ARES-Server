@@ -115,7 +115,7 @@ public sealed class RaidPlayer
             Struck = last.Struck,
             Launched = last.Launched,
         };
-        Experience = new PlayerExperience(gameData.Experience) { Earns = gameData.Map.Onboarding is null };
+        Experience = new PlayerExperience(gameData.Experience) { Earns = gameData.Map.Onboarding is null, ExpeditionBonus = loadout.Bonuses.Experience };
         Quests = PlayerQuests.Of(gameData.Quests, loadout.Quests, item => Owned(item).Total, gameData.QuestMap, mapCondition);
         Trials = [.. Quests.Trees.Where(tree => gameData.Trials.Find(tree.Quest) is not null).SelectMany(tree => tree.Goals)];
         Codex = new PlayerCodex(gameData.Codex, loadout.LockedCodexTexts);
