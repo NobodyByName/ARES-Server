@@ -577,6 +577,22 @@ public sealed partial class WorldArcs
         return LiftOf(arc) is { } lift ? pose with { Location = lift.Carried(pose.Location), Velocity = lift.Velocity } : pose;
     }
 
+    /// <summary>Where clients have an ARC: its <see cref="Pose"/>, with the place they know of it (<see cref="ArcClass.BodyHeight"/>).</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>The pose.</returns>
+    public ArcPose ShownPose(WorldArc arc)
+    {
+        ArcPose pose = Pose(arc);
+        if (arc.Class.BodyHeight <= 0)
+        {
+            return pose;
+        }
+
+        const double Degrees = 180 / Math.PI;
+        Double3 up = ArcHoverMath.Rotate(ArcHoverMath.FromRotator(new Rotator(pose.Pitch * Degrees, pose.Yaw * Degrees, pose.Roll * Degrees)), ArcHoverMath.Up);
+        return pose with { Location = (Double3.From(pose.Location) - (up * arc.Class.BodyHeight)).ToVector3D() };
+    }
+
     /// <summary>Despawns every ARC and what they fired that is still in the air; those on their way down do not come.</summary>
     /// <returns>How many ARCs were despawned.</returns>
     public int DespawnAll()
@@ -644,8 +660,7 @@ public sealed partial class WorldArcs
             [PropertyNames.Instigator] = arc.Guid,
         }, new Dictionary<ulong, string> { [arc.Guid] = Arcs.ActorClass });
         actor = WorldState.Merge(actor, Frame(arc, 0, ArcFrames.First, state, new Dictionary<int, PendulumSlot>()));
-        ArcPose pose = Pose(arc);
-        ActorSpawn spawn = new(arc.Guid, Archetype(arc.Class), 0, pose.Location, arc.Rotation);
+        ActorSpawn spawn = new(arc.Guid, Archetype(arc.Class), 0, ShownPose(arc).Location, arc.Rotation);
         IReadOnlyList<ulong> setClasses = AttributeSetClasses(arc.Class);
         return new ActorInitialization(spawn, null, [actor])
         {

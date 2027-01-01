@@ -109,6 +109,12 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The part of its head, for an ARC whose head turns on its body: its turret aim always has an entry for where that looks.</summary>
     public int? HeadPartId { get; init; }
 
+    /// <summary>
+    /// How far above the place clients know of it its body is, along the body's own up, in centimetres; 0 for an ARC whose place is
+    /// the middle of its body. Its velocity is the body's either way.
+    /// </summary>
+    public double BodyHeight { get; init; }
+
     /// <summary>Slot of its legs (<see cref="ArcPartPoses"/>), or null for an ARC without legs that the server moves.</summary>
     public int? PartPosesSlot { get; init; }
 

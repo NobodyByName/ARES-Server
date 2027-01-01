@@ -129,8 +129,8 @@ internal sealed class PingTargets(RaidWorld raid)
     public Vector3D? Now(PingLook look, PingTarget target) => target switch
     {
         { Arc: { } arc } when !Gone(target, look.Part) => look.FollowsPlace
-            ? Above(raid.Arcs.Pose(arc).Location, look.VerticalOffset)
-            : (Double3.From(look.Position) + Double3.From(raid.Arcs.Pose(arc).Location) - Double3.From(target.Place)).ToVector3D(),
+            ? Above(raid.Arcs.ShownPose(arc).Location, look.VerticalOffset)
+            : (Double3.From(look.Position) + Double3.From(raid.Arcs.ShownPose(arc).Location) - Double3.From(target.Place)).ToVector3D(),
         { Player: { } id } => PlaceOn(id),
         { Pickup: { } pickup } => raid.Pickups.All[pickup].Location,
         _ => null,
@@ -203,7 +203,7 @@ internal sealed class PingTargets(RaidWorld raid)
     {
         if (raid.Arcs.All.FirstOrDefault(candidate => candidate.Guid == guid && !candidate.Destroyed) is { } arc && asker.HasArc(arc.Index))
         {
-            ArcPose pose = raid.Arcs.Pose(arc);
+            ArcPose pose = raid.Arcs.ShownPose(arc);
             return new PingTarget(arc.Class.Class.Class, pose.Location, new Rotator(double.RadiansToDegrees(pose.Pitch), double.RadiansToDegrees(pose.Yaw), double.RadiansToDegrees(pose.Roll)))
             {
                 Arc = arc,

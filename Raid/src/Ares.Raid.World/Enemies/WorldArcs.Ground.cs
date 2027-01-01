@@ -273,7 +273,7 @@ public sealed partial class WorldArcs
         }
 
         Dictionary<int, IReadOnlyList<PendulumValue>> own = [];
-        if (ground.Transform(Pose(arc), arc.Index) is { } transform)
+        if (ground.Transform(ShownPose(arc), arc.Index) is { } transform)
         {
             own[arc.Class.Blackboard.TransformSlot] = transform;
         }

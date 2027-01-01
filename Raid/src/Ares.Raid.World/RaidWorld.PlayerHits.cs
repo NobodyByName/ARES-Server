@@ -162,7 +162,7 @@ public sealed partial class RaidWorld
             return;
         }
 
-        ArcPose pose = Arcs.Pose(arc);
+        ArcPose pose = Arcs.ShownPose(arc);
         Rotator facing = new(double.RadiansToDegrees(pose.Pitch), double.RadiansToDegrees(pose.Yaw), double.RadiansToDegrees(pose.Roll));
         shooter.MarkTargetTagged(arc.Guid, victimPlayerId: 0, arc, OffsetOn(pose.Location, facing, hit), pose.Location, shot.Stats.TaggingSeconds, WorldSeconds(hit.At));
     }
