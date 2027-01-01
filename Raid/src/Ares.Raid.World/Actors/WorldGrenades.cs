@@ -56,7 +56,7 @@ public sealed class RaidGrenade(
     /// <summary>Whether the grenade has detonated.</summary>
     public bool Detonated { get; internal set; }
 
-    /// <summary>Whether the grenade ended without detonating after exceeding the longest flight time.</summary>
+    /// <summary>Whether the grenade ended without detonating: after the longest flight time, or in the shield of an ARC.</summary>
     public bool Expired { get; internal set; }
 
     /// <summary>Raid world time (seconds) when it detonated, or null while live.</summary>
@@ -124,13 +124,15 @@ public sealed record StuckTo(Vector3D Point, Func<Vector3D?> Follow)
 /// <param name="foeNear">Optional callback telling whether an ARC or a raider of another squad was within a radius along a <see cref="Showstopper"/>'s step.</param>
 /// <param name="stick">Optional callback returning what a sticky throwable may stick to and meets first along its step: an ARC, or a raider of another squad.</param>
 /// <param name="call">Optional callback for each call of a lure.</param>
+/// <param name="stopped">Optional callback telling whether the shield of an ARC stops a throwable along its step, which is gone there without going off; asked with twice the same place, whether one came over it.</param>
 public sealed class WorldGrenades(
     CollisionWorld? collision,
     Action<RaidGrenade> onDetonate,
     Func<Vector3D, Vector3D, double, RoundShooter, ThrownHit?>? bodyHit = null,
     Func<Vector3D, Vector3D, double, RoundShooter, bool>? foeNear = null,
     Func<Vector3D, Vector3D, RaidGrenade, StuckTo?>? stick = null,
-    Action<RaidGrenade>? call = null)
+    Action<RaidGrenade>? call = null,
+    Func<Vector3D, Vector3D, bool>? stopped = null)
 {
     /// <summary>Longest time (seconds) an impact throwable may fly without hitting anything before ending without an explosion.</summary>
     public const double MaxFlightSeconds = 15;
@@ -157,6 +159,9 @@ public sealed class WorldGrenades(
     private const double SpinDamping = 8;
     private const double MaxSpin = 20 * Math.PI;
     private const double SolidBall = 2.0 / 5;
+
+    // One slower than this lies about rather than flies, in centimetres per second.
+    private const double FlyingSpeed = 100;
 
     private readonly Action<RaidGrenade> _onDetonate = onDetonate ?? throw new ArgumentNullException(nameof(onDetonate));
     private readonly List<RaidGrenade> _all = [];
@@ -355,6 +360,13 @@ public sealed class WorldGrenades(
             Vector3D? bodyHitAt = null;
             if (grenade.Ball is { } ball)
             {
+                // A shield moves along with its ARC and may have come over it since; one that lies about is none of its business.
+                if (grenade.Stepped > 0 && ArcRoutes.Distance(ball.Velocity, default) >= FlyingSpeed && stopped?.Invoke(ball.Location, ball.Location) == true)
+                {
+                    Expire(grenade);
+                    continue;
+                }
+
                 int target = BouncingBall.Steps(Math.Max(0, now - grenade.ThrownAt));
                 while (grenade.Stepped < target)
                 {
@@ -371,6 +383,12 @@ public sealed class WorldGrenades(
                         return velocity;
                     });
                     grenade.Stepped++;
+                    if (ball.Location != from && stopped?.Invoke(from, ball.Location) == true)
+                    {
+                        Expire(grenade);
+                        break;
+                    }
+
                     if (grenade.Sticks)
                     {
                         grenade.Holder = stick?.Invoke(from, ball.Location, grenade);
@@ -393,6 +411,11 @@ public sealed class WorldGrenades(
                 }
 
                 grenade.Location = bodyHitAt ?? ball.Location;
+                if (grenade.Expired)
+                {
+                    continue;
+                }
+
                 grenade.Velocity = ball.Velocity;
                 if (impacted && grenade.Sticks)
                 {
@@ -423,9 +446,7 @@ public sealed class WorldGrenades(
 
                 if (grenade is { DetonateOnImpact: true, StuckAt: null } && now - grenade.ThrownAt >= MaxFlightSeconds)
                 {
-                    grenade.Expired = true;
-                    grenade.Velocity = default;
-                    grenade.Ball = null;
+                    Expire(grenade);
                 }
 
                 continue;
@@ -456,6 +477,13 @@ public sealed class WorldGrenades(
         {
             End(lure, now);
         }
+    }
+
+    // It is gone without going off.
+    private void Expire(RaidGrenade grenade)
+    {
+        (grenade.Expired, grenade.Velocity, grenade.Ball) = (true, default, null);
+        _ = _lures.Remove(grenade);
     }
 
     private void End(RaidGrenade grenade, double now)
