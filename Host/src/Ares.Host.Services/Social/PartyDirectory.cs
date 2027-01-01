@@ -43,7 +43,7 @@ public sealed class PartyDirectory(int maxPartySize, JsonEventLog log)
         ServiceReply reply;
         lock (_lock)
         {
-            LeaveSharedLocked(self.UserId, outbox);
+            LeaveSharedLocked(self.UserId, "signed_in_again", outbox);
             PartyRecord party = _partyOf.GetValueOrDefault(self.UserId) ?? NewPartyLocked(self);
             PartyMemberState member = party.Member(self.UserId)!;
             member.Refresh(self);
@@ -272,7 +272,7 @@ public sealed class PartyDirectory(int maxPartySize, JsonEventLog log)
             }
 
             party.NotifyAll(outbox, new PartyPlayerInviteNotification(party.Id, self.UserId, SenderProvider: "", SenderPlatformData: "", inviter.ShortProfile));
-            log.Write(new JsonObject { ["local_party"] = party.Id, ["invited"] = invitee, ["by"] = self.UserId });
+            log.Write(new JsonObject { ["local_party"] = party.Id, ["invited"] = invitee, ["by"] = self.UserId, ["delivered"] = inviteeNotifications is not null });
         }
 
         outbox.Publish(Changed);
@@ -343,7 +343,7 @@ public sealed class PartyDirectory(int maxPartySize, JsonEventLog log)
         PartyStateResponse state;
         lock (_lock)
         {
-            LeaveSharedLocked(self.UserId, outbox);
+            LeaveSharedLocked(self.UserId, "asked", outbox);
             state = EnsureLocked(self, outbox).State(self.UserId, maxPartySize);
         }
 
@@ -430,8 +430,8 @@ public sealed class PartyDirectory(int maxPartySize, JsonEventLog log)
         party.NotifyAll(outbox, viewer => party.Arrange(viewer.UserId));
     }
 
-    // Takes the player out of a party they share with others; they then have none.
-    private void LeaveSharedLocked(long userId, PartyOutbox outbox)
+    // Takes the player out of a party they share with others; they then have none. The reason is for the log.
+    private void LeaveSharedLocked(long userId, string reason, PartyOutbox outbox)
     {
         if (_partyOf.GetValueOrDefault(userId) is not { Members.Count: > 1 } party)
         {
@@ -439,7 +439,7 @@ public sealed class PartyDirectory(int maxPartySize, JsonEventLog log)
         }
 
         RemoveLocked(party, userId, outbox);
-        log.Write(new JsonObject { ["local_party"] = party.Id, ["left"] = userId });
+        log.Write(new JsonObject { ["local_party"] = party.Id, ["left"] = userId, ["reason"] = reason });
     }
 
     // Takes the member out; the next member leads when the leader leaves, and an empty party is dropped.

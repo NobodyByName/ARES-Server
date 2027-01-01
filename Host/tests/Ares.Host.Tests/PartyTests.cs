@@ -120,6 +120,7 @@ public sealed class PartyTests : IAsyncLifetime
         Assert.Equal(1, memberView.GetProperty("party").GetProperty("party_members").GetArrayLength());
         Assert.Equal(TestDatabase.UserId, leave.GetProperty("leavingTenancyUserId").GetInt64());
         Assert.Equal(member.UserId, leave.GetProperty("partyLeaderTenancyUserId").GetInt64());
+        Assert.Contains($"\"left\":{TestDatabase.UserId},\"reason\":\"asked\"", _host.Log, StringComparison.Ordinal);
     }
 
     [Theory]
@@ -148,6 +149,7 @@ public sealed class PartyTests : IAsyncLifetime
         Assert.Equal((partyId, staying.UserId), (left.PartyId, left.Leader));
         Assert.Equal([staying.UserId], left.Members.Select(item => item.UserId));
         Assert.Equal(returning.UserId, leave.GetProperty("leavingTenancyUserId").GetInt64());
+        Assert.Contains($"\"left\":{returning.UserId},\"reason\":\"signed_in_again\"", _host.Log, StringComparison.Ordinal);
         Assert.Equal(joinedParty, invitations[^1].GetProperty("partyId").GetString());
         Assert.Equal(HttpStatusCode.OK, joined.StatusCode);
         Assert.Equal([inviter.UserId, invitee.UserId], _host.Players.Find(inviter.UserId)!.Party.Roster!.Members.Select(item => item.UserId));

@@ -87,7 +87,13 @@ public sealed class RequestDispatcher(HostSettings settings, BackendRoutes route
 
         if (reply is not RawReply)
         {
-            JsonObject answered = new() { ["response"] = $"{method} {path}", ["status"] = status };
+            JsonObject answered = new() { ["response"] = $"{method} {path}" };
+            if (backend.Player is { } player)
+            {
+                answered["player"] = player.Account.UserId;
+            }
+
+            answered["status"] = status;
             if (reply is ErrorResponse { Error: var reason })
             {
                 answered["error"] = reason;

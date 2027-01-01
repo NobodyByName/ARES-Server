@@ -224,7 +224,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
         _match = null;
         _assignment = null;
         _revision++;
-        log.Write("local_matchmaking", "started");
+        log.Write(new JsonObject { ["local_matchmaking"] = "started", ["player"] = userId, ["party"] = roster.PartyId });
         return ServiceReply.Ok(_ticket);
     }
 

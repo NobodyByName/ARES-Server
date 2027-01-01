@@ -83,6 +83,24 @@ public sealed partial class SharedLogTests : IDisposable
     }
 
     [Fact]
+    public void A_party_log_tells_who_left_why_and_whose_request_was_refused()
+    {
+        Assert.Equal(
+        [
+            """{"local_party":"id-1","invited":"player-1","by":"player-2","delivered":false}""",
+            """{"local_party":"id-1","left":"player-1","reason":"signed_in_again"}""",
+            """{"response":"POST /v1/shared/social/party/v2/join","player":"player-1","status":403,"error":"local_party_invite_required"}""",
+            """{"local_matchmaking":"started","player":"player-1","party":"id-2"}""",
+        ], SharedLog.Rewrite(
+        [
+            """{"local_party":"0a1b2c3d-1111-2222-3333-444455556666","invited":1234567890123456789,"by":1111111111111111111,"delivered":false}""",
+            """{"local_party":"0a1b2c3d-1111-2222-3333-444455556666","left":1234567890123456789,"reason":"signed_in_again"}""",
+            """{"response":"POST /v1/shared/social/party/v2/join","player":1234567890123456789,"status":403,"error":"local_party_invite_required"}""",
+            """{"local_matchmaking":"started","player":1234567890123456789,"party":"0a1b2c3d-9999-2222-3333-444455556666"}""",
+        ]));
+    }
+
+    [Fact]
     public void A_slip_in_a_command_makes_no_player_of_a_word()
     {
         Assert.Equal(["""{"host_admin":"skills reset"}""", """{"result":"100 of 100, reset"}"""],
