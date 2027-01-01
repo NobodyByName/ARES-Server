@@ -26,13 +26,22 @@ public sealed class AresContentException : Exception
 /// <param name="FirstContainerAssetId">The container tier a new stash starts with; each tier's upgrade names the next one.</param>
 /// <param name="BonusSlotAssetId">The Bonus stash slot, the root holding the owned Bonus container tier.</param>
 /// <param name="FirstBonusContainerAssetId">The Bonus container tier every stash starts with; each tier's upgrade names the next one.</param>
-/// <param name="Definitions">The stash slot, the Bonus stash slot, every container tier and their content slot, in serving order.</param>
+/// <param name="Definitions">The stash slots, every container tier and their content slot, in serving order.</param>
 internal sealed record StashDocument(
     [property: JsonPropertyName("stashSlot")] long SlotAssetId,
     [property: JsonPropertyName("firstContainer")] long FirstContainerAssetId,
     [property: JsonPropertyName("bonusStashSlot")] long BonusSlotAssetId,
     [property: JsonPropertyName("firstBonusContainer")] long FirstBonusContainerAssetId,
-    [property: JsonPropertyName("definitions")] IReadOnlyList<ItemDescription> Definitions);
+    [property: JsonPropertyName("definitions")] IReadOnlyList<ItemDescription> Definitions)
+{
+    /// <summary>The Expedition stash slot, the root holding the container of the player's departures; null for none.</summary>
+    [JsonPropertyName("expeditionStashSlot")]
+    public long? ExpeditionSlotAssetId { get; init; }
+
+    /// <summary>The container of the first departure and of each one after it; the last one stays. Null for none.</summary>
+    [JsonPropertyName("expeditionContainers")]
+    public IReadOnlyList<long>? ExpeditionContainerAssetIds { get; init; }
+}
 
 /// <summary><c>envoy-offers.json</c>: the Nomadic Envoys' weekly offers.</summary>
 /// <param name="Weeks">The weeks of the rotation, in order; after the last week the rotation starts again.</param>

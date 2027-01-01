@@ -3,6 +3,7 @@ using System.Collections.ObjectModel;
 using Ares.Common.Game.Codex;
 using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Events;
+using Ares.Common.Game.Expeditions;
 using Ares.Common.Game.Experience;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
@@ -208,6 +209,9 @@ public sealed class AresContent
     /// <summary>The projects: their steps, quests and rewards.</summary>
     public const string ProjectsFile = "projects.json";
 
+    /// <summary>The Expeditions: when they depart, and what a departure gives and takes.</summary>
+    public const string ExpeditionsFile = "expeditions.json";
+
     /// <summary>The live events: when each is on, and which Reward Passes and projects belong to it.</summary>
     public const string EventsFile = "events.json";
 
@@ -265,6 +269,7 @@ public sealed class AresContent
         StoreTexts = new StoreTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<long, string>?>>(StoreTextsFile), Store, problem => Invalid(StoreTextsFile, problem));
         ProjectTexts = new ProjectTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, ProjectText?>?>>(ProjectTextsFile), problem => Invalid(ProjectTextsFile, problem));
         Projects = new ProjectContent(Read<ProjectsDocument>(ProjectsFile), QuestTexts, [.. Quests, .. Feats.All], problem => Invalid(ProjectsFile, problem));
+        Expeditions = new ExpeditionContent(Read<ExpeditionsDocument>(ExpeditionsFile), problem => Invalid(ExpeditionsFile, problem));
         Events = new EventContent(Read<EventsDocument>(EventsFile), RewardPasses, Projects, problem => Invalid(EventsFile, problem));
         Trials = new TrialContent(Read<TrialsDocument>(TrialsFile), problem => Invalid(TrialsFile, problem));
         TrialTexts = new TrialTexts(Read<IReadOnlyDictionary<string, TrialLanguage?>>(TrialTextsFile), Trials, problem => Invalid(TrialTextsFile, problem));
@@ -468,7 +473,7 @@ public sealed class AresContent
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, OnboardingFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
-        SkillTreeFile, QuestsFile, FeatsFile, RewardPassesFile, StoreFile, StoreTextsFile, TrialsFile, TrialTextsFile, ProjectsFile, EventsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
+        SkillTreeFile, QuestsFile, FeatsFile, RewardPassesFile, StoreFile, StoreTextsFile, TrialsFile, TrialTextsFile, ProjectsFile, ExpeditionsFile, EventsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
@@ -660,6 +665,9 @@ public sealed class AresContent
     /// <summary>The projects.</summary>
     public ProjectContent Projects { get; }
 
+    /// <summary>The Expeditions.</summary>
+    public ExpeditionContent Expeditions { get; }
+
     /// <summary>The words of the projects, by language.</summary>
     public ProjectTexts ProjectTexts { get; }
 
@@ -729,7 +737,7 @@ public sealed class AresContent
         return new BackendItemContent(Stash.Definitions, Loadout.Definitions, Loadout.FrameSlotAssetId, Loadout.StandardFrameAssetId, RecycleOutputs,
             qualityLevels.AsReadOnly())
         {
-            Currencies = [.. Workshop.Currencies, .. Feats.Currencies.Union(RewardPasses.Currencies)],
+            Currencies = [.. Workshop.Currencies, .. Feats.Currencies.Union(RewardPasses.Currencies).Union(Expeditions.Currencies)],
         };
     }
 

@@ -24,6 +24,7 @@ internal sealed class ContentLists
         cost.itemIds                    whole
         cost.itemTags                   whole
         rewardPackage.rewardedItems     whole
+        rewardPackage.randomRewards.pools   whole
         """;
 
     // The definition of an item the game reads from its backend, with its upgrade.
@@ -59,7 +60,10 @@ internal sealed class ContentLists
 
     private static readonly FrozenDictionary<string, ContentLists> s_files = new Dictionary<string, ContentLists>
     {
-        [AresContent.StashFile] = new("$.definitions gameAssetId", ("$.definitions[]", Definition)),
+        [AresContent.StashFile] = new("""
+            $.expeditionContainers  whole
+            $.definitions           gameAssetId
+            """, ("$.definitions[]", Definition)),
         [AresContent.LoadoutFile] = new("$.definitions gameAssetId", ("$.definitions[]", Definition)),
         [AresContent.WorkshopFile] = new("""
             $.startingStations  whole
@@ -186,9 +190,16 @@ internal sealed class ContentLists
             $.projects[].phases[].steps[].rewardPackage.rewardedItems       whole
             $.projects[].phases[].steps[].goals                             id
             $.projects[].phases[].steps[].goals[].targetIds                 whole
+            $.projects[].phases[].steps[].goals[].targetTags                whole
             $.projects[].phases[].steps[].goals[].rewardPackage.rewardedItems whole
             $.quests                                                        gameAssetId
             """, ("$.quests[]", Quest)),
+        [AresContent.ExpeditionsFile] = new("""
+            $.currencies        whole
+            $.windows           id
+            $.buffs             whole
+            $.takes.currencies  whole
+            """, ("$.unlockItem", Definition)),
         [AresContent.EventsFile] = new("""
             $.events                    name
             $.events[].rewardPasses     whole
