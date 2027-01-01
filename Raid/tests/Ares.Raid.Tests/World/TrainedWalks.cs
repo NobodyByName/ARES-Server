@@ -11,6 +11,16 @@ internal static class TrainedWalks
     private static readonly Lazy<RaidGameData> s_game =
         new(() => new RaidGameData(RealGameData.Data, RealGameData.Dam, ShippedContent.Value, weights: RealGameData.Weights), LazyThreadSafetyMode.ExecutionAndPublication);
 
+    /// <summary>The Dam's raid rules, with every ARC walking as it learned to; skips the calling test when the game data does not hold how.</summary>
+    public static RaidGameData Game
+    {
+        get
+        {
+            _ = Of(Arcs.Leaper);
+            return s_game.Value;
+        }
+    }
+
     /// <summary>The ways of walking of an ARC; skips the calling test when the game data does not hold them.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>Its ways of walking.</returns>
