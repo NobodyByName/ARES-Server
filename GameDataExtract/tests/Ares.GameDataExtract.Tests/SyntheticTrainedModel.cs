@@ -17,7 +17,13 @@ internal static class SyntheticTrainedModel
     public static int[] Layers { get; } = [6, 7, 5];
 
     /// <summary>The settings stored with it, without those of its senses.</summary>
-    public static JsonObject Settings(params (string Kind, string Json)[] more) => new()
+    /// <param name="more">More settings, after the others.</param>
+    public static JsonObject Settings(params (string Kind, string Json)[] more) => Settings(more, []);
+
+    /// <summary>The settings stored with it.</summary>
+    /// <param name="more">More settings, after the others.</param>
+    /// <param name="first">More settings, before the others.</param>
+    public static JsonObject Settings((string Kind, string Json)[] more, (string Kind, string Json)[] first) => new()
     {
         ["GameConfiguration"] = new JsonObject
         {
@@ -30,7 +36,7 @@ internal static class SyntheticTrainedModel
         {
             ["ModuleConfigurations"] = new JsonArray(
             [
-                .. new[] { s_ahead, s_sight, s_drives }.Concat(more).Select(module => new JsonObject { ["/Script/Angelscript." + module.Kind] = JsonNode.Parse(module.Json) }),
+                .. first.Concat([s_ahead, s_sight, s_drives]).Concat(more).Select(module => new JsonObject { ["/Script/Angelscript." + module.Kind] = JsonNode.Parse(module.Json) }),
             ]),
         }),
     };

@@ -23,13 +23,21 @@ internal static partial class TrainedWalkReader
     private const string ArcFolder = "/Game/Pioneer/Enemies";
     private const string AssetPrefix = "INF_";
     private const string PointLayerName = "policy/shared_enc/mlp_model/mlp_model.{0}/layers/layers.{1}/layers.{1}.0/Conv";
+    private const string DriveKind = "PositionDriveConfig";
+    private const string FrictionKind = "MLControlledFrictionCoefficientConfig";
+
+    // The turning speed that counts as one where a network reads how fast to turn, in degrees per second.
+    private const double MostTurnSpeed = 360;
 
     // Settings that are no sense: those of what is read by itself, and those that only counted while it learned.
     private static readonly string[] s_noSenses =
     [
-        "AngularFacingRewardConfig", "BTModuleConfig", "GroundContactPenaltyConfig", "MagicForceConfig", "MLMovementSettingsOverrideConfig", "MLPointCloudSensorConfig",
+        "AngularFacingRewardConfig", "BTModuleConfig", "GroundContactPenaltyConfig", "MagicForceConfig", FrictionKind, "MLMovementSettingsOverrideConfig", "MLPointCloudSensorConfig",
         "ResetOnFallOverConfig", "StabilizationRewardConfig", "TargetHeightAboveGroundModuleConfig",
     ];
+
+    // The tags of the lower part of a leg.
+    private static readonly string[] s_lowerLegTags = ["Part.Decorator.Group.Relative.Lower", "Part.Decorator.ID.Leg"];
 
     // What a sense of touches could tell besides, and what a sense of points could: no network learned with these.
     private static readonly string[] s_otherTouchTags = ["LocationTag", "LinearVelocityTag", "RotationTag", "AngularVelocityTag"];
@@ -90,6 +98,9 @@ internal static partial class TrainedWalkReader
         foreach (JsonProperty module in game.GetProperty("BehaviorConfigurations")[0].GetProperty("ModuleConfigurations").EnumerateArray().SelectMany(module => module.EnumerateObject()))
         {
             string kind = module.Name[(module.Name.LastIndexOf('.') + 1)..];
+
+            // Modules take their actions in this order.
+            Require(kind != FrictionKind || !settings.ContainsKey(DriveKind), kind);
             settings[kind] = module.Value.Clone();
             if (Sense(kind, module.Value) is { } sense)
             {
@@ -115,7 +126,8 @@ internal static partial class TrainedWalkReader
             new ArcWalkAhead(Number(ahead, "MinLookAheadDistance"), Number(ahead, "MaxLookAheadDistance"), Is(ahead, "bOverrideAcceptanceRadius") ? Number(ahead, "AcceptanceRadiusOverride") : null),
             [.. senses],
             Sight(Settings("MLPointCloudSensorConfig")),
-            Drives(Settings("PositionDriveConfig"), settings.TryGetValue("MagicForceConfig", out JsonElement twist) ? twist : null, force)), weights);
+            Drives(Settings(DriveKind), settings.TryGetValue("MagicForceConfig", out JsonElement twist) ? twist : null, settings.TryGetValue(FrictionKind, out JsonElement grip) ? grip : null, force)),
+            weights);
 
         JsonElement Settings(string kind) => settings.TryGetValue(kind, out JsonElement found) ? found : throw new InvalidDataException($"Its settings have no {kind}");
     }
@@ -150,10 +162,12 @@ internal static partial class TrainedWalkReader
                 return Is(module, "bObserveStuckTime")
                     ? new ArcTurnStuckSense(Number(module, "StuckThreshold"), Number(module, "MaxStuckTime"), Number(module, "MinAllowedSpeed"), Number(module, "AngleThreshold"))
                     : null;
+            case "TargetAngularVelocityRewardConfig":
+                return new ArcTurnPaceSense(MostTurnSpeed, Number(module, "AcceptableTargetFacingDeviationDeg"));
             case "SlimSpatialGoalConfig":
                 Require(!Is(module, "bObserveLookAheadPoints"), kind);
                 return new ArcGoalSense(Number(module, "MaxBodyLengths"), module.GetProperty("FrameCount").GetInt32(), Is(module, "bObserveTargetLocation"), Is(module, "bObserveFocusPoint"));
-            case "PositionDriveConfig":
+            case DriveKind:
                 return Is(module.GetProperty("DampingSchedule"), "bEnabled") ? new ArcDriveSense() : null;
             case "LastActionConfig":
                 return new ArcActionSense();
@@ -184,15 +198,42 @@ internal static partial class TrainedWalkReader
         }
     }
 
-    private static ArcWalkDrives Drives(JsonElement module, JsonElement? twist, double force)
+    private static ArcWalkDrives Drives(JsonElement module, JsonElement? twist, JsonElement? grip, double force)
     {
         Require(Is(module, "bMultiplyActionByConstraintLimits") && !Is(module, "bUseActionToScaleSpring") && !Is(module, "bConvertDriveToTSS")
-            && module.GetProperty("TargetFilter").ValueEquals("MinJerk") && module.GetProperty("ConstraintLimitOverrideGroups").GetArrayLength() == 0 && Number(module, "ActionDeltaDeadZone") == 0,
-            "PositionDriveConfig");
+            && module.GetProperty("TargetFilter").ValueEquals("MinJerk") && Number(module, "ActionDeltaDeadZone") == 0, "PositionDriveConfig");
         Require(twist is not { } turning || (Is(turning, "bUseAngular") && !Is(turning, "bUseLinear") && !Is(turning, "bUseDeltaCorrection")
             && turning.GetProperty("ModuleVersion").GetInt32() == 1), "MagicForceConfig");
         return new ArcWalkDrives(force * Number(module, "Spring"), force * Number(module, "Damper"), force * Number(module, "MaxForce"), Number(module, "ActionMultiplier"),
-            Is(module, "bUseMirroring"), Number(module, "TargetFilterTimeHorizon"), twist is { } body ? Number(body, "AngularForce") : 0);
+            Is(module, "bUseMirroring"), Number(module, "TargetFilterTimeHorizon"), twist is { } body ? Number(body, "AngularForce") : 0)
+        {
+            Swing1 = Swing1(module.GetProperty("ConstraintLimitOverrideGroups")),
+            Grip = grip is { } friction ? Grip(friction) : null,
+        };
+    }
+
+    // How far the hips swing by their actions where that is not up to their limits: another angle for the one swing of every upper part.
+    private static double? Swing1(JsonElement groups)
+    {
+        if (groups.GetArrayLength() == 0)
+        {
+            return null;
+        }
+
+        Require(groups.GetArrayLength() == 1 && groups[0].GetProperty("ConstraintQuery").ValueEquals("upperleg") && Number(groups[0], "Swing1LimitDegrees") > 0
+            && Number(groups[0], "Swing2LimitDegrees") < 0 && Number(groups[0], "TwistLimitDegrees") < 0, "PositionDriveConfig");
+        return Number(groups[0], "Swing1LimitDegrees");
+    }
+
+    // The friction its actions set: that of the lower part of every leg, each by itself.
+    private static ArcWalkGrip Grip(JsonElement module)
+    {
+        JsonElement groups = module.GetProperty("Groups");
+        Require(groups.GetArrayLength() == 1 && groups[0].GetProperty("FrictionCombineMode").ValueEquals("Max") && groups[0].GetProperty("RestitutionOverride").ValueEquals("UsePhysicsMat")
+            && !Is(groups[0], "bShareCoefficient") && groups[0].GetProperty("QueryPartTags").GetProperty("GameplayTags").EnumerateArray().Select(tag => tag.GetProperty("TagName").GetString())
+                .Order(StringComparer.Ordinal).SequenceEqual(s_lowerLegTags), FrictionKind);
+        JsonElement range = groups[0].GetProperty("FrictionCoefficientRange");
+        return new ArcWalkGrip(Number(range, "Min"), Number(range, "Max"));
     }
 
     // The ARC whose folder the class it learned with lies in or below.

@@ -63,7 +63,12 @@ public sealed class ArcTrainedWalks
     private static bool IsSound(ArcTrainedWalk walk) =>
         walk is { PointLayers.IsDefaultOrEmpty: false, Layers.IsDefaultOrEmpty: false, Senses.IsDefaultOrEmpty: false, Sight.Cones.IsDefaultOrEmpty: false }
         && walk.PointLayers.Concat(walk.Layers).Append(walk.Features).Append(walk.Sight.Points).Append(walk.Sight.RaysPerStep).All(count => count is > 0 and <= MostValues)
-        && walk is { BodyLength: > 0, DecisionsPerSecond: > 0, Ahead.Least: > 0, Sight: { Reach: > 0, Lengths: > 0, Lead: >= 0 }, Drives: { Stiffness: > 0, Damping: > 0, MostForce: > 0, Range: > 0, Seconds: > 0, Twist: >= 0 } }
+        && walk is
+        {
+            BodyLength: > 0, DecisionsPerSecond: > 0, Ahead.Least: > 0, Sight: { Reach: > 0, Lengths: > 0, Lead: >= 0 },
+            Drives: { Stiffness: > 0, Damping: > 0, MostForce: > 0, Range: > 0, Seconds: > 0, Twist: >= 0, Swing1: null or > 0, Grip: null or { Least: >= 0 } },
+        }
+        && (walk.Drives.Grip is not { } grip || grip.Most >= grip.Least)
         && walk.Ahead.Most >= walk.Ahead.Least && walk.Ahead.Arrival is null or > 0 && Enum.IsDefined(walk.Gait) && walk.Senses.All(IsSound);
 
     private static bool IsSound(ArcWalkSense sense) => sense switch
@@ -73,6 +78,7 @@ public sealed class ArcTrainedWalks
         ArcBehaviorSense behavior => !behavior.Behaviors.IsDefaultOrEmpty,
         ArcStuckSense stuck => stuck is { Radius: > 0, Seconds: > 0 },
         ArcTurnStuckSense stuck => stuck is { Angle: > 0, Seconds: > 0 },
+        ArcTurnPaceSense pace => pace is { MostSpeed: > 0, Facing: >= 0 },
         ArcGoalSense goal => goal is { Lengths: > 0, Frames: > 0 and <= MostValues },
         _ => true,
     };

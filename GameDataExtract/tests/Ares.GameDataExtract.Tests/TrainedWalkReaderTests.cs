@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using System.Text.Json.Nodes;
 using Ares.Common.GameData;
 using Ares.GameDataExtract.Enemies;
 using Ares.Structs.Core.Geometry;
@@ -53,6 +54,46 @@ public sealed class TrainedWalkReaderTests
         ArcTrainedWalk walk = TrainedWalkReader.Read(name, data, s_walkers).Walk;
 
         Assert.Equal((gait, maimed, 0), (walk.Gait, walk.Maimed, walk.Drives.Twist));
+    }
+
+    [Fact]
+    public void A_walk_can_decide_the_friction_of_its_feet_and_swing_its_hips_another_way()
+    {
+        JsonObject settings = SyntheticTrainedModel.Settings([("TargetAngularVelocityRewardConfig", """{ "AcceptableTargetFacingDeviationDeg": 15 }""")], [Friction(shares: false)]);
+        Swing(settings, "upperleg");
+
+        ArcTrainedWalk walk = TrainedWalkReader.Read("INF_W_OmniWalk_001", SyntheticTrainedModel.Asset(settings).Data, s_walkers).Walk;
+
+        Assert.Equal((new ArcWalkGrip(0.2, 2), 100), (walk.Drives.Grip, walk.Drives.Swing1));
+        Assert.Equal([new ArcTurnPaceSense(360, 15)], walk.Senses[1..]);
+
+        // Others that ARES does not know.
+        Swing(settings, "lowerleg");
+        Assert.Contains("PositionDriveConfig", Refused(settings), StringComparison.Ordinal);
+        Assert.Contains("MLControlledFriction", Refused(SyntheticTrainedModel.Settings([], [Friction(shares: true)])), StringComparison.Ordinal);
+
+        // The actions of the feet come before those of the joints.
+        Assert.Contains("MLControlledFriction", Refused(SyntheticTrainedModel.Settings(Friction(shares: false))), StringComparison.Ordinal);
+        return;
+
+        static string Refused(JsonObject settings) =>
+            Assert.Throws<InvalidDataException>(() => TrainedWalkReader.Read("INF_W_OmniWalk_001", SyntheticTrainedModel.Asset(settings).Data, s_walkers)).Message;
+
+        static (string, string) Friction(bool shares) => ("MLControlledFrictionCoefficientConfig", $$"""
+            {
+              "Groups": [{
+                "FrictionCombineMode": "Max", "RestitutionOverride": "UsePhysicsMat", "bShareCoefficient": {{(shares ? "true" : "false")}}, "FrictionCoefficientRange": { "Min": 0.2, "Max": 2 },
+                "QueryPartTags": { "GameplayTags": [{ "TagName": "Part.Decorator.ID.Leg" }, { "TagName": "Part.Decorator.Group.Relative.Lower" }] }
+              }]
+            }
+            """);
+
+        static void Swing(JsonObject settings, string query)
+        {
+            JsonArray modules = settings["BehaviorConfigurations"]![0]!["ModuleConfigurations"]!.AsArray();
+            JsonNode drives = modules.Select(static module => module!["/Script/Angelscript.PositionDriveConfig"]).First(static module => module is not null)!;
+            drives["ConstraintLimitOverrideGroups"] = JsonNode.Parse($$"""[{ "ConstraintQuery": "{{query}}", "Swing1LimitDegrees": 100, "Swing2LimitDegrees": -1, "TwistLimitDegrees": -1 }]""");
+        }
     }
 
     [Fact]

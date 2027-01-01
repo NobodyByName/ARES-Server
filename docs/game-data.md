@@ -102,7 +102,7 @@ could not be read, 2 invalid options or inputs: a missing folder or file, no key
 build's keys, or a TOC key that does not decrypt the game's archive index, and 3 that a map could not be read: the game
 data is written without it, and the message names the map and the reason. The keys are never printed.
 
-**How ARCs learned to walk:** on the official servers, physics moves the legs of ARCs such as the Leaper, and a small neural network decides where the joints
+**How ARCs learned to walk:** on the official servers, physics moves the legs of ARCs such as the Leaper and the Bastion, and a small neural network decides where the joints
 turn. Older builds of the game held these networks; the supported build does not. If you have an older copy of the game that
 holds them, name its folder with `--older-game` and its keys file with `--older-keys`. ARES-GameDataExtract then takes the
 networks from it, and nothing else, into your own game data (`arc-trained-walks.json` and the folder `arc-trained-walks/`).

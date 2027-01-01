@@ -107,6 +107,7 @@ public sealed record ArcWalkAhead(double Least, double Most, double? Arrival);
 [JsonDerivedType(typeof(ArcBehaviorSense), "behavior")]
 [JsonDerivedType(typeof(ArcStuckSense), "stuck")]
 [JsonDerivedType(typeof(ArcTurnStuckSense), "turnStuck")]
+[JsonDerivedType(typeof(ArcTurnPaceSense), "turnPace")]
 [JsonDerivedType(typeof(ArcGoalSense), "goal")]
 [JsonDerivedType(typeof(ArcDriveSense), "drives")]
 [JsonDerivedType(typeof(ArcActionSense), "actions")]
@@ -153,6 +154,11 @@ public sealed record ArcStuckSense(double Radius, double Seconds, double LeastSp
 /// <param name="Facing">How near the way it should face it is done, in degrees.</param>
 public sealed record ArcTurnStuckSense(double Angle, double Seconds, double LeastSpeed, double Facing) : ArcWalkSense;
 
+/// <summary>How fast it should turn and which way; 0 while it faces near enough where it should.</summary>
+/// <param name="MostSpeed">The turning speed that counts as one, in degrees per second.</param>
+/// <param name="Facing">How near the way it should face that is, in degrees.</param>
+public sealed record ArcTurnPaceSense(double MostSpeed, double Facing) : ArcWalkSense;
+
 /// <summary>Where the places are it goes to and looks at.</summary>
 /// <param name="Lengths">The distance that counts as one, which is the most it feels, in body lengths.</param>
 /// <param name="Frames">How many of the last decisions it remembers the places of.</param>
@@ -192,4 +198,18 @@ public sealed record ArcWalkCone(Vector3D Offset, Rotator Turn, double LeastArou
 /// <param name="Mirrored">Whether the legs on the left turn the other way in the two swings that are not along them.</param>
 /// <param name="Seconds">How long a joint takes to get where an action wants it.</param>
 /// <param name="Twist">How hard the body can be turned by itself; 0 for a walk that does not.</param>
-public sealed record ArcWalkDrives(double Stiffness, double Damping, double MostForce, double Range, bool Mirrored, double Seconds, double Twist);
+public sealed record ArcWalkDrives(double Stiffness, double Damping, double MostForce, double Range, bool Mirrored, double Seconds, double Twist)
+{
+    /// <summary>The swing 1 of a hip in degrees that <see cref="Range"/> is a share of; null where that is the limit of the joint, which stops it there in any case.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? Swing1 { get; init; }
+
+    /// <summary>How well the lower parts of its legs hold on the ground, which the first actions decide, one for each leg; null for a walk that does not decide that.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcWalkGrip? Grip { get; init; }
+}
+
+/// <summary>How an action sets the friction of a part. The ground's own friction counts where that is larger.</summary>
+/// <param name="Least">The friction at an action of minus one.</param>
+/// <param name="Most">The friction at an action of one.</param>
+public sealed record ArcWalkGrip(double Least, double Most);

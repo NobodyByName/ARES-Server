@@ -1,3 +1,4 @@
+using System.Text.Json;
 using Ares.Common.GameData;
 
 namespace Ares.Common.Tests;
@@ -30,6 +31,22 @@ public sealed class ArcTrainedWalksTests
         Assert.Throws<GameDataException>(() => Walks(s_walk with { Senses = [new ArcPaceSense(0, true, false)] }));
         Assert.Throws<GameDataException>(() => Walks(s_walk with { Ahead = new ArcWalkAhead(800, 600, null) }));
         Assert.Throws<GameDataException>(() => Walks(s_walk with { Drives = s_walk.Drives with { Seconds = 0 } }));
+        Assert.Throws<GameDataException>(() => Walks(s_walk with { Drives = s_walk.Drives with { Swing1 = 0 } }));
+        Assert.Throws<GameDataException>(() => Walks(s_walk with { Drives = s_walk.Drives with { Grip = new ArcWalkGrip(2, 1) } }));
+        Assert.Throws<GameDataException>(() => Walks(s_walk with { Senses = [new ArcTurnPaceSense(0, 10)] }));
+    }
+
+    [Fact]
+    public void What_only_some_walks_decide_is_kept_out_of_the_data_of_the_others()
+    {
+        ArcTrainedWalk gripping = s_walk with { Senses = [new ArcTurnPaceSense(360, 10)], Drives = s_walk.Drives with { Swing1 = 100, Grip = new ArcWalkGrip(0.2, 2) } };
+        string plain = JsonSerializer.Serialize(s_walk, GameDataJsonContext.Default.ArcTrainedWalk);
+        string more = JsonSerializer.Serialize(gripping, GameDataJsonContext.Default.ArcTrainedWalk);
+
+        Assert.DoesNotContain("grip", plain, StringComparison.Ordinal);
+        Assert.DoesNotContain("swing1", plain, StringComparison.Ordinal);
+        ArcTrainedWalk read = JsonSerializer.Deserialize(more, GameDataJsonContext.Default.ArcTrainedWalk)!;
+        Assert.Equal((gripping.Drives, gripping.Senses[0]), (read.Drives, read.Senses[0]));
     }
 
     private static ArcTrainedWalks Walks(params ArcTrainedWalk[] walks) => new([.. walks], new ArcWalkers([ArcWalkersTests.Walker()], ArcWalkersTests.Damage()));
