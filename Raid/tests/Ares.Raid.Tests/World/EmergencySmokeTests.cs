@@ -94,7 +94,7 @@ public sealed class EmergencySmokeTests
         }
 
         Break(session);
-        session.Service(at += Step);
+        session.Service(at + Step);
         Assert.Equal(2, session.Raid.Grenades.All.Count);
     }
 

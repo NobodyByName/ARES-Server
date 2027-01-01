@@ -56,7 +56,7 @@ internal static class ItemDefinitionReaders
     }
 
     /// <summary>Every augment of the catalogue, by usable index.</summary>
-    public static ImmutableArray<AugmentDefinition> Augments(ItemSources sources, InventoryStructures structures, IEnumerable<ItemAsset> items)
+    public static ImmutableArray<AugmentDefinition> Augments(ItemSources sources, InventoryStructures structures, IReadOnlyCollection<ItemAsset> items)
     {
         Dictionary<string, RegistryAsset> skillAssets = sources.AssetsOf(CharacterSkillAssets.DataAssetClass)
             .ToDictionary(asset => asset.PackageName, StringComparer.Ordinal);
@@ -79,16 +79,14 @@ internal static class ItemDefinitionReaders
             return [];
         }
 
-        List<long> ids = [];
-        foreach (PropertyBag integrated in item.Values.Get<object[]>(IntegratedItemsMember).Cast<PropertyBag>())
-        {
-            string packageName = ItemSources.ImportedPackage(item.Package, integrated.Get<ObjectReference>("ItemDataAsset"));
-            ids.Add(itemIds.TryGetValue(packageName, out long id)
-                ? id
-                : throw new InvalidDataException($"{item.Row.TechnicalName} has {packageName} built in, which is not an item of the catalogue"));
-        }
-
-        return [.. ids];
+        return
+        [
+            .. item.Values.Get<object[]>(IntegratedItemsMember).Cast<PropertyBag>()
+                .Select(integrated => ItemSources.ImportedPackage(item.Package, integrated.Get<ObjectReference>("ItemDataAsset")))
+                .Select(packageName => itemIds.TryGetValue(packageName, out long id)
+                    ? id
+                    : throw new InvalidDataException($"{item.Row.TechnicalName} has {packageName} built in, which is not an item of the catalogue")),
+        ];
     }
 
     private static long[] AttachedSkills(ItemSources sources, Dictionary<string, RegistryAsset> skillAssets, ItemAsset item)

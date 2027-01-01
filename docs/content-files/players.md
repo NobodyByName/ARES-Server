@@ -321,7 +321,7 @@ All four values are guesses, and so is that an ARC gets the same push as a raide
 
 The stamina and how long it takes are those of the game's weak Adrenaline Shot. The seconds before the next stamina and before
 the next smoke grenade are guesses: the game only says that there is a fixed time. The smoke itself is that of a Li'l Smoke
-Grenade.
+Grenade. That it drops from the middle of the raider's body, and that it also does when the hit downs the raider, are guesses too.
 
 ## Grappling Hook
 

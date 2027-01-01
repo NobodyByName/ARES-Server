@@ -165,7 +165,7 @@ public sealed partial class RaidInventory
                 _unitWeights.TryAdd(item.AssetIndex, items.UnitWeights[item.AssetIndex]);
             }
 
-            containers[Auxiliary] = containers[Auxiliary] with { Items = Array.AsReadOnly<ContainerItem?>([.. containers[Auxiliary].Items, .. made]) };
+            containers[Auxiliary] = containers[Auxiliary] with { Items = Array.AsReadOnly([.. containers[Auxiliary].Items, .. made]) };
         }
 
         // A slot holds the carried items its equipment branch's content slots allow.
