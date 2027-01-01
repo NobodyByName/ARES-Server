@@ -30,6 +30,20 @@ public sealed class ArcWalkersTests
     }
 
     [Fact]
+    public void A_walker_with_a_body_without_size_or_a_spring_that_pushes_away_is_refused()
+    {
+        ArcWalker walker = Walker();
+        (ArcWalkerBody body, ArcWalkerBody leg) = (walker.Bodies[0], walker.Bodies[1]);
+
+        Assert.NotNull(new ArcWalkers([With(new ArcJointSpring(500, 40, null), 200)], Damage()));
+        Assert.Throws<GameDataException>(() => new ArcWalkers([With(null, 0)], Damage()));
+        Assert.Throws<GameDataException>(() => new ArcWalkers([With(new ArcJointSpring(-1, 40, null), 200)], Damage()));
+        return;
+
+        ArcWalker With(ArcJointSpring? spring, double radius) => walker with { Bodies = [body, leg with { BallRadius = radius, Joint = leg.Joint! with { Spring = spring } }] };
+    }
+
+    [Fact]
     public void A_walker_that_carries_a_part_it_does_not_have_is_refused()
     {
         ArcWalker walker = Walker();
