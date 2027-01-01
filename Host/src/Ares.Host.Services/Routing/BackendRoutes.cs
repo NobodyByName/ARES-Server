@@ -67,7 +67,7 @@ public sealed partial class BackendRoutes
             Open(Get, ReadinessStatus.Path, async (_, token) =>
             {
                 ReadinessStatus readiness = await ReadinessStatus.EvaluateAsync(
-                    mongoPing, players.HasAllocator, settings.Registration, token).ConfigureAwait(false);
+                    mongoPing, players.HasAllocator, settings.Registration, cancellationToken: token).ConfigureAwait(false);
                 return new ServiceReply(readiness.Ready ? 200 : 503, readiness);
             });
         }

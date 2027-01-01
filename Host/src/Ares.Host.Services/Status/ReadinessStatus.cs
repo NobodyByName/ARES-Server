@@ -17,40 +17,19 @@ public sealed record ReadinessStatus(
     public const string Path = "/ares/v1/ready";
 
     /// <summary>Default timeout for the MongoDB ping probe so readiness never hangs when MongoDB is gone.</summary>
-    public static readonly TimeSpan DefaultPingTimeout = TimeSpan.FromSeconds(2);
-
-    /// <summary>Evaluates Host readiness without throwing or leaking probe error details.</summary>
-    public static ReadinessStatus Evaluate(
-        Func<bool> mongoPing,
-        bool matchmakingEnabled,
-        RegistrationMode registration)
-    {
-        ArgumentNullException.ThrowIfNull(mongoPing);
-
-        bool mongoReachable;
-        try
-        {
-            mongoReachable = mongoPing();
-        }
-        catch (Exception)
-        {
-            mongoReachable = false;
-        }
-
-        return Create(mongoReachable, matchmakingEnabled, registration);
-    }
+    private static readonly TimeSpan s_defaultPingTimeout = TimeSpan.FromSeconds(2);
 
     /// <summary>Asynchronously evaluates Host readiness with a short ping timeout, without throwing or leaking error details.</summary>
     public static async Task<ReadinessStatus> EvaluateAsync(
         Func<CancellationToken, Task<bool>> mongoPing,
         bool matchmakingEnabled,
         RegistrationMode registration,
-        CancellationToken cancellationToken = default,
-        TimeSpan? timeout = null)
+        TimeSpan? pingTimeout = null,
+        CancellationToken cancellationToken = default)
     {
         ArgumentNullException.ThrowIfNull(mongoPing);
 
-        TimeSpan effectiveTimeout = timeout ?? DefaultPingTimeout;
+        TimeSpan effectiveTimeout = pingTimeout ?? s_defaultPingTimeout;
         using CancellationTokenSource timeoutCts = CancellationTokenSource.CreateLinkedTokenSource(cancellationToken);
         timeoutCts.CancelAfter(effectiveTimeout);
 
@@ -64,17 +43,12 @@ public sealed record ReadinessStatus(
             mongoReachable = false;
         }
 
-        return Create(mongoReachable, matchmakingEnabled, registration);
-    }
-
-    private static ReadinessStatus Create(
-        bool mongoReachable,
-        bool matchmakingEnabled,
-        RegistrationMode registration) => new(
+        return new ReadinessStatus(
             mongoReachable ? "ready" : "not_ready",
             mongoReachable,
             mongoReachable,
             new ReadinessFlags(matchmakingEnabled, registration.ToWireValue()));
+    }
 }
 
 /// <summary>Safe boolean/enum configuration flags exposed by <see cref="ReadinessStatus"/>.</summary>

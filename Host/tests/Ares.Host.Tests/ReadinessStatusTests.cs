@@ -7,12 +7,14 @@ namespace Ares.Host.Tests;
 public sealed class ReadinessStatusTests
 {
     [Fact]
-    public void Evaluate_reports_ready_when_mongo_is_available()
+    public async Task EvaluateAsync_reports_ready_when_mongo_ping_succeeds()
     {
-        ReadinessStatus status = ReadinessStatus.Evaluate(
-            mongoPing: () => true,
+        ReadinessStatus status = await ReadinessStatus.EvaluateAsync(
+            mongoPing: _ => Task.FromResult(true),
             matchmakingEnabled: true,
-            registration: RegistrationMode.Invite);
+            registration: RegistrationMode.Invite,
+            pingTimeout: TimeSpan.FromSeconds(1),
+            cancellationToken: TestContext.Current.CancellationToken);
 
         string json = JsonSerializer.Serialize(status);
 
@@ -26,53 +28,18 @@ public sealed class ReadinessStatusTests
     }
 
     [Fact]
-    public void Evaluate_reports_not_ready_when_mongo_ping_fails()
+    public async Task EvaluateAsync_reports_not_ready_when_mongo_ping_returns_false()
     {
-        ReadinessStatus mongoDown = ReadinessStatus.Evaluate(
-            mongoPing: () => false,
+        ReadinessStatus mongoDown = await ReadinessStatus.EvaluateAsync(
+            mongoPing: _ => Task.FromResult(false),
             matchmakingEnabled: false,
-            registration: RegistrationMode.Off);
+            registration: RegistrationMode.Off,
+            pingTimeout: TimeSpan.FromSeconds(1),
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("not_ready", mongoDown.Status);
         Assert.False(mongoDown.Ready);
         Assert.False(mongoDown.MongoReachable);
-    }
-
-    [Fact]
-    public void Evaluate_swallows_ping_exceptions_and_serializes_without_sensitive_fields()
-    {
-        ReadinessStatus status = ReadinessStatus.Evaluate(
-            mongoPing: () => throw new InvalidOperationException("mongodb://admin:super-secret-token@host"),
-            matchmakingEnabled: false,
-            registration: RegistrationMode.Off);
-
-        string json = JsonSerializer.Serialize(status);
-
-        Assert.Equal("not_ready", status.Status);
-        Assert.False(status.Ready);
-        Assert.False(status.MongoReachable);
-        Assert.DoesNotContain("super-secret-token", json, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("mongodb://", json, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("token", json, StringComparison.OrdinalIgnoreCase);
-        Assert.DoesNotContain("game_data_loaded", json, StringComparison.Ordinal);
-        Assert.Contains("\"mongo_reachable\":false", json, StringComparison.Ordinal);
-    }
-
-    [Fact]
-    public async Task EvaluateAsync_reports_ready_when_mongo_ping_succeeds()
-    {
-        ReadinessStatus status = await ReadinessStatus.EvaluateAsync(
-            mongoPing: _ => Task.FromResult(true),
-            matchmakingEnabled: true,
-            registration: RegistrationMode.Open,
-            cancellationToken: TestContext.Current.CancellationToken,
-            timeout: TimeSpan.FromSeconds(1));
-
-        Assert.Equal("ready", status.Status);
-        Assert.True(status.Ready);
-        Assert.True(status.MongoReachable);
-        Assert.True(status.Config.MatchmakingEnabled);
-        Assert.Equal("open", status.Config.Registration);
     }
 
     [Fact]
@@ -86,8 +53,8 @@ public sealed class ReadinessStatusTests
             },
             matchmakingEnabled: false,
             registration: RegistrationMode.Off,
-            cancellationToken: TestContext.Current.CancellationToken,
-            timeout: TimeSpan.FromMilliseconds(50));
+            pingTimeout: TimeSpan.FromMilliseconds(50),
+            cancellationToken: TestContext.Current.CancellationToken);
 
         Assert.Equal("not_ready", status.Status);
         Assert.False(status.Ready);
@@ -101,8 +68,8 @@ public sealed class ReadinessStatusTests
             mongoPing: _ => Task.FromException<bool>(new InvalidOperationException("mongodb://admin:super-secret-token@host")),
             matchmakingEnabled: false,
             registration: RegistrationMode.Off,
-            cancellationToken: TestContext.Current.CancellationToken,
-            timeout: TimeSpan.FromSeconds(1));
+            pingTimeout: TimeSpan.FromSeconds(1),
+            cancellationToken: TestContext.Current.CancellationToken);
 
         string json = JsonSerializer.Serialize(status);
 
