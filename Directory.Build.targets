@@ -31,6 +31,16 @@
     </ItemGroup>
   </Target>
 
+  <!-- Applications published with their own .NET also carry its license and notices. -->
+  <Target Name="AresAddDotNetLicenses" AfterTargets="ComputeResolvedFilesToPublishList" Condition="'$(SelfContained)' == 'true'">
+    <ItemGroup>
+      <_AresDotNetLicense Include="%(ResolvedRuntimePack.PackageDirectory)/LICENSE.*;%(ResolvedRuntimePack.PackageDirectory)/THIRD-PARTY-NOTICES.*"
+          FrameworkName="%(ResolvedRuntimePack.FrameworkName)" />
+      <ResolvedFileToPublish Include="@(_AresDotNetLicense)" CopyToPublishDirectory="PreserveNewest"
+          RelativePath="dotnet-licenses/%(_AresDotNetLicense.FrameworkName)/%(_AresDotNetLicense.Filename)%(_AresDotNetLicense.Extension)" />
+    </ItemGroup>
+  </Target>
+
   <!--
     Plugins whose DLL has one of these names can use what is internal in the servers and in Common (docs/plugins.md). Two
     names, because the halves of a plugin for both servers lie in the same folder.
