@@ -172,6 +172,8 @@ public sealed class LootSettingsContentTests : IDisposable
         "the loot table StaticValueLootTable_BuriedTresureSingleItems_Blizzard has no item DA_Item_HeavyAmmo")]
     [InlineData(AresContent.LootContentsFile, "singleItemShares/StaticValueLootTable_BuriedTresureSingleItems_Blizzard/DA_Item_Salvage_BlizzardKeyItem", "1.5",
         "the share of DA_Item_Salvage_BlizzardKeyItem must be from 0 to 1")]
+    [InlineData(AresContent.LootContentsFile, "singleItemShares/StaticValueLootTable_BuriedTresureSingleItems_Blizzard/DA_Item_Salvage_CatBed_01", "0.98",
+        "the shares of StaticValueLootTable_BuriedTresureSingleItems_Blizzard must add up to 1 at most")]
     [InlineData(AresContent.LootContentsFile, "looseItems/tables[0]", "\"StaticValueLootTable_Nope\"", "looseItems: the game data has no loot table StaticValueLootTable_Nope")]
     [InlineData(AresContent.LootContentsFile, "looseItems/amount", """{ "min": 0, "max": 2 }""", "looseItems amount must have 1 <= min <= max")]
     [InlineData(AresContent.LootContentsFile, "looseItems/pools[0]/tags[0]", "\"Socket.LootContainer.Tech\"", "loose item pool Supplies: no loose item socket has the tag Socket.LootContainer.Tech or a tag below it")]

@@ -294,11 +294,14 @@ public sealed class LootContentRolls
         if (_settings.SingleItemShares.GetValueOrDefault(table) is { Count: > 0 } shares)
         {
             string? shared = Shared(shares, random);
-            entries =
+            (StaticValueLootTableEntry Entry, ItemDefinition[] Items)[] left =
             [
-                .. entries.Select(entry => (entry.Entry, Items: entry.Items.Where(item => shared is null ? !shares.ContainsKey(item.TechnicalName) : item.TechnicalName == shared).ToArray()))
+                .. entries.Select(entry => entry with { Items = [.. entry.Items.Where(item => shared is null ? !shares.ContainsKey(item.TechnicalName) : item.TechnicalName == shared)] })
                     .Where(entry => entry.Items.Length > 0),
             ];
+
+            // A table whose every item has a share has nothing else to give.
+            entries = left.Length > 0 ? left : entries;
         }
 
         if (entries.Length == 0)
