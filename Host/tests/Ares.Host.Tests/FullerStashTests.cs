@@ -130,6 +130,28 @@ public sealed class FullerStashTests : IDisposable
         }
     }
 
+    [Fact]
+    public void An_item_can_be_swapped_with_a_carried_one_but_not_put_in()
+    {
+        _ = Overfill();
+        InventoryStore store = Open();
+        string slot = store.Snapshot.Items.Single(item => item.GameAssetId == TestCatalog.BackpackContainer).Slots[0];
+        string[] shown = [.. store.Snapshot.Items.Where(item => store.Inventory.Stash.Items.Any(owned => owned.InstanceId == item.InstanceId)).Select(item => item.InstanceId)];
+        string stashSlot = store.Snapshot.Items.Single(item => item.Slots.Contains(shown[1])).InstanceId;
+        Assert.Equal(200, Move(new SetItemParents(shown[0], [slot])));
+
+        Assert.Equal(400, Move(new SetItemParents(shown[0], [stashSlot]), new SetItemParents(shown[1], [stashSlot])));
+        int before = store.Inventory.Stash.Items.Count;
+        Assert.Equal(200, Move(new SetItemParents(shown[0], [stashSlot]), new SetItemParents(shown[1], [slot])));
+
+        PlayerInventory after = Open().Inventory;
+        Assert.Equal(before, after.Stash.Items.Count);
+        Assert.Equal(shown[1], Assert.Single(after.Loadout.Backpack.Items).InstanceId);
+        Assert.Contains(after.Stash.Items, item => item.InstanceId == shown[0]);
+
+        int Move(params SetItemParents[] moves) => store.Commit(new InventoryOperationsRequest(moves, ""), DateTimeOffset.UnixEpoch).StatusCode;
+    }
+
     // Saves more items than the first size of the stash has slots, as a bigger one held them.
     private IReadOnlyList<OwnedItem> Overfill()
     {

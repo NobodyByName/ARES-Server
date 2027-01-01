@@ -18,11 +18,11 @@ These files use the game backend's own format, so items appear as numeric asset 
 | Override prices in `ares-host.conf` | `stash-upgrade-coins` | `bonus-stash-upgrade-value` |
 
 - **You can't change how many slots a container has**, neither here nor in `loadout.json`. The game knows the number of each
-  container and shows it empty with any other, although the items are still there. Host refuses such a change, and a
-  container that `stash.json` doesn't define yet.
-- A player with more items than slots keeps them all. The game shows as many as fit, and only what they extract with from a
-  free loadout still goes into the stash until there is room. Host's log then has a line with
-  `"player_data":"fuller_than_stash"`.
+  container and shows it empty with any other, although the items are still there. Host refuses such a change in
+  `my-changes/`, and also adding or removing a container. It can't check edits in `content/` itself.
+- A player with more items than slots keeps them all. The game shows as many as fit. They can swap items, but put nothing more
+  in until there is room. Only what they extract with from a free loadout still goes in, up to the slots of the largest
+  stash. Host's log then has a line with `"player_data":"fuller_than_stash"`.
 - A player who bought a size that is no longer in the file gets the largest one that is. Host logs
   `"player_data":"unknown_stash_container"`.
 - What a player extracts with from a free loadout is lost when it doesn't fit into a full stash. Host logs
