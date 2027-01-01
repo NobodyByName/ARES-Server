@@ -88,6 +88,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The kinds of its other searched parts by part id; one that is not in it is of the kind of the first.</summary>
     public IReadOnlyDictionary<int, string> OtherSearchedKinds { get; init; } = new Dictionary<int, string>();
 
+    /// <summary>The part a stun shows on besides its thrusters and legs (<see cref="ArcHealthService.ShowsStun"/>), or null for most ARCs.</summary>
+    public int? StunnedPartId { get; init; }
+
     /// <summary>The parts besides its frame that its debris list names once they came off, in the list's order; none for an ARC that stays whole.</summary>
     public IReadOnlyList<ArcPiece> Pieces { get; init; } = [];
 

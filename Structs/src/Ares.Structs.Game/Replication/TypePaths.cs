@@ -106,6 +106,7 @@ public static class ClassPaths
     public const string GameplayAbilityItem = "/Script/Angelscript.GameplayAbilityItem";
     public const string GasEffectGrenadeWorldItem = "/Script/Angelscript.GasEffectGrenadeWorldItem";
     public const string Glowstick = "/Script/Angelscript.Glowstick";
+    public const string GrabAttachmentPositionalComponent = "/Script/Angelscript.GrabAttachmentPositionalComponent";
     public const string GrenadeBase = "/Script/Angelscript.GrenadeBase";
     public const string GrenadeWorldItem = "/Script/Angelscript.GrenadeWorldItem";
     public const string HarvesterCore = "/Script/Angelscript.HarvesterCore";
@@ -114,6 +115,8 @@ public static class ClassPaths
     public const string HarvesterWeakPoint = "/Script/Angelscript.HarvesterWeakPoint";
     public const string HealthComponent = "/Script/Angelscript.HealthComponent";
     public const string HealthComponentInterface = "/Script/Angelscript.HealthComponentInterface";
+    public const string HealthService = "/Script/Angelscript.HealthService";
+    public const string HealthServiceInterface = "/Script/Angelscript.HealthServiceInterface";
     public const string IEmoteComponentInterface = "/Script/Angelscript.IEmoteComponentInterface";
     public const string IceBlockerActor = "/Script/Angelscript.IceBlockerActor";
     public const string InflatableCrashPad = "/Script/Angelscript.InflatableCrashPad";
@@ -255,6 +258,7 @@ public static class ClassPaths
     public const string EmbarkAbilitySystemComponentMinimalReplication = "/Script/EmbarkAbilitySystem.EmbarkAbilitySystemComponent_MinimalReplication";
     public const string EmbarkAttributeSet = "/Script/EmbarkAbilitySystem.EmbarkAttributeSet";
     public const string EmbarkCharacterBase = "/Script/EmbarkCharacter.EmbarkCharacterBase";
+    public const string ConstructableHealthServiceComponent = "/Script/EmbarkConstructable.ConstructableHealthServiceComponent";
     public const string ConstructableServiceComponentBase = "/Script/EmbarkConstructable.ConstructableServiceComponentBase";
     public const string ConstructableStyleDriverComponent = "/Script/EmbarkConstructable.ConstructableStyleDriverComponent";
     public const string OptionalPrimaryDataAsset = "/Script/EmbarkEngine.OptionalPrimaryDataAsset";

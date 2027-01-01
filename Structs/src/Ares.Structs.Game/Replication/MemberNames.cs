@@ -91,12 +91,14 @@ public static class PropertyNames
     public const string AttachChildren = "AttachChildren";
     public const string AttachComponent = "AttachComponent";
     public const string AttachParent = "AttachParent";
+    public const string AttachPointIndex = "AttachPointIndex";
     public const string AttachRule = "AttachRule";
     public const string AttachSocket = "AttachSocket";
     public const string AttachSocketIndex = "AttachSocketIndex";
     public const string AttachTo = "AttachTo";
     public const string AttachToComponent = "AttachToComponent";
     public const string AttachedTime = "AttachedTime";
+    public const string AttachedToCharacterIn = "AttachedToCharacterIn";
     public const string AttachedToComponentOrStyle = "AttachedToComponentOrStyle";
     public const string AttachmentReplication = "AttachmentReplication";
     public const string AttackOrigin = "AttackOrigin";
@@ -492,6 +494,7 @@ public static class PropertyNames
     public const string InPlayableAreas = "InPlayableAreas";
     public const string InRotation = "InRotation";
     public const string InServerSnapshot = "InServerSnapshot";
+    public const string InStartTimestamp = "InStartTimestamp";
     public const string InString = "InString";
     public const string InTotalBytes = "InTotalBytes";
     public const string InTotalPackets = "InTotalPackets";
@@ -1324,6 +1327,7 @@ public static class PropertyNames
     public const string IsServerReady = "bIsServerReady";
     public const string IsSpawning = "bIsSpawning";
     public const string IsSpectator = "bIsSpectator";
+    public const string IsStunned = "bIsStunned";
     public const string IsSyncedEmote = "bIsSyncedEmote";
     public const string IsUnderground = "bIsUnderground";
     public const string IsValid = "bIsValid";
@@ -1569,6 +1573,7 @@ public static class FunctionNames
     public const string MulticastSendAnimEventNetworkedNonPredicted = "MulticastSendAnimEventNetworked_NonPredicted";
     public const string MulticastSendAnimEventNetworkedPredicted = "MulticastSendAnimEventNetworked_Predicted";
     public const string MulticastTrip = "MulticastTrip";
+    public const string MulticastActivateAttachmentFixup = "Multicast_ActivateAttachmentFixup";
     public const string MulticastAddFire = "Multicast_AddFire";
     public const string MulticastAddFireAttached = "Multicast_AddFireAttached";
     public const string MulticastAddLocation = "Multicast_AddLocation";
@@ -1616,6 +1621,7 @@ public static class FunctionNames
     public const string OnKnockoutClient = "OnKnockout_Client";
     public const string OnKnockoutServer = "OnKnockout_Server";
     public const string OnServerStartedVisualLogger = "OnServerStartedVisualLogger";
+    public const string PartStunStatusChangedMulticast = "PartStunStatusChanged_Multicast";
     public const string ReceiveEndOfRoundJourneyData = "ReceiveEndOfRoundJourneyData";
     public const string ReceiveEndOfRoundJourneySummary = "ReceiveEndOfRoundJourneySummary";
     public const string ReceiveEventItemExchangeData = "ReceiveEventItemExchangeData";
