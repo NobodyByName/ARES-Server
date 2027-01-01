@@ -522,7 +522,7 @@ public sealed partial class InventoryStore
             PlayerInventory candidate = leveled.Any(station => station.AssetId == assetId) ? _state with { Workshop = new PlayerWorkshop(leveled) }
                 : _rules.GiveOnce(_state, new OfferRewardedItem(assetId, 1, OwnedItem.FullDurability, [], "", 0, false), 1, out _)
                     ?? throw new InvalidDataException("The workshop has no free slot");
-            Save(candidate with { Revision = checked(_state.Revision + 1) });
+            Save(WithCodexOfItems(candidate) with { Revision = checked(_state.Revision + 1) });
         }
     }
 

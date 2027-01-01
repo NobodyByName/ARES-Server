@@ -220,6 +220,38 @@ public sealed partial class OutpostTests : IDisposable
     }
 
     [RealDataFact]
+    public void Moving_in_and_the_Research_Station_unlock_the_texts_of_the_Outpost()
+    {
+        const int OfMovingIn = 261548620;
+        const int OfTheStation = 730457713;
+        InventoryStore store = Reload(TestCatalog.Real);
+        InventoryCatalog catalog = store.Catalog;
+        Assert.Equal((false, false), Unlocked());
+
+        Assert.Null(store.FinishProject(catalog.ProjectBook.Definition(catalog.Outpost.Project)!, s_now));
+        _ = Buy(store, catalog.Outpost.MoveIn.OfferId);
+        Assert.Equal((true, false), Unlocked());
+
+        OfferDescription station = ShippedContent.Value.WorkshopOffers.Single(offer => offer.RewardPackage.RewardedItems.Any(reward => reward.GameAssetId == 117037428));
+        Pay(store, station);
+        _ = Buy(store, station.OfferId);
+        Assert.Equal((true, true), Unlocked());
+
+        // Whoever did all that before the texts counted has them from the next sign-in on, also with the station at a higher level.
+        PlayerStation[] stations = [.. store.Inventory.Workshop!.Stations.Select(built => built.AssetId == 117037428 ? built with { AssetId = catalog.Upgrades(built.AssetId)[0].NextItemGameAssetId } : built)];
+        store.Import(store.Inventory with { CodexTexts = [], Workshop = new PlayerWorkshop(stations) }, store.Inventory.Revision);
+        store = Reload(catalog);
+        Assert.Equal((true, true), Unlocked());
+        return;
+
+        (bool MovedIn, bool Station) Unlocked()
+        {
+            HashSet<long> texts = [.. store.CodexEntries().Entries.Where(text => text.Unlocked).Select(text => text.EntryAssetId)];
+            return (texts.Contains(OfMovingIn), texts.Contains(OfTheStation));
+        }
+    }
+
+    [RealDataFact]
     public void The_shipped_Outpost_opens_with_its_project_and_can_be_built_and_furnished_whole()
     {
         InventoryStore store = Reload(TestCatalog.Real);
@@ -241,7 +273,7 @@ public sealed partial class OutpostTests : IDisposable
         {
             OfferDescription room = ShippedContent.Value.OutpostOffers.First(offer => offer.RequiredItems.Any(required => store.Inventory.Unlocks.Contains(required.ItemGameAssetId))
                 && offer.RewardPackage.RewardedItems.Any(reward => content.IsRoom(reward.GameAssetId)));
-            Pay(room);
+            Pay(store, room);
             _ = Buy(store, room.OfferId, Free(room.RewardPackage.RewardedItems.First(reward => content.IsRoom(reward.GameAssetId)).GameAssetId));
             Assert.Equal(level.Rooms, store.Inventory.Outpost!.Rooms);
         }
@@ -251,7 +283,7 @@ public sealed partial class OutpostTests : IDisposable
         foreach (OfferDescription offer in ShippedContent.Value.OutpostOffers.Where(offer => offer.RewardPackage.RewardedItems.All(reward => !content.IsRoom(reward.GameAssetId))))
         {
             store.Import(store.Inventory with { Unlocks = [.. store.Inventory.Unlocks.Union(offer.RequiredItems.Select(item => item.ItemGameAssetId).Where(catalog.IsUnlock)).Except(offer.RewardPackage.RewardedItems.Select(item => item.GameAssetId))] }, store.Inventory.Revision);
-            Pay(offer);
+            Pay(store, offer);
             _ = Buy(store, offer.OfferId);
             // So many pieces fit into no storage.
             PlayerOutpost outpost = store.Inventory.Outpost!;
@@ -264,17 +296,18 @@ public sealed partial class OutpostTests : IDisposable
         string Free(long asset) => store.Inventory.Outpost!.Pieces.Where(piece => content.IsRoom(piece.AssetId))
             .SelectMany(piece => Enumerable.Range(0, content.Slots(piece.AssetId).Count).Where(slot => content.Allows(piece.AssetId, slot, asset)
                 && store.Inventory.Outpost.Places.All(place => place.HolderId != piece.InstanceId || place.Slot != slot)).Select(slot => store.Snapshot.Items.Single(item => item.InstanceId == piece.InstanceId).Slots[slot])).First();
+    }
 
-        void Pay(OfferDescription offer)
+    // Empties the stash and the wallet, and puts in what an offer costs.
+    private static void Pay(InventoryStore store, OfferDescription offer)
+    {
+        store.Import(store.Inventory with { Stash = store.Inventory.Stash with { Items = [] }, Wallet = [] }, store.Inventory.Revision);
+        foreach (ItemAssetAmount price in ((ItemAmountsOfferCost)offer.Cost).ItemAmounts.Where(price => !store.Catalog.IsUnlock(price.GameAssetId)))
         {
-            store.Import(store.Inventory with { Stash = store.Inventory.Stash with { Items = [] }, Wallet = [] }, store.Inventory.Revision);
-            foreach (ItemAssetAmount price in ((ItemAmountsOfferCost)offer.Cost).ItemAmounts.Where(price => !catalog.IsUnlock(price.GameAssetId)))
+            long stack = store.Catalog.ByAsset[price.GameAssetId].MaxAmount;
+            for (long left = price.Amount; left > 0; left -= stack)
             {
-                long stack = catalog.ByAsset[price.GameAssetId].MaxAmount;
-                for (long left = price.Amount; left > 0; left -= stack)
-                {
-                    store.AddItem(catalog.TechnicalName(price.GameAssetId), s_now, Math.Min(left, stack));
-                }
+                store.AddItem(store.Catalog.TechnicalName(price.GameAssetId), s_now, Math.Min(left, stack));
             }
         }
     }

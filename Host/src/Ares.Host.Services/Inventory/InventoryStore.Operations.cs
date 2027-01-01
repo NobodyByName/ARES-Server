@@ -138,8 +138,8 @@ public sealed partial class InventoryStore
                     return ServiceReply.Error(400, "invalid_inventory_move");
                 }
 
-                candidate = placed;
                 changed = applied.Changed || moved || equipped || arranged;
+                candidate = changed ? WithCodexOfItems(placed) : placed;
             }
             catch (Exception error) when (error is InvalidDataException or InvalidOperationException or OverflowException)
             {

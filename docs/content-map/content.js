@@ -11988,8 +11988,8 @@ globalThis.AresContent = {
                 {
                   "name": "Outpost",
                   "technical": "Codex_Toledo_Outpost",
-                  "status": "missing",
-                  "note": "Unlocks from items of the Outpost, which is not counted yet. Unlock it with the codex command."
+                  "status": "present",
+                  "note": "Moving in unlocks one text, and the Research Station the other. Not yet shown in a live run."
                 },
                 {
                   "name": "Raider Hatches",
