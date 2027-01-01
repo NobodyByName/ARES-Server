@@ -192,7 +192,7 @@ globalThis.AresContent = {
             {
               "name": "Snowblind",
               "status": "present",
-              "note": "The cold of the storm, the sight and sound of its wind, and snow piles to search. What the snow piles hold is a guess. The nine Storm Huts open with an override code. The ARCs a hut's alarm calls, the wind's push on raiders and the Queen are missing."
+              "note": "The cold of the storm, the sight and sound of its wind, and snow piles to search. What the snow piles hold is a guess. The nine Storm Huts open with an override code, which is not yet shown in a live run. The ARCs a hut's alarm calls, the wind's push on raiders and the Queen are missing."
             },
             {
               "name": "Lush Blooms",
@@ -13316,7 +13316,7 @@ globalThis.AresContent = {
               "name": "Regular doors",
               "technical": "BreachableDoorActor",
               "status": "working",
-              "note": "Six locked doors stay closed because the game files name no key for them: one on the Dam, one on Stella Montis and four on Riven Tides."
+              "note": "Six locked doors stay closed because the game files name no key for them: one on the Dam, one on Stella Montis and four on Riven Tides. Windows and the hatches of Pendola Pass's shelters open only from inside, as the game files say; that is not yet shown in a live run."
             },
             {
               "name": "ARC Frigate doors",

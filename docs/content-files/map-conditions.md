@@ -110,7 +110,8 @@ override code. The codes lie [under the ground](loot.md#buried-loot), so bring a
 for everyone and loses the code. The hut's lamp sounds an alarm from then on. Inside are a weapon case, a medical bag, grenades
 and boxes of loot. A code that leaves the map in a raider's pockets is expired afterwards.
 
-The game files don't say how the shelter's own door gets out of the way, so ARES simply leaves it out of these raids.
+The game files don't say how the shelter's own door gets out of the way, so ARES simply leaves it out of these raids. With game
+data extracted before ARES opened the huts, that door still blocks the way in.
 
 Missing are the ARCs that the alarm calls, the push of the wind, and the Queen.
 
