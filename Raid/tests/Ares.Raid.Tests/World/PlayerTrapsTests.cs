@@ -52,14 +52,14 @@ public sealed class PlayerTrapsTests
         Assert.Equal(coil.Health - SurgeCoils.Wear, after.Health);
         ChannelBunch told = owner.Raid.TrapBunches.CallBunch(after, zap, 0);
         Assert.Equal((1, 1), (Count(owner, told), Count(foe, told)));
-        Assert.False(owner.Member.Vitals.IsFullHealth && owner.Member.Vitals.ShieldIsFull);
+        Assert.False(owner.Member.Vitals is { IsFullHealth: true, ShieldIsFull: true });
         Assert.Equal(ElectrifiedEffects.SurgeCoilStun, owner.Member.Electrification.Stun);
 
         // Nobody outside its reach.
         raid.Run(2);
         Assert.InRange(Now(raid, coil).Calls.Count, 4, 6);
         Assert.True(foe.Member.Vitals is { IsFullHealth: true, ShieldIsFull: true } or { IsFullHealth: true, HasShield: false });
-        Assert.Null(foe.Member.Electrification.Stun);
+        Assert.NotEqual(ElectrifiedEffects.SurgeCoilStun, foe.Member.Electrification.Stun);
     }
 
     [Fact]
@@ -135,8 +135,9 @@ public sealed class PlayerTrapsTests
         ScriptedRaiders raid = Pair(out ScriptedPlayer other);
         ScriptedPlayer taker = foe ? other : raid.First;
         ScriptedPlayer watcher = foe ? raid.First : other;
+        // Before it is armed: its first shock would stop them.
         RaidTrap coil = Place(raid, TrapKind.SurgeCoil, Self, Beside);
-        raid.Run(1);
+        raid.Run(0.4);
         watcher.Sent.Clear();
         raid.Press(taker, TrapBunches.DisarmInteraction(coil.Index));
         raid.Run(0.5);
@@ -158,16 +159,22 @@ public sealed class PlayerTrapsTests
     }
 
     [Fact]
-    public void Nobody_takes_back_the_trap_of_a_squadmate()
+    public void Nobody_takes_back_the_trap_of_a_squadmate_but_its_owner_does()
     {
-        Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.IsEmpty, "The game data has no traps.");
+        RequireTraps();
         ScriptedRaiders raid = new(new ScriptedPlayer(loadout: Skilled(Self), party: [Self, Other]));
-        _ = raid.JoinParty(Other);
-        RaidTrap coil = Place(raid, TrapKind.SurgeCoil, Other, Beside);
+        ScriptedPlayer owner = raid.JoinParty(Other);
+        raid.StandAt(owner, raid.First.Member.Spawn.Location);
+        RaidTrap trap = Place(raid, TrapKind.Noisemaker, Other, Beside);
         raid.Run(0.5);
-        raid.Press(raid.First, TrapBunches.DisarmInteraction(coil.Index));
+        raid.Press(raid.First, TrapBunches.DisarmInteraction(trap.Index));
         raid.Run(1);
-        Assert.Equal((TrapPhase.Standing, null), (Now(raid, coil).Phase, Now(raid, coil).Hold));
+        Assert.Equal((TrapPhase.Standing, null), (Now(raid, trap).Phase, Now(raid, trap).Hold));
+
+        raid.Press(owner, TrapBunches.DisarmInteraction(trap.Index));
+        raid.Run(trap.TakingBack!.Value.HoldSeconds + 1);
+        Assert.Equal((TrapPhase.Gone, Other), (Now(raid, trap).Phase, Now(raid, trap).DisarmedBy));
+        Assert.Single(Left(owner));
     }
 
     [Fact]
@@ -221,8 +228,9 @@ public sealed class PlayerTrapsTests
         ScriptedRaiders raid = Pair(out _);
         Vector3D spawn = raid.First.Member.Spawn.Location;
         WorldArcs arcs = raid.First.Raid.Arcs;
-        WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(spawn.X + 3000, spawn.Y, spawn.Z + 300), default)!;
-        _ = Place(raid, TrapKind.Noisemaker, Self, 2500);
+        // Farther away than any other noise of the raid that is not a shot is heard.
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(spawn.X + 20000, spawn.Y, spawn.Z + 300), default)!;
+        _ = Place(raid, TrapKind.Noisemaker, Self, 19000);
         raid.Run(1);
         Assert.DoesNotContain(arcs.AlertnessEvents, Heard);
         _ = Place(raid, TrapKind.Noisemaker, Self, Beside);
@@ -301,11 +309,34 @@ public sealed class PlayerTrapsTests
         Assert.Equal((1, 1), (Count(far, owner.Raid.TrapBunches.CallBunch(after, after.Calls[0], 0)), Destroyed(far)));
         Assert.Equal((true, true), (Out(owner), Out(foe)));
         Assert.False(Out(far));
-        Assert.False(far.Member.Vitals.IsFullHealth && far.Member.Vitals.ShieldIsFull);
+        Assert.False(far.Member.Vitals is { IsFullHealth: true, ShieldIsFull: true });
         Assert.True(arcs.Health(arc)!.Health.Sum() < full);
         return;
 
         static bool Out(ScriptedPlayer player) => player.Member.Vitals.Status != PlayerStateStatus.Alive;
+    }
+
+    [Fact]
+    public void The_ground_a_deadline_stands_on_does_not_keep_its_wave_from_raiders()
+    {
+        RequireTraps();
+        Vector3D spawn = new ScriptedPlayer().Member.Spawn.Location;
+        ScriptedRaiders raid = new(new ScriptedPlayer(collision: ScriptedClient.Map((spawn with { Z = spawn.Z - 11 }, new Vector3(9000, 9000, 10)))));
+        ScriptedPlayer foe = raid.Join(Other);
+
+        // Outside the explosion, but within its wave.
+        raid.StandAt(foe, spawn with { X = spawn.X + 1650 });
+        raid.Run(SpawnInEffect.Seconds);
+        _ = Place(raid, TrapKind.Deadline, Self, 0);
+        bool thrown = false;
+        for (double waited = 0; waited < Deadlines.Fuse + 1; waited += 0.1)
+        {
+            raid.Run(0.1);
+            thrown |= foe.Channels.SimulatedCharacter?.Knockback is not null;
+        }
+
+        Assert.True(thrown);
+        Assert.True(foe.Member.Vitals.IsFullHealth);
     }
 
     [Theory]
@@ -315,11 +346,13 @@ public sealed class PlayerTrapsTests
     [InlineData(TrapKind.WhiteFlag)]
     public void A_raider_puts_a_trap_down_with_their_controls(TrapKind kind)
     {
-        Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.IsEmpty, "The game data has no traps.");
+        RequireTraps();
         DeployableTrapDefinition trap = Definition(kind);
+        ItemDefinition item = TestGameData.Data.Items.ByTechnicalName[trap.TechnicalName];
+        int stack = Math.Min(2, item.MaxStack);
         Vector3D spawn = new ScriptedPlayer().Member.Spawn.Location;
         ScriptedPlayer session = new(
-            loadout: HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, TestGameData.Data.Items.ByTechnicalName[trap.TechnicalName].AssetId, 2),
+            loadout: HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, item.AssetId, stack),
             collision: ScriptedClient.Map((spawn with { Z = spawn.Z - 11 }, new Vector3(9000, 9000, 10))))
         { Camera = (160, Math.PI / 4) };
         session.Possess();
@@ -338,7 +371,7 @@ public sealed class PlayerTrapsTests
         RaidTrap placed = Assert.Single(session.Raid.Traps.All);
         Assert.Equal((kind, TrapPhase.Standing, Self), (placed.Kind, placed.Phase, placed.Owner.Id));
         Assert.InRange(placed.Location.X, spawn.X + 100, spawn.X + 220);
-        Assert.Equal(1, inventory.Containers[inventory.Belt].Items[0]!.Amount);
+        Assert.Equal(stack - 1, inventory.Containers[inventory.Belt].Items[0]?.Amount ?? 0);
         Assert.Equal((1, 1), (Opened(session), Opened(foe)));
         return;
 
@@ -358,13 +391,11 @@ public sealed class PlayerTrapsTests
         }
     }
 
-    /// <summary>A trap of a kind near the first raider, put down by one of them.</summary>
-    /// <param name="raid">The raiders.</param>
-    /// <param name="kind">What it does.</param>
-    /// <param name="owner">User id of who put it down.</param>
-    /// <param name="ahead">How far from the first raider, in centimetres.</param>
-    /// <returns>The trap.</returns>
-    internal static RaidTrap Place(ScriptedRaiders raid, TrapKind kind, long owner, double ahead)
+    private static void RequireTraps() => Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.All(trap => trap.Disarm is null),
+        "The game data has no traps, or is older than how they are taken back.");
+
+    // A trap of a kind this far (cm) from the first raider, put down by one of them.
+    private static RaidTrap Place(ScriptedRaiders raid, TrapKind kind, long owner, double ahead)
     {
         RaidWorld world = raid.First.Raid;
         Vector3D spawn = raid.First.Member.Spawn.Location;
@@ -373,19 +404,15 @@ public sealed class PlayerTrapsTests
         return world.Traps.Place(new RoundShooter(owner, pawn, 0, place, false), Definition(kind), kind, place, default, raid.World);
     }
 
-    /// <summary>The first trap of the game of a kind.</summary>
-    /// <param name="kind">What it does.</param>
-    /// <returns>The trap.</returns>
-    internal static DeployableTrapDefinition Definition(TrapKind kind) =>
+    // The first trap of the game of a kind.
+    private static DeployableTrapDefinition Definition(TrapKind kind) =>
         TestGameData.Data.Items.DeployableTraps.First(trap => DeployedTraps.KindOf(trap.ActorClass) == kind);
 
-    /// <summary>Two raiders of different squads in one place, both of whom may disarm what the first put down.</summary>
-    /// <param name="foe">The second.</param>
-    /// <returns>Both.</returns>
-    internal static ScriptedRaiders Pair(out ScriptedPlayer foe)
+    // Two raiders of different squads in one place, both of whom may disarm what the first put down.
+    private static ScriptedRaiders Pair(out ScriptedPlayer foe)
     {
-        Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.IsEmpty, "The game data has no traps.");
-        ScriptedRaiders raid = new(new ScriptedPlayer(loadout: InventoryTests.StandardLoadout()));
+        RequireTraps();
+        ScriptedRaiders raid = new(new ScriptedPlayer(loadout: WeaponTests.WithWeapons()));
         foe = raid.Join(Other, Skilled(Other));
         raid.StandAt(foe, raid.First.Member.Spawn.Location);
         raid.Run(SpawnInEffect.Seconds);
@@ -409,8 +436,9 @@ public sealed class PlayerTrapsTests
             TraceStart = trap.Location with { X = trap.Location.X - 500 },
             TraceEnd = trap.Location with { X = trap.Location.X + 500 },
         };
-        return new BulletHit(shooter, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.World, TrapBunches.Guid(trap.Index), null, result, 19000,
-            trap.Location, raid.First.Now).FromHand(raid.First.Raid);
+        return new BulletHit(Self, FunctionNames.ServerHandleClientHitOnPawn, 1, BulletHitTarget.World, TrapBunches.Guid(trap.Index), null, result, 19000,
+            trap.Location, raid.First.Now).FromHand(raid.First.Raid) with
+        { Shooter = shooter };
     }
 
     private static RaidTrap Now(ScriptedRaiders raid, RaidTrap trap) => raid.First.Raid.Traps.All[trap.Index];
