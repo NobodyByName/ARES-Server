@@ -40,11 +40,19 @@ public sealed partial class InventoryStore
     public RanksResponse? Ranks(RanksRequest request, DateTimeOffset now)
     {
         ArgumentNullException.ThrowIfNull(request);
-        return WithTrials(now, players => Catalog.TrialBook.Week(now.ToUnixTimeSeconds()) is not { } week ? null : new RanksResponse(week.WindowId,
-        [
-            .. players.Value.Where(player => request.TenancyUserExternalIds?.Contains(player.UserId) == true).Select(player =>
-                new UserRank(player.UserId, Catalog.TrialBook.Rank(week.SeasonId, (player.UserId == _userId ? _state.Trials : player.Trials)?.Rank ?? 0).Id)),
-        ]));
+        if (WithTrials(now, _ => Catalog.TrialBook.Week(now.ToUnixTimeSeconds())) is not { } week)
+        {
+            return null;
+        }
+
+        lock (_lock)
+        {
+            return new RanksResponse(week.WindowId,
+            [
+                .. _database.TrialPlayers(request.TenancyUserExternalIds ?? []).Select(player =>
+                    new UserRank(player.UserId, Catalog.TrialBook.Rank(week.SeasonId, (player.UserId == _userId ? _state.Trials : player.Trials)?.Rank ?? 0).Id)),
+            ]);
+        }
     }
 
     /// <summary>What became of the reward of every season so far (<c>GET /v1/pioneer/seasonal-rewards</c>); null without Trials.</summary>
