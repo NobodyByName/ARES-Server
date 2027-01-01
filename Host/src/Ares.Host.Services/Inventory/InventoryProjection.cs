@@ -18,10 +18,10 @@ internal sealed class InventoryProjection
     private readonly Dictionary<string, IReadOnlyList<long>> _allowed = new(StringComparer.Ordinal);
     private readonly InventoryCatalog _catalog;
 
-    private InventoryProjection(InventoryCatalog catalog, long userId, PlayerInventory inventory, bool allowOverflow = false)
+    private InventoryProjection(InventoryCatalog catalog, long userId, PlayerInventory inventory, bool allowOverflow = false, int storedStashItems = 0)
     {
         _catalog = catalog;
-        Inventory = Validate(catalog, inventory, allowOverflow);
+        Inventory = Validate(catalog, inventory, allowOverflow, storedStashItems);
         OwnedItem[] stashItems = inventory.Stash.Items.Count <= 1
             ? [.. inventory.Stash.Items]
             : [.. inventory.Stash.Items.OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.InstanceId, StringComparer.Ordinal)];
@@ -249,7 +249,15 @@ internal sealed class InventoryProjection
     internal OutpostBranch Outpost { get; }
 
     internal InventorySnapshot Snapshot { get; }
-    internal static InventoryProjection Create(InventoryCatalog catalog, long userId, PlayerInventory inventory) => new(catalog, userId, inventory);
+
+    /// <summary>
+    /// The projection of an inventory that is stored or about to be. Its stash may hold more items than it has slots, up to the
+    /// <paramref name="storedStashItems"/> it holds already: what a player owns stays when the stash gets smaller. Those without a slot are not shown.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The inventory cannot be stored.</exception>
+    internal static InventoryProjection Create(InventoryCatalog catalog, long userId, PlayerInventory inventory, int storedStashItems = 0) =>
+        new(catalog, userId, inventory, storedStashItems: storedStashItems);
+
     // A batch may temporarily remove an augment before moving items out of its larger containers.
     // Only the final projection is validated and saved; provisional over-capacity items stay owned.
     internal static InventoryProjection ForOperations(InventoryCatalog catalog, long userId, PlayerInventory inventory) =>
@@ -269,7 +277,7 @@ internal sealed class InventoryProjection
         }
     }
 
-    private static PlayerInventory Validate(InventoryCatalog catalog, PlayerInventory inventory, bool allowOverflow)
+    private static PlayerInventory Validate(InventoryCatalog catalog, PlayerInventory inventory, bool allowOverflow, int storedStashItems)
     {
         if (inventory is not
             {
@@ -382,7 +390,7 @@ internal sealed class InventoryProjection
                 ?? throw new InvalidDataException("Missing inventory item array");
             int capacity = catalog.Capacity(inventory, area);
             HashSet<int> slots = [];
-            if (!allowOverflow && contents.Count > capacity)
+            if (!allowOverflow && contents.Count > (area == InventoryArea.Stash ? Math.Max(capacity, storedStashItems) : capacity))
             {
                 throw new InvalidDataException("Inventory capacity exceeded");
             }

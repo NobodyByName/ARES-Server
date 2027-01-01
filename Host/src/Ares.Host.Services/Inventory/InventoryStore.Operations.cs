@@ -139,7 +139,7 @@ public sealed partial class InventoryStore
             IReadOnlyList<string> deleted;
             try
             {
-                InventoryProjection projection = InventoryProjection.Create(Catalog, _userId, candidate);
+                InventoryProjection projection = Project(candidate);
                 HashSet<string> remaining = projection.Snapshot.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
                 deleted = [.. before.Keys.Where(id => !remaining.Contains(id))];
                 candidate = candidate with

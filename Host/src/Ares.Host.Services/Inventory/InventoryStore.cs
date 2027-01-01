@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
@@ -62,6 +63,7 @@ public sealed partial class InventoryStore
     private readonly InventoryRules _rules;
     private readonly JsonEventLog? _log;
     private readonly HostPlugins? _plugins;
+    private bool _containerReplaced;
     private long _version;
     private PlayerInventory _state;
     private InventoryProjection _projection;
@@ -80,7 +82,7 @@ public sealed partial class InventoryStore
         Catalog = catalog;
         _rules = new InventoryRules(catalog);
         (_state, _version) = Read();
-        _projection = InventoryProjection.Create(Catalog, _userId, _state);
+        _projection = Project(_state);
     }
 
     /// <summary>The definitions the inventory is served with.</summary>
@@ -95,14 +97,41 @@ public sealed partial class InventoryStore
     private (PlayerInventory State, long Version) Read()
     {
         (PlayerInventory state, long version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
-        return (WithKnownScrappy(state), version);
+        return (WithKnownContainers(WithKnownScrappy(state)), version);
+    }
+
+    // Gives the stash its largest size in place of one the content no longer has, which a player bought before it was taken out.
+    // The save itself changes with the player's next inventory change.
+    private PlayerInventory WithKnownContainers(PlayerInventory inventory)
+    {
+        PlayerStash stash = Catalog.WithKnownContainers(inventory.Stash);
+        if (stash == inventory.Stash)
+        {
+            return inventory;
+        }
+
+        if (!_containerReplaced)
+        {
+            _containerReplaced = true;
+            _log?.Write(new JsonObject
+            {
+                ["player_data"] = "unknown_stash_container",
+                ["player"] = _userId,
+                ["containers"] = new JsonArray(inventory.Stash.ContainerAssetId, inventory.Stash.BonusContainerAssetId),
+            });
+        }
+
+        return inventory with { Stash = stash };
     }
 
     private void Refresh()
     {
         (_state, _version) = Read();
-        _projection = InventoryProjection.Create(Catalog, _userId, _state);
+        _projection = Project(_state);
     }
+
+    // The projection of what is stored or comes after it, which may fill the stash no further than it is when it has more items than slots.
+    private InventoryProjection Project(PlayerInventory inventory) => InventoryProjection.Create(Catalog, _userId, inventory, _state.Stash.Items.Count);
 
     /// <summary>
     /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
@@ -119,6 +148,12 @@ public sealed partial class InventoryStore
             if (candidate != _state)
             {
                 Save(candidate with { Revision = checked(_state.Revision + 1) });
+            }
+
+            int slots = Catalog.StashCapacity(_state.Stash);
+            if (_state.Stash.Items.Count > slots)
+            {
+                _log?.Write(new JsonObject { ["player_data"] = "fuller_than_stash", ["player"] = _userId, ["stash_items"] = _state.Stash.Items.Count, ["stash_slots"] = slots });
             }
         }
     }
@@ -500,7 +535,8 @@ public sealed partial class InventoryStore
                 throw new InvalidDataException("Inventory import cannot create a raid reservation");
             }
 
-            Save(inventory with { Revision = checked(expectedRevision + 1), Skills = Catalog.Skills.Tree.Fit(SkillRanks.Copy(inventory.Skills)) });
+            PlayerInventory imported = inventory with { Revision = checked(expectedRevision + 1), Skills = Catalog.Skills.Tree.Fit(SkillRanks.Copy(inventory.Skills)) };
+            Save(imported, InventoryProjection.Create(Catalog, _userId, imported));
         }
     }
 
@@ -586,7 +622,7 @@ public sealed partial class InventoryStore
     }
 
     private void Save(PlayerInventory candidate, InventoryReservation? reservation = null) =>
-        Save(candidate, InventoryProjection.Create(Catalog, _userId, candidate), reservation);
+        Save(candidate, Project(candidate), reservation);
 
     private static byte[] Serialize(PlayerInventory inventory)
     {

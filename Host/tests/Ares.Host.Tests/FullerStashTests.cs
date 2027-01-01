@@ -1,0 +1,123 @@
+using Ares.Common.Game.Inventory;
+using Ares.Common.Logging;
+using Ares.Host.Services;
+using Ares.Host.Services.Inventory;
+using Ares.Structs.Backend.Progression;
+
+namespace Ares.Host.Tests;
+
+/// <summary>A stash that holds more items than it has slots, as after its size became smaller.</summary>
+public sealed class FullerStashTests : IDisposable
+{
+    private const int Extra = 12;
+
+    private readonly TestDatabase _database = new();
+    private readonly StringWriter _log = new();
+
+    private static int Capacity => TestCatalog.StashSlotCount;
+
+    [Fact]
+    public void The_player_loads_with_every_item_and_sees_as_many_as_there_are_slots()
+    {
+        IReadOnlyList<OwnedItem> items = Overfill();
+        string saved = _database.InventoryJson;
+
+        InventoryStore store = Open();
+
+        Assert.Equal(items, store.Inventory.Stash.Items);
+        Assert.Equal(Capacity, Shown(store));
+        Assert.Equal(saved, _database.InventoryJson);
+        Assert.Contains($"\"stash_items\":{Capacity + Extra},\"stash_slots\":{Capacity}", _log.ToString(), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Nothing_goes_in_until_enough_is_out_and_the_hidden_items_take_the_free_slots()
+    {
+        _ = Overfill();
+        InventoryStore store = Open();
+        Assert.Throws<InvalidDataException>(() => store.AddItem(ItemTechnicalNames.RubberDuck, DateTimeOffset.UnixEpoch));
+        Assert.Equal(Capacity + Extra, store.Inventory.Stash.Items.Count);
+
+        Sell(store, 1);
+        Assert.Equal((Capacity + Extra - 1, Capacity), (store.Inventory.Stash.Items.Count, Shown(store)));
+
+        Sell(store, Extra);
+        Assert.Equal((Capacity - 1, Capacity - 1), (store.Inventory.Stash.Items.Count, Shown(store)));
+        store.AddItem(ItemTechnicalNames.RubberDuck, DateTimeOffset.UnixEpoch);
+        Assert.Equal(Capacity, store.Inventory.Stash.Items.Count);
+    }
+
+    [Fact]
+    public void A_raid_can_be_reserved_and_released()
+    {
+        IReadOnlyList<OwnedItem> items = Overfill();
+        InventoryStore store = Open();
+        string ticket = Guid.NewGuid().ToString("D");
+
+        _ = store.Reserve(ticket);
+        store.Release(ticket);
+
+        Assert.Equal(items, store.Inventory.Stash.Items);
+    }
+
+    [Fact]
+    public void A_size_the_content_no_longer_has_becomes_the_largest()
+    {
+        IReadOnlyList<OwnedItem> items = Overfill();
+        string saved = _database.InventoryJson;
+        string unknown = saved.Replace($"\"containerAssetId\" : {TestCatalog.StashContainer}", "\"containerAssetId\" : 123456789", StringComparison.Ordinal);
+        Assert.NotEqual(saved, unknown);
+        _database.ReplaceInventory(unknown);
+
+        InventoryStore store = Open();
+
+        Assert.Equal(TestCatalog.Content.Stash.Tiers[^1].GameAssetId, store.Inventory.Stash.ContainerAssetId);
+        Assert.Equal(items, store.Inventory.Stash.Items);
+        Assert.Equal(items.Count, Shown(store));
+        Assert.Contains("\"player_data\":\"unknown_stash_container\"", _log.ToString(), StringComparison.Ordinal);
+    }
+
+    // Saves more items than the first size of the stash has slots, as a bigger one held them.
+    private IReadOnlyList<OwnedItem> Overfill()
+    {
+        InventoryStore store = Open();
+        string first = $"\"containerAssetId\" : {TestCatalog.StashContainer}";
+        long bigger = TestStash.Next(TestCatalog.StashContainer);
+        PlayerInventory full = TestStash.Full(store.Inventory with { Stash = store.Inventory.Stash with { ContainerAssetId = bigger } });
+        store.Import(full with { Stash = full.Stash with { Items = [.. full.Stash.Items.Take(Capacity + Extra)] } }, store.Inventory.Revision);
+        string saved = _database.InventoryJson;
+        string smaller = saved.Replace($"\"containerAssetId\" : {bigger}", first, StringComparison.Ordinal);
+        Assert.NotEqual(saved, smaller);
+        _database.ReplaceInventory(smaller);
+        return [.. full.Stash.Items.Take(Capacity + Extra)];
+    }
+
+    private InventoryStore Open()
+    {
+        InventoryStore store = new(_database.Store, TestDatabase.UserId, TestCatalog.Real, new JsonEventLog(_log));
+        store.InitializeLayout(DateTimeOffset.UnixEpoch);
+        return store;
+    }
+
+    // How many stash items the game is shown.
+    private static int Shown(InventoryStore store)
+    {
+        HashSet<string> owned = [.. store.Inventory.Stash.Items.Select(item => item.InstanceId)];
+        return store.Snapshot.Items.Count(item => owned.Contains(item.InstanceId));
+    }
+
+    private static void Sell(InventoryStore store, int count)
+    {
+        HashSet<string> shown = [.. store.Snapshot.Items.Select(item => item.InstanceId)];
+        ServiceReply reply = store.Commit(new InventoryOperationsRequest(
+            [.. store.Inventory.Stash.Items.Where(item => shown.Contains(item.InstanceId)).Take(count).Select(item => new ScrapItem(item.InstanceId, item.Quantity))], ""),
+            DateTimeOffset.UnixEpoch);
+        Assert.Equal(200, reply.StatusCode);
+    }
+
+    public void Dispose()
+    {
+        _database.Dispose();
+        _log.Dispose();
+    }
+}

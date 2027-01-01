@@ -84,7 +84,7 @@ internal static class SharedLogFields
         simulated_speed simulated_stance skipped_by_group_cap skipped_by_limiter skipped_by_roll skipped_class_disabled skipped_class_unsupported
         skipped_facing_prop skipped_group_not_picked skipped_inactive_layer skipped_no_container_type skipped_no_place skipped_nothing_to_hold
         skipped_unsupported_class slope slope_degrees slot slow social_block social_friendship socket_error sockets source spawned spawned_by_loot_value spawners speed split
-        split_unreliable ssrc started state state_machine station_offer_path status stuck_seconds supply_depots target time times to total tower_boxes transport undecoded
+        split_unreliable ssrc started stash_items stash_slots state state_machine station_offer_path status stuck_seconds supply_depots target time times to total tower_boxes transport undecoded
         unexpected_error unknown_interaction_requests unlock_requests unresolved untiered voice_bad_message voice_credentials
         voice_first_rtp voice_join voice_join_rejected voice_leave voice_media voice_media_error voice_server voice_session voice_stray_datagram
         voice_unknown_message world would_hit yaw_degrees zipline_attaches zipline_launchers ziplines_ready

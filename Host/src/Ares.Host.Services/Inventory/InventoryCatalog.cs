@@ -50,6 +50,8 @@ public sealed class InventoryCatalog
     private readonly CodexTexts _codexTexts;
     private readonly LoadoutBranches _carried;
     private readonly int _walletCapacity;
+    private readonly long _largestStashContainerAssetId;
+    private readonly long _largestBonusContainerAssetId;
     private readonly Lock _servedLock = new();
     private ServedTables? _served;
 
@@ -105,8 +107,10 @@ public sealed class InventoryCatalog
         }
         StashSlotAssetId = content.Stash.SlotAssetId;
         FirstStashContainerAssetId = content.Stash.FirstContainerAssetId;
+        _largestStashContainerAssetId = content.Stash.Tiers[^1].GameAssetId;
         BonusStashSlotAssetId = content.Stash.BonusSlotAssetId;
         FirstBonusContainerAssetId = content.Stash.FirstBonusContainerAssetId;
+        _largestBonusContainerAssetId = content.Stash.BonusTiers[^1].GameAssetId;
         AugmentContentSlotAssetId = data.Names.AugmentContentSlotAssetId;
         long coins = CoinsAssetId = data.Names.Coins.AssetId;
         _upgrades = content.Stash.Tiers.Zip(stashUpgrades.Coins).ToDictionary(pair => pair.First.GameAssetId, IReadOnlyList<ItemUpgradeDescription> (pair) =>
@@ -735,12 +739,29 @@ public sealed class InventoryCatalog
         }
     }
 
+    /// <summary>
+    /// The stash with the largest tier in place of a container the content no longer has, as after an operator took out a size they had added:
+    /// whoever bought it owned every tier before it. The same stash when its containers are known.
+    /// </summary>
+    internal PlayerStash WithKnownContainers(PlayerStash stash)
+    {
+        bool known = stash.ContainerAssetId == 0 || Container(StashSlotAssetId, stash.ContainerAssetId) is not null;
+        bool knownBonus = stash.BonusContainerAssetId == 0 || Container(BonusStashSlotAssetId, stash.BonusContainerAssetId) is not null;
+        return known && knownBonus ? stash : stash with
+        {
+            ContainerAssetId = known ? stash.ContainerAssetId : _largestStashContainerAssetId,
+            BonusContainerAssetId = knownBonus ? stash.BonusContainerAssetId : _largestBonusContainerAssetId,
+        };
+    }
+
     // Slots of the container tier a stash slot holds, or zero when it holds none.
     private int ContainerSlots(long slotAssetId, long containerAssetId) => containerAssetId == 0 ? 0
-        : ((SingleItemSlot)ByAsset[slotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(containerAssetId)
-            && ByAsset.TryGetValue(containerAssetId, out ItemDescription? container) && container.SlotConfig is ItemSlotArray slots
-            ? checked((int)slots.NumberOfSlots)
-            : throw new InvalidDataException("Unsupported stash container");
+        : checked((int)(Container(slotAssetId, containerAssetId) ?? throw new InvalidDataException("Unsupported stash container")).NumberOfSlots);
+
+    // The container a stash slot can hold, or null when the content has no such container for it.
+    private ItemSlotArray? Container(long slotAssetId, long containerAssetId) =>
+        ((SingleItemSlot)ByAsset[slotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(containerAssetId)
+            ? ByAsset.GetValueOrDefault(containerAssetId)?.SlotConfig as ItemSlotArray : null;
 
     private int CapacityOf(PlayerLoadoutState loadout, long branch) => Items.ContainerSlots(FrameAssetId(loadout), branch);
 }

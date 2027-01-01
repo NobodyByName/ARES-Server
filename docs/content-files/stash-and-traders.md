@@ -17,6 +17,8 @@ These files use the game backend's own format, so items appear as numeric asset 
 | Upgrades cost | Coins | Scrap value |
 | Override prices in `ares-host.conf` | `stash-upgrade-coins` | `bonus-stash-upgrade-value` |
 
+- A player who bought a size that is no longer in the file gets the largest one that is. Host logs
+  `"player_data":"unknown_stash_container"`.
 - Bonus stash slots count as stash slots.
 - Both overrides take one price per upgrade in the file.
 
