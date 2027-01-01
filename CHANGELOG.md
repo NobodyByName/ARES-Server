@@ -18,6 +18,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
 - **Expeditions:** players build a caravan, leave with everything they have and start over with a new Raider and lasting rewards.
   They are off, as in the official game: `event on Expeditions` in the console opens them, and
   [the docs](docs/content-files/expeditions.md) say what a departure takes.
+- **Seeker Grenade, Wolfpack and Comet Igniter:** raiders can throw them, and their missiles fly. They need game data extracted
+  with this version. [`thrown-missiles.json`](docs/content-files/players.md#missiles-of-throwables) sets what the game leaves open.
 
 ### Changed
 

@@ -13,6 +13,7 @@
 - [Bull Rush](#bull-rush)
 - [Augment skills](#augment-skills)
 - [Grappling Hook](#grappling-hook)
+- [Missiles of throwables](#missiles-of-throwables)
 
 ## Damage and death
 
@@ -336,3 +337,22 @@ A throw that catches nothing costs nothing. At no durability the hook can't be t
 in `ares-host.conf` multiplies this loss, as it does that of weapons and shields: with `0` nothing wears.
 
 The value is a guess: the game gives a wear of 0.02 for a use of this item, but not what counts as a use.
+
+## Missiles of throwables
+
+`thrown-missiles.json` sets what the game data leaves open about the missiles that a Seeker Grenade, a Wolfpack and a Comet
+Igniter send out. How far they look for ARCs, how many there are, how they steer and what they do come from the game data.
+
+| Field | Meaning |
+| --- | --- |
+| `seekerAimsAfterSeconds` | Seconds until the missile of a Seeker Grenade turns to its ARC. Until then it flies straight on and does no harm. |
+| `wolfpackSpeed` | The fastest a Wolfpack's missile flies, in centimeters per second. |
+| `lifetimeSeconds` | Seconds after which a missile that hit nothing is gone. |
+
+All three are guesses. The game data names 0.2 seconds for the first, but nothing in it seems to use that. For a Wolfpack's
+missiles it names two speeds: 1000 when they leave, which is the value here, and 2000 as the most they can do.
+
+That a missile no longer steers once the part it flies at has broken off is a guess too.
+
+What is simpler than in the official game: on ARCs that fly, every missile goes for the middle instead of a part; other ARCs don't
+hide one from a Wolfpack; and a Wolfpack's missile that hits a raider doesn't push them.

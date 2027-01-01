@@ -344,7 +344,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "working",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade and both Smoke Grenades turn into their clouds where they hit, the Blaze Grenade sets fire there, the Lure Grenade sticks there and draws ARCs, and the Snap Blast Grenade sticks there and goes off later. The Shrapnel Grenade goes off after its time. These are not yet shown in a live run, and neither is that ARCs hear throwables go off. Every other throwable can be carried, but not thrown."
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade and both Smoke Grenades turn into their clouds where they hit, the Blaze Grenade sets fire there, the Lure Grenade sticks there and draws ARCs, and the Snap Blast Grenade sticks there and goes off later. The Shrapnel Grenade goes off after its time. The Seeker Grenade and the Wolfpack send missiles at ARCs, and the Comet Igniter sends one straight down. These are not yet shown in a live run, and neither is that ARCs hear throwables go off. Every other throwable can be carried, but not thrown."
             },
             {
               "name": "Deployables and traps",
@@ -515,7 +515,7 @@ globalThis.AresContent = {
               "name": "Feats",
               "id": "feats",
               "status": "present",
-              "note": "Not yet shown in a live run. Every player gets an Easy, a Medium and a Hard feat for a day, and the three milestones of the week. Raids count them, whether the player gets out or not, and once the raid is over they pay pass points and milestone points on their own. Three feats a day can be swapped. Guesses: that feats change at 00:00 UTC and milestones on Mondays, that the milestone points go with the week, the three swaps, which feats a player gets, and that damage to raiders counts what it takes from their shield too. The feat raids can't count yet, destroying several ARCs with one Wolfpack, is not given out. The pass points go into the Reward Pass."
+              "note": "Not yet shown in a live run. Every player gets an Easy, a Medium and a Hard feat for a day, and the three milestones of the week. Raids count them, whether the player gets out or not, and once the raid is over they pay pass points and milestone points on their own. Three feats a day can be swapped. Guesses: that feats change at 00:00 UTC and milestones on Mondays, that the milestone points go with the week, the three swaps, which feats a player gets, and that damage to raiders counts what it takes from their shield too. The pass points go into the Reward Pass."
             },
             {
               "name": "Amplified research",
@@ -545,7 +545,7 @@ globalThis.AresContent = {
               "name": "Trials",
               "id": "trials",
               "status": "present",
-              "note": "Five Trials a week from player level 15 on, with the official weeks, stars, rewards, ranks and seasons. Raids count them for whoever extracts, the best raid of the week stands, and the client is told what counts. Everybody with the same rank is in one table, which moves ranks when the week ends. 40 of the 295 Trials ask for something raids don't have yet, such as Wolfpacks and Supply Drops. The console gives points and ends a week. Not yet shown in a live run."
+              "note": "Five Trials a week from player level 15 on, with the official weeks, stars, rewards, ranks and seasons. Raids count them for whoever extracts, the best raid of the week stands, and the client is told what counts. Everybody with the same rank is in one table, which moves ranks when the week ends. 27 of the 295 Trials ask for something raids don't have yet, such as Trailblazers and Supply Drops. The console gives points and ends a week. Not yet shown in a live run."
             }
           ]
         },
@@ -3256,19 +3256,13 @@ globalThis.AresContent = {
               "name": "Seeker Grenade",
               "technical": "DA_Item_HomingMissileGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown and looks for ARCs within 50 meters. Its missile flies at the nearest one it found and explodes at the first thing in its way, which also hurts who threw it. It gives up after three seconds when it finds none. A missile without a target does no harm. The dome of an ARC that stops throwables takes the missile too. That it knows its target from the start is a guess. Not yet shown in a live run."
             },
             {
               "name": "Wolfpack",
               "technical": "DA_Item_ScatterMissileGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown and bursts after a second into twelve missiles, which scatter and then turn to the ARCs within 100 meters that are in sight. Small ARCs get one in turn and big ones four, each for another part. On ARCs that fly, all go for the middle. Missiles without a target do no harm. How fast the missiles fly is a guess. Not yet shown in a live run."
             },
             {
               "name": "Smoke Grenade",
@@ -4800,6 +4794,7 @@ globalThis.AresContent = {
               "name": "Comet Igniter",
               "technical": "DA_Item_Salvage_CometPart",
               "status": "almost",
+              "note": "Can be thrown, and sends a missile straight down after a moment that explodes on whatever it hits. Not yet shown in a live run.",
               "waitingOn": [
                 "crafting",
                 "recycling",
