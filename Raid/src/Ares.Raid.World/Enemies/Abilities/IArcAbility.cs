@@ -1,3 +1,4 @@
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.World.Enemies.Abilities;
@@ -88,6 +89,16 @@ internal interface IArcAbility
     {
         // Most abilities hold on to no one, and are not moved on any more.
     }
+}
+
+/// <summary>An ability with attacks a giant chooses among its moves (<see cref="ArcSituation.Choice"/>).</summary>
+internal interface IArcAttack : IArcAbility
+{
+    /// <summary>Where one of its attacks is.</summary>
+    /// <param name="capabilityId">The capability.</param>
+    /// <param name="health">The health of the ARC's parts.</param>
+    /// <returns>The state; null for a capability that is none of its attacks.</returns>
+    ArcAttackState? StateOf(int capabilityId, IReadOnlyList<double> health);
 }
 
 /// <summary>An ability that fires a weapon whose stages can play animations of its ARC (<see cref="ArcAnimationSet.OnWeapon"/>).</summary>

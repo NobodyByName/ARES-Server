@@ -8,6 +8,7 @@ using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Projects;
 using Ares.Common.Game.Quests;
 using Ares.Common.Game.RewardPasses;
+using Ares.Common.Game.Store;
 using Ares.Common.GameData;
 using Ares.Host.Services.Content;
 using Ares.Structs.Backend;
@@ -48,8 +49,12 @@ public sealed class InventoryCatalog
     private readonly QuestTexts _questTexts;
     private readonly ProjectTexts _projectTexts;
     private readonly CodexTexts _codexTexts;
+    private readonly StoreTexts _storeTexts;
+    private readonly HashSet<long> _emotes;
     private readonly LoadoutBranches _carried;
     private readonly int _walletCapacity;
+    private readonly long _largestStashContainerAssetId;
+    private readonly long _largestBonusContainerAssetId;
     private readonly Lock _servedLock = new();
     private ServedTables? _served;
 
@@ -105,8 +110,10 @@ public sealed class InventoryCatalog
         }
         StashSlotAssetId = content.Stash.SlotAssetId;
         FirstStashContainerAssetId = content.Stash.FirstContainerAssetId;
+        _largestStashContainerAssetId = content.Stash.Tiers[^1].GameAssetId;
         BonusStashSlotAssetId = content.Stash.BonusSlotAssetId;
         FirstBonusContainerAssetId = content.Stash.FirstBonusContainerAssetId;
+        _largestBonusContainerAssetId = content.Stash.BonusTiers[^1].GameAssetId;
         AugmentContentSlotAssetId = data.Names.AugmentContentSlotAssetId;
         long coins = CoinsAssetId = data.Names.Coins.AssetId;
         _upgrades = content.Stash.Tiers.Zip(stashUpgrades.Coins).ToDictionary(pair => pair.First.GameAssetId, IReadOnlyList<ItemUpgradeDescription> (pair) =>
@@ -198,20 +205,15 @@ public sealed class InventoryCatalog
         QuestBook = new QuestBook(Quests);
         Feats = content.Feats;
         FeatBook = new FeatBook(Feats);
-        HashSet<long> emotes = [.. data.Emotes.All.Select(emote => emote.AssetId)];
+        _emotes = [.. data.Emotes.All.Select(emote => emote.AssetId)];
         Events = new EventBook(content.Events);
         RewardPasses = content.RewardPasses;
-        RewardPassUnlocks =
-        [
-            .. RewardPasses.Items.Select(item => item.GameAssetId)
-                .Union(RewardPasses.Passes.SelectMany(pass => pass.Entries).SelectMany(entry => entry.Rewards).Select(reward => reward.Item).Where(emotes.Contains)),
-        ];
+        RewardPassUnlocks = [.. RewardPasses.Items.Select(item => item.GameAssetId)];
         RewardPassBook = new RewardPassBook(RewardPasses, Events, AssetId);
         Projects = content.Projects;
         _projectTexts = content.ProjectTexts;
         ProjectBook = new ProjectBook(Projects, Events);
         long[] projectRewards = [.. Projects.All.SelectMany(project => project.Rewards).SelectMany(package => package.RewardedItems ?? []).Select(reward => reward.GameAssetId)];
-        RewardedEmotes = [.. projectRewards.Where(emotes.Contains)];
         IEnumerable<long> projectTargets = Projects.All.SelectMany(project => project.Goals).Where(goal => goal.GoalType == ProjectGoalTypes.ContributeItems).SelectMany(goal => goal.TargetIds);
         if (projectRewards
                 .Where(asset => asset != Levels.ExperienceItemAssetId && !_cosmeticRewards.ContainsKey(asset) && !IsUnlock(asset) && !IsSkin(asset))
@@ -245,6 +247,20 @@ public sealed class InventoryCatalog
             throw new AresContentException($"Entry {ungivable.EntryId} of {AresContent.RewardPassesFile} gives an item players cannot hold.");
         }
 
+        Store = content.Store;
+        _storeTexts = content.StoreTexts;
+        if (Store.Products.Select(Store.CurrencyOf).Append(Store.Currency).FirstOrDefault(currency => !IsCurrency(currency)) is { } foreign)
+        {
+            throw new AresContentException($"{AresContent.StoreFile} sells for {foreign}, which is no currency.");
+        }
+
+        if (Store.Products.FirstOrDefault(product => (product.Rewards ?? []).SelectMany(reward => reward.All)
+                .Any(reward => !Holds(reward.Item) && !_cosmeticRewards.ContainsKey(reward.Item) && !IsUnlock(reward.Item))) is { } unsellable)
+        {
+            throw new AresContentException($"Product {unsellable.ProductId} ({unsellable.Name}) of {AresContent.StoreFile} gives an item players cannot hold.");
+        }
+
+        StoreBook = new StoreBook(Store, _storeTexts, AssetId);
         IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table(0), ProjectBook.Table(0)).ItemDescriptions.ItemDescriptions;
         ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
         foreach ((IEnumerable<long> assets, string file) in new[]
@@ -363,6 +379,12 @@ public sealed class InventoryCatalog
     /// <summary>What a player has of the Reward Passes.</summary>
     internal RewardPassBook RewardPassBook { get; }
 
+    /// <summary>What the store sells.</summary>
+    internal StoreContent Store { get; }
+
+    /// <summary>The store as the client gets it.</summary>
+    internal StoreBook StoreBook { get; }
+
     /// <summary>The projects.</summary>
     public ProjectContent Projects { get; }
 
@@ -373,9 +395,6 @@ public sealed class InventoryCatalog
     /// <param name="project">The project.</param>
     public string ProjectTitle(ProjectDefinition project) => _projectTexts.Title(project.Id);
 
-    // Asset ids of the emotes projects give, which are owned like an unlock item.
-    private HashSet<long> RewardedEmotes { get; }
-
     // Everything the game takes for a quest.
     private IEnumerable<QuestDefinition> AllQuests => Quests.Concat(Feats.All).Concat(Projects.Quests);
 
@@ -385,14 +404,16 @@ public sealed class InventoryCatalog
     /// <summary>Which texts of the Codex a player has unlocked.</summary>
     internal CodexBook CodexBook { get; }
 
-    /// <summary>The words Host's definitions use, in the language of a client: those of the quests, the Codex and the projects.</summary>
+    /// <summary>The words Host's definitions use, in the language of a client: those of the quests, the Codex, the projects and the store.</summary>
     /// <param name="language">The language, such as <c>pt-BR</c>.</param>
     public LocalizationResponse Localization(string? language) => new(
     [
         .. QuestLocalization(language).Entries,
         .. _codexTexts.Of(language).Select(text => new LocalizationEntry(LocalizationNamespaces.Codex, text.Key, text.English, text.Text)),
         .. _projectTexts.Of(language).Select(text => new LocalizationEntry(LocalizationNamespaces.Projects, text.Key, text.English, text.Text)),
+        .. _storeTexts.Of(language).Select(text => new LocalizationEntry(LocalizationNamespaces.Store, text.Key, text.English, text.Text)),
     ]);
+
     /// <summary>The amplified researches of the Research Station, in the order it offers them.</summary>
     public IReadOnlyList<AmplifiedResearch> Researches { get; }
 
@@ -502,7 +523,7 @@ public sealed class InventoryCatalog
     /// </summary>
     internal IReadOnlyList<long> RecipeUnlocks { get; }
 
-    /// <summary>Asset ids of what the Reward Passes give that is owned like an unlock item: their own items and emotes.</summary>
+    /// <summary>Asset ids of the items of the Reward Passes, which are owned like an unlock item.</summary>
     private HashSet<long> RewardPassUnlocks { get; }
 
     /// <summary>The workshop structure and its stations.</summary>
@@ -571,6 +592,9 @@ public sealed class InventoryCatalog
     /// <summary>Slots of the stash: those of its container tier and of its Bonus container tier; zero for an uninitialized stash.</summary>
     internal int StashCapacity(PlayerStash stash) => checked(MainStashCapacity(stash) + ContainerSlots(BonusStashSlotAssetId, stash.BonusContainerAssetId));
 
+    /// <summary>Slots of the stash with the largest tier of both containers.</summary>
+    internal int LargestStashCapacity => StashCapacity(new PlayerStash(_largestStashContainerAssetId, []) { BonusContainerAssetId = _largestBonusContainerAssetId });
+
     /// <summary>Slots of the stash's container tier alone, which come before the Bonus container's.</summary>
     internal int MainStashCapacity(PlayerStash stash) => ContainerSlots(StashSlotAssetId, stash.ContainerAssetId);
 
@@ -579,7 +603,7 @@ public sealed class InventoryCatalog
 
     /// <summary>Whether <paramref name="assetId"/> is an unlock item, a recipe unlock, one of a Reward Pass or an emote a project gives, owned once and in no container.</summary>
     internal bool IsUnlock(long assetId) =>
-        UnlockItems.Contains(assetId) || RecipeUnlocks.Contains(assetId) || RewardPassUnlocks.Contains(assetId) || RewardedEmotes.Contains(assetId);
+        UnlockItems.Contains(assetId) || RecipeUnlocks.Contains(assetId) || RewardPassUnlocks.Contains(assetId) || _emotes.Contains(assetId);
 
     /// <summary>Whether <paramref name="assetId"/> is the skin of a weapon, which only comes on one.</summary>
     internal bool IsSkin(long assetId) => Items.Skins.Find(assetId)?.AssetId == assetId;
@@ -741,12 +765,52 @@ public sealed class InventoryCatalog
         }
     }
 
+    /// <summary>
+    /// The stash with the largest tier in place of a container the content no longer has, as after an operator took out a size they had added:
+    /// whoever bought it owned every tier before it. The same stash when its containers are known.
+    /// </summary>
+    internal PlayerStash WithKnownContainers(PlayerStash stash)
+    {
+        bool known = stash.ContainerAssetId == 0 || Container(StashSlotAssetId, stash.ContainerAssetId) is not null;
+        bool knownBonus = stash.BonusContainerAssetId == 0 || Container(BonusStashSlotAssetId, stash.BonusContainerAssetId) is not null;
+        return known && knownBonus ? stash : stash with
+        {
+            ContainerAssetId = known ? stash.ContainerAssetId : _largestStashContainerAssetId,
+            BonusContainerAssetId = knownBonus ? stash.BonusContainerAssetId : _largestBonusContainerAssetId,
+        };
+    }
+
+    /// <summary>
+    /// The inventory with the carried items in the stash whose slot their container does not have, as after the content gave the backpack fewer
+    /// slots. The same inventory when every item has its slot.
+    /// </summary>
+    internal PlayerInventory WithFittingCarriedItems(PlayerInventory inventory)
+    {
+        PlayerInventory fitting = inventory;
+        foreach (InventoryArea area in Enum.GetValues<InventoryArea>().Where(InventoryAreas.UsesSlots))
+        {
+            int capacity = LoadoutCapacity(inventory.Loadout, area);
+            ILookup<bool, OwnedItem> items = InventoryAreas.Items(inventory, area).ToLookup(item => item.Slot >= capacity);
+            if (!items[true].Any())
+            {
+                continue;
+            }
+
+            fitting = InventoryAreas.WithItems(fitting, area, [.. items[false]]);
+            fitting = InventoryAreas.WithItems(fitting, InventoryArea.Stash, [.. fitting.Stash.Items, .. items[true].Select(item => item with { Slot = null })]);
+        }
+
+        return fitting;
+    }
+
     // Slots of the container tier a stash slot holds, or zero when it holds none.
     private int ContainerSlots(long slotAssetId, long containerAssetId) => containerAssetId == 0 ? 0
-        : ((SingleItemSlot)ByAsset[slotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(containerAssetId)
-            && ByAsset.TryGetValue(containerAssetId, out ItemDescription? container) && container.SlotConfig is ItemSlotArray slots
-            ? checked((int)slots.NumberOfSlots)
-            : throw new InvalidDataException("Unsupported stash container");
+        : checked((int)(Container(slotAssetId, containerAssetId) ?? throw new InvalidDataException("Unsupported stash container")).NumberOfSlots);
+
+    // The container a stash slot can hold, or null when the content has no such container for it.
+    private ItemSlotArray? Container(long slotAssetId, long containerAssetId) =>
+        ((SingleItemSlot)ByAsset[slotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(containerAssetId)
+            ? ByAsset.GetValueOrDefault(containerAssetId)?.SlotConfig as ItemSlotArray : null;
 
     private int CapacityOf(PlayerLoadoutState loadout, long branch) => Items.ContainerSlots(FrameAssetId(loadout), branch);
 }

@@ -1,4 +1,3 @@
-using System.Globalization;
 using Ares.Common.Game.RewardPasses;
 using Ares.Structs.Backend.Progression;
 
@@ -34,9 +33,21 @@ internal sealed class RewardPassBook
     /// <summary>The passes players can go on with at <paramref name="now"/>, in Unix seconds.</summary>
     internal IEnumerable<RewardPass> Open(long now) => Dated(now).Where(pass => pass.IsOpen(now));
 
-    /// <summary>What everybody can still get of <paramref name="pass"/>, by level. Nothing sells the rest yet.</summary>
+    /// <summary>What everybody can still get of <paramref name="pass"/>, by level.</summary>
     internal static IEnumerable<RewardPassEntry> Left(RewardPass pass, PlayerRewardPasses? own) =>
         pass.Entries.Where(entry => !entry.Premium && own?.Claimed.Contains(entry.EntryId) != true);
+
+    /// <summary>The premium rewards that wait for the player, by level: those of the levels they reached, if they bought <paramref name="pass"/>.</summary>
+    internal static IEnumerable<RewardPassEntry> PremiumLeft(RewardPass pass, PlayerInventory inventory)
+    {
+        if (!Bought(pass, inventory))
+        {
+            return [];
+        }
+
+        int next = Left(pass, inventory.RewardPasses).Select(entry => entry.Level).DefaultIfEmpty(int.MaxValue).First();
+        return pass.Entries.Where(entry => entry.Premium && entry.Level < next && inventory.RewardPasses?.Claimed.Contains(entry.EntryId) != true);
+    }
 
     /// <summary>The pass the player's points go into: the chosen one while it is open and has something left, then the next; null when there is none.</summary>
     internal RewardPass? Active(PlayerRewardPasses? own, long now)
@@ -46,32 +57,21 @@ internal sealed class RewardPassBook
     }
 
     /// <summary>The player's place in every open pass.</summary>
-    internal IReadOnlyList<BattlePassState> States(PlayerRewardPasses? own, long now) =>
+    internal IReadOnlyList<BattlePassState> States(PlayerInventory inventory, long now) =>
     [
-        .. Open(now).Select(pass => new BattlePassState(pass.BattlePassId, pass.BattlePassId == own?.Active,
-            [.. pass.Entries.Select(entry => entry.EntryId).Where(entry => own?.Claimed.Contains(entry) == true)],
-            [.. pass.Pages.Select(page => page.PageId)], IsOwned: false, BattlePassTiers.Free)),
+        .. Open(now).Select(pass => new BattlePassState(pass.BattlePassId, pass.BattlePassId == inventory.RewardPasses?.Active,
+            [.. pass.Entries.Select(entry => entry.EntryId).Where(entry => inventory.RewardPasses?.Claimed.Contains(entry) == true)],
+            [.. pass.Pages.Select(page => page.PageId)], IsOwned: false,
+            Bought(pass, inventory) ? BattlePassTiers.Premium : BattlePassTiers.Free)),
     ];
 
+    /// <summary>Whether an item is the premium of a pass players can't go on with at <paramref name="now"/>, in Unix seconds.</summary>
+    internal bool IsClosedPremium(long item, long now) => _content.Passes.Any(pass => pass.PremiumItem == item) && Open(now).All(pass => pass.PremiumItem != item);
+
+    private static bool Bought(RewardPass pass, PlayerInventory inventory) => pass.PremiumItem is { } premium && inventory.Unlocks.Contains(premium);
+
     /// <summary>What an entry gives, each part of an item as an item of its own that the other names in its slots.</summary>
-    internal static QuestRewardPackage Package(RewardPassEntry entry)
-    {
-        int parts = 0;
-        return new QuestRewardPackage(Rows(entry.Rewards)) { DisplayItems = entry.Shown is { } shown ? Rows(shown) : null };
-
-        IReadOnlyList<OfferRewardedItem> Rows(IReadOnlyList<RewardPassItem> items) => [.. items.SelectMany(item => Row(item, ""))];
-
-        IEnumerable<OfferRewardedItem> Row(RewardPassItem item, string alias)
-        {
-            (RewardPassItem Part, string Alias)[] inside =
-                [.. (item.Parts ?? []).Select(part => (part, string.Create(CultureInfo.InvariantCulture, $"part-{++parts}")))];
-            return
-            [
-                new OfferRewardedItem(item.Item, item.Amount, OwnedItem.FullDurability, [.. inside.Select(part => part.Alias)], alias, 0, item.Hidden),
-                .. inside.SelectMany(part => Row(part.Part, part.Alias)),
-            ];
-        }
-    }
+    internal static QuestRewardPackage Package(RewardPassEntry entry) => RewardPackages.Of(entry.Rewards, entry.Shown);
 
     private IEnumerable<RewardPass> Dated(long now) => _content.Enabled ? _content.Passes.Select(pass => _events.Dated(pass, now)) : [];
 

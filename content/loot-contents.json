@@ -426,6 +426,9 @@
         "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_MedicalBag.BP_BuriedDetectableItem_MedicalBag_C",
         "/Game/Pioneer/Interactables/LootActivity/BP_BuriedDetectableItem_MedicalBag_Frozen.BP_BuriedDetectableItem_MedicalBag_Frozen_C"
       ],
+      "tags": [
+        "Loot.Container.OnboardingMedicalBag"
+      ],
       "stacks": {
         "min": 1,
         "max": 3
@@ -537,6 +540,11 @@
       "name": "RaiderBackpack",
       "classes": [
         "/Game/Pioneer/Environment/Props/_Generic/HikingBag/BP_SocketContainer_Raider_Backpack_Dynamic.BP_SocketContainer_Raider_Backpack_Dynamic_C"
+      ],
+      "tags": [
+        "Loot.Container.OnboardingBackpack",
+        "Loot.Container.OnboardingDownedRaider",
+        "Loot.Container.OnboardingTutorialContainer"
       ],
       "stacks": {
         "min": 1,
@@ -703,7 +711,8 @@
     {
       "name": "GreatMullein",
       "tags": [
-        "Socket.LootContainer.Nature.GreatMullein"
+        "Socket.LootContainer.Nature.GreatMullein",
+        "Loot.Container.TorchGinger"
       ],
       "stacks": {
         "min": 1,

@@ -39,6 +39,8 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | Quests: their goals, rewards and order | `quests.json` | [Quests](quests.md) |
 | Feats and weekly milestones, and when they change | `feats.json` | [Feats](feats.md) |
 | The Reward Passes and what their levels give | `reward-passes.json` | [Reward Passes](reward-passes.md) |
+| What the store sells, for how much, and where it stands | `store.json` | [Store](store.md) |
+| What the sections of the store are called, in each language | `store-texts.json` | [Store](store.md#titles) |
 | Projects: their steps, quests and rewards | `projects.json` | [Projects](projects.md) |
 | Live events: when each is on, and its passes and projects | `events.json` | [Live events](events.md) |
 | What projects and their steps are called, in each language | `project-texts.json` | [Projects](projects.md#texts) |
@@ -48,7 +50,7 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |
-| The mines players put down | `mines.json` | [Players](players.md#mines) |
+| The mines and traps players put down | `mines.json` | [Players](players.md#mines-and-traps) |
 | How hard the Bull Rush skill pushes | `bull-rush.json` | [Players](players.md#bull-rush) |
 | What the skills of some augments do | `augment-skills.json` | [Players](players.md#augment-skills) |
 | What using the Grappling Hook costs | `grappling-hook.json` | [Players](players.md#grappling-hook) |
@@ -63,6 +65,7 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | When the panels of Redirection shut, and how long the ARCs they call follow | `emperor-beacons.json` | [Emperor Beacons](emperor-beacons.md) |
 | Whether blizzards come and go on Pendola Pass, and how long before one its shelters open | `flash-freezes.json` | [Flash freezes](flash-freezes.md) |
 | Whether the levers of the bridges also raise them, and how long a lever stays down | `bridges.json` | [Bridges and lifts](bridges.md) |
+| How fast the raider on the roof shoots in a new player's first raid, and how the ARCs arrive there | `onboarding.json` | [A new player's first raid](onboarding.md) |
 | How an ARC flies, idle and in combat | `arcs/<name>.json`, `movement` | [ARC movement](arc-movement.md#movement) |
 | How an ARC sees and hears players | `arcs/<name>.json`, `awareness` | [ARC awareness](arc-awareness.md) |
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
@@ -123,12 +126,13 @@ Don't edit `content/` itself: the next update replaces it. If you keep a complet
 Host and Raid check every file and stop with exit code 2 when something is wrong. The error names the file and the
 problem; for one of your changes it names [your file](my-changes.md#when-host-refuses-to-start). The usual causes:
 
-- A file of `content/` is missing: all 75 must be there, the 21 in `arcs/` and the seven in `maps/` included.
+- A file of `content/` is missing: all 88 must be there, the 22 in `arcs/` and the seven in `maps/` included.
 - The folder holds a `.json` file that isn't a content file. Give backups another extension, such as `loot-rules.json.bak`.
 - The JSON is broken. Comments and trailing commas aren't allowed.
 - A field is misspelled, unknown or missing.
 - A value is out of range, or names an item, tag, map or class the game data doesn't have.
 - The two prices of an offer or station upgrade, `cost` and `costPackage`, differ.
+- A container of `stash.json` or `loadout.json` got [another number of slots](stash-and-traders.md#stash).
 
 ## If one player gets errors after a change
 

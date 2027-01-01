@@ -201,6 +201,9 @@ public sealed partial class PlayerChannels
         ? string.Create(CultureInfo.InvariantCulture, $"ready={_families.Of<PlayerFrigateWeakPoints>().Ready} {points.Describe()}")
         : "";
 
+    /// <summary>The raider on the roof: whether this client has them and what they did so far; empty in a raid without them.</summary>
+    public string RoofRaider => _raid.RoofRaider is { } raider ? $"ready={_families.Of<PlayerRoofRaider>().Ready} {raider.Describe()}" : "";
+
     /// <summary>Loot containers whose actor and search interaction this client has.</summary>
     public int LootReady => _families.Of<PlayerLoot>().Ready;
 

@@ -71,6 +71,8 @@ internal static class ParentMoveLayout
         // Mods are installed last: their weapon may itself be moving, and has mod slots again once it is placed.
         InventoryProjection projection = InventoryProjection.ForOperations(catalog, userId, candidate with { Loadout = candidate.Loadout with { Augment = finalAugment } });
         List<SetItemParents> installs = [];
+        // A stash with more items than slots takes an item for each that leaves it; the final projection refuses a stash that got fuller.
+        int stashLimit = Math.Max(catalog.StashCapacity(candidate.Stash), applied.Inventory.Stash.Items.Count);
         foreach (SetItemParents move in moves.Values)
         {
             if (projection.FindPosition(move.ParentInstanceIds[0]) is not { WeaponId: null } target)
@@ -87,7 +89,7 @@ internal static class ParentMoveLayout
             }
 
             IReadOnlyList<OwnedItem> destination = InventoryAreas.Items(candidate, target.Area);
-            if (target.Area == InventoryArea.Stash ? destination.Count >= catalog.StashCapacity(candidate.Stash)
+            if (target.Area == InventoryArea.Stash ? destination.Count >= stashLimit
                 : InventoryAreas.UsesSlots(target.Area) ? destination.Any(occupied => occupied.Slot == target.Index) : destination.Count > 0)
             {
                 return null;

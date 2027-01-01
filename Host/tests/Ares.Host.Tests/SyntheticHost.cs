@@ -329,6 +329,7 @@ internal static class SyntheticHost
         Write(directory, AresContent.SkillTreeFile, new { pointsPerLevel = 1, firstRoundPoints = 0, tree = SyntheticSkills.Tree });
         TestQuests.Write(directory, TestQuests.Quest(1, [], TestQuests.Goal(10, QuestActionTypes.Ping)));
         TestRewardPasses.Write(directory, ItemTechnicalNames.Coins);
+        TestStore.Write(directory, ItemTechnicalNames.Coins);
         TestEvents.Write(directory);
         TestCodex.Write(directory, TestCodex.After(1, 1), TestCodex.Find(2, CodexObjectiveTypes.Extract));
         Write(directory, AresContent.CosmeticSeedFile, new
@@ -356,6 +357,7 @@ internal static class SyntheticHost
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.GrapplingHookFile), Path.Combine(directory, AresContent.GrapplingHookFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.FlashFreezesFile), Path.Combine(directory, AresContent.FlashFreezesFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.BridgesFile), Path.Combine(directory, AresContent.BridgesFile), overwrite: true);
+        File.Copy(Path.Combine(ShippedContent.Directory, AresContent.OnboardingFile), Path.Combine(directory, AresContent.OnboardingFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.DistantLandingsFile), Path.Combine(directory, AresContent.DistantLandingsFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.ExtractionCapsulesFile), Path.Combine(directory, AresContent.ExtractionCapsulesFile), overwrite: true);
         File.Copy(Path.Combine(ShippedContent.Directory, AresContent.HiddenBunkerFile), Path.Combine(directory, AresContent.HiddenBunkerFile), overwrite: true);

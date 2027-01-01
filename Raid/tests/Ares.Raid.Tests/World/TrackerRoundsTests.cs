@@ -183,8 +183,8 @@ public sealed class TrackerRoundsTests
         AssertNear(now, told[PropertyNames.InLocation]);
     }
 
-    // A hit with Tracker Rounds, from the rifle in the shooter's hands.
-    private static BulletHit TrackerHit(ScriptedPlayer shooter, BulletHitTarget target, ulong actor, Vector3D at, string bone, double now)
+    /// <summary>A hit with Tracker Rounds, from the rifle in the shooter's hands.</summary>
+    internal static BulletHit TrackerHit(ScriptedPlayer shooter, BulletHitTarget target, ulong actor, Vector3D at, string bone, double now)
     {
         HitResult result = new()
         {
