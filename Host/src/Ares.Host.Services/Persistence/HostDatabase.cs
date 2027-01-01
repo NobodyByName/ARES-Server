@@ -86,10 +86,13 @@ public sealed partial class HostDatabase : IDisposable
     }
 
     /// <summary>Stores a new account with empty game settings and inventory.</summary>
+    /// <param name="userId">Its user id.</param>
+    /// <param name="account">The account.</param>
+    /// <param name="firstStart">Whether it takes the first start of a new player (<see cref="AccountStore.HasFirstStart"/>).</param>
     /// <returns>False when the user id or the account name is already taken.</returns>
-    internal bool InsertAccount(long userId, AccountRecord account)
+    internal bool InsertAccount(long userId, AccountRecord account, bool firstStart = false)
     {
-        BsonDocument document = NewAccountDocument(userId, account);
+        BsonDocument document = NewAccountDocument(userId, account, firstStart);
         return Execute(() =>
         {
             try
@@ -104,7 +107,7 @@ public sealed partial class HostDatabase : IDisposable
         });
     }
 
-    private static BsonDocument NewAccountDocument(long userId, AccountRecord account)
+    private static BsonDocument NewAccountDocument(long userId, AccountRecord account, bool firstStart)
     {
         BsonDocument document = Encode(account, AccountDirectory.SerializationOptions);
         document.InsertAt(0, new BsonElement("_id", PlayerId(userId)));
@@ -112,7 +115,7 @@ public sealed partial class HostDatabase : IDisposable
         {
             ["settingsVersion"] = 0L,
             ["inventoryVersion"] = 0L,
-            ["settings"] = Encode(AccountStateDocument.Empty, AccountStore.SerializationOptions),
+            ["settings"] = Encode(AccountStateDocument.Empty with { FirstStart = firstStart }, AccountStore.SerializationOptions),
             ["inventory"] = Encode(PlayerInventory.Empty, InventoryStore.SerializationOptions),
         });
         return document;
