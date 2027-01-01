@@ -573,7 +573,7 @@ globalThis.AresContent = {
               "name": "Emotes",
               "id": "emotes",
               "status": "working",
-              "note": "Players play emotes with their sound, and other players see and hear them. Emotes that come too fast after one another are left out: a client may start ten at once and five more per second."
+              "note": "Players play emotes with their sound, and other players see and hear them. They put the emotes they own on the emote wheel in the menu, also while they wait for a raid, which is not yet shown in a live run; that an emote which gives up its slot goes back to the other owned ones is a guess. Emotes that come too fast after one another are left out: a client may start ten at once and five more per second."
             },
             {
               "name": "Pings and map markers",
@@ -602,7 +602,7 @@ globalThis.AresContent = {
               "name": "Store",
               "id": "store",
               "status": "working",
-              "note": "Players buy outfits, emotes, stencils, bundles and the Premium Pass with Raider Tokens, at the official prices; a bundle costs less by what they own of it. What the official store sells for real money, such as packs of Raider Tokens, is left out, and an operator can sell it for coins. Emotes from the store are owned, but raids play only the eight every raider has. A live run showed an outfit bought, its bundle at the lower price, the Premium Pass and a pack of tokens."
+              "note": "Players buy outfits, emotes, stencils, bundles and the Premium Pass with Raider Tokens, at the official prices; a bundle costs less by what they own of it. What the official store sells for real money, such as packs of Raider Tokens, is left out, and an operator can sell it for coins. A live run showed an outfit bought, its bundle at the lower price, the Premium Pass and a pack of tokens."
             },
             {
               "name": "Reward Pass",
@@ -17252,8 +17252,8 @@ globalThis.AresContent = {
             {
               "name": "Angry",
               "technical": "DA_Emote_Angry",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store and the Nomadic Envoys, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17261,8 +17261,8 @@ globalThis.AresContent = {
             {
               "name": "Backpack Adjust 02",
               "technical": "DA_Emote_BackpackAdjust_02",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17270,8 +17270,8 @@ globalThis.AresContent = {
             {
               "name": "Beekeeper",
               "technical": "DA_Emote_Beekeeper",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17279,8 +17279,8 @@ globalThis.AresContent = {
             {
               "name": "Belt Dance",
               "technical": "DA_Emote_BeltDance",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "For the emote wheel. Nothing known gives it, so only an operator can. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17288,8 +17288,8 @@ globalThis.AresContent = {
             {
               "name": "Boo",
               "technical": "DA_Emote_Boo",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17297,8 +17297,8 @@ globalThis.AresContent = {
             {
               "name": "Bow 04",
               "technical": "DA_Emote_Bow_04",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17306,8 +17306,8 @@ globalThis.AresContent = {
             {
               "name": "Bow And Arrow 00",
               "technical": "DA_Emote_BowAndArrow_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the ranks of the Trials, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17333,8 +17333,8 @@ globalThis.AresContent = {
             {
               "name": "Cant Hear You 00",
               "technical": "DA_Emote_CantHearYou_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Nomadic Envoys, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17342,8 +17342,17 @@ globalThis.AresContent = {
             {
               "name": "Cheer 00",
               "technical": "DA_Emote_Cheer_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the quest \"The Right Tool\", for the emote wheel. Not yet shown in a live run.",
+              "waitingOn": [
+                "emotes"
+              ]
+            },
+            {
+              "name": "Chicken Taunt",
+              "technical": "DA_Emote_ChickenTaunt",
+              "status": "present",
+              "note": "For the emote wheel. Nothing known gives it, so only an operator can. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17351,8 +17360,8 @@ globalThis.AresContent = {
             {
               "name": "Clap Prayer",
               "technical": "DA_Emote_ClapPrayer",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17360,8 +17369,8 @@ globalThis.AresContent = {
             {
               "name": "Come Here Boy 00",
               "technical": "DA_Emote_ComeHereBoy_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17369,8 +17378,8 @@ globalThis.AresContent = {
             {
               "name": "Come On",
               "technical": "DA_Emote_ComeOn",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17378,8 +17387,8 @@ globalThis.AresContent = {
             {
               "name": "Compass Check",
               "technical": "DA_Emote_CompassCheck",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "For the emote wheel. Nothing known gives it, so only an operator can. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17387,8 +17396,8 @@ globalThis.AresContent = {
             {
               "name": "Cowboy",
               "technical": "DA_Emote_Cowboy",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17396,8 +17405,8 @@ globalThis.AresContent = {
             {
               "name": "Dance",
               "technical": "DA_Emote_Dance",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the ranks of the Trials, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17414,8 +17423,8 @@ globalThis.AresContent = {
             {
               "name": "Dance Pumped",
               "technical": "DA_Emote_DancePumped",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the ranks of the Trials, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17423,8 +17432,8 @@ globalThis.AresContent = {
             {
               "name": "Deflated 00",
               "technical": "DA_Emote_Deflated_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17432,8 +17441,8 @@ globalThis.AresContent = {
             {
               "name": "Diving Bell",
               "technical": "DA_Emote_DivingBell",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17450,8 +17459,8 @@ globalThis.AresContent = {
             {
               "name": "Finger Gun Duel 00",
               "technical": "DA_Emote_FingerGunDuel_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the quest \"Bombing Run\", for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17459,8 +17468,8 @@ globalThis.AresContent = {
             {
               "name": "Finger Gun Duel 01",
               "technical": "DA_Emote_FingerGunDuel_01",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Valente Set of the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17468,8 +17477,8 @@ globalThis.AresContent = {
             {
               "name": "Finger Guns Wave",
               "technical": "DA_Emote_FingerGunsWave",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "For the emote wheel. Nothing known gives it, so only an operator can. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17477,8 +17486,8 @@ globalThis.AresContent = {
             {
               "name": "Fist In Air",
               "technical": "DA_Emote_FistInAir",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "For the emote wheel. Nothing known gives it, so only an operator can. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17486,8 +17495,8 @@ globalThis.AresContent = {
             {
               "name": "Fist Shakes 00",
               "technical": "DA_Emote_FistShakes_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Legacy Reward Pass, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17495,8 +17504,8 @@ globalThis.AresContent = {
             {
               "name": "Fling Coin 00",
               "technical": "DA_Emote_FlingCoin_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17504,8 +17513,8 @@ globalThis.AresContent = {
             {
               "name": "Flirty Greeting",
               "technical": "DA_Emote_FlirtyGreeting",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17522,8 +17531,8 @@ globalThis.AresContent = {
             {
               "name": "Hit Chest 00",
               "technical": "DA_Emote_HitChest_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17531,8 +17540,8 @@ globalThis.AresContent = {
             {
               "name": "Howdy",
               "technical": "DA_Emote_Howdy",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store and the Nomadic Envoys, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17540,8 +17549,8 @@ globalThis.AresContent = {
             {
               "name": "Howl 00",
               "technical": "DA_Emote_Howl_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the project \"Trophy Display\", for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17549,8 +17558,8 @@ globalThis.AresContent = {
             {
               "name": "Huntsman 00",
               "technical": "DA_Emote_Huntsman_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17558,8 +17567,8 @@ globalThis.AresContent = {
             {
               "name": "ISee You",
               "technical": "DA_Emote_ISeeYou",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17567,8 +17576,8 @@ globalThis.AresContent = {
             {
               "name": "Just Stop",
               "technical": "DA_Emote_JustStop",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17576,8 +17585,8 @@ globalThis.AresContent = {
             {
               "name": "Locomotive",
               "technical": "DA_Emote_Locomotive",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Frozen Trail Reward Pass, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17585,8 +17594,8 @@ globalThis.AresContent = {
             {
               "name": "Metal",
               "technical": "DA_Emote_Metal",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17594,8 +17603,8 @@ globalThis.AresContent = {
             {
               "name": "Mock Scared",
               "technical": "DA_Emote_MockScared",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Frozen Trail Reward Pass, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17612,8 +17621,8 @@ globalThis.AresContent = {
             {
               "name": "Nonsensical Hand Signals",
               "technical": "DA_Emote_NonsensicalHandSignals",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "For the emote wheel. Nothing known gives it, so only an operator can. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17621,8 +17630,17 @@ globalThis.AresContent = {
             {
               "name": "Pantomime",
               "technical": "DA_Emote_Pantomime",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "For the emote wheel. Nothing known gives it, so only an operator can. Not yet shown in a live run.",
+              "waitingOn": [
+                "emotes"
+              ]
+            },
+            {
+              "name": "Pat On Shoulder",
+              "technical": "DA_Emote_PatOnShoulder",
+              "status": "present",
+              "note": "From the Flickering Flames Reward Pass, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17630,8 +17648,8 @@ globalThis.AresContent = {
             {
               "name": "Peace",
               "technical": "DA_Emote_Peace",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Nomadic Envoys, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17639,8 +17657,8 @@ globalThis.AresContent = {
             {
               "name": "Plant Small Flag",
               "technical": "DA_Emote_PlantSmallFlag",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17648,8 +17666,8 @@ globalThis.AresContent = {
             {
               "name": "Power Pose 00",
               "technical": "DA_Emote_PowerPose_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17657,8 +17675,8 @@ globalThis.AresContent = {
             {
               "name": "Punch Hands",
               "technical": "DA_Emote_PunchHands",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "For the emote wheel. Nothing known gives it, so only an operator can. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17666,8 +17684,8 @@ globalThis.AresContent = {
             {
               "name": "Reload Arms 00",
               "technical": "DA_Emote_ReloadArms_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17675,8 +17693,8 @@ globalThis.AresContent = {
             {
               "name": "Right Here 00",
               "technical": "DA_Emote_RightHere_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store and the Nomadic Envoys, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17684,8 +17702,8 @@ globalThis.AresContent = {
             {
               "name": "Right On",
               "technical": "DA_Emote_RightOn",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17693,8 +17711,8 @@ globalThis.AresContent = {
             {
               "name": "River Dance",
               "technical": "DA_Emote_RiverDance",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the ranks of the Trials, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17702,8 +17720,8 @@ globalThis.AresContent = {
             {
               "name": "Salute",
               "technical": "DA_Emote_Salute",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17711,8 +17729,8 @@ globalThis.AresContent = {
             {
               "name": "Scout Ahead 01",
               "technical": "DA_Emote_ScoutAhead_01",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Legacy Reward Pass, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17720,8 +17738,8 @@ globalThis.AresContent = {
             {
               "name": "Slit Throat 00",
               "technical": "DA_Emote_SlitThroat_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17729,8 +17747,8 @@ globalThis.AresContent = {
             {
               "name": "Slow Dance",
               "technical": "DA_Emote_SlowDance",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Slow Dance Set of the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17738,8 +17756,8 @@ globalThis.AresContent = {
             {
               "name": "Smelly",
               "technical": "DA_Emote_Smelly",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Frozen Trail Reward Pass, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17747,8 +17765,8 @@ globalThis.AresContent = {
             {
               "name": "Smelly Armpit",
               "technical": "DA_Emote_SmellyArmpit",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the ranks of the Trials, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17765,8 +17783,8 @@ globalThis.AresContent = {
             {
               "name": "Spit In Hands 00",
               "technical": "DA_Emote_SpitInHands_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17774,8 +17792,8 @@ globalThis.AresContent = {
             {
               "name": "Squat",
               "technical": "DA_Emote_Squat",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Legacy Reward Pass, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17783,8 +17801,8 @@ globalThis.AresContent = {
             {
               "name": "Stretching 01",
               "technical": "DA_Emote_Stretching_01",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17792,8 +17810,8 @@ globalThis.AresContent = {
             {
               "name": "Stretching 02",
               "technical": "DA_Emote_Stretching_02",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17819,8 +17837,8 @@ globalThis.AresContent = {
             {
               "name": "Think About It 00",
               "technical": "DA_Emote_ThinkAboutIt_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store and the Nomadic Envoys, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17828,8 +17846,8 @@ globalThis.AresContent = {
             {
               "name": "Toodeloo",
               "technical": "DA_Emote_Toodeloo",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the ranks of the Trials, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17837,8 +17855,8 @@ globalThis.AresContent = {
             {
               "name": "Tug Glove 00",
               "technical": "DA_Emote_TugGlove_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17846,8 +17864,8 @@ globalThis.AresContent = {
             {
               "name": "Warm Up 00",
               "technical": "DA_Emote_WarmUp_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the Nomadic Envoys, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17855,8 +17873,8 @@ globalThis.AresContent = {
             {
               "name": "Water Bottle Empty 00",
               "technical": "DA_Emote_WaterBottleEmpty_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the store, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
@@ -17873,8 +17891,8 @@ globalThis.AresContent = {
             {
               "name": "You Come At Me 00",
               "technical": "DA_Emote_YouComeAtMe_00",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
+              "status": "present",
+              "note": "From the ranks of the Trials, for the emote wheel. Not yet shown in a live run.",
               "waitingOn": [
                 "emotes"
               ]
