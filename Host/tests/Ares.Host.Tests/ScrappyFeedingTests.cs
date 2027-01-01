@@ -33,7 +33,7 @@ public sealed class ScrappyFeedingTests : IDisposable
         ServiceReply first = _store.Commit(feed, DateTimeOffset.UnixEpoch);
         ServiceReply repeated = _store.Commit(feed, DateTimeOffset.UnixEpoch);
 
-        OfferTransaction fed = Assert.Single(Assert.IsType<InventoryOperationsResponse>(first.Body).Changeset.Offers.TransactionsCreated);
+        ChangedOfferTransaction fed = Assert.Single(Assert.IsType<InventoryOperationsResponse>(first.Body).Changeset.Offers.TransactionsCreated);
         Assert.Equal((SyntheticHost.ScrappyFoodId, 0L), (fed.OfferId, fed.Amount));
         Assert.Equal(200, repeated.StatusCode);
         Assert.Equal(1, Quantity(ItemTechnicalNames.Wires));
@@ -57,7 +57,7 @@ public sealed class ScrappyFeedingTests : IDisposable
 
         ServiceReply reply = _store.Commit(FeedPieces(2), DateTimeOffset.UnixEpoch);
 
-        Assert.Equal(2, Assert.IsType<InventoryOperationsResponse>(reply.Body).Changeset.Offers.TransactionsCreated.DistinctBy(fed => fed.TransactionId).Count());
+        Assert.Equal(2, Assert.IsType<InventoryOperationsResponse>(reply.Body).Changeset.Offers.TransactionsCreated.DistinctBy(fed => fed.Id).Count());
         Assert.Equal(2, _store.Inventory.Scrappy!.Food.Count(food => !food.Eaten));
         Assert.Equal(1, Quantity(ItemTechnicalNames.Wires));
     }

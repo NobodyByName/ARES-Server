@@ -285,7 +285,7 @@ public sealed partial class InventoryStore
     /// <summary>Version stamped on items an inventory change creates or modifies.</summary>
     private static string ItemETag(long revision) => "ares-host-inventory-" + revision.ToString(CultureInfo.InvariantCulture);
 
-    private static ServiceReply Reply(IReadOnlyList<InventoryItem> updated, IReadOnlyList<string> deleted, IReadOnlyList<OfferTransaction> transactions) =>
+    private static ServiceReply Reply(IReadOnlyList<InventoryItem> updated, IReadOnlyList<string> deleted, IReadOnlyList<ChangedOfferTransaction> transactions) =>
         ServiceReply.Ok(new InventoryOperationsResponse(Changeset.Empty with
         {
             Items = new ItemChanges([], updated, deleted),
