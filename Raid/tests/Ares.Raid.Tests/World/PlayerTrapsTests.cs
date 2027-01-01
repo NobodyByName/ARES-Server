@@ -384,16 +384,15 @@ public sealed class PlayerTrapsTests
     }
 
     [Fact]
-    public void A_grenade_trap_can_be_put_down_once_its_grenade_can_be_thrown()
+    public void Every_grenade_trap_can_be_put_down_and_its_grenade_thrown()
     {
         RequireTraps();
         foreach (DeployableTrapDefinition trap in TestGameData.Data.Items.DeployableTraps.Where(trap => DeployedTraps.KindOf(trap.ActorClass) == TrapKind.Grenade))
         {
             ThrowableDefinition? grenade = TestGameData.Data.Items.Throwables.FirstOrDefault(item => item.ThrowActorClass == trap.Leaves);
-            Assert.Equal(grenade is not null && WorldGrenades.IsSupported(grenade), Use(trap) is not null);
+            Assert.True(grenade is not null && WorldGrenades.IsSupported(grenade), trap.TechnicalName);
+            Assert.NotNull(Use(trap));
         }
-
-        Assert.Equal(GasClouds.GasGrenade.CloudClass, Definition(TrapKind.Grenade).Leaves);
     }
 
     [Theory]
@@ -462,9 +461,10 @@ public sealed class PlayerTrapsTests
         return world.Traps.Place(new RoundShooter(owner, pawn, 0, place, false), Definition(kind), kind, place, default, raid.World);
     }
 
-    // The first trap of the game of a kind that raiders can put down.
+    // The first trap of the game of a kind that raiders can put down; of those with a grenade, the one with gas.
     private static DeployableTrapDefinition Definition(TrapKind kind) =>
-        TestGameData.Data.Items.DeployableTraps.First(trap => DeployedTraps.KindOf(trap.ActorClass) == kind && Use(trap) is not null);
+        TestGameData.Data.Items.DeployableTraps.First(trap => DeployedTraps.KindOf(trap.ActorClass) == kind && Use(trap) is not null
+            && (kind != TrapKind.Grenade || trap.Leaves == GasClouds.GasGrenade.CloudClass));
 
     private static HandItemUse? Use(DeployableTrapDefinition trap) =>
         HandItemUse.Of(TestGameData.Items.Traits.Of(TestGameData.Data.Items.ByTechnicalName[trap.TechnicalName].UsableIndex));

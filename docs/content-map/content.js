@@ -350,7 +350,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "working",
-              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. They put down Surge Coils, Noisemakers, Deadlines, White Flags, Remote Raider Flares, Fireworks Boxes and Gas Grenade Traps and bar doors with Door Blockers, which is not yet shown in a live run. The traps with a smoke, blaze or lure grenade are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. They put down Surge Coils, Noisemakers, Deadlines, White Flags, Remote Raider Flares, Fireworks Boxes and the traps with a gas, smoke, blaze or lure grenade and bar doors with Door Blockers, which is not yet shown in a live run."
             },
             {
               "name": "Gadgets",
@@ -3419,19 +3419,13 @@ globalThis.AresContent = {
               "name": "Blaze Grenade Trap",
               "technical": "DA_Item_LaserTrap_DoTGrenade",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down. After a second its laser is on, and whoever walks into it, its owner too, or shoots the trap gets the fire of a Blaze Grenade there. Its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Smoke Grenade Trap",
               "technical": "DA_Item_LaserTrap_SmokeGrenade",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down. After a second its laser is on, and whoever walks into it, its owner too, or shoots the trap gets the smoke of a Smoke Grenade there. Its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Gas Grenade Trap",
@@ -3443,10 +3437,7 @@ globalThis.AresContent = {
               "name": "Lure Grenade Trap",
               "technical": "DA_Item_LaserTrap_ThrowableDecoy",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down. After a second its laser is on, and whoever walks into it, its owner too, or shoots the trap gets a Lure Grenade, which calls ARCs, there. Its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Trigger 'Nade",

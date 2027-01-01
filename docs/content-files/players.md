@@ -241,7 +241,6 @@ What is missing so far:
 - A Surge Coil doesn't lure ARCs, which it does in the game.
 - In the game, some of the twelve rockets of a Fireworks Box explode and do damage. Which ones isn't in the game files, so here
   all of them are only for show. The box itself does explode when it is shot.
-- The Smoke, Blaze and Lure Grenade Traps can't be put down until their grenades can be thrown.
 
 These are ARES's guesses:
 
