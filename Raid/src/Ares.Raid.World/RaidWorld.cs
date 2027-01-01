@@ -246,6 +246,8 @@ public sealed partial class RaidWorld
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, lootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
             GameData.Items.PickupBodies);
         LooseLoot.Place(Pickups);
+        MapPickups = worlds.MapPickups;
+        PlaceMapPickups();
         Carryables = new WorldCarryables(GameData.Data.Carryables, GameData.Carrying, Collision) { Carrier = CarrierOf };
         PlaceCarryables(map, round, seed);
         CarryableBunches = new CarryableBunches(replication, State, Carryables);
@@ -535,6 +537,9 @@ public sealed partial class RaidWorld
 
     /// <summary>The loose items the raid placed on the map's sockets at its start (the first pickups).</summary>
     public LooseLoot LooseLoot { get; }
+
+    /// <summary>The pickups that are part of the map's levels, by the names clients find them under.</summary>
+    internal MapPickupCatalog MapPickups { get; }
 
     /// <summary>The item stacks lying in this raid.</summary>
     public WorldPickups Pickups { get; }

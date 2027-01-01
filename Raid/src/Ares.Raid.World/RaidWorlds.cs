@@ -126,6 +126,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         IceBlockers = IceBlockerCatalog.Of(Replication, paths, gameData.Map);
         FrigateDevices = FrigateDeviceCatalog.Of(Replication, paths, gameData.Map, round);
         FrigateWeakPoints = FrigateWeakPointCatalog.Of(Replication, paths, gameData.Map, round);
+        MapPickups = new MapPickupCatalog(paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -212,6 +213,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
     internal FlashFreezeCatalog? FlashFreezes { get; }
 
     internal ZiplineCatalog Ziplines { get; }
+
+    /// <summary>The pickups that are part of the map's levels.</summary>
+    internal MapPickupCatalog MapPickups { get; }
 
     /// <summary>How clients get the objects the map places for quests.</summary>
     internal QuestObjectCatalog QuestObjects { get; }
