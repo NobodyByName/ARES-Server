@@ -410,7 +410,7 @@ globalThis.AresContent = {
               "name": "Inventory management",
               "id": "inventory",
               "status": "working",
-              "note": "Whole-stack moves, splitting and merging only. A gun can be unloaded from its menu, not yet shown in a live run; that rounds without room in the backpack fall to the ground is a guess."
+              "note": "Whole-stack moves, splitting and merging only. What changes in the backpack while a raider hangs on a zipline, a ladder or the rope of a Grappling Hook shows once they are off it. A gun can be unloaded from its menu, not yet shown in a live run; that rounds without room in the backpack fall to the ground is a guess."
             },
             {
               "name": "Locked rooms and keys",

@@ -427,12 +427,12 @@ internal sealed partial class PlayerPawnFrames
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
                 || character.Roll is not null || character.Ram is not null || character.Vaulting || character is { Downed: null, Knockback: not { Running: true }, Nodes: not { VaultJump: null, WallRun: null } }
                 || character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } || character.SnapHook.Busy
-                || (character.GrapplingHook.Busy && !fatalLanding) || (OnZipline(character, before, position) && !fatalLanding))
+                || (character.GrapplingHook.Busy && !fatalLanding) || (OnZipline(character, before, position) && !fatalLanding) || character.OnLadder)
             {
-                // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing, zipline, Snap Hook and Grappling
-                // Hook nodes: it would end a slide, a roll, a ram, a vault, a wall run, a landing recovery, a ride, a hook's flight and
-                // pull, an aim or a swing, and drop a jumping or falling character to the ground. Wait until the character is back in
-                // ordinary ground movement. The item in hand does not wait: a use that ends on a zipline would go on until its end.
+                // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing, zipline, ladder, Snap Hook and
+                // Grappling Hook nodes: it would end a slide, a roll, a ram, a vault, a wall run, a landing recovery, a ride, a climb, a
+                // hook's flight and pull, an aim or a swing, and drop a jumping or falling character to the ground. Wait until the character
+                // is back in ordinary ground movement. The item in hand does not wait: a use that ends on a zipline would go on until its end.
                 QueueItemUse(raid, actors, member.Weapons, sender, null);
                 return false;
             }
