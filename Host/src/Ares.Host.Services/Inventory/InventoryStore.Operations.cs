@@ -48,9 +48,10 @@ public sealed partial class InventoryStore
             SetItemParents[] parentMoves = [.. operations.OfType<SetItemParents>()];
             HashSet<string> movedIds = [.. parentMoves.Select(operation => operation.ItemInstanceId)];
             HashSet<string> predictedParents = [.. parentMoves.SelectMany(operation => operation.ParentInstanceIds)];
-            // Moves of stations, furniture and Scrappy arrange the workshop or the Outpost, those of the customization branches equip cosmetics; the others
-            // place owned item stacks, on furniture too.
+            // Moves of stations, furniture and Scrappy arrange the workshop or the Outpost, those of the customization branches equip cosmetics, those of
+            // emotes fill the emote wheel; the others place owned item stacks, on furniture too.
             CosmeticBranches cosmetics = _projection.Cosmetics;
+            EmoteBranches emotes = _projection.Emotes;
             WorkshopBranch workshop = _projection.Workshop;
             OutpostBranch outpost = _projection.Outpost;
             string scrappy = InventoryProjection.ScrappyInstanceId(_userId);
@@ -65,8 +66,10 @@ public sealed partial class InventoryStore
 
             ILookup<bool, SetItemParents> cosmeticMoves = otherMoves.ToLookup(move => cosmetics.Contains(move.ItemInstanceId) || cosmetics.Contains(move.ParentInstanceIds[0]));
             SetItemParents[] equips = [.. cosmeticMoves[true]];
-            // A raid reservation freezes the carried loadout; the look is not part of it, so a batch of equips alone stays allowed.
-            if (_state.RaidTicketId is not null && equips.Length != operations.Count)
+            ILookup<bool, SetItemParents> emoteMoves = cosmeticMoves[false].ToLookup(move => emotes.Contains(move.ItemInstanceId) || emotes.Contains(move.ParentInstanceIds[0]));
+            SetItemParents[] picks = [.. emoteMoves[true]];
+            // A raid reservation freezes the carried loadout; the look and the emotes are not part of it, so a batch of those alone stays allowed.
+            if (_state.RaidTicketId is not null && equips.Length + picks.Length != operations.Count)
             {
                 return ServiceReply.Error(409, "inventory_reserved_for_raid");
             }
@@ -90,6 +93,16 @@ public sealed partial class InventoryStore
                     }
 
                     applied = applied with { Inventory = applied.Inventory with { Cosmetics = looks } };
+                }
+
+                if (emotes.Equip(picks, displaced, out bool picked) is not { } wheel)
+                {
+                    return ServiceReply.Error(400, "invalid_inventory_move");
+                }
+
+                if (picked)
+                {
+                    applied = applied with { Inventory = applied.Inventory with { EmoteWheel = wheel } };
                 }
 
                 bool arranged = false;
@@ -127,7 +140,7 @@ public sealed partial class InventoryStore
                 IEnumerable<SetItemParents> returned = applied.Inventory.Outpost is not { } standing ? []
                     : standing.Items.Where(item => !movedIds.Contains(item.InstanceId) && !applied.Created.Contains(item.InstanceId)
                         && !OutpostBranch.Displays(Catalog.Outpost, standing, item.InstanceId, Catalog.AssetId(item.Type))).Select(item => ToStash(item.InstanceId));
-                if (ParentMoveLayout.Apply(Catalog, _userId, applied, cosmeticMoves[false].Concat(returned), augmentSlot, etag, updatedAt, out bool moved) is not { } placed)
+                if (ParentMoveLayout.Apply(Catalog, _userId, applied, emoteMoves[false].Concat(returned), augmentSlot, etag, updatedAt, out bool moved) is not { } placed)
                 {
                     return ServiceReply.Error(400, "invalid_inventory_move");
                 }
@@ -138,7 +151,7 @@ public sealed partial class InventoryStore
                     return ServiceReply.Error(400, "invalid_inventory_move");
                 }
 
-                changed = applied.Changed || moved || equipped || arranged;
+                changed = applied.Changed || moved || equipped || picked || arranged;
                 candidate = changed ? WithCodexOfItems(placed) : placed;
             }
             catch (Exception error) when (error is InvalidDataException or InvalidOperationException or OverflowException)
@@ -159,7 +172,7 @@ public sealed partial class InventoryStore
                         : WithReceipt(_state.OperationReceipts, new InventoryOperationReceipt(request.RequestId, digest) { DeletedItemIds = deleted }),
                 };
                 Save(candidate, projection);
-                look = Announced(ReservedLookChange(saved.Cosmetics));
+                look = Announced(ReservedLookChange(saved));
             }
             catch (InvalidDataException)
             {

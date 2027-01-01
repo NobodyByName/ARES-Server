@@ -30,6 +30,9 @@ public static class EmoteProtocol
 
     /// <summary>Item type of an emote's menu description.</summary>
     public const string ItemType = "Emote";
+
+    /// <summary>Item type of the menu descriptions of the items that hold a character's emote wheels.</summary>
+    public const string StructureItemType = "CharacterExpressionStructure";
 }
 
 /// <summary>Who a quick reply's voice line is for (<c>EEmoteQuickReplyDialogueState</c>), as an emote's dialogue data carries it.</summary>

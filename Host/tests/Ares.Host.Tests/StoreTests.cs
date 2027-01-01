@@ -23,7 +23,7 @@ public sealed class StoreTests : IDisposable
     private const long Pack = 5;
     private const long Pass = 1000;
     private const long PremiumItem = Pass + 5;
-    private const long EmoteId = 8_000_001;
+    private const long EmoteId = SyntheticHost.ExtraEmote;
 
     private static readonly DateTimeOffset s_now = new(2026, 12, 31, 12, 0, 0, TimeSpan.Zero);
     private const string Currency = ItemTechnicalNames.Coins;

@@ -119,10 +119,17 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     public PlayerScrappy? Scrappy { get; init; }
 
     /// <summary>
-    /// Asset ids of the owned unlock items (<see cref="InventoryCatalog.UnlockItems"/>) and recipe unlocks
-    /// (<see cref="InventoryCatalog.RecipeUnlocks"/>), in the order they were granted.
+    /// Asset ids of the owned unlock items (<see cref="InventoryCatalog.UnlockItems"/>), recipe unlocks
+    /// (<see cref="InventoryCatalog.RecipeUnlocks"/>) and emotes, in the order they were granted.
     /// </summary>
     public IReadOnlyList<long> Unlocks { get; init; } = [];
+
+    /// <summary>
+    /// Asset id of the emote in each slot of the emote wheel, in slot order, null for an empty slot; null until the player
+    /// changes the default wheel. It may name emotes the content no longer has, which then are not shown.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public IReadOnlyList<long?>? EmoteWheel { get; init; }
 
     /// <summary>The player's total experience. The player level follows from it (<see cref="InventoryCatalog.Levels"/>) and is not stored.</summary>
     public long Experience { get; init; }

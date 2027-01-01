@@ -23,9 +23,9 @@ public sealed record InventoryReservation(string TicketId, PlayerLoadout Loadout
     public PlayerLoadoutState? SeparateLoadout { get; init; }
 }
 
-/// <summary>A new equipped look saved while the inventory is reserved for a raid.</summary>
+/// <summary>A new equipped look or emote wheel saved while the inventory is reserved for a raid.</summary>
 /// <param name="TicketId">The reserved ticket.</param>
-/// <param name="Appearance">The new look.</param>
+/// <param name="Appearance">The look and emotes from now on.</param>
 public sealed record ReservedLook(string TicketId, PlayerAppearance Appearance);
 
 /// <summary>A set of cosmetics an operator can grant at once.</summary>
@@ -97,8 +97,8 @@ public sealed partial class InventoryStore
     public InventoryCatalog Catalog { get; }
 
     /// <summary>
-    /// Raised after a save changed the equipped look while a raid reservation is held (an equip or a cosmetic grant),
-    /// outside the inventory lock. The reservation does not freeze the look.
+    /// Raised after a save changed the equipped look or the emote wheel while a raid reservation is held (an equip or a
+    /// cosmetic grant), outside the inventory lock. The reservation freezes neither.
     /// </summary>
     public event Action<ReservedLook>? ReservedLookChanged;
 
@@ -180,8 +180,8 @@ public sealed partial class InventoryStore
     /// <summary>
     /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
     /// cosmetics the seed's owned items and look, a missing workshop its starting stations, a missing Scrappy his first level,
-    /// every unlock item the player lacks and the Codex texts of the items they have, and takes back the points of skills the tree
-    /// no longer has. The tiers survive emptying the inventory. What was set aside and is known by now comes back first.
+    /// every unlock item and starting emote the player lacks and the Codex texts of the items they have, and takes back the
+    /// points of skills the tree no longer has. The tiers survive emptying the inventory. What was set aside and is known by now comes back first.
     /// </summary>
     public void InitializeLayout(DateTimeOffset now)
     {
@@ -251,9 +251,9 @@ public sealed partial class InventoryStore
         };
         candidate = WithCodexOfItems(candidate);
 
-        // Every account owns every unlock item: officially they are rewards of player levels and quests, of which
-        // ARES grants only those of quests.
-        return Catalog.UnlockItems.Except(candidate.Unlocks).ToList() is [_, ..] missing
+        // Every account owns the emotes of the default wheel, and every unlock item: officially those are rewards of player
+        // levels and quests, of which ARES grants only those of quests.
+        return Catalog.UnlockItems.Concat(Catalog.EmoteRules.Starting).Except(candidate.Unlocks).ToList() is [_, ..] missing
             ? candidate with { Unlocks = [.. candidate.Unlocks, .. missing] }
             : candidate;
     }
@@ -308,15 +308,20 @@ public sealed partial class InventoryStore
         }
     }
 
-    /// <summary>The raider's appearance as the inventory equips it, for a raid allocation.</summary>
+    /// <summary>The raider's appearance and emotes as the inventory equips them, for a raid allocation.</summary>
     public PlayerAppearance Appearance()
     {
         lock (_lock)
         {
             Refresh();
-            return Catalog.CosmeticRules.Appearance(_userId, _state.Cosmetics);
+            return Appearance(_state);
         }
     }
+
+    private PlayerAppearance Appearance(PlayerInventory inventory) => Catalog.CosmeticRules.Appearance(_userId, inventory.Cosmetics) with
+    {
+        Emotes = [.. Catalog.EmoteRules.Wheel(inventory).OfType<long>()],
+    };
 
     public string? ReservedTicketId
     {
@@ -546,9 +551,9 @@ public sealed partial class InventoryStore
         lock (_lock)
         {
             Refresh();
-            PlayerCosmetics? before = _state.Cosmetics;
-            PlayerCosmetics result = Catalog.CosmeticRules.Grant(before ?? Catalog.CosmeticRules.Initial, items, out granted);
-            if (result != before)
+            PlayerInventory before = _state;
+            PlayerCosmetics result = Catalog.CosmeticRules.Grant(before.Cosmetics ?? Catalog.CosmeticRules.Initial, items, out granted);
+            if (result != before.Cosmetics)
             {
                 Save(_state with { Revision = checked(_state.Revision + 1), Cosmetics = result });
                 look = ReservedLookChange(before);
@@ -563,17 +568,18 @@ public sealed partial class InventoryStore
         return granted;
     }
 
-    // The new look after a save that replaced the cosmetics before it while a raid reservation is held; null when
-    // nothing is reserved or the look is the same.
-    private ReservedLook? ReservedLookChange(PlayerCosmetics? before)
+    // The new look and emotes after a save that replaced the inventory before it while a raid reservation is held; null when
+    // nothing is reserved or both are the same.
+    private ReservedLook? ReservedLookChange(PlayerInventory before)
     {
-        if (_state.RaidTicketId is not { } ticket || ReferenceEquals(before, _state.Cosmetics))
+        if (_state.RaidTicketId is not { } ticket
+            || ReferenceEquals(before.Cosmetics, _state.Cosmetics) && ReferenceEquals(before.EmoteWheel, _state.EmoteWheel))
         {
             return null;
         }
 
-        PlayerAppearance look = Catalog.CosmeticRules.Appearance(_userId, _state.Cosmetics);
-        return look == Catalog.CosmeticRules.Appearance(_userId, before) ? null : new ReservedLook(ticket, look);
+        PlayerAppearance look = Appearance(_state);
+        return look == Appearance(before) ? null : new ReservedLook(ticket, look);
     }
 
     public void Import(PlayerInventory inventory, long expectedRevision)

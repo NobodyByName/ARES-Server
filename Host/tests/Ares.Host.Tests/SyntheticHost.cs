@@ -77,6 +77,9 @@ internal static class SyntheticHost
     /// <summary>The offer id of what salvaging a rubber duck gives.</summary>
     internal const long FieldSalvageId = 5_000_006;
 
+    /// <summary>Asset id of an emote that is not on the default wheel.</summary>
+    internal const long ExtraEmote = 8_000_003;
+
     private const int BranchCount = 7;
 
     private static readonly Lazy<GameDataSet> s_data = new(BuildData, LazyThreadSafetyMode.ExecutionAndPublication);
@@ -382,7 +385,7 @@ internal static class SyntheticHost
 
     private static GameDataSet BuildData()
     {
-        SyntheticGameData data = new();
+        SyntheticGameData data = new SyntheticGameData().WithEmote(ExtraEmote, "DA_Emote_Synthetic_Extra");
         foreach (string name in ItemTechnicalNames.All)
         {
             _ = data.AddItem(name, item => item with { MaxStack = 1000 });

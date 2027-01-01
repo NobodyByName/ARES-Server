@@ -118,6 +118,8 @@ internal sealed class InventoryProjection
         items.AddRange(catalog.Skills.Items(userId, catalog.SkillPointsEarned(inventory.Experience), inventory.Skills));
         Cosmetics = new CosmeticBranches(catalog.CosmeticRules, inventory.Cosmetics, Structure);
         items.AddRange(Cosmetics.Items);
+        Emotes = new EmoteBranches(catalog.EmoteRules, inventory, emote => UnlockInstanceId(userId, emote), Structure);
+        items.AddRange(Emotes.Items);
         Workshop = new WorkshopBranch(catalog.Workshop, userId, inventory.Workshop, inventory.Outpost is not null, Structure);
         items.AddRange(Workshop.Items);
         Outpost = new OutpostBranch(catalog.Outpost, userId, inventory.Outpost,
@@ -277,6 +279,9 @@ internal sealed class InventoryProjection
     /// <summary>The customization branches, which hold no owned item stacks.</summary>
     internal CosmeticBranches Cosmetics { get; }
 
+    /// <summary>The emote wheels, which hold no owned item stacks.</summary>
+    internal EmoteBranches Emotes { get; }
+
     /// <summary>The workshop branch, which holds no owned item stacks.</summary>
     internal WorkshopBranch Workshop { get; }
 
@@ -357,6 +362,12 @@ internal sealed class InventoryProjection
         if (inventory.Unlocks.Distinct().Count() != inventory.Unlocks.Count)
         {
             throw new InvalidDataException("Invalid unlock items");
+        }
+
+        // An emote the content no longer has keeps its slot, so that it is there again when the emote is.
+        if (inventory.EmoteWheel?.OfType<long>().GroupBy(emote => emote).Any(slots => slots.Skip(1).Any()) == true)
+        {
+            throw new InvalidDataException("An emote is in two slots of the wheel");
         }
 
         if (inventory.Workshop is { } workshop && (workshop.Stations.Any(station => station.Slot < 0)

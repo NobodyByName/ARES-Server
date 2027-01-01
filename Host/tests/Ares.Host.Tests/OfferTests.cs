@@ -149,7 +149,7 @@ public sealed class OfferTests : IDisposable
 
         Assert.Equal(revision, store.Inventory.Revision);
         IReadOnlyList<long> unlocks = [.. TestCatalog.Content.UnlockItems.Select(item => item.GameAssetId)];
-        Assert.Equal(unlocks, store.Inventory.Unlocks);
+        Assert.Equal(unlocks.Concat(TestCatalog.Real.EmoteRules.Starting), store.Inventory.Unlocks);
         IReadOnlyList<InventoryItem> items = store.Snapshot.Items;
         Assert.All(unlocks, unlock =>
         {
@@ -171,7 +171,7 @@ public sealed class OfferTests : IDisposable
         InventoryStore loaded = new(_database.Store, TestDatabase.UserId, TestCatalog.Real);
         loaded.InitializeLayout(DateTimeOffset.UnixEpoch);
 
-        Assert.Equal(TestCatalog.Content.UnlockItems.Select(item => item.GameAssetId), loaded.Inventory.Unlocks);
+        Assert.Equal(TestCatalog.Content.UnlockItems.Select(item => item.GameAssetId).Concat(TestCatalog.Real.EmoteRules.Starting), loaded.Inventory.Unlocks);
         Assert.Equal(before.Stash.Items, loaded.Inventory.Stash.Items);
         Assert.Equal(before.Revision + 1, loaded.Inventory.Revision);
     }

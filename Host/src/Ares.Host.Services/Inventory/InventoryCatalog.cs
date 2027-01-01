@@ -52,7 +52,6 @@ public sealed class InventoryCatalog
     private readonly CodexTexts _codexTexts;
     private readonly StoreTexts _storeTexts;
     private readonly TrialTexts _trialTexts;
-    private readonly HashSet<long> _emotes;
     private readonly LoadoutBranches _carried;
     private readonly int _walletCapacity;
     private readonly long _largestStashContainerAssetId;
@@ -179,6 +178,7 @@ public sealed class InventoryCatalog
 
         CosmeticRules = new CosmeticRules(data, content);
         _cosmeticRewards = CosmeticRules.Grantable.ToDictionary(item => item.AssetId);
+        EmoteRules = new EmoteRules(data.Emotes);
         _displayTags = data.Items.DisplayTags;
         // Game data extracted before it held the item skins has no weapon to put one on, so nothing of them is offered.
         IReadOnlyList<OfferDescription> skinOffers = Items.Skins.All.IsEmpty ? [] : content.SkinOffers;
@@ -220,7 +220,6 @@ public sealed class InventoryCatalog
         QuestBook = new QuestBook(Quests);
         Feats = content.Feats;
         FeatBook = new FeatBook(Feats);
-        _emotes = [.. data.Emotes.All.Select(emote => emote.AssetId)];
         Events = new EventBook(content.Events);
         RewardPasses = content.RewardPasses;
         RewardPassUnlocks = [.. RewardPasses.Items.Select(item => item.GameAssetId)];
@@ -626,6 +625,12 @@ public sealed class InventoryCatalog
     /// <summary>The customization trees of the inventory and the cosmetics a new inventory starts with.</summary>
     internal CosmeticRules CosmeticRules { get; }
 
+    /// <summary>The emotes an operator can give, by technical name.</summary>
+    public IReadOnlyList<EmoteDefinition> Emotes => EmoteRules.Grantable;
+
+    /// <summary>The emotes of the inventory and their wheel.</summary>
+    internal EmoteRules EmoteRules { get; }
+
     /// <summary>The slots of a player's stash and carried containers.</summary>
     public InventoryCapacities Capacities(PlayerInventory inventory)
     {
@@ -658,9 +663,9 @@ public sealed class InventoryCatalog
     /// <summary>Whether the item <paramref name="assetId"/> is a currency.</summary>
     internal bool IsCurrency(long assetId) => _technicalNames.TryGetValue(assetId, out string? name) && IsCurrency(name);
 
-    /// <summary>Whether <paramref name="assetId"/> is an unlock item, a recipe unlock, one of a Reward Pass or an emote a project gives, owned once and in no container.</summary>
+    /// <summary>Whether <paramref name="assetId"/> is an unlock item, a recipe unlock, one of a Reward Pass or an emote, owned once and in no container.</summary>
     internal bool IsUnlock(long assetId) =>
-        UnlockItems.Contains(assetId) || RecipeUnlocks.Contains(assetId) || RewardPassUnlocks.Contains(assetId) || _emotes.Contains(assetId);
+        UnlockItems.Contains(assetId) || RecipeUnlocks.Contains(assetId) || RewardPassUnlocks.Contains(assetId) || EmoteRules.Catalog.Find(assetId) is not null;
 
     /// <summary>Whether <paramref name="assetId"/> is the skin of a weapon, which only comes on one.</summary>
     internal bool IsSkin(long assetId) => Items.Skins.Find(assetId)?.AssetId == assetId;
