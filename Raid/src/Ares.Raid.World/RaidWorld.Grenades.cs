@@ -18,9 +18,6 @@ namespace Ares.Raid.World;
 /// <content>Standard timed grenades thrown by raiders.</content>
 public sealed partial class RaidWorld
 {
-    // How far above the grenade the middle of its cloud is, in centimetres (AGameplayGasEffectWorldItem).
-    private const double CloudHeight = 50;
-
     /// <summary>The standard timed grenades thrown by raiders. Used on the game loop only.</summary>
     public WorldGrenades Grenades { get; }
 
@@ -138,15 +135,15 @@ public sealed partial class RaidWorld
         }
     }
 
+    // Applies blast damage, stuns and radial pushback when a throwable detonates.
+    private void Detonate(RaidGrenade grenade)
+    {
         // Heard first: an ARC that it hits looks for who threw it instead.
         if ((grenade.Definition.Noise ?? ThrownItems.Of(grenade.Definition.TechnicalName)?.Noise) is { } noise)
         {
             Arcs.HearWorldNoise(ArcWorldNoise.Throwable, grenade.Location, Clock(), GunshotLoudness.Reach(noise));
         }
 
-    // Applies blast damage, stuns and radial pushback when a throwable detonates.
-    private void Detonate(RaidGrenade grenade)
-    {
         CreditHit(grenade);
         if (grenade.Definition.Blast is { Damage: { } damage } blast)
         {
@@ -167,7 +164,7 @@ public sealed partial class RaidWorld
         // A grenade of gas or smoke turns into its cloud itself.
         if (GasClouds.Of(grenade.Definition.ThrowActorClass) is { } cloud)
         {
-            Leave(cloud.CloudClass, grenade.Location with { Z = grenade.Location.Z + CloudHeight }, grenade.Owner, grenade.Definition.TechnicalName, WorldSeconds(Clock()));
+            Leave(cloud.CloudClass, grenade.Location with { Z = grenade.Location.Z + cloud.Above }, grenade.Owner, grenade.Definition.TechnicalName, WorldSeconds(Clock()));
         }
     }
 }

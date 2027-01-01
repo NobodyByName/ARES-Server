@@ -344,7 +344,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "working",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade turns into its cloud where it hits, and the Snap Blast Grenade sticks there and goes off later. The Shrapnel Grenade goes off after its time. These three are not yet shown in a live run, and neither is that ARCs hear throwables go off. Every other throwable can be carried, but not thrown."
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade and both Smoke Grenades turn into their clouds where they hit, and the Snap Blast Grenade sticks there and goes off later. The Shrapnel Grenade goes off after its time. These are not yet shown in a live run, and neither is that ARCs hear throwables go off. Every other throwable can be carried, but not thrown."
             },
             {
               "name": "Deployables and traps",
@@ -3276,10 +3276,7 @@ globalThis.AresContent = {
               "name": "Smoke Grenade",
               "technical": "DA_Item_SmokeGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown and turns into a cloud of smoke, 3.5 metres in radius, at what it hits first. For 20 seconds ARCs can't see into it or through it. Everyone near sees the cloud, whoever comes later too. Not yet shown in a live run."
             },
             {
               "name": "Showstopper",
@@ -3339,10 +3336,7 @@ globalThis.AresContent = {
               "name": "Li'l Smoke Grenade",
               "technical": "DA_Item_Throwable_SmokeGrenade_Small",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown and turns into a cloud of smoke, 2.5 metres in radius, at what it hits first. For 6 seconds ARCs can't see into it or through it. Not yet shown in a live run."
             },
             {
               "name": "Gas Grenade",

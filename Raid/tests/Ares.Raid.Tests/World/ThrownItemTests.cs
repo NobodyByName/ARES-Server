@@ -6,6 +6,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
+using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
@@ -21,6 +22,7 @@ public sealed class ThrownItemTests
 {
     private const long Self = 42;
     private const long Other = 43;
+    private const long Late = 44;
     private const double Step = 0.05;
 
     private static readonly ThrowableDefinition s_snapBlast = new(ThrownItems.SnapBlast.TechnicalName, "BP_Item_BasicStickyGrenade_C", 1001,
@@ -51,6 +53,65 @@ public sealed class ThrownItemTests
             Assert.Contains(client.Sent, bunch => bunch.Channel == flying.Channel && bunch.CloseReason is not null);
             Assert.Single(client.Sent, bunch => bunch.Opened && session.Raid.Channels.GasClouds.Contains(bunch.Channel));
         }
+    }
+
+    public static TheoryData<string, string, double, double> Smokes => new()
+    {
+        { ThrownItems.Smoke.TechnicalName, GameNames.GasClouds.SmokeGrenade, 350, 20 },
+        { ThrownItems.SmallSmoke.TechnicalName, GameNames.GasClouds.SmallSmokeGrenade, 250, 6 },
+    };
+
+    [RealDataTheory]
+    [MemberData(nameof(Smokes))]
+    public void A_smoke_grenade_hides_raiders_from_arcs_in_its_cloud_which_latecomers_see_too(string item, string cloudClass, double radius, double seconds)
+    {
+        ScriptedPlayer session = Ready(out double at);
+        WorldArcs arcs = session.Raid.Arcs;
+        Vector3D spawn = session.Member.Spawn.Location;
+
+        // A raider stands where no bush hides them from a Wasp, for as long as it takes to be seen as well as anybody.
+        ArcSightProfile sight = ArcAiStates.Wasp.Sight;
+        SightLines lines = new(null, arcs.SightBlockers);
+        Vector3D stands = Enumerable.Range(1, 30).Select(step => spawn with { X = spawn.X + (step * 500) })
+            .First(feet => lines.Clearness(Eye(feet), feet with { Z = feet.Z + sight.StandingHeight }, sight.ConcealmentLength) >= 1);
+        ScriptedPlayer hidden = new(session, Other);
+        hidden.Possess();
+        (_, at) = hidden.Settle(30, at, stands);
+        at += sight.Visibility.SpawnRampSeconds;
+        WorldArc wasp = arcs.Spawn(Arcs.Wasp, Eye(stands), default)!;
+        arcs.Provoke(wasp, hidden.Player.AiTarget, stands, at);
+        Run(session, hidden, ref at, 0.5);
+        Assert.True(arcs.Perception(wasp).TargetVisible);
+
+        RaidGrenade thrown = ThrowDown(session, ThrownItems.Of(item)!, at, beside: stands.X - spawn.X + 50);
+        while (!thrown.Detonated)
+        {
+            session.Service(at += Step);
+        }
+
+        RaidGasCloud cloud = Assert.Single(session.Raid.Gas.Live);
+        double opened = at;
+        Assert.Equal((cloudClass, radius, thrown.Location), (cloud.Kind.CloudClass, cloud.Kind.Radius, cloud.Location));
+        Run(session, hidden, ref at, 0.25);
+        Assert.False(arcs.Perception(wasp).TargetVisible);
+
+        ScriptedPlayer late = new(session, Late);
+        late.Possess();
+        (_, at) = late.Settle(30, at, stands);
+        Run(session, late, ref at, 1);
+        Assert.Single(late.Sent, bunch => bunch.Opened && session.Raid.Channels.GasClouds.Contains(bunch.Channel));
+        Assert.False(hidden.Channels.MovementLoad.Gassed);
+        while (at < opened + seconds - 0.5)
+        {
+            session.Service(at += Step);
+        }
+
+        Assert.Single(session.Raid.Gas.Live);
+        session.Service(opened + seconds + 0.5);
+        Assert.Empty(session.Raid.Gas.Live);
+        return;
+
+        static Vector3D Eye(Vector3D feet) => new(feet.X - 1500, feet.Y, feet.Z + 400);
     }
 
     [RealDataTheory]

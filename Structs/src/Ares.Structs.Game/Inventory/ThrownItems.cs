@@ -28,6 +28,12 @@ public static class ThrownItems
         Noise = GameNames.DetonationTags.Air,
     };
 
+    /// <summary>The Smoke Grenade: it turns into a cloud of smoke where it hits.</summary>
+    public static ThrownItem Smoke { get; } = GasGrenade with { TechnicalName = "DA_Item_SmokeGrenade" };
+
+    /// <summary>The Li'l Smoke Grenade: as the Smoke Grenade, with a smaller cloud.</summary>
+    public static ThrownItem SmallSmoke { get; } = GasGrenade with { TechnicalName = "DA_Item_Throwable_SmokeGrenade_Small" };
+
     /// <summary>
     /// The Snap Blast Grenade: it sticks to what it hits first, an ARC or a raider of another squad too, and goes off three seconds later
     /// (<c>AStickyGrenade.DetonationDelay</c>).
@@ -41,7 +47,7 @@ public static class ThrownItems
     /// <summary>The Shrapnel Grenade, whose fuse starts with the throw.</summary>
     public static ThrownItem Shrapnel { get; } = new("DA_Item_Throwable_ShrapnelGrenade", ClassPaths.ShrapnelGrenadeWorldItem, FunctionNames.MulticastUnderscoreDetonate);
 
-    private static readonly ThrownItem[] s_all = [GasGrenade, SnapBlast, Shrapnel];
+    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, SnapBlast, Shrapnel];
 
     /// <summary>The class and the end of a throwable.</summary>
     /// <param name="technicalName">Its item, by technical name.</param>
