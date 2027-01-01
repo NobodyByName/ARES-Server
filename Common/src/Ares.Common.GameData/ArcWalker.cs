@@ -27,6 +27,14 @@ public sealed record ArcWalker(string ArcClass, IReadOnlyList<ArcWalkerBody> Bod
     /// <summary>What it does to players it runs into; null for one that does nothing, and in game data extracted before there was any.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ArcBodyHit? BodyHit { get; init; }
+
+    /// <summary>How it walks by the forces on its body; null for one that a trained model moves, and in game data extracted before there was any.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcGait? Gait { get; init; }
+
+    /// <summary>Where it goes by itself; null for one that does not choose that this way, and in game data extracted before there was any.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcMoves? Moves { get; init; }
 }
 
 /// <summary>A part that sits on a moving body of a walking ARC.</summary>

@@ -51,6 +51,9 @@ internal sealed class ArcWalkerReader
     private readonly ArcTrampleReader _trample;
     private readonly ArcBodyHitReader _bodyHits;
     private readonly ArcDebrisReader _debris;
+    private readonly ArcGaitReader _gaits;
+    private readonly ArcMoveReader _moves;
+    private readonly ArcCapabilityReader _capabilities;
 
     /// <summary>A reader over <paramref name="sources"/>.</summary>
     public ArcWalkerReader(ItemSources sources)
@@ -60,6 +63,9 @@ internal sealed class ArcWalkerReader
         _trample = new ArcTrampleReader(sources);
         _bodyHits = new ArcBodyHitReader(sources);
         _debris = new ArcDebrisReader(sources);
+        _gaits = new ArcGaitReader(sources);
+        _moves = new ArcMoveReader(sources);
+        _capabilities = new ArcCapabilityReader(sources);
     }
 
     /// <summary>The walkers among <paramref name="arcs"/>, ordered by class path (ordinal), with parts from the damage models <paramref name="models"/> (by class path).</summary>
@@ -121,6 +127,7 @@ internal sealed class ArcWalkerReader
             throw new InvalidDataException($"{asset.Name}: the bodies do not hang together");
         }
 
+        ArcGait? gait = _gaits.Read(classExport);
         ArcDebris debris = _debris.Read(styleClass);
         HashSet<string> large = [.. setups.Select(body => (Bone: body.Get<string>("BoneName"), Shapes: ArcBodyHitReader.Shapes(body, every: true)))
             .Where(body => debris.IsMoved([.. tags[body.Bone]], body.Shapes)).Select(body => body.Bone)];
@@ -139,6 +146,8 @@ internal sealed class ArcWalkerReader
             Trample = _trample.Read(classExport),
             BodyHit = _bodyHits.Read(classExport, model, [.. setups.SelectMany(body => Shapes(skeleton, simulated, body))]),
             Shapes = [.. setups.SelectMany(body => Shapes(skeleton, simulated, body, traced: true))],
+            Gait = gait,
+            Moves = gait is null ? null : _moves.Read(classExport, gait.Speeds, _capabilities.Read(model)),
         };
     }
 
