@@ -128,6 +128,7 @@ problem; for one of your changes it names [your file](my-changes.md#when-host-re
 - A field is misspelled, unknown or missing.
 - A value is out of range, or names an item, tag, map or class the game data doesn't have.
 - The two prices of an offer or station upgrade, `cost` and `costPackage`, differ.
+- A container of `stash.json` or `loadout.json` got [another number of slots](stash-and-traders.md#stash).
 
 ## If one player gets errors after a change
 

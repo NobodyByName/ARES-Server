@@ -17,6 +17,9 @@ These files use the game backend's own format, so items appear as numeric asset 
 | Upgrades cost | Coins | Scrap value |
 | Override prices in `ares-host.conf` | `stash-upgrade-coins` | `bonus-stash-upgrade-value` |
 
+- **You can't change how many slots a container has**, neither here nor in `loadout.json`. The game knows the number of each
+  container and shows it empty with any other, although the items are still there. Host refuses such a change, and a
+  container that `stash.json` doesn't define yet.
 - A player with more items than slots keeps them all. The game shows as many as fit, and only what they extract with from a
   free loadout still goes into the stash until there is room. Host's log then has a line with
   `"player_data":"fuller_than_stash"`.

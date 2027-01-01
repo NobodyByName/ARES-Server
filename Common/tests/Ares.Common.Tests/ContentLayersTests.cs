@@ -183,6 +183,54 @@ public sealed partial class ContentLayersTests : IDisposable
         Assert.DoesNotContain(Merged, message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void The_slots_of_a_container_stay_what_the_game_has()
+    {
+        foreach ((string file, ItemDescription container) in new[]
+        {
+            (AresContent.StashFile, ShippedContent.Value.Stash.Tiers[1]),
+            (AresContent.LoadoutFile, ShippedContent.Value.Loadout.Definitions.First(definition => definition.SlotConfig is ItemSlotArray)),
+        })
+        {
+            long slots = Assert.IsType<ItemSlotArray>(container.SlotConfig).NumberOfSlots;
+            foreach (long other in new[] { slots - 1, slots + 1 })
+            {
+                Write(Mine, file, $$"""{"definitions": [{"gameAssetId": {{container.GameAssetId}}, "slotConfig": {"numberOfSlots": {{other}}} }]}""");
+
+                string message = Assert.Throws<AresContentException>(() => Layers().Load()).Message;
+
+                Assert.StartsWith($"{Mine}: {Path.Combine(_directory, Mine, file)}: definitions[gameAssetId {container.GameAssetId}].slotConfig.numberOfSlots: must stay {slots}",
+                    message, StringComparison.Ordinal);
+            }
+
+            File.Delete(Path.Combine(_directory, Mine, file));
+        }
+    }
+
+    [Fact]
+    public void A_container_of_unknown_size_cannot_be_added()
+    {
+        JsonNode added = Shipped(AresContent.StashFile)["definitions"]!.AsArray().First(definition => (long)definition!["gameAssetId"]! == ShippedContent.Value.Stash.Tiers[^1].GameAssetId)!;
+        added["gameAssetId"] = 5;
+        Write(Mine, AresContent.StashFile, $$"""{"definitions": [{{added.ToJsonString()}}]}""");
+
+        string message = Assert.Throws<AresContentException>(() => Layers().Load()).Message;
+
+        Assert.Contains("definitions[gameAssetId 5]: ", message, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void The_price_of_a_stash_size_can_change()
+    {
+        long first = ShippedContent.Value.Stash.FirstContainerAssetId;
+        ItemAssetAmount price = Assert.Single(Assert.IsType<ItemAmountsOfferCost>(ShippedContent.Value.Stash.Tiers[0].Upgrade!.Cost).ItemAmounts);
+        Write(Mine, AresContent.StashFile, $$"""
+            {"definitions": [{"gameAssetId": {{first}}, "upgrade": {"cost": {"itemAmounts": [{"gameAssetId": {{price.GameAssetId}}, "amount": 7}]} } }]}
+            """);
+
+        Assert.Equal([price with { Amount = 7 }], Assert.IsType<ItemAmountsOfferCost>(Layers().Load().Stash.Tiers[0].Upgrade!.Cost).ItemAmounts);
+    }
+
     /// <summary>When this fails, an example of the page names something the shipped content no longer has.</summary>
     [Fact]
     public void The_examples_of_the_documentation_work()
