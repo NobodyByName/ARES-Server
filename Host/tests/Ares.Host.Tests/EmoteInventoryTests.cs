@@ -2,8 +2,14 @@ using System.Globalization;
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
+using Ares.Common.Logging;
+using Ares.Host.Services;
+using Ares.Host.Services.Accounts;
 using Ares.Host.Services.Inventory;
+using Ares.Host.Services.Matchmaking;
+using Ares.Host.Services.Players;
 using Ares.Structs.Backend.Progression;
+using Ares.Structs.Game.Characters;
 
 namespace Ares.Host.Tests;
 
@@ -178,6 +184,37 @@ public sealed class EmoteInventoryTests : IDisposable
         RaidResult result = new(ticket, TestDatabase.UserId, reserved.Revision, RaidOutcomes.Extracted, []);
         Assert.Equal(RaidSettlement.Saved, store.Settle(result, DateTimeOffset.UnixEpoch.AddDays(1)));
         Assert.Equal(With(s_defaults, (7, Salute)), Wheel(Create()));
+    }
+
+    [Fact]
+    public void The_console_gives_one_or_all_emotes_and_leaves_the_wheel()
+    {
+        InventoryStore store = Create();
+        using StringWriter output = new();
+        using HostConsole console = new("plain", output);
+        AccountDirectory accounts = new(_database.Store, TimeProvider.System);
+        using PlayerRegistry players = new(_database.Store, accounts, TestCatalog.Real, new RaidScenarios([]), null, new JsonEventLog(TextWriter.Null), TimeProvider.System);
+        console.Attach(new HostServices(accounts, players, null));
+
+        Run("inventory tester emotes da_emote_howdy");
+        Assert.Contains(Emotes.ByName[Howdy].AssetId, store.Inventory.Unlocks);
+        Assert.DoesNotContain(Emotes.ByName[Salute].AssetId, store.Inventory.Unlocks);
+        Run("inventory tester emotes ALL");
+        // Every client has the emotes for the camera from its own files.
+        EmoteDefinition[] owned = [.. Emotes.All.Where(emote => store.Inventory.Unlocks.Contains(emote.AssetId))];
+        Assert.Equal(Emotes.All.Where(emote => emote.EmoteType != EmoteProtocol.SelfieType), owned);
+        Assert.Contains($"Gave {owned.Length - s_defaults.Length - 1} emotes ({s_defaults.Length + 1} already owned).", output.ToString(), StringComparison.Ordinal);
+        Assert.Equal(s_defaults, Wheel(store));
+
+        string saved = _database.InventoryJson;
+        Run("inventory tester emotes");
+        Run("inventory tester emotes nothing");
+        Run("inventory tester emotes DA_Emote_Howdy extra");
+        Assert.Equal(3, output.ToString().Split("Use inventory <account> emotes").Length - 1);
+        Assert.Equal(saved, _database.InventoryJson);
+        return;
+
+        void Run(string command) => console.ExecuteCommand(command, () => { });
     }
 
     private void Change(Action<JsonObject> change)

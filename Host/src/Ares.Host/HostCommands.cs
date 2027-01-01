@@ -48,7 +48,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
     private const int MaxListedMatches = 20;
     private const string ModsFlag = "--mods";
     private static readonly string[] s_accountCommands = ["list", "create", "password", "rename", "ban", "unban", "delete", OnboardingCommand];
-    private static readonly string[] s_inventoryCommands = ["add", "cosmetics", SkinsCommand, StencilsCommand, "import"];
+    private static readonly string[] s_inventoryCommands = ["add", "cosmetics", SkinsCommand, StencilsCommand, EmotesCommand, "import"];
     private static readonly string[] s_cosmeticSets = ["starter", "all"];
 
     // The raid replies the current caller waits for (see CollectForwards); unset for console input.
@@ -86,6 +86,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
             "inventory <account> cosmetics starter|all  Own every cosmetic a new account starts with, or every cosmetic part and skin (the look stays)",
             $"inventory <account> {SkinsCommand} <name>|{EverySkin}  Learn one weapon skin or every one, without its stencil (putting it on still costs Stencil Parts)",
             $"inventory <account> {StencilsCommand} <name>|{EverySkin}  Put the stencil of one weapon skin, or of every one, in the stash",
+            $"inventory <account> {EmotesCommand} <name>|{EveryEmote}  Own one emote or every one (the player picks those for the raid in the menu)",
         ], (words, line, reply) => RunGuarded("Inventory command", reply, services => Inventory(services, words, line, reply)), MinimumWords: 2,
             Complete: preceding => preceding switch
             {
@@ -93,6 +94,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
                 [_, _, var subcommand] when subcommand.Equals("add", StringComparison.OrdinalIgnoreCase) => Services is { } services ? [.. services.Players.Catalog.ItemNames, .. services.Players.Catalog.StationNames, .. services.Players.Catalog.ScrappyNames, .. services.Players.Catalog.CosmeticNames] : [],
                 [_, _, var subcommand] when subcommand.Equals("cosmetics", StringComparison.OrdinalIgnoreCase) => s_cosmeticSets,
                 [_, _, var subcommand] when subcommand.ToLowerInvariant() is SkinsCommand or StencilsCommand => SkinNames,
+                [_, _, var subcommand] when subcommand.Equals(EmotesCommand, StringComparison.OrdinalIgnoreCase) => EmoteNames,
                 _ => [],
             },
             Describe: (preceding, name) => preceding is [_, _, var subcommand] && subcommand.Equals("add", StringComparison.OrdinalIgnoreCase)
@@ -461,6 +463,9 @@ internal sealed partial class HostCommands(JsonEventLog log)
                 break;
             case SkinsCommand or StencilsCommand:
                 GrantSkins(inventory, words[2].ToLowerInvariant(), words[3..], services.MenuInventorySync, reply);
+                break;
+            case EmotesCommand:
+                GrantEmotes(inventory, words[3..], services.MenuInventorySync, reply);
                 break;
             default:
                 reply($"Use inventory <account> [{string.Join('|', s_inventoryCommands)}]. Type help for details.");
