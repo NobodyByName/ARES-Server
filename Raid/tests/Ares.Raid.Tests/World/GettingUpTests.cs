@@ -33,11 +33,12 @@ public sealed class GettingUpTests
         Assert.Equal(DownedStage.Downed, session.Channels.SimulatedCharacter!.Value.Downed!.Stage);
         Assert.True(defibrillator ? session.Member.Vitals.DefibRevive(50) : session.Member.Vitals.Revive());
 
-        // The player pushes forward and hammers jump and fire from the revive on.
+        // The player aims, pushes forward and hammers jump and fire from the revive on.
         Vector3D lying = Place();
         for (int step = 0; step < 42; step++)
         {
-            Step(step % 2 == 0 ? Press : Allowed, PendulumInput.MovementAxisMaximum, step % 2 == 0 ? MovementButtons.Jump : MovementButtons.None);
+            Step(FirearmRig.Aim | (step % 2 == 0 ? Press : Allowed), PendulumInput.MovementAxisMaximum, step % 2 == 0 ? MovementButtons.Jump : MovementButtons.None);
+            Assert.False(Aiming());
             Assert.Equal((lying.X, lying.Y), (Place().X, Place().Y));
             Assert.False(Jumping());
             Assert.Equal(0, session.Member.Weapons.ShotsFired);
@@ -48,6 +49,10 @@ public sealed class GettingUpTests
         Step(Press);
         Steps(3);
         Assert.Equal(1, session.Member.Weapons.ShotsFired);
+        Step(Allowed | FirearmRig.Aim);
+        Step(Allowed | FirearmRig.Aim);
+        Assert.True(Aiming());
+        Steps(1);
         bool jumps = false;
         for (int step = 0; step < 6; step++)
         {
@@ -65,6 +70,8 @@ public sealed class GettingUpTests
         return;
 
         Vector3D Place() => session.Channels.SimulatedCharacter!.Value.Position;
+
+        bool Aiming() => session.Channels.SimulatedCharacter!.Value.HeldItem is { Zoom: true };
 
         bool Jumping() => session.Channels.SimulatedCharacter!.Value.Body is { Jumping: true } or { JumpRequestedAt: not null };
 
