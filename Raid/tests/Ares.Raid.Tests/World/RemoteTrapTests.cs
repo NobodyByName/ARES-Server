@@ -2,13 +2,16 @@ using System.Numerics;
 using Ares.Common.Game.Inventory;
 using Ares.Raid.Tests.World.Movement;
 using Ares.Raid.World.Actors;
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
+using Ares.Structs.Game.Replication;
 
 namespace Ares.Raid.Tests.World;
 
@@ -50,8 +53,46 @@ public sealed class RemoteTrapTests
         Assert.Null(InBelt(owner));
     }
 
+    [Fact]
+    public void Two_raiders_see_the_same_fireworks_and_the_box_is_gone_afterwards()
+    {
+        ScriptedRaiders raid = PutDown(TrapKind.Fireworks, out ScriptedPlayer foe, out RaidTrap box);
+        ScriptedPlayer owner = raid.First;
+        WorldArc arc = owner.Raid.Arcs.Spawn(Arcs.Wasp, box.Location with { X = box.Location.X + 20000, Z = box.Location.Z + 300 }, default)!;
+        UseRemote(raid);
+        Assert.Null(InBelt(owner));
+        raid.Run(FireworksBoxes.LongestStart + (FireworksBoxes.Rockets * FireworksBoxes.Interval) + 0.5);
+
+        RaidTrap after = owner.Raid.Traps.All[box.Index];
+        Assert.Equal((TrapPhase.Gone, FireworksBoxes.Rockets), (after.Phase, after.Calls.Count));
+        Assert.True(after.Calls.Select(call => call.Values[PropertyNames.RandSeed]).Distinct().Count() > 1);
+        int[] seen = [.. ((ScriptedPlayer[])[owner, foe]).Select(player => player.Sent.Count(bunch =>
+            after.Calls.Any(call => PlayerTrapsTests.Alike(bunch, owner.Raid.TrapBunches.CallBunch(after, call, 0)))))];
+        Assert.Equal([FireworksBoxes.Rockets, FireworksBoxes.Rockets], seen);
+        Assert.Equal((1, 1), (PlayerTrapsTests.Destroyed(owner), PlayerTrapsTests.Destroyed(foe)));
+        Assert.Equal(DeployedTraps.Remains[TrapKind.Fireworks], owner.Raid.Traps.All[^1].ActorClass);
+        Assert.Contains(owner.Raid.Arcs.AlertnessEvents, entry => entry.Arc == arc.Index && entry.Change.Cause.Sense == ArcSense.WorldNoise);
+    }
+
+    [Fact]
+    public void A_shot_fireworks_box_blows_up_once_and_launches_no_more()
+    {
+        ScriptedRaiders raid = PutDown(TrapKind.Fireworks, out ScriptedPlayer foe, out RaidTrap box);
+        raid.StandAt(foe, box.Location with { X = box.Location.X + 100 });
+        UseRemote(raid);
+        raid.Run(1);
+        int launched = raid.First.Raid.Traps.All[box.Index].Calls.Count;
+        Assert.True(raid.First.Raid.Traps.Hit(box.Index, 1000, Other, raid.World));
+        raid.Run(FireworksBoxes.LongestBreakDelay + 1);
+
+        RaidTrap after = raid.First.Raid.Traps.All[box.Index];
+        Assert.Equal((TrapPhase.Gone, launched + 1, FunctionNames.MulticastOnDestroyedByHealthDepleted), (after.Phase, after.Calls.Count, after.Calls[^1].Function));
+        Assert.False(foe.Member.Vitals is { IsFullHealth: true, ShieldIsFull: true });
+    }
+
     [Theory]
     [InlineData(TrapKind.RemoteFlare)]
+    [InlineData(TrapKind.Fireworks)]
     public void The_empty_stack_stays_in_hand_until_nothing_waits_for_its_remote(TrapKind kind)
     {
         ScriptedRaiders raid = PutDown(kind, out _, out RaidTrap trap);
@@ -63,6 +104,7 @@ public sealed class RemoteTrapTests
         // Somebody shoots what it was for.
         Assert.True(owner.Raid.Traps.Hit(trap.Index, 1000, Other, raid.World));
         raid.Run(0.5);
+        Assert.False(owner.Raid.Traps.Waits(Self, trap.Trap.TechnicalName));
         Assert.Null(InBelt(owner));
     }
 

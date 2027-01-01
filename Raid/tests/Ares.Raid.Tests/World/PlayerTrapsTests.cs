@@ -444,7 +444,7 @@ public sealed class PlayerTrapsTests
     private static RaidTrap Now(ScriptedRaiders raid, RaidTrap trap) => raid.First.Raid.Traps.All[trap.Index];
 
     // The traps the client saw destroyed.
-    private static int Destroyed(ScriptedPlayer session) =>
+    internal static int Destroyed(ScriptedPlayer session) =>
         session.Sent.Count(bunch => bunch.CloseReason == Bunches.Destroyed && session.Raid.Channels.Traps.Contains(bunch.Channel));
 
     // The items disarmed traps left, oldest first.
@@ -453,6 +453,6 @@ public sealed class PlayerTrapsTests
     // Bunches the client got with this content, on whatever channel.
     private static int Count(ScriptedPlayer session, ChannelBunch expected) => session.Sent.Count(bunch => Alike(bunch, expected));
 
-    private static bool Alike(ChannelBunch bunch, ChannelBunch expected) => bunch.PayloadBits == expected.PayloadBits
+    internal static bool Alike(ChannelBunch bunch, ChannelBunch expected) => bunch.PayloadBits == expected.PayloadBits
         && bunch.Payload.AsSpan(0, expected.Payload.Length).SequenceEqual(expected.Payload);
 }

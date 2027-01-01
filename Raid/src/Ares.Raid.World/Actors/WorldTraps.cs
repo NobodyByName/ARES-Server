@@ -185,7 +185,7 @@ public sealed class WorldTraps(int most, ITrapSurroundings raid, Random random)
     public static bool IsSupported(DeployableTrapDefinition trap)
     {
         ArgumentNullException.ThrowIfNull(trap);
-        return DeployedTraps.KindOf(trap.ActorClass) is TrapKind.SurgeCoil or TrapKind.Noisemaker or TrapKind.Deadline or TrapKind.WhiteFlag or TrapKind.RemoteFlare;
+        return DeployedTraps.KindOf(trap.ActorClass) is TrapKind.SurgeCoil or TrapKind.Noisemaker or TrapKind.Deadline or TrapKind.WhiteFlag or TrapKind.RemoteFlare or TrapKind.Fireworks;
     }
 
     /// <summary>Every trap of the raid by index, also those that are gone.</summary>
@@ -290,11 +290,6 @@ public sealed class WorldTraps(int most, ITrapSurroundings raid, Random random)
         RaidTrap[] waiting = [.. Waiting(owner, item)];
         foreach (RaidTrap trap in waiting)
         {
-            if (trap.Kind == TrapKind.Fireworks)
-            {
-                raid.Take(trap, TrapEffect.Noise, trap.Location, world);
-            }
-
             _traps[trap.Index] = trap with
             {
                 Phase = TrapPhase.Triggered,
@@ -493,6 +488,8 @@ public sealed class WorldTraps(int most, ITrapSurroundings raid, Random random)
             return;
         }
 
+        // Each rocket is as loud as a Noisemaker.
+        raid.Take(trap, TrapEffect.Noise, trap.Location, world);
         _ = Said(trap with { Rockets = trap.Rockets - 1, Due = trap.Due + FireworksBoxes.Interval }, FunctionNames.MulticastSpawnVisualRocket,
             new Dictionary<string, object?> { [PropertyNames.RandSeed] = (ushort)random.Next(ushort.MaxValue + 1) });
     }

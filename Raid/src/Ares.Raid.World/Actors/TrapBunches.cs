@@ -96,6 +96,12 @@ public sealed class TrapBunches : IPutDownBunches<RaidTrap>
             values[PropertyNames.Instigator] = (ulong)trap.Owner.Pawn;
         }
 
+        // Clients draw the trails of each box's rockets together.
+        if (trap.Kind == TrapKind.Fireworks)
+        {
+            values[PropertyNames.BoxId] = (short)(trap.Index + 1);
+        }
+
         AddState(trap, values);
         ActorContentBlock actor = _replication.Encode(DeployedTraps.LayoutOf(trap.Kind), values, named ? _state.Objects([trap.Owner.Pawn]) : null);
         return new ActorInitialization(new ActorSpawn(Guid(trap.Index), Archetype(trap), 0, trap.Location, trap.Rotation), null, [actor]).ToBunch(channel, sequence, []);
