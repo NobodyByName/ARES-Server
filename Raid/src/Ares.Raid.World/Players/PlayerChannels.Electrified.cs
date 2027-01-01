@@ -91,16 +91,19 @@ public sealed partial class PlayerChannels
 
     // One input frame's weapon controls, with what the character's movement on the frame before blocks. A stun blocks
     // firing and using an item as the client's own fire block does, and equipping and reloading as the movement does; an ARC
-    // that holds on blocks the same, except equipping. An object in the hands blocks all of it, and aiming.
+    // that holds on blocks the same, except equipping. An object in the hands blocks all of it, and aiming. A revived
+    // character neither fires, uses an item nor aims until it is up.
     private void ApplyWeapons(WeaponInput input, PlayerMovement? movement, bool stunned, bool held, double now)
     {
         bool carrying = Carrying;
-        WeaponInput controls = stunned || held || carrying ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
+        bool gettingUp = _member.Vitals.IsGettingUp(_raid.WorldSeconds(now));
+        bool fireBlocked = stunned || held || carrying || gettingUp;
+        WeaponInput controls = fireBlocked ? input with { Flags = input.Flags | (1UL << WeaponProtocol.FireBlockedBit) } : input;
         bool low = movement?.Latest.Stance is CharacterStance.Crouch or CharacterStance.Slide;
-        MoodInput mood = (movement?.MoodInput ?? default) with { ItemUseBlocked = stunned || held || carrying || _member.Vitals.Status != PlayerStateStatus.Alive };
+        MoodInput mood = (movement?.MoodInput ?? default) with { ItemUseBlocked = fireBlocked || _member.Vitals.Status != PlayerStateStatus.Alive };
         Vector3D? bashAim = _member.Weapons.CanBash ? _input.BashAim(input.Frame, MeleePose.Centre(low) + WeaponBashProtocol.OriginHeight) : null;
         _member.Weapons.Apply(controls, _frames.ItemObjects, stunned || carrying || (movement?.EquipBlocked ?? false), stunned || held || carrying || (movement?.ReloadBlocked ?? false),
-            carrying ? mood with { AimBlocked = true } : mood, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim,
+            carrying || gettingUp ? mood with { AimBlocked = true } : mood, _input.Aim(input.Frame), _input.Pellets(input.Frame), bashAim,
             _member.Weapons.PutsDownInHand(input.Frame) ? _raid.PlacingFor(_input.View(input.Frame), now, _input.Position(input.Frame)) : null);
         foreach (TakenPhoto photo in _member.Weapons.TakePhotos())
         {

@@ -316,17 +316,20 @@ public sealed partial class PlayerVitals
 
     /// <summary>Gets the downed character up now with full health, as if it had never gone down.</summary>
     /// <returns>False when the character is not downed.</returns>
-    public bool ReviveFully() => ReviveAt(MaxHealth);
+    public bool ReviveFully() => ReviveAt(MaxHealth, atOnce: true);
 
-    // Revives the downed character now with `health` clamped to [0, MaxHealth] and ends its bleed.
-    private bool ReviveAt(double health)
+    // Revives the downed character now with `health` clamped to [0, MaxHealth] and ends its bleed. It takes its time to get up,
+    // unless it is up at once.
+    private bool ReviveAt(double health, bool atOnce = false)
     {
-        Advance(Now());
+        double now = Now();
+        Advance(now);
         if (Status != PlayerStateStatus.Dbno)
         {
             return false;
         }
 
+        GotUpAt = atOnce ? double.NegativeInfinity : now;
         _downed = null;
         _dbnoBleedBlocked = false;
         Health = Math.Min(MaxHealth, Math.Max(0, health));

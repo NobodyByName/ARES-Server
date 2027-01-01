@@ -136,7 +136,7 @@ globalThis.AresContent = {
               "name": "Downed state and revives",
               "id": "downed-revive",
               "status": "working",
-              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out, but letting go of the key doesn't cancel a knockout yet. Revives by squadmates and with defibrillators are not yet shown in a live run, nor that an ARC stops fighting a raider who goes down but stays alert for about 40 seconds."
+              "note": "Downed players crawl, bleed out, fire their flare and can be knocked out. As in the game, letting go of the key doesn't stop a knockout, but moving does. Revives by squadmates and with defibrillators are not yet shown in a live run, nor that a revived raider gets up before they can move, jump or fire, nor that an ARC stops fighting a raider who goes down but stays alert for about 40 seconds."
             },
             {
               "name": "Death",
