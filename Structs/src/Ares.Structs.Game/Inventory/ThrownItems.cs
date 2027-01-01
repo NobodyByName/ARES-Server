@@ -14,6 +14,12 @@ public sealed record ThrownItem(string TechnicalName, string ActorClass, string?
     /// <summary>The call that tells clients that this time started; null for none.</summary>
     public string? TouchCall { get; init; }
 
+    /// <summary>The call that tells clients that it found an ARC to send its missile at; null for one that looks for none.</summary>
+    public string? FoundCall { get; init; }
+
+    /// <summary>The call that tells clients that it found none and gives up; null for one that looks for none.</summary>
+    public string? GaveUpCall { get; init; }
+
     /// <summary>The noise its class makes as it goes off, by the tag ARCs hear it with; null for one that its <see cref="ThrowableDefinition"/> tells.</summary>
     public string? Noise { get; init; }
 }
@@ -53,7 +59,14 @@ public static class ThrownItems
     /// <summary>The Lure Grenade, which sticks to what it hits first, calls ARCs and ends by itself (<see cref="LureGrenades"/>).</summary>
     public static ThrownItem Lure { get; } = new("DA_Item_ThrowableDecoy", ClassPaths.WorldItem, null);
 
-    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel, Lure];
+    /// <summary>The Seeker Grenade, which sends a missile at an ARC near it and is gone after that, or after it found none.</summary>
+    public static ThrownItem Seeker { get; } = new("DA_Item_HomingMissileGrenade", ClassPaths.BpWItemHomingMissileGrenadeC, null)
+    {
+        FoundCall = FunctionNames.MulticastPlayTargetFoundEffect,
+        GaveUpCall = FunctionNames.MulticastPlayTimeOutEffect,
+    };
+
+    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel, Lure, Seeker];
 
     /// <summary>The class and the end of a throwable.</summary>
     /// <param name="technicalName">Its item, by technical name.</param>

@@ -137,6 +137,9 @@ public sealed class AresContent
     /// <summary>What using the Grappling Hook costs.</summary>
     public const string GrapplingHookFile = "grappling-hook.json";
 
+    /// <summary>What the game's files leave open about the missiles throwables send at ARCs.</summary>
+    public const string ThrownMissilesFile = "thrown-missiles.json";
+
     /// <summary>The big landings of a raid's last minutes, the lights in its sky and the smoke on its horizon.</summary>
     public const string DistantLandingsFile = "distant-landings.json";
 
@@ -297,6 +300,7 @@ public sealed class AresContent
         BullRush = BullRushContent.Rules(Read<BullRushDocument>(BullRushFile), problem => Invalid(BullRushFile, problem));
         AugmentSkills = AugmentSkillContent.Rules(Read<AugmentSkillDocument>(AugmentSkillsFile), problem => Invalid(AugmentSkillsFile, problem));
         GrapplingHook = GrapplingHookContent.Rules(Read<GrapplingHookDocument>(GrapplingHookFile), problem => Invalid(GrapplingHookFile, problem));
+        ThrownMissiles = ThrownMissileContent.Rules(Read<ThrownMissileDocument>(ThrownMissilesFile), problem => Invalid(ThrownMissilesFile, problem));
         DistantLandings = DistantLandingContent.Rules(Read<DistantLandingDocument>(DistantLandingsFile), problem => Invalid(DistantLandingsFile, problem));
         ExtractionCapsules = ExtractionCapsuleContent.Rules(Read<ExtractionCapsuleDocument>(ExtractionCapsulesFile), problem => Invalid(ExtractionCapsulesFile, problem));
         HiddenBunker = HiddenBunkerContent.Rules(Read<HiddenBunkerDocument>(HiddenBunkerFile), problem => Invalid(HiddenBunkerFile, problem));
@@ -471,7 +475,7 @@ public sealed class AresContent
     /// <summary>Every content file, by its path in the content folder.</summary>
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, OutpostFile, OutpostOffersFile, SkinOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
-        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
+        LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile, ThrownMissilesFile,
         DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, OnboardingFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, QuestsFile, FeatsFile, RewardPassesFile, StoreFile, StoreTextsFile, TrialsFile, TrialTextsFile, ProjectsFile, ExpeditionsFile, EventsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
@@ -601,6 +605,9 @@ public sealed class AresContent
 
     /// <summary>What using the Grappling Hook costs: the server decides it, and no game file holds it.</summary>
     public GrapplingHookRules GrapplingHook { get; }
+
+    /// <summary>What the game's files leave open about the missiles throwables send at ARCs.</summary>
+    public ThrownMissileRules ThrownMissiles { get; }
 
     /// <summary>What a raid shows of the distant ARC activity.</summary>
     public DistantLandingRules DistantLandings { get; }

@@ -78,7 +78,11 @@ public sealed partial class RaidWorld
 
     // What raiders launched or threw that still flies, which ARCs shield themselves against.
     private (Vector3D Place, double Speed)[] ThrownNow() =>
-        [.. Rounds.InFlight, .. Grenades.All.Where(static grenade => grenade.Ball is not null).Select(static grenade => (grenade.Location, ArcRoutes.Distance(grenade.Velocity, default)))];
+    [
+        .. Rounds.InFlight,
+        .. Grenades.All.Where(static grenade => grenade.Ball is not null).Select(static grenade => (grenade.Location, ArcRoutes.Distance(grenade.Velocity, default))),
+        .. ThrownMissiles.Flying.Select(static missile => (missile.Location, ArcRoutes.Distance(missile.Velocity, default))),
+    ];
 
     // Returns the earliest entry point along [from, to] where a throwable first touches a raider (other than its thrower, or than their squad) or an ARC.
     private ThrownHit? HitBody(Vector3D from, Vector3D to, double radius, RoundShooter owner, bool foesOnly = false) => MeetBody(from, to, radius, owner, foesOnly);
@@ -160,12 +164,8 @@ public sealed partial class RaidWorld
     private void Detonate(RaidGrenade grenade)
     {
         // Heard first: an ARC that it hits looks for who threw it instead.
-        if ((grenade.Definition.Noise ?? ThrownItems.Of(grenade.Definition.TechnicalName)?.Noise) is { } noise)
-        {
-            Arcs.HearWorldNoise(ArcWorldNoise.Throwable, grenade.Location, Clock(), GunshotLoudness.Reach(noise));
-        }
-
-        CreditHit(grenade);
+        Hear(grenade.Definition.Noise ?? ThrownItems.Of(grenade.Definition.TechnicalName)?.Noise, grenade.Location);
+        CreditHit(grenade.Owner, grenade.Definition.TechnicalName, grenade.Met);
         if (grenade.Definition.Blast is { Damage: { } damage } blast)
         {
             Hurt(grenade.Owner, grenade.Item, grenade.Location, blast.Area, damage, blast.HurtsOwner,
@@ -190,6 +190,17 @@ public sealed partial class RaidWorld
         else if (grenade.Definition.Leaves is { } left)
         {
             Leave(left, grenade.Location, grenade.Owner, grenade.Item, WorldSeconds(Clock()));
+        }
+
+        Launch(grenade);
+    }
+
+    // ARCs near enough hear a throwable, or what came out of it, go off.
+    private void Hear(string? noise, Vector3D place)
+    {
+        if (noise is not null)
+        {
+            Arcs.HearWorldNoise(ArcWorldNoise.Throwable, place, Clock(), GunshotLoudness.Reach(noise));
         }
     }
 }

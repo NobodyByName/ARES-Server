@@ -273,7 +273,7 @@ public sealed partial class RaidWorld
         Barricades = new WorldBarricades(Collision, ChannelLayout.BarricadeChannels, AreFriends);
         BarricadeBunches = new BarricadeBunches(replication, State, GameData.Data.Items.Barricades);
         Grenades = new WorldGrenades(Collision, Detonate, (from, to, radius, owner) => HitBody(from, to, radius, owner),
-            (from, to, radius, owner) => HitBody(from, to, radius, owner, foesOnly: true) is not null, StickTo, Call, (from, to) => Arcs.StopsThrown(from, to, Clock()));
+            (from, to, radius, owner) => HitBody(from, to, radius, owner, foesOnly: true) is not null, StickTo, Call, (from, to) => Arcs.StopsThrown(from, to, Clock()), ArcsNear);
         GrenadeBunches = new GrenadeBunches(replication, State, GameData.Data.Items.Throwables.Where(WorldGrenades.IsSupported));
         EmperorBeaconExports beaconExports = new(GameData.Data.Items.EmperorBeacons);
         BeaconBunches = new BeaconBunches(replication, beaconExports, Beacons);
@@ -756,7 +756,7 @@ public sealed partial class RaidWorld
         Arcs.Advance(now);
         Rounds.Advance(now);
         AdvancePutDown(world);
-        Grenades.Tick(world);
+        AdvanceThrown(now);
         Gas.Advance(world);
         AdvancePlayers(now);
         Flares.Advance(now);

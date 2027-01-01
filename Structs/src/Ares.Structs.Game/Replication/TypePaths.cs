@@ -38,6 +38,9 @@ public static class ClassPaths
     public const string BpUnarmedItemC = "/Game/Pioneer/Items/Misc/Unarmed/BP_UnarmedItem.BP_UnarmedItem_C";
     public const string BpMobilityGadgetSnapHookC = "/Game/Pioneer/Items/MobilityGadgets/SnapHook/BP_MobilityGadget_SnapHook.BP_MobilityGadget_SnapHook_C";
     public const string BpWItemDeployableJumpMineBaseC = "/Game/Pioneer/Items/TemplateDefaults/Deployable/Mine/BP_WItem_DeployableJumpMine_Base.BP_WItem_DeployableJumpMine_Base_C";
+    public const string BpWItemCometPartC = "/Game/Pioneer/Items/Throwable/CometPart_01/BP_WItem_CometPart.BP_WItem_CometPart_C";
+    public const string BpWItemCometPartMissileC = "/Game/Pioneer/Items/Throwable/CometPart_01/BP_WItem_CometPart_Missile.BP_WItem_CometPart_Missile_C";
+    public const string BpWItemHomingMissileGrenadeC = "/Game/Pioneer/Items/Throwable/HomingMissileGrenade_01/BP_WItem_HomingMissileGrenade.BP_WItem_HomingMissileGrenade_C";
     public const string BpItemBasicMeleeWeaponC = "/Game/Pioneer/Items/_GENERATED_/P2Prototype/BasicMeleeWeapon/BP_Item_BasicMeleeWeapon.BP_Item_BasicMeleeWeapon_C";
     public const string ActivatableStaticZipline = "/Script/Angelscript.ActivatableStaticZipline";
     public const string ActorAudioDataComponent = "/Script/Angelscript.ActorAudioDataComponent";

@@ -92,6 +92,7 @@ public sealed class RaidGameData
         BullRush = content.BullRush;
         AugmentSkills = content.AugmentSkills;
         GrapplingHook = content.GrapplingHook;
+        ThrownMissiles = content.ThrownMissiles;
         DistantLandings = content.DistantLandings;
         ExtractionCapsules = content.ExtractionCapsules;
         HiddenBunker = content.HiddenBunker;
@@ -327,6 +328,9 @@ public sealed class RaidGameData
 
     /// <summary>What using the Grappling Hook costs (operator content).</summary>
     public GrapplingHookRules GrapplingHook { get; }
+
+    /// <summary>What the game's files leave open about the missiles throwables send at ARCs (operator content).</summary>
+    public ThrownMissileRules ThrownMissiles { get; }
 
     /// <summary>What the raids show of the distant ARC activity (operator content).</summary>
     public DistantLandingRules DistantLandings { get; }

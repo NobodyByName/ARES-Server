@@ -97,13 +97,32 @@ public sealed class RaidGrenade(
 
     /// <summary>The raider or ARC it sticks to and goes along with; null for none.</summary>
     internal StuckTo? Holder { get; set; }
+
+    /// <summary>How it looks for an ARC; null for one that does not.</summary>
+    internal MissileSeeking? Seeking { get; init; }
+
+    /// <summary>The ARCs that came near enough so far, by index, for one that looks for some; it does not forget those that left again.</summary>
+    internal HashSet<int> Found { get; } = [];
+
+    /// <summary>Raid world time (seconds) it found the first ARC; null before, and for one that looks for none.</summary>
+    public double? FoundAt { get; internal set; }
+
+    /// <summary>Raid world time (seconds) it gave up looking for an ARC; null before, and once it found one.</summary>
+    public double? GaveUpAt { get; internal set; }
+
+    /// <summary>Whether its missile left.</summary>
+    internal bool Launched { get; set; }
 }
 
 /// <summary>A raider or an ARC that a throwable touched.</summary>
 /// <param name="Point">Where, in world centimetres.</param>
 /// <param name="Target">The raider, by the component ARCs target; 0 for an ARC.</param>
 /// <param name="Arc">The index of the ARC; null for a raider.</param>
-public sealed record ThrownHit(Vector3D Point, ulong Target, int? Arc);
+public sealed record ThrownHit(Vector3D Point, ulong Target, int? Arc)
+{
+    /// <summary>The part of the ARC; null when it is not known.</summary>
+    public int? PartId { get; init; }
+}
 
 /// <summary>The raider or ARC that a throwable sticks to.</summary>
 /// <param name="Point">Where the throwable met it, in world centimetres.</param>
@@ -125,6 +144,7 @@ public sealed record StuckTo(Vector3D Point, Func<Vector3D?> Follow)
 /// <param name="stick">Optional callback returning what a sticky throwable may stick to and meets first along its step: an ARC, or a raider of another squad.</param>
 /// <param name="call">Optional callback for each call of a lure.</param>
 /// <param name="stopped">Optional callback telling whether the shield of an ARC stops a throwable along its step, which is gone there without going off; asked with twice the same place, whether one came over it.</param>
+/// <param name="arcsNear">Optional callback returning the ARCs, by index, that reach within a distance of a place.</param>
 public sealed class WorldGrenades(
     CollisionWorld? collision,
     Action<RaidGrenade> onDetonate,
@@ -132,7 +152,8 @@ public sealed class WorldGrenades(
     Func<Vector3D, Vector3D, double, RoundShooter, bool>? foeNear = null,
     Func<Vector3D, Vector3D, RaidGrenade, StuckTo?>? stick = null,
     Action<RaidGrenade>? call = null,
-    Func<Vector3D, Vector3D, bool>? stopped = null)
+    Func<Vector3D, Vector3D, bool>? stopped = null,
+    Func<Vector3D, double, IEnumerable<int>>? arcsNear = null)
 {
     /// <summary>Longest time (seconds) an impact throwable may fly without hitting anything before ending without an explosion.</summary>
     public const double MaxFlightSeconds = 15;
@@ -199,9 +220,12 @@ public sealed class WorldGrenades(
 
     /// <summary>Whether a throwable definition can be thrown and detonated by <see cref="WorldGrenades"/>.</summary>
     /// <param name="definition">Extracted definition.</param>
-    /// <returns>True for standard timed blast and impact throwables, the <see cref="Showstopper"/>, the Lure Grenade and those that go off by a touch (<see cref="ThrownItem.SecondsFromTouch"/>).</returns>
+    /// <returns>
+    /// True for standard timed blast and impact throwables, the <see cref="Showstopper"/>, the Lure Grenade, those that go off by a touch
+    /// (<see cref="ThrownItem.SecondsFromTouch"/>) and the Seeker Grenade.
+    /// </returns>
     public static bool IsSupported(ThrowableDefinition definition) =>
-        IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition) || IsLure(definition) || (SecondsFromTouch(definition) is not null && definition.MaxLaunchVelocity > 0);
+        IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition) || IsLure(definition) || IsSeeker(definition) || (SecondsFromTouch(definition) is not null && definition.MaxLaunchVelocity > 0);
 
     // How long after its first touch one goes off; null for one with a fuse from the throw.
     private static double? SecondsFromTouch(ThrowableDefinition definition) => IsImpact(definition) ? 0 : ThrownItems.Of(definition.TechnicalName)?.SecondsFromTouch;
@@ -283,7 +307,8 @@ public sealed class WorldGrenades(
 
         bool lure = IsLure(definition);
         double? fromTouch = SecondsFromTouch(definition);
-        double fuseSeconds = fromTouch is null ? definition.FuseSeconds!.Value : double.PositiveInfinity;
+        MissileSeeking? seeking = IsSeeker(definition) ? definition.Missiles!.Seeking : null;
+        double fuseSeconds = fromTouch is null && seeking is null ? definition.FuseSeconds!.Value : double.PositiveInfinity;
         RaidGrenade grenade = new(_all.Count, owner, definition, now, fuseSeconds, origin, rotation, velocity)
         {
             Item = item,
@@ -296,6 +321,7 @@ public sealed class WorldGrenades(
             Health = lure ? LureGrenades.Health : 0,
             CallsAt = lure ? now : double.PositiveInfinity,
             DetonateNearFoes = IsShowstopper(definition),
+            Seeking = seeking,
         };
         _all.Add(grenade);
         if (lure)
@@ -334,6 +360,10 @@ public sealed class WorldGrenades(
 
     private static bool IsLure(ThrowableDefinition definition) => definition is { RemoteTrigger: false, FuseSeconds: > 0, MaxLaunchVelocity: > 0 }
         && string.Equals(definition.TechnicalName, ThrownItems.Lure.TechnicalName, StringComparison.Ordinal);
+
+    // The Seeker Grenade, which sends a missile at an ARC it finds.
+    private static bool IsSeeker(ThrowableDefinition definition) =>
+        definition is { RemoteTrigger: false, MaxLaunchVelocity: > 0, Missiles: { Flight: not null, Seeking: not null } };
 
     private static Vector3D Cross(Vector3D a, Vector3D b) => new((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
 
@@ -436,6 +466,12 @@ public sealed class WorldGrenades(
                 grenade.Location = carried;
             }
 
+            if (grenade.Seeking is { } seeking)
+            {
+                Seek(grenade, seeking, now);
+                continue;
+            }
+
             if (!impacted && now - grenade.ThrownAt < grenade.FuseSeconds)
             {
                 if (now >= grenade.CallsAt)
@@ -476,6 +512,42 @@ public sealed class WorldGrenades(
         if (lure.Health <= 0)
         {
             End(lure, now);
+        }
+    }
+
+    // One that looks for an ARC sends its missile a moment after the first one came near and is gone soon after. It gives up when
+    // none came for too long.
+    private void Seek(RaidGrenade grenade, MissileSeeking seeking, double now)
+    {
+        if (grenade is { Launched: false, GaveUpAt: null })
+        {
+            grenade.Found.UnionWith(arcsNear?.Invoke(grenade.Location, seeking.Radius) ?? []);
+        }
+
+        if (grenade.GaveUpAt is { } gaveUp)
+        {
+            if (now - gaveUp >= seeking.GoneSeconds)
+            {
+                End(grenade, now);
+            }
+        }
+        else if (grenade.Found.Count == 0)
+        {
+            grenade.GaveUpAt = now - grenade.ThrownAt >= seeking.GiveUpSeconds ? now : null;
+        }
+        else
+        {
+            grenade.FoundAt ??= now;
+            if (!grenade.Launched && now - grenade.FoundAt >= seeking.LaunchSeconds)
+            {
+                grenade.Launched = true;
+                _onDetonate(grenade);
+            }
+
+            if (now - grenade.FoundAt >= seeking.LaunchSeconds + seeking.StaysSeconds)
+            {
+                End(grenade, now);
+            }
         }
     }
 

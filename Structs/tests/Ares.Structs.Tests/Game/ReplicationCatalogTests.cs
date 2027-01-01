@@ -14,8 +14,8 @@ public sealed class ReplicationCatalogTests
     [Fact]
     public void Catalog_holds_every_class_and_property()
     {
-        // 294 classes with replication data plus the package, world and level classes.
-        Assert.Equal(298, Catalog.Classes.Count);
+        // 297 classes with replication data plus the package, world and level classes.
+        Assert.Equal(301, Catalog.Classes.Count);
         Assert.Equal(2033, Catalog.Properties.Count);
         Assert.Equal(30, Catalog.ReferenceClasses.Count);
     }

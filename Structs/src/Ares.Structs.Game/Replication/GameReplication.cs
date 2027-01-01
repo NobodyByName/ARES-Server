@@ -2171,7 +2171,7 @@ internal static class GameReplicationPropertiesPart8
     ];
 }
 
-/// <summary>Entries 0 to 154 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 0 to 156 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart0
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
@@ -2213,6 +2213,19 @@ internal static class GameReplicationClassesPart0
         new("/Game/Pioneer/Items/TemplateDefaults/Deployable/Mine/BP_WItem_DeployableJumpMine_Base.BP_WItem_DeployableJumpMine_Base_C", (ClassFlags)0xC40804U, "/Script/Angelscript.WorldItem", [],
             [
                 new FunctionSchema("ReplicateToClient", (FunctionFlags)0xC004040U, []),
+            ], 0xF461108AU),
+        new("/Game/Pioneer/Items/Throwable/CometPart_01/BP_WItem_CometPart.BP_WItem_CometPart_C", (ClassFlags)0xC40804U, "/Script/Angelscript.WorldItem", [],
+            [
+                new FunctionSchema("Multicast_PlayTargetFoundEffect", (FunctionFlags)0xC004040U, []),
+            ], 0xF461108AU),
+        new("/Game/Pioneer/Items/Throwable/CometPart_01/BP_WItem_CometPart_Missile.BP_WItem_CometPart_Missile_C", (ClassFlags)0xC40804U, "/Script/Angelscript.WorldItem", [],
+            [
+                new FunctionSchema("MulticastExploded", (FunctionFlags)0xC004040U, []),
+            ], 0xF461108AU),
+        new("/Game/Pioneer/Items/Throwable/HomingMissileGrenade_01/BP_WItem_HomingMissileGrenade.BP_WItem_HomingMissileGrenade_C", (ClassFlags)0xC40804U, "/Script/Angelscript.WorldItem", [],
+            [
+                new FunctionSchema("Multicast_PlayTargetFoundEffect", (FunctionFlags)0xC004040U, []),
+                new FunctionSchema("Multicast_PlayTimeOutEffect", (FunctionFlags)0xC004040U, []),
             ], 0xF461108AU),
         new("/Script/Angelscript.ActivatableStaticZipline", (ClassFlags)0xC40804U, "/Script/Angelscript.ZiplineAnchorActor", [], [], 0x4BE6F5AU),
         new("/Script/Angelscript.ActorAudioDataComponent", (ClassFlags)0xE40804U, "/Script/Engine.ActorComponent", ["/Script/Angelscript.ActorAudioDataComponent.Indooriness", "/Script/Angelscript.ActorAudioDataComponent.AvgDistanceNormalized"],
@@ -2499,15 +2512,15 @@ internal static class GameReplicationClassesPart0
             [
                 new FunctionSchema("MulticastResetToWorld", (FunctionFlags)0x40D0U, []),
             ], 0x72D91A04U),
-        new("/Script/Angelscript.PioneerPlayerCodexComponent", (ClassFlags)0xE40804U, "/Script/Engine.ActorComponent", ["/Script/Angelscript.PioneerPlayerCodexComponent.CodexSectionKeys", "/Script/Angelscript.PioneerPlayerCodexComponent.CodexSectionUnlockValues", "/Script/Angelscript.PioneerPlayerCodexComponent.CodexSectionVirtualUnlockValues"], [], 0xDF0CB149U),
     ];
 }
 
-/// <summary>Entries 155 to 278 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 157 to 281 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart1
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =
     [
+        new("/Script/Angelscript.PioneerPlayerCodexComponent", (ClassFlags)0xE40804U, "/Script/Engine.ActorComponent", ["/Script/Angelscript.PioneerPlayerCodexComponent.CodexSectionKeys", "/Script/Angelscript.PioneerPlayerCodexComponent.CodexSectionUnlockValues", "/Script/Angelscript.PioneerPlayerCodexComponent.CodexSectionVirtualUnlockValues"], [], 0xDF0CB149U),
         new("/Script/Angelscript.PioneerPlayerController", (ClassFlags)0xC40804U, "/Script/Angelscript.PioneerPlayerControllerBase", ["/Script/Angelscript.PioneerPlayerController.bIsServerReady", "/Script/Angelscript.PioneerPlayerController.GameModeInfo"],
             [
                 new FunctionSchema("Client_NotifyExtracted", (FunctionFlags)0x50000D0U, ["/Script/Angelscript.PioneerPlayerController.Client_NotifyExtracted.ExtractionType"]),
@@ -2769,7 +2782,7 @@ internal static class GameReplicationClassesPart1
     ];
 }
 
-/// <summary>Entries 279 to 297 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
+/// <summary>Entries 282 to 300 of the classes of <see cref="GameReplication.Catalog"/>.</summary>
 internal static class GameReplicationClassesPart2
 {
     public static IReadOnlyList<ClassSchema> Entries { get; } =

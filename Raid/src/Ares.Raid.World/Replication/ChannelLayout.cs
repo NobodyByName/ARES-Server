@@ -86,6 +86,10 @@ public sealed class ChannelLayout
     // Channels the Door Blockers on doors share; few hang near each other.
     private const int DoorBlockerChannels = 16;
 
+    // Channels the missiles of throwables share; each holds one while it flies near the client and a moment after. A throwable sends up to
+    // twelve at once, so four of them thrown together fit.
+    private const int ThrownMissileChannels = 48;
+
     // Channels the mines from buried loot share; few come up near each other.
     private const int BuriedMineChannels = 16;
 
@@ -214,6 +218,7 @@ public sealed class ChannelLayout
         Traps = new ChannelRange(RoofRaider.End, TrapChannels);
         DoorBlockers = new ChannelRange(Traps.End, DoorBlockerChannels);
         StormHutLamps = new ChannelRange(DoorBlockers.End, stormHutLamps);
+        ThrownMissiles = new ChannelRange(StormHutLamps.End, ThrownMissileChannels);
     }
 
     private const int GrenadeChannels = 16;
@@ -421,6 +426,9 @@ public sealed class ChannelLayout
 
     /// <summary>The lamps on the raid's Storm Huts, one channel each; none in a raid without any.</summary>
     public ChannelRange StormHutLamps { get; }
+
+    /// <summary>The missiles of throwables that fly near the player; they share these channels.</summary>
+    public ChannelRange ThrownMissiles { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

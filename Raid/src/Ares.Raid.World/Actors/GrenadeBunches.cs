@@ -162,6 +162,18 @@ public sealed class GrenadeBunches
         return ThrownItems.Of(grenade.Definition.TechnicalName) is { TouchCall: { } call } own ? CallBunch(channel, own.ActorClass, call) : null;
     }
 
+    /// <summary>Tells a client how the search for an ARC ended, of a throwable that looks for one.</summary>
+    /// <param name="grenade">The throwable, which found one or gave up.</param>
+    /// <param name="channel">Channel index.</param>
+    /// <returns>The bunch; null for one that shows nothing then.</returns>
+    public ChannelBunch? SearchBunch(RaidGrenade grenade, int channel)
+    {
+        ArgumentNullException.ThrowIfNull(grenade);
+        return ThrownItems.Of(grenade.Definition.TechnicalName) is { } own && (grenade.FoundAt is null ? own.GaveUpCall : own.FoundCall) is { } call
+            ? CallBunch(channel, own.ActorClass, call)
+            : null;
+    }
+
     /// <summary>Tells a client that a grenade went off, the way its class does.</summary>
     /// <param name="grenade">The grenade.</param>
     /// <param name="channel">Channel index.</param>

@@ -17,6 +17,9 @@ internal sealed class MissileSteering(double gravityZ, double reachedDistance)
     /// <summary>Its velocity, in centimetres per second.</summary>
     public Double3 Velocity { get; private set; }
 
+    /// <summary>The way one points that leaves without any speed (unit); any other points the way it flies.</summary>
+    public Double3 Facing { get; init; }
+
     /// <summary>What pushes it, in centimetres per second squared (<c>AccelerationMagnitude</c>).</summary>
     public required double Push { get; set; }
 
@@ -65,7 +68,8 @@ internal sealed class MissileSteering(double gravityZ, double reachedDistance)
             HasTarget = false;
         }
 
-        Velocity = Velocity + (Velocity.Normalized() * (Push * StepSeconds)) + new Double3(0, 0, gravityZ * StepSeconds);
+        Double3 ahead = Velocity == default ? Facing : Velocity.Normalized();
+        Velocity = Velocity + (ahead * (Push * StepSeconds)) + new Double3(0, 0, gravityZ * StepSeconds);
         Limit();
     }
 

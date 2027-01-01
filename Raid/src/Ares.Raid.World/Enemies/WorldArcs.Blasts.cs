@@ -36,9 +36,31 @@ public sealed partial class WorldArcs
     public Action<ArcExplosion, Vector3D>? Blasted { get; init; }
 
     /// <summary>What the ARCs that can be hit take up, wrecks left out.</summary>
-    public IEnumerable<ArcBlastBody> Bodies => _arcs
-        .Where(arc => !arc.Destroyed && !IsWreck(arc) && _motions[arc.Index] is { Health: not null, Movement: not null })
-        .Select(arc => new ArcBlastBody(arc.Index, Pose(arc).Location, _motions[arc.Index].Movement!.BodyRadius) { Velocity = Pose(arc).Velocity, Hull = _motions[arc.Index].Hull });
+    public IEnumerable<ArcBlastBody> Bodies => _arcs.Select(arc => Body(arc.Index)).OfType<ArcBlastBody>();
+
+    /// <summary>What an ARC takes up.</summary>
+    /// <param name="index">Its index.</param>
+    /// <returns>Its body; null for one that cannot be hit, such as a wreck.</returns>
+    public ArcBlastBody? Body(int index)
+    {
+        WorldArc arc = _arcs[index];
+        ArcMotion motion = _motions[index];
+        if (arc.Destroyed || IsWreck(arc) || motion is not { Health: not null, Movement: { } movement })
+        {
+            return null;
+        }
+
+        ArcPose pose = Pose(arc);
+        return new ArcBlastBody(index, pose.Location, movement.BodyRadius) { Velocity = pose.Velocity, Hull = motion.Hull };
+    }
+
+    /// <summary>Where something that flies at an ARC by itself is drawn to.</summary>
+    /// <param name="index">The ARC's index.</param>
+    /// <param name="part">The part it goes for; null for the ARC as a whole.</param>
+    /// <returns>The middle of it, in world centimetres; null once that part broke or is gone.</returns>
+    public Vector3D? Middle(int index, int? part = null) => part is not { } partId
+        ? Pose(_arcs[index]).Location
+        : _motions[index].Hull?.Middle(partId)?.ToVector3D();
 
     // The shapes of a new ARC's parts; none for one that does not walk, and in game data extracted before there were any.
     private ArcHull? HullOf(WorldArc arc, ArcHealth health, ArcGround? ground) =>

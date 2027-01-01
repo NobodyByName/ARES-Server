@@ -29,9 +29,6 @@ internal sealed class ArcHull
     private readonly Func<Double3> _lifted;
     private readonly PosedPart[] _parts;
 
-    // How far any part is from the middle of the ARC at most, whatever it does.
-    private readonly double _reach;
-
     /// <summary>The shapes of an ARC.</summary>
     /// <param name="walker">Its bodies and their shapes.</param>
     /// <param name="head">The bone of the head that turns on its body, or null.</param>
@@ -63,8 +60,11 @@ internal sealed class ArcHull
                let at = rest[part.BodyPartId]
                select new PosedPart(part, at.Place, at.Turn, at.Carried),
         ];
-        _reach = _parts.Max(part => rest[part.Body.BodyPartId].Reach + part.Body.Middle.Length() + part.Body.Reach);
+        Reach = _parts.Max(part => rest[part.Body.BodyPartId].Reach + part.Body.Middle.Length() + part.Body.Reach);
     }
+
+    /// <summary>How far any part is from the middle of the ARC at most, whatever it does, in centimetres.</summary>
+    public double Reach { get; }
 
     /// <summary>The first part a ball meets on a straight way.</summary>
     /// <param name="from">Where its middle starts, in world centimetres.</param>
@@ -76,7 +76,7 @@ internal sealed class ArcHull
         Double3 lifted = _lifted();
         Double3 start = Double3.From(from) - lifted;
         Double3 way = Double3.From(to) - lifted - start;
-        if (!Passes(start, way, _walking.Stride.Location, _reach + radius))
+        if (!Passes(start, way, _walking.Stride.Location, Reach + radius))
         {
             return null;
         }
@@ -118,7 +118,7 @@ internal sealed class ArcHull
     {
         Double3 lifted = _lifted();
         Double3 from = place - lifted;
-        if ((_walking.Stride.Location - from).Length() > _reach + radius)
+        if ((_walking.Stride.Location - from).Length() > Reach + radius)
         {
             return [];
         }
@@ -146,6 +146,31 @@ internal sealed class ArcHull
         }
 
         return [.. near.Values];
+    }
+
+    /// <summary>Where a part is.</summary>
+    /// <param name="partId">The part.</param>
+    /// <returns>The middle of its shapes, in world centimetres; null for one without any, or that is gone.</returns>
+    public Double3? Middle(int partId)
+    {
+        foreach (PosedPart posed in _parts)
+        {
+            Double3[] corners = [.. posed.Body.Shapes.Where(shape => shape.PartId == partId).SelectMany(shape => shape.Shape.Points)];
+            if (corners.Length == 0)
+            {
+                continue;
+            }
+
+            if (!_attached(partId) || !_attached(posed.Body.BodyPartId))
+            {
+                return null;
+            }
+
+            (Double3 place, Quaternion turn) = PoseOf(posed, _walking.GunPose);
+            return _lifted() + place + ArcHoverMath.Rotate(turn, corners.Aggregate((one, other) => one + other) * (1.0 / corners.Length));
+        }
+
+        return null;
     }
 
     // Where a body is and how it is turned.

@@ -217,23 +217,23 @@ public sealed partial class RaidWorld
             .OrderBy(body => body.Beside).Select(body => Arcs.All[body.Index]).FirstOrDefault();
     }
 
-    // Something a player threw went off where it hit an ARC or a raider.
-    private void CreditHit(RaidGrenade thrown)
+    // Something a player threw, or a missile of it, went off where it hit an ARC or a raider, unless it hit neither.
+    private void CreditHit(RoundShooter owner, string thrown, ThrownHit? hit)
     {
-        if (thrown.Met is not { } met || !Quests.Listens(RaidGoalKind.Hit))
+        if (hit is not { } met || !Quests.Listens(RaidGoalKind.Hit))
         {
             return;
         }
 
-        Func<long, bool> item = StandsForItem(thrown.Definition.TechnicalName);
+        Func<long, bool> item = StandsForItem(thrown);
         if (met.Arc is { } index)
         {
             WorldArc arc = Arcs.All[index];
-            Quests.Hit(thrown.Owner.Id, new QuestArc(arc.Guid, StandsFor(arc.Class), Arcs.Pose(arc).Location, item));
+            Quests.Hit(owner.Id, new QuestArc(arc.Guid, StandsFor(arc.Class), Arcs.Pose(arc).Location, item));
         }
         else if (PlayerOf(met.Target) is { } raider)
         {
-            Quests.Hit(thrown.Owner.Id, new QuestRaider(raider.Id, met.Point, item));
+            Quests.Hit(owner.Id, new QuestRaider(raider.Id, met.Point, item));
         }
     }
 
