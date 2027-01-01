@@ -6,7 +6,8 @@
 
 A player pays and gets everything in one step. What is owned once, such as an outfit, an emote or a stencil, can't be bought twice; what
 goes to the stash can. A bundle costs less by the price of the products in it that the player owns already. Buying the Premium Pass gives the
-premium rewards of every level reached so far, and from then on those of each new level.
+premium rewards of every level reached so far, and from then on those of each new level. Once the pass has ended, or while there are no
+Reward Passes, Host refuses to sell it.
 
 Players get Raider Tokens from quests and [Reward Passes](reward-passes.md). ARES has no payments, so it leaves out what the official store
 sells for real money: the packs of Raider Tokens and the sets that come with some. `packsForCoins` sells those for coins instead. An

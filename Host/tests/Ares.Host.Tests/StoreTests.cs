@@ -156,6 +156,18 @@ public sealed class StoreTests : IDisposable
         Assert.Equal((5, 1), (Stash(store, ItemTechnicalNames.Wires), Stash(store, ItemTechnicalNames.Oil)));
     }
 
+    [Theory]
+    [InlineData(1, true)]
+    [InlineData(4_000_000_000, false)]
+    public void The_premium_of_a_pass_that_is_not_open_is_not_sold(long passEnds, bool passes)
+    {
+        InventoryStore store = Create(tokens: 800, passEnds, passes);
+
+        Refused("product_not_sold", store, Premium);
+
+        Assert.Equal(800, Tokens(store));
+    }
+
     [Fact]
     public void The_client_gets_the_products_and_a_titled_section_as_a_row_of_tiles()
     {
@@ -247,7 +259,7 @@ public sealed class StoreTests : IDisposable
     private static OwnedItem Item(string type, long quantity) =>
         new(Guid.NewGuid().ToString("D"), type, quantity, OwnedItem.FullDurability, OwnedItem.FullDurability, "tag", 0);
 
-    private InventoryStore Create(long tokens)
+    private InventoryStore Create(long tokens, long passEnds = 4_000_000_000, bool passes = true)
     {
         string directory = Path.Combine(_database.Directory, "content");
         _ = SyntheticHost.Content(directory);
@@ -260,9 +272,12 @@ public sealed class StoreTests : IDisposable
         RewardPass pass = TestRewardPasses.Pass(Pass, SyntheticHost.PassCurrencies[0], tokensBack, tokensBack);
         TestRewardPasses.Write(directory, SyntheticHost.PassCurrencies[2], [pass.FreeItem, PremiumItem], [pass with
         {
+            EndAt = passEnds,
             PremiumItem = PremiumItem,
             Pages = [.. pass.Pages, new RewardPassPage(Pass + 3, [new RewardPassEntry(1, 1, 0, [oil], Premium: true), new RewardPassEntry(2, 2, 0, [wires], Premium: true)])],
         }]);
+        string file = Path.Combine(directory, AresContent.RewardPassesFile);
+        File.WriteAllText(file, File.ReadAllText(file).Replace("\"enabled\":true", passes ? "\"enabled\":true" : "\"enabled\":false", StringComparison.Ordinal));
         InventoryStore store = Reload(SyntheticHost.CatalogOf(AresContent.Load(directory)));
         store.Import(store.Inventory with { Stash = store.Inventory.Stash with { Items = [] }, Wallet = tokens == 0 ? [] : [Item(Currency, tokens)] }, store.Inventory.Revision);
         return store;
