@@ -10,8 +10,9 @@ namespace Ares.Raid.World.Enemies.Movement.Trained;
 /// </summary>
 internal sealed class ArcTrainedWalker
 {
-    // How much harder the game's physics drives a joint than the numbers of its drive say.
-    private const double JointStrength = 1.5;
+    /// <summary>How many of its actions twist the body: the two axes it is to twist toward.</summary>
+    public const int TwistActions = 6;
+
     private const double Degrees = 180 / Math.PI;
 
     private readonly ArcTrainedGaits _gaits;
@@ -104,7 +105,7 @@ internal sealed class ArcTrainedWalker
 
     private ArcTrainedStep Choose(ArcTrainedGait gait) => _gaits.Choose(gait, maimed: Body.Limbs.Any(static limb => !limb.HasLower));
 
-    private static ArcJointDrives DrivesOf(ArcTrainedWalk walk) => new(walk.Drives.Stiffness * JointStrength, walk.Drives.Damping * JointStrength, walk.Drives.MostForce);
+    private static ArcJointDrives DrivesOf(ArcTrainedWalk walk) => new(walk.Drives.Stiffness, walk.Drives.Damping, walk.Drives.MostForce);
 
     // The actions are the knee of each leg, then three angles of each hip, then the two axes the body is to twist toward.
     private void Steer(ArcWalkDrives drives, double seconds)
@@ -123,7 +124,7 @@ internal sealed class ArcTrainedWalker
             limb.HipTarget = ArcHoverMath.FromRotator(new Rotator(swing2 * Degrees, swing1 * Degrees, twist * Degrees));
         }
 
-        Body.Twist = Limp || drives.Twist == 0 ? default : Twisted(_actions.AsSpan(limbs * ArcLimb.Speeds, ArcLimb.BodySpeeds)) * drives.Twist;
+        Body.Twist = Limp || drives.Twist == 0 ? default : Twisted(_actions.AsSpan(limbs * ArcLimb.Speeds, TwistActions)) * drives.Twist;
         return;
 
         double Turned(int action, double most) => _joints[action].Toward(_actions[action] * drives.Range * most, seconds, drives.Seconds);

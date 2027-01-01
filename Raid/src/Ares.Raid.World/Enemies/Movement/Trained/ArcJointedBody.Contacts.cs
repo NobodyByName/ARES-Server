@@ -1,3 +1,4 @@
+using System.Numerics;
 using Ares.Raid.World.Collision;
 
 namespace Ares.Raid.World.Enemies.Movement.Trained;
@@ -11,36 +12,49 @@ internal record struct ArcTouch(bool Touching, Double3 Push, Double3 Place);
 /// <summary>What the parts of the ARC touch, and how it holds them.</summary>
 internal sealed partial class ArcJointedBody
 {
-    private const int MostContacts = 128;
+    // How many surfaces can push it at a time, and how many pushes each has: three corners, and two ways at two grips.
+    private const int MostPatches = 64;
+    private const int MostCorners = 3;
+    private const int MostGrips = 2;
+    private const int MostPatchPushes = MostCorners + (2 * MostGrips);
 
-    // The friction of its feet, and by a guess of every other part, on any ground.
-    private const double Friction = 0.8;
+    // The friction of its feet, and by a guess of every other part, on any ground. Each grip holds by it with the whole push of
+    // its surface, so a part that lies flat holds twice as well as one on a corner.
+    private const float Friction = 0.8f;
 
     // Surfaces this much farther away than a part gets in a tick are found too, in centimetres.
     private const double Reach = 8;
     private const double MostReach = 200;
 
-    // A corner this far over a surface can touch it during the step.
-    private const double Near = 10;
+    // A corner this little over a surface touches it. One that is higher comes down into the ground and is pushed out the tick
+    // after, as the ARC learned it, unless it falls so fast that it would be this deep in it.
+    private const double Near = 4;
+    private const double MostDepth = 20;
 
     // Corners this little higher than the lowest one carry the part too, when they are this far from it.
-    private const double Level = 4;
-    private const double Apart = 3;
+    private const double Level = 2;
+    private const double Apart = 2.5;
 
-    // The share of how deep a part is in a surface that it is pushed out in a step, and the fastest it is pushed out.
-    private const double Lift = 0.2;
-    private const double MostLift = 150;
+    // The share of the way to the surface that a corner gets in a tick: out of it when it is inside, and down to it at most when
+    // it is over it. And the fastest it is pushed out.
+    private const double Lift = 0.8;
+    private const double MostLift = 500;
 
-    private const int MostSweeps = 24;
+    // The share of what a grip slides that it is pulled back in a sweep.
+    private const float GripPull = 0.8f;
 
-    // Pushes that change no speed by more than this, in cm/s, are done.
-    private const double Settled = 0.05;
+    // Surfaces that face the same way: the cosine between them.
+    private const double SameWay = 0.999;
 
-    private readonly (ArcFeeler Feeler, Double3 Point, Double3 Normal)[] _planes;
-    private readonly Contact[] _contacts = new Contact[MostContacts];
+    private readonly (int Feeler, Double3 Point, Double3 Normal)[] _planes;
+    private readonly Patch[] _patches = new Patch[MostPatches];
+    private readonly Double3[] _cornerPlaces = new Double3[MostPatches * MostCorners];
     private readonly ArcTouch[] _touches;
+    private Grip[] _grips = new Grip[MostPatches];
+    private Grip[] _gripsBefore = new Grip[MostPatches];
     private int _planeCount;
-    private int _contactCount;
+    private int _patchCount;
+    private int _gripCount;
 
     /// <summary>What each body touched during the last tick.</summary>
     public ReadOnlySpan<ArcTouch> Touches => _touches;
@@ -49,83 +63,76 @@ internal sealed partial class ArcJointedBody
     private void FindSurfaces(double seconds)
     {
         _planeCount = 0;
-        foreach (ArcFeeler feeler in _frame.Feelers)
+        for (int index = 0; index < _frame.Feelers.Length; index++)
         {
+            ArcFeeler feeler = _frame.Feelers[index];
             if (!Has(feeler.Body))
             {
                 continue;
             }
 
-            Double3 from = _places[feeler.Body] + ArcHoverMath.Rotate(_turns[feeler.Body], feeler.From);
-            Double3 to = _places[feeler.Body] + ArcHoverMath.Rotate(_turns[feeler.Body], feeler.To);
+            (Double3 from, Double3 to) = (PlaceOf(feeler.Body, feeler.From), PlaceOf(feeler.Body, feeler.To));
             double reach = Math.Min(Reach + (SpeedAt(feeler.Body, (from + to) * 0.5).Length() * seconds * 1.5), MostReach);
             foreach (SurfacePlane surface in _surroundings.Near(from, to, feeler.Radius, reach))
             {
-                _planes[_planeCount++] = (feeler, Double3.From(surface.Point), Double3.From(surface.Normal));
+                _planes[_planeCount++] = (index, Double3.From(surface.Point), Double3.From(surface.Normal));
             }
         }
-    }
-
-    /// <summary>Whether a body has not broken off.</summary>
-    /// <param name="body">The body.</param>
-    /// <returns>Whether it is there.</returns>
-    public bool Has(int body) => body == 0 || (ArcWalkerFrame.IsLower(body) ? Limbs[ArcWalkerFrame.LimbOf(body)].HasLower : Limbs[ArcWalkerFrame.LimbOf(body)].HasUpper);
-
-    /// <summary>How fast a place on a body moves.</summary>
-    /// <param name="body">The body.</param>
-    /// <param name="place">The place, in the world.</param>
-    /// <returns>The speed, in cm/s.</returns>
-    public Double3 SpeedAt(int body, Double3 place)
-    {
-        Double3 speed = Velocity + Double3.Cross(Spin, place - Place);
-        if (body == 0)
-        {
-            return speed;
-        }
-
-        int limb = ArcWalkerFrame.LimbOf(body);
-        speed += Double3.Cross(Limbs[limb].HipRate, place - _places[ArcWalkerFrame.UpperOf(limb)]);
-        return ArcWalkerFrame.IsLower(body) ? speed + Double3.Cross(Limbs[limb].KneeAxis * Limbs[limb].KneeRate, place - _places[body]) : speed;
     }
 
     /// <summary>Finds the corners of the parts that touch the surfaces: up to three that carry a part on each.</summary>
-    private void FindContacts(double seconds)
+    private void AddContacts(double seconds)
     {
-        _contactCount = 0;
-        for (int index = 0; index < _planeCount; index++)
+        (_grips, _gripsBefore) = (_gripsBefore, _grips);
+        int before = _gripCount;
+        (_patchCount, _gripCount) = (0, 0);
+        for (int index = 0; index < _planeCount && _patchCount < MostPatches; index++)
         {
-            ((int body, _, _, _, Double3[] corners), Double3 point, Double3 normal) = _planes[index];
+            (int feeler, Double3 point, Double3 normal) = _planes[index];
+            (int body, _, _, _, Double3[] corners) = _frame.Feelers[feeler];
             Double3 down = ArcHoverMath.RotateInverse(_turns[body], normal);
-            double height = Double3.Dot(_places[body] - point, normal);
-            (int first, double low) = (0, double.MaxValue);
-            for (int corner = 0; corner < corners.Length; corner++)
+            (int first, double low) = Lowest(corners, down);
+            double height = low + Double3.Dot(_places[body] - point, normal);
+            double falls = -Double3.Dot(SpeedAt(body, PlaceOf(body, corners[first])), normal) * seconds;
+            if (height > Near && falls < height + MostDepth)
             {
-                double at = Double3.Dot(corners[corner], down);
-                if (at < low)
+                continue;
+            }
+
+            int from = _pushCount;
+            int place = _patchCount * MostCorners;
+            AddCorner(body, corners[first], point, normal, place, seconds);
+            int second = Farthest(corners, down, low + Level, corners[first], default);
+            if (second >= 0)
+            {
+                AddCorner(body, corners[second], point, normal, place + 1, seconds);
+                int third = Farthest(corners, down, low + Level, corners[first], (corners[second] - corners[first]).Normalized());
+                if (third >= 0)
                 {
-                    (first, low) = (corner, at);
+                    AddCorner(body, corners[third], point, normal, place + 2, seconds);
                 }
             }
 
-            if (low + height > Near)
-            {
-                continue;
-            }
+            int count = _pushCount - from;
+            AddGrips(feeler, normal, _cornerPlaces.AsSpan(place, count), point, _gripsBefore.AsSpan(0, before), seconds);
+            _patches[_patchCount] = new Patch(body, _patchCount, from, count, _pushCount - from - count);
+            _patchCount++;
+        }
+    }
 
-            AddContact(body, corners[first], point, normal, seconds);
-            int second = Farthest(corners, down, low + Level, corners[first], default);
-            if (second < 0)
+    private static (int Corner, double At) Lowest(Double3[] corners, Double3 down)
+    {
+        (int lowest, double low) = (0, double.MaxValue);
+        for (int corner = 0; corner < corners.Length; corner++)
+        {
+            double at = Double3.Dot(corners[corner], down);
+            if (at < low)
             {
-                continue;
-            }
-
-            AddContact(body, corners[second], point, normal, seconds);
-            int third = Farthest(corners, down, low + Level, corners[first], (corners[second] - corners[first]).Normalized());
-            if (third >= 0)
-            {
-                AddContact(body, corners[third], point, normal, seconds);
+                (lowest, low) = (corner, at);
             }
         }
+
+        return (lowest, low);
     }
 
     // The low corner farthest from another one, or from a line through it; -1 when none is far enough.
@@ -150,210 +157,204 @@ internal sealed partial class ArcJointedBody
         return farthest;
     }
 
-    private void AddContact(int body, Double3 corner, Double3 point, Double3 normal, double seconds)
+    // A corner over the ground may come down to it, one in the ground is pushed out.
+    private void AddCorner(int body, Double3 corner, Double3 point, Double3 normal, int index, double seconds)
     {
-        if (_contactCount == MostContacts)
+        Double3 place = PlaceOf(body, corner);
+        _cornerPlaces[index] = place;
+        double gap = Double3.Dot(place - point, normal);
+        ref ArcPush push = ref AddGround(body, normal, place);
+        push.Wanted = (float)(push.Brake * Math.Min(-gap * Lift / seconds, MostLift));
+        push.Settled = Math.Min(push.Wanted, 0);
+        push.Least = 0;
+    }
+
+    private ref ArcPush AddGround(int body, Double3 way, Double3 place)
+    {
+        Double3 arm = Double3.Cross(place - _middles[body], way);
+        ref ArcPush push = ref Add(body, body, way, default, arm);
+        push.Brake = 1 / EaseOf(push, _ease[body]);
+        push.Kept = 1;
+        return ref push;
+    }
+
+    /// <summary>
+    /// Holds a part that touches the ground at up to two places. It is held where it first touched, so that it does not creep,
+    /// until it slides or rolls on.
+    /// </summary>
+    private void AddGrips(int feeler, Double3 normal, ReadOnlySpan<Double3> corners, Double3 point, ReadOnlySpan<Grip> before, double seconds)
+    {
+        int body = _frame.Feelers[feeler].Body;
+        Grip grip = Find(feeler, normal, before);
+        if (grip.Count == MostGrips && 4 * (grip.First.Own - grip.Second.Own).LengthSquared() < Spread(corners))
+        {
+            grip.Count = 0;
+        }
+
+        foreach (Double3 corner in corners)
+        {
+            if (grip.Count == MostGrips || Double3.Dot(corner - point, normal) >= Near)
+            {
+                continue;
+            }
+
+            Anchor anchor = new(ArcHoverMath.RotateInverse(_turns[body], corner - _places[body]), corner);
+            if (grip.Count == 0)
+            {
+                (grip.First, grip.Count) = (anchor, 1);
+            }
+            else if ((corner - PlaceOf(body, grip.First.Own)).LengthSquared() > Apart * Apart)
+            {
+                (grip.Second, grip.Count) = (anchor, MostGrips);
+            }
+        }
+
+        (grip.Feeler, grip.Normal, grip.OwnNormal) = (feeler, normal, grip.IsOld ? grip.OwnNormal : ArcHoverMath.RotateInverse(_turns[body], normal));
+        (grip.IsOld, grip.Slides) = (true, false);
+        _grips[_gripCount++] = grip;
+        if (grip.Count == 0)
         {
             return;
         }
 
-        Double3 place = _places[body] + ArcHoverMath.Rotate(_turns[body], corner);
-        double gap = Double3.Dot(place - point, normal);
-        Double3 side = Double3.Cross(Math.Abs(normal.X) < 0.7 ? new Double3(1, 0, 0) : new Double3(0, 1, 0), normal).Normalized();
-        ref Contact contact = ref _contacts[_contactCount++];
-        contact = new Contact
+        Double3 speed = Double3.From(_motions[body].Along);
+        Double3 side = speed - (normal * Double3.Dot(speed, normal));
+        side = side.LengthSquared() > 1e-4 ? side.Normalized() : Double3.Cross(Math.Abs(normal.X) < 0.7 ? new Double3(1, 0, 0) : new Double3(0, 1, 0), normal).Normalized();
+        Double3 front = Double3.Cross(normal, side);
+        AddGrip(body, grip.First, side, front, seconds);
+        if (grip.Count == MostGrips)
         {
-            Body = body,
-            Limb = ArcWalkerFrame.LimbOf(body),
-            Place = place,
-            Away = gap > 0 ? gap / seconds : Math.Max(gap * Lift / seconds, -MostLift),
-        };
-        contact.Out.Way = normal;
-        contact.Side.Way = side;
-        contact.Front.Way = Double3.Cross(normal, side);
+            AddGrip(body, grip.Second, side, front, seconds);
+        }
     }
 
-    /// <summary>
-    /// Pushes the parts that touch something until none goes into it and none slides that is held. Each push changes the speeds
-    /// of the body and of the part's own leg; the other legs follow the body.
-    /// </summary>
-    /// <param name="along">How fast the body moves without any push.</param>
-    /// <param name="around">How fast it turns.</param>
-    /// <returns>The body's speeds with the pushes.</returns>
-    private (Double3 Along, Double3 Around) Push(Double3 along, Double3 around)
+    // What held the part in the tick before, if it still does: a new grip otherwise.
+    private Grip Find(int feeler, Double3 normal, ReadOnlySpan<Grip> before)
     {
-        Span<Contact> contacts = _contacts.AsSpan(0, _contactCount);
-        foreach (ref Contact contact in contacts)
+        int body = _frame.Feelers[feeler].Body;
+        foreach (ref readonly Grip grip in before)
         {
-            Prepare(ref contact, ref contact.Out, ref along, ref around);
-            Prepare(ref contact, ref contact.Side, ref along, ref around);
-            Prepare(ref contact, ref contact.Front, ref along, ref around);
+            if (grip is { Slides: false, Count: > 0 } && grip.Feeler == feeler && Double3.Dot(grip.Normal, normal) > SameWay
+                && Double3.Dot(ArcHoverMath.Rotate(_turns[body], grip.OwnNormal), normal) > SameWay
+                && IsNear(grip.First) && (grip.Count < MostGrips || IsNear(grip.Second)))
+            {
+                return grip;
+            }
         }
 
-        return Sweep(along, around);
+        return default;
+
+        bool IsNear(Anchor anchor) => Math.Abs(Double3.Dot(PlaceOf(body, anchor.Own) - anchor.Place, normal)) < Apart;
     }
 
-    /// <summary>
-    /// Lets go of the speed at which parts are pushed out of what they are in. That moves them once but is no speed they keep:
-    /// a foot would jump off the ground again and again.
-    /// </summary>
-    /// <returns>Whether any part was pushed out.</returns>
-    private bool Loosen()
+    private static double Spread(ReadOnlySpan<Double3> corners)
     {
-        bool loosened = false;
-        foreach (ref Contact contact in _contacts.AsSpan(0, _contactCount))
+        (Double3 least, Double3 most) = (corners[0], corners[0]);
+        foreach (Double3 corner in corners)
         {
-            if (contact.Away >= 0)
+            (least, most) = (Double3.Min(least, corner), Double3.Max(most, corner));
+        }
+
+        return (most - least).LengthSquared();
+    }
+
+    private void AddGrip(int body, Anchor anchor, Double3 side, Double3 front, double seconds)
+    {
+        Double3 place = PlaceOf(body, anchor.Own);
+        foreach (Double3 way in (ReadOnlySpan<Double3>)[side, front])
+        {
+            ref ArcPush push = ref AddGround(body, way, place);
+            push.Brake *= GripPull;
+            push.Wanted = (float)(push.Brake * Double3.Dot(anchor.Place - place, way) / seconds);
+        }
+    }
+
+    private void Solve(in Patch patch, bool settle, bool friction)
+    {
+        ref ArcMotion motion = ref _motions[patch.Body];
+        (Vector3 along, Vector3 around) = (motion.Along, motion.Around);
+        float ease = _ease[patch.Body];
+        float all = 0;
+        foreach (ref ArcPush push in _pushes.AsSpan(patch.From, patch.Corners))
+        {
+            float speed = Vector3.Dot(push.Way, along) + Vector3.Dot(push.SecondArm, around);
+            float strength = Math.Max(push.Strength + push.Wanted - (push.Brake * speed), 0);
+            float more = strength - push.Strength;
+            push.Strength = strength;
+            all += strength;
+            along += push.Way * (more * ease);
+            around += push.SecondTurn * more;
+            if (settle)
             {
-                continue;
+                push.Wanted = push.Settled;
+            }
+        }
+
+        if (friction && patch.Grips > 0)
+        {
+            float most = Friction * all;
+            bool slides = false;
+            foreach (ref ArcPush push in _pushes.AsSpan(patch.From + patch.Corners, patch.Grips))
+            {
+                float speed = Vector3.Dot(push.Way, along) + Vector3.Dot(push.SecondArm, around);
+                float wanted = push.Strength + push.Wanted - (push.Brake * speed);
+                float strength = Math.Min(Math.Max(wanted, -most), most);
+                slides |= Math.Abs(wanted) > most;
+                float more = strength - push.Strength;
+                push.Strength = strength;
+                along += push.Way * (more * ease);
+                around += push.SecondTurn * more;
+                if (settle)
+                {
+                    push.Wanted = 0;
+                }
             }
 
-            loosened |= contact.Out.Strength > 0;
-            contact.Away = 0;
+            _grips[patch.Index].Slides = slides;
         }
 
-        return loosened;
+        (motion.Along, motion.Around) = (along, around);
     }
 
-    private (Double3 Along, Double3 Around) Sweep(Double3 along, Double3 around)
+    // Places are summed by strength.
+    private void KeepTouches()
     {
-        Span<Contact> contacts = _contacts.AsSpan(0, _contactCount);
-        for (int sweep = 0; sweep < MostSweeps; sweep++)
+        foreach (ref readonly Patch patch in _patches.AsSpan(0, _patchCount))
         {
-            double most = 0;
-            foreach (ref Contact contact in contacts)
+            for (int corner = 0; corner < patch.Corners; corner++)
             {
-                ArcLimb? limb = contact.Limb < 0 ? null : Limbs[contact.Limb];
-                ref Row normal = ref contact.Out;
-                double before = normal.Strength;
-                normal.Strength = Math.Max(0, before - ((normal.Speed(along, around, limb) + contact.Away) * normal.Ease));
-                double change = normal.Strength - before;
-                if (change != 0)
-                {
-                    normal.Push(change, ref along, ref around, limb);
-                    most = Math.Max(most, Math.Abs(change) / normal.Ease);
-                }
-
-                ref Row side = ref contact.Side;
-                ref Row front = ref contact.Front;
-                if (normal.Strength == 0 && side.Strength == 0 && front.Strength == 0)
+                ref readonly ArcPush push = ref _pushes[patch.From + corner];
+                if (push.Strength <= 0)
                 {
                     continue;
                 }
 
-                double sideways = side.Strength - (side.Speed(along, around, limb) * side.Ease);
-                double forward = front.Strength - (front.Speed(along, around, limb) * front.Ease);
-                double pull = Math.Sqrt((sideways * sideways) + (forward * forward));
-                if (pull > Friction * normal.Strength)
-                {
-                    double held = Friction * normal.Strength / pull;
-                    (sideways, forward) = (sideways * held, forward * held);
-                }
-
-                (double sideChange, double frontChange) = (sideways - side.Strength, forward - front.Strength);
-                (side.Strength, front.Strength) = (sideways, forward);
-                side.Push(sideChange, ref along, ref around, limb);
-                front.Push(frontChange, ref along, ref around, limb);
-                most = Math.Max(most, Math.Max(Math.Abs(sideChange) / side.Ease, Math.Abs(frontChange) / front.Ease));
+                ref ArcTouch touch = ref _touches[patch.Body];
+                Double3 place = _cornerPlaces[(patch.Index * MostCorners) + corner];
+                double before = touch.Push.Length();
+                touch.Push += Double3.From(push.Way) * push.Strength;
+                touch.Place = touch.Touching ? touch.Place + ((place - touch.Place) * (push.Strength / (before + push.Strength))) : place;
+                touch.Touching = true;
             }
-
-            if (most < Settled)
-            {
-                break;
-            }
-        }
-
-        return (along, around);
-    }
-
-    // Works out what a push along a row does. It starts with what the last pass over the same step ended with.
-    private void Prepare(ref Contact contact, ref Row row, ref Double3 along, ref Double3 around)
-    {
-        (row.Along, row.Around) = (row.Way, Double3.Cross(contact.Place - Place, row.Way));
-        ArcLimb? limb = contact.Limb < 0 ? null : Limbs[contact.Limb];
-        double ease = 0;
-        if (limb is not null)
-        {
-            row.Hip = Double3.Cross(contact.Place - _places[ArcWalkerFrame.UpperOf(contact.Limb)], row.Way);
-            row.Knee = ArcWalkerFrame.IsLower(contact.Body) ? Double3.Dot(limb.KneeAxis, Double3.Cross(contact.Place - _places[contact.Body], row.Way)) : 0;
-            (row.HipGain, row.KneeGain) = limb.Gained(row.Hip, row.Knee);
-            (Double3 carriedAlong, Double3 carriedAround) = limb.Carried(row.Hip, row.Knee);
-            row.Along -= carriedAlong;
-            row.Around -= carriedAround;
-            ease = Double3.Dot(row.Hip, row.HipGain) + (row.Knee * row.KneeGain);
-        }
-
-        (row.AlongGain, row.AroundGain) = Divide(row.Along, row.Around);
-        row.Ease = 1 / (ease + Double3.Dot(row.Along, row.AlongGain) + Double3.Dot(row.Around, row.AroundGain));
-        if (row.Strength != 0)
-        {
-            row.Push(row.Strength, ref along, ref around, limb);
         }
     }
 
-    // Adds what the step pushed to what the tick pushed. Places are summed by strength, from the body's place at that moment.
-    private void KeepTouches()
+    /// <summary>The pushes of a surface on a part: those of its corners, then those of its grips.</summary>
+    private readonly record struct Patch(int Body, int Index, int From, int Corners, int Grips);
+
+    /// <summary>A place where the ground holds a part, in the part's space and in the world.</summary>
+    private readonly record struct Anchor(Double3 Own, Double3 Place);
+
+    /// <summary>How the ground holds a part, from tick to tick.</summary>
+    private struct Grip
     {
-        foreach (ref Contact contact in _contacts.AsSpan(0, _contactCount))
-        {
-            double strength = contact.Out.Strength;
-            if (strength <= 0)
-            {
-                continue;
-            }
-
-            ref ArcTouch touch = ref _touches[contact.Body];
-            double before = touch.Push.Length();
-            touch.Push += contact.Out.Way * strength;
-            touch.Place = touch.Touching ? touch.Place + ((contact.Place - touch.Place) * (strength / (before + strength))) : contact.Place;
-            touch.Touching = true;
-        }
-    }
-
-    /// <summary>A corner of a part that touches a surface.</summary>
-    private struct Contact
-    {
-        public int Body;
-        public int Limb;
-        public Double3 Place;
-        public double Away;
-        public Row Out;
-        public Row Side;
-        public Row Front;
-    }
-
-    /// <summary>One way a corner is pushed: how fast it goes that way for each speed of the body and its leg, and what a push does to them.</summary>
-    private struct Row
-    {
-        public Double3 Way;
-        public Double3 Along;
-        public Double3 Around;
-        public Double3 Hip;
-        public double Knee;
-        public Double3 AlongGain;
-        public Double3 AroundGain;
-        public Double3 HipGain;
-        public double KneeGain;
-        public double Ease;
-        public double Strength;
-
-        public readonly double Speed(Double3 along, Double3 around, ArcLimb? limb)
-        {
-            double speed = Double3.Dot(Along, along) + Double3.Dot(Around, around);
-            return limb is null ? speed : speed + Double3.Dot(Hip, limb.FreeHip) + (Knee * limb.FreeKnee);
-        }
-
-        public readonly void Push(double strength, ref Double3 along, ref Double3 around, ArcLimb? limb)
-        {
-            along += AlongGain * strength;
-            around += AroundGain * strength;
-            if (limb is null)
-            {
-                return;
-            }
-
-            limb.FreeHip += HipGain * strength;
-            limb.FreeKnee += KneeGain * strength;
-        }
+        public int Feeler;
+        public Double3 Normal;
+        public Double3 OwnNormal;
+        public Anchor First;
+        public Anchor Second;
+        public int Count;
+        public bool IsOld;
+        public bool Slides;
     }
 }

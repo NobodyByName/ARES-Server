@@ -25,6 +25,17 @@ internal readonly record struct SymmetricMatrix(double Xx, double Yy, double Zz,
         (matrix.Xy * vector.X) + (matrix.Yy * vector.Y) + (matrix.Yz * vector.Z),
         (matrix.Xz * vector.X) + (matrix.Yz * vector.Y) + (matrix.Zz * vector.Z));
 
+    /// <summary>The matrix that undoes this one.</summary>
+    /// <returns>The inverse.</returns>
+    public SymmetricMatrix Inverse()
+    {
+        double xx = (Yy * Zz) - (Yz * Yz);
+        double xy = (Xz * Yz) - (Xy * Zz);
+        double xz = (Xy * Yz) - (Xz * Yy);
+        double all = (Xx * xx) + (Xy * xy) + (Xz * xz);
+        return new SymmetricMatrix(xx, (Xx * Zz) - (Xz * Xz), (Xx * Yy) - (Xy * Xy), xy, xz, (Xy * Xz) - (Xx * Yz)) * (1 / all);
+    }
+
     /// <summary>What a mass adds to how hard a body is to turn when it lies this far from the axes.</summary>
     /// <param name="mass">The mass.</param>
     /// <param name="away">Where it lies.</param>

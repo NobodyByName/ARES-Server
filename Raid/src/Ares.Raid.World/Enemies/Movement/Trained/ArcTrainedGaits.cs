@@ -58,6 +58,6 @@ public sealed class ArcTrainedGaits
 
     // Each joint has an action, and the body two ways to point, by three values each.
     private static bool Fits(ArcTrainedWalk walk, ArcWalkerFrame frame) =>
-        walk.Actions == (frame.Limbs.Length * ArcLimb.Speeds) + (walk.Drives.Twist > 0 ? ArcLimb.BodySpeeds : 0)
+        walk.Actions == (frame.Limbs.Length * ArcLimb.Speeds) + (walk.Drives.Twist > 0 ? ArcTrainedWalker.TwistActions : 0)
         && ArcWalkSenses.Count(walk, frame.Limbs.Length) == walk.Features;
 }

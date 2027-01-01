@@ -186,7 +186,7 @@ internal sealed class ArcWalkerFrame
         return ArcHoverMath.FromZx(Double3.Cross(first, Double3.From(frame.Secondary)), first);
     }
 
-    // The capsules around a body's corners, along its first axis.
+    // The capsules around a body's corners, along its first axis: no corner lies outside.
     private static IEnumerable<ArcFeeler> Feel(int body, Double3[] corners)
     {
         double least = corners.Min(corner => corner.X);
@@ -207,8 +207,7 @@ internal sealed class ArcWalkerFrame
             double y = (within.Min(corner => corner.Y) + within.Max(corner => corner.Y)) / 2;
             double z = (within.Min(corner => corner.Z) + within.Max(corner => corner.Z)) / 2;
             double radius = within.Max(corner => Math.Sqrt(((corner.Y - y) * (corner.Y - y)) + ((corner.Z - z) * (corner.Z - z))));
-            double half = Math.Max((length / 2) - radius, 0);
-            yield return new ArcFeeler(body, new Double3(((from + to) / 2) - half, y, z), new Double3(((from + to) / 2) + half, y, z), radius, within);
+            yield return new ArcFeeler(body, new Double3(from, y, z), new Double3(to, y, z), radius, within);
         }
     }
 }

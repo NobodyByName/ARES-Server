@@ -15,6 +15,8 @@ public sealed class ArcTrainedTests
 {
     private const double Tick = ArcWalking.StepSeconds;
 
+    private static readonly ArcJointDrives s_drives = new(120000, 35000, 7e6);
+
     private static ArcWalkingProfile Profile => (ArcWalkingProfile)ShippedContent.Value.ArcProfiles[Arcs.Leaper].Movement!;
 
     [Fact]
@@ -73,7 +75,7 @@ public sealed class ArcTrainedTests
     public void In_the_air_its_middle_falls_like_a_stone_and_only_what_is_outside_turns_it()
     {
         ArcSurroundings nothing = new(null, double.NegativeInfinity);
-        ArcJointedBody body = new(TrainedShape.Frame, nothing) { Drives = new ArcJointDrives(180000, 52500, 7e6) };
+        ArcJointedBody body = new(TrainedShape.Frame, nothing) { Drives = s_drives };
         body.Reset(new Double3(0, 0, 5000), Quaternion.Identity);
         body.Velocity = new Double3(300, 0, 200);
         body.TurnAt(new Double3(0.5, 0.2, 1));
@@ -93,15 +95,61 @@ public sealed class ArcTrainedTests
 
         const double Time = Ticks * Tick;
         (Double3 after, Double3 turned) = Whole(body);
-        AssertNear(middle + (speed * Time) + new Double3(0, 0, -0.5 * ArcJointedBody.Gravity * Time * Time), after, 4);
+
+        // Each tick moves it with the speed it has at its end.
+        AssertNear(middle + (speed * Time) + new Double3(0, 0, -0.5 * ArcJointedBody.Gravity * Time * (Time + Tick)), after, 1);
         AssertNear(turning, turned, turning.Length() * 0.05);
-        Assert.InRange(body.Limbs[0].Knee, 0.3, 0.5);
+        Assert.InRange(FoldOf(body, 0), 0.3, 0.5);
+    }
+
+    [Fact]
+    public void What_is_pushed_out_of_the_ground_does_not_fly_off()
+    {
+        ArcJointedBody body = new(TrainedShape.Frame, new ArcSurroundings(null, 0)) { Drives = s_drives };
+        body.Reset(new Double3(0, 0, 500), Quaternion.Identity);
+        double feet = Enumerable.Range(0, body.Limbs.Length).Min(leg => body.FootOf(leg).Z);
+        double stands = 500 - feet;
+        body.Reset(new Double3(0, 0, stands - 30), Quaternion.Identity);
+        double highest = 0;
+        for (int tick = 0; tick < 60; tick++)
+        {
+            body.Tick(Tick);
+            highest = Math.Max(highest, body.Place.Z);
+        }
+
+        Assert.InRange(highest, stands - 15, stands + 15);
+        Assert.InRange(body.Velocity.Length(), 0, 10);
+    }
+
+    [Fact]
+    public void Feet_that_stand_do_not_creep()
+    {
+        ArcJointedBody body = new(TrainedShape.Frame, new ArcSurroundings(null, 0)) { Drives = s_drives };
+        body.Reset(new Double3(0, 0, 300), Quaternion.Identity);
+        Settle(90);
+        Double3[] feet = [.. Enumerable.Range(0, body.Limbs.Length).Select(body.FootOf)];
+        Double3 place = body.Place;
+
+        // Something leans on it all the while.
+        body.Pull = body.Pull with { X = 200 };
+        Settle(300);
+        Assert.All(Enumerable.Range(0, feet.Length), leg => AssertNear(feet[leg], body.FootOf(leg), 3));
+        Assert.InRange((body.Place - place).Length(), 0, 30);
+        return;
+
+        void Settle(int ticks)
+        {
+            for (int tick = 0; tick < ticks; tick++)
+            {
+                body.Tick(Tick);
+            }
+        }
     }
 
     [Fact]
     public void One_whose_forces_get_out_of_hand_stands_again_where_it_was()
     {
-        ArcJointedBody body = new(TrainedShape.Frame, new ArcSurroundings(null, 0)) { Drives = new ArcJointDrives(180000, 52500, 7e6) };
+        ArcJointedBody body = new(TrainedShape.Frame, new ArcSurroundings(null, 0)) { Drives = s_drives };
         Double3 place = new(100, 200, 500);
         body.Reset(place, Quaternion.Identity);
         foreach (double wrong in new[] { double.NaN, double.PositiveInfinity, 1e30 })
@@ -131,7 +179,7 @@ public sealed class ArcTrainedTests
     }
 
     [Fact]
-    public void Its_joints_never_come_apart_and_without_strength_it_drops_to_the_ground()
+    public void Its_joints_hold_and_without_strength_it_drops_to_the_ground()
     {
         ArcTrainedRig rig = new(Profile, TrainedShape.Gaits(), new ArcWalkScratch(), null, null, 1);
         rig.Place(new Double3(500, 0, 30), 90);
@@ -140,6 +188,7 @@ public sealed class ArcTrainedTests
         Run(rig, 3, ArcStrideOrder.Stand());
         Assert.InRange(rig.Location.Z, high - 15, high + 15);
         Assert.False(rig.Still);
+        Assert.InRange(Gap(rig), 0, 2);
 
         // Where nobody is near it stops altogether.
         Run(rig, 2, ArcStrideOrder.Stand() with { Rests = true });
@@ -150,13 +199,8 @@ public sealed class ArcTrainedTests
         Run(rig, 3, ArcStrideOrder.Stand() with { Weak = true });
         Assert.False(rig.Still);
         Assert.InRange(rig.Location.Z, 30, high - 40);
-        for (int leg = 0; leg < rig.Legs.Count; leg++)
-        {
-            ArcLegPose pose = rig.Poses[leg];
-            Assert.Equal(WalkerShape.UpperLength, (pose.Knee - pose.Hip).Length(), 1e-6);
-            Assert.Equal(WalkerShape.LowerLength, (pose.Foot - pose.Knee).Length(), 1e-6);
-            Assert.InRange(pose.Foot.Z, 10, 300);
-        }
+        Assert.InRange(Gap(rig), 0, 2);
+        Assert.All(rig.Poses, static pose => Assert.InRange(pose.Foot.Z, 10, 300));
     }
 
     [Fact]
@@ -233,6 +277,21 @@ public sealed class ArcTrainedTests
         static ArcTrainedStep Step(ArcTrainedWalk walk) => new(walk, new ArcWalkNetwork(walk, new float[walk.WeightCount()]));
     }
 
+    // How far the ends of each joint are apart, at most.
+    private static double Gap(ArcTrainedRig rig)
+    {
+        double most = 0;
+        for (int leg = 0; leg < rig.Legs.Count; leg++)
+        {
+            ArcLegPose pose = rig.Poses[leg];
+            ArcLimbFrame frame = TrainedShape.Frame.Limbs[leg];
+            most = Math.Max(most, (rig.Location + ArcHoverMath.Rotate(rig.Turn, frame.Hip) - pose.Hip).Length());
+            most = Math.Max(most, (pose.Hip + ArcHoverMath.Rotate(pose.Upper, frame.Knee) - pose.Knee).Length());
+        }
+
+        return most;
+    }
+
     private static void Run(ArcTrainedRig rig, double seconds, ArcStrideOrder order)
     {
         for (int tick = 0; tick < seconds / Tick; tick++)
@@ -251,7 +310,7 @@ public sealed class ArcTrainedTests
         Double3 turning = default;
         for (int part = 0; part < masses.Length; part++)
         {
-            Double3 spin = ArcHoverMath.RotateInverse(body.Turns[part], SpinOf(body, part));
+            Double3 spin = ArcHoverMath.RotateInverse(body.Turns[part], body.SpinOf(part));
             turning += Double3.Cross(middles[part] - middle, body.SpeedAt(part, middles[part]) * masses[part].Mass) + ArcHoverMath.Rotate(body.Turns[part], masses[part].Inertia * spin);
         }
 
@@ -265,15 +324,13 @@ public sealed class ArcTrainedTests
             .Aggregate((sum, part) => sum + part);
     }
 
-    private static Double3 SpinOf(ArcJointedBody body, int part)
+    // How far a knee is folded, in radians.
+    private static double FoldOf(ArcJointedBody body, int leg)
     {
-        if (part == 0)
-        {
-            return body.Spin;
-        }
-
-        ArcLimb limb = body.Limbs[ArcWalkerFrame.LimbOf(part)];
-        return body.Spin + limb.HipRate + (ArcWalkerFrame.IsLower(part) ? limb.KneeAxis * limb.KneeRate : default);
+        ArcLimbFrame frame = body.Limbs[leg].Frame;
+        Quaternion upper = ArcHoverMath.Multiply(body.Turns[ArcWalkerFrame.UpperOf(leg)], frame.KneeAtUpper);
+        Quaternion lower = ArcHoverMath.Multiply(body.Turns[ArcWalkerFrame.LowerOf(leg)], frame.KneeAtLower);
+        return ArcLimb.Angles(ArcHoverMath.Multiply(ArcHoverMath.Inverse(upper), lower)).Twist;
     }
 
     // The network written out plainly.

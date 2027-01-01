@@ -29,8 +29,11 @@ internal sealed class ArcTrainedRig : IArcJumper
     // How far from it something it only faces counts as being, in centimetres.
     private const double FocusDistance = 2000;
 
-    // It always moves a little where it stands, as long as it may be seen. Otherwise it stops once it stood for so long, in seconds.
+    // It always moves a little where it stands, as long as it may be seen. Otherwise it stops once it stood for so long, in
+    // seconds, without getting faster than this (centimetres and radians per second).
     private const double StillSeconds = 1;
+    private const double StillSpeed = 30;
+    private const double StillSpin = 0.5;
 
     // Something holds it up when it gets less far than this in so long, in centimetres and seconds.
     private const double HeldDistance = 50;
@@ -218,8 +221,9 @@ internal sealed class ArcTrainedRig : IArcJumper
 
         // Lost legs slow it down by themselves, until it has too few to get anywhere.
         ArcWalkGoal goal = order.Place is { } place && SpeedLeft > 0 ? Go(place, order.Speed) : Stand(order.Face);
+        Double3 from = _body.Place;
         _walker.Tick(goal, seconds);
-        _quiet = rests && !_turning ? _quiet + (Touches() > 0 ? seconds : 0) : 0;
+        _quiet = rests && !_turning && IsCalm(from, StillSpeed * seconds, StillSpin) ? _quiet + seconds : 0;
         if (Still)
         {
             _body.Stop();
@@ -314,8 +318,9 @@ internal sealed class ArcTrainedRig : IArcJumper
         _dead += seconds;
         _body.Drives = ArcJointDrives.Slack;
         _body.Twist = default;
+        Double3 from = _body.Place;
         _body.Tick(seconds);
-        _resting = Touches() > 0 && _body.Velocity.Length() < RestSpeed && _body.Spin.Length() < RestSpin ? _resting + seconds : 0;
+        _resting = IsCalm(from, RestSpeed * seconds, RestSpin) ? _resting + seconds : 0;
         Settle();
     }
 
@@ -369,6 +374,11 @@ internal sealed class ArcTrainedRig : IArcJumper
         double off = way.Length() > 1 ? Math.IEEERemainder(Math.Atan2(way.Y, way.X) - Math.Atan2(ahead.Y, ahead.X), 2 * Math.PI) : 0;
         _body.TurnAt(upright + (ArcHoverMath.Up * Math.Clamp(off * YawPull, -MostYaw, MostYaw)));
     }
+
+    // Whether it touches something and hardly moved from where it was. What holds it up shows in its velocity even where it
+    // stands, so that doesn't tell.
+    private bool IsCalm(Double3 from, double distance, double spin) =>
+        Touches() > 0 && (_body.Place - from).Length() < distance && _body.Spin.Length() < spin;
 
     private int Touches()
     {

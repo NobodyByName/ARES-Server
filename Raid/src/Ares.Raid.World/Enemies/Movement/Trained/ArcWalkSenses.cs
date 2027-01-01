@@ -87,7 +87,7 @@ internal sealed class ArcWalkSenses
         ArcTouchSense => 9 + (TouchValues * (1 + (2 * limbs))),
         ArcPaceSense pace => 1 + (pace.Way ? 3 : 0) + (pace.Facing ? 3 : 0),
         ArcBehaviorSense behavior => behavior.Behaviors.Length,
-        ArcGoalSense goal => goal.Frames * GoalValues * ((goal.Place ? 1 : 0) + (goal.Focus ? 1 : 0)),
+        ArcGoalSense goal => GoalValues * ((goal.Place ? goal.Frames : 0) + (goal.Focus ? 1 : 0)),
         ArcActionSense => walk.Actions,
         _ => 1,
     });
