@@ -166,6 +166,12 @@ public sealed class LootSettingsContentTests : IDisposable
     [InlineData(AresContent.LootSpawnFile, "looseChances/Socket.LootContainer", "0.1", "looseChances: no loose item socket has the tag Socket.LootContainer or a tag below it")]
     [InlineData(AresContent.LootSpawnFile, "looseChances/Socket.Loot", "2", "the chance of Socket.Loot must be from 0 to 1")]
     [InlineData(AresContent.LootSpawnFile, "looseChances/socket.loot", "0.5", "looseChances lists socket.loot twice")]
+    [InlineData(AresContent.LootContentsFile, "singleItemShares/StaticValueLootTable_Nope", "{}", "singleItemShares: the game data has no loot table StaticValueLootTable_Nope")]
+    [InlineData(AresContent.LootContentsFile, "singleItemShares/StaticValueLootTable_BuriedTresureSingleItems_Blizzard", "null", "StaticValueLootTable_BuriedTresureSingleItems_Blizzard needs items")]
+    [InlineData(AresContent.LootContentsFile, "singleItemShares/StaticValueLootTable_BuriedTresureSingleItems_Blizzard/DA_Item_HeavyAmmo", "0.1",
+        "the loot table StaticValueLootTable_BuriedTresureSingleItems_Blizzard has no item DA_Item_HeavyAmmo")]
+    [InlineData(AresContent.LootContentsFile, "singleItemShares/StaticValueLootTable_BuriedTresureSingleItems_Blizzard/DA_Item_Salvage_BlizzardKeyItem", "1.5",
+        "the share of DA_Item_Salvage_BlizzardKeyItem must be from 0 to 1")]
     [InlineData(AresContent.LootContentsFile, "looseItems/tables[0]", "\"StaticValueLootTable_Nope\"", "looseItems: the game data has no loot table StaticValueLootTable_Nope")]
     [InlineData(AresContent.LootContentsFile, "looseItems/amount", """{ "min": 0, "max": 2 }""", "looseItems amount must have 1 <= min <= max")]
     [InlineData(AresContent.LootContentsFile, "looseItems/pools[0]/tags[0]", "\"Socket.LootContainer.Tech\"", "loose item pool Supplies: no loose item socket has the tag Socket.LootContainer.Tech or a tag below it")]
