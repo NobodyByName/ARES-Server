@@ -1565,7 +1565,7 @@ globalThis.AresContent = {
               "name": "Tick",
               "technical": "DA_EnemyType_Tick",
               "status": "working",
-              "note": "Waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off. Many of its animations look wrong. Not yet seen in a live run: pulling it off with the interact button, by the held raider or by one next to them, and shaking it off with a zipline, a ladder, a Snap Hook that catches or by running out of stamina. How long several of them take to pull off is a guess."
+              "note": "Waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off. Many of its animations looked wrong. Not yet seen in a live run: that it now clings to its ceiling, crouches before a jump and hangs on the body of the raider it holds, pulling it off with the interact button, by the held raider or by one next to them, and shaking it off with a zipline, a ladder, a Snap Hook that catches or by running out of stamina. How long several of them take to pull off is a guess."
             },
             {
               "name": "Leaper",

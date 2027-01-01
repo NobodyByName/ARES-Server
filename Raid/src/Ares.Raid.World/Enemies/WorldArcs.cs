@@ -43,7 +43,7 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
     public ulong PartInteraction(int index)
     {
         ulong interaction = AbilitySystem + 2 + (2 * (ulong)index);
-        return index >= 0 && interaction < Dome
+        return index >= 0 && interaction < GrabAttachment
             ? interaction
             : throw new ArgumentOutOfRangeException(nameof(index), index, "Past the ids of an ARC");
     }
@@ -53,6 +53,9 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
 
     /// <summary>The component of its dome (<see cref="ArcDome"/>), which only some ARCs have.</summary>
     public ulong Dome => ItemContainer - 2;
+
+    /// <summary>The component that tells clients whom it holds on to (<see cref="ArcGrabAttachment"/>), which only one that grabs players has.</summary>
+    public ulong GrabAttachment => Dome - 2;
 
     /// <summary>The actor is gone: every client that has it destroys it.</summary>
     public bool Destroyed { get; init; }
@@ -638,19 +641,20 @@ public sealed partial class WorldArcs
         }.ToBunch(channel, sequence, setClasses);
     }
 
-    /// <summary>Names the ARC's ability system component, its capability service and its dome, if it has one.</summary>
+    /// <summary>Names the ARC's ability system component, its capability service, and its grab attachment and its dome, if it has one.</summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The bunch.</returns>
     public static ChannelBunch ComponentExportBunch(WorldArc arc)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        ObjectExports exports = new([
-            new DynamicActorExport(arc.Guid),
-            new StableSubobjectExport(arc.AbilitySystem, arc.Guid, Arcs.AbilitySystemComponent, Arcs.AbilitySystemExportChecksum),
+        StableSubobjectExport[] components =
+        [
+            new(arc.AbilitySystem, arc.Guid, Arcs.AbilitySystemComponent, Arcs.AbilitySystemExportChecksum),
             ArcCapabilityService.Export(arc),
-            .. arc.Class.Shield is null ? (ObjectExport[])[] : [ArcDomeBunches.Export(arc)],
-        ]);
-        return Bunches.Exports(exports, [arc.AbilitySystem, ArcCapabilityService.Guid(arc), .. arc.Class.Shield is null ? (ulong[])[] : [arc.Dome]]);
+            .. arc.Class.Crawler is null ? (StableSubobjectExport[])[] : [ArcHoldBunches.Export(arc)],
+            .. arc.Class.Shield is null ? (StableSubobjectExport[])[] : [ArcDomeBunches.Export(arc)],
+        ];
+        return Bunches.Exports(new ObjectExports([new DynamicActorExport(arc.Guid), .. components]), [.. components.Select(static component => component.Guid)]);
     }
 
     /// <summary>Sends the ability system's actor info and the attribute sets it spawned, and the ARC's dome as it is now (<see cref="Shield"/>).</summary>

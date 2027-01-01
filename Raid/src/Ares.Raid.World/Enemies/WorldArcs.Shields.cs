@@ -92,6 +92,14 @@ public sealed partial class WorldArcs
     /// <returns>The bunch.</returns>
     public ChannelBunch ShieldBunch(WorldArc arc, int channel, ArcShieldView view) => ArcDomeBunches.ViewBunch(_replication, arc, channel, view, DomeSeconds(arc));
 
+    /// <summary>Attaches an ARC to the character it holds on to, or takes it off.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="channel">Channel index.</param>
+    /// <param name="hold">The hold; null once it let go.</param>
+    /// <param name="now">World time, in seconds.</param>
+    /// <returns>The bunch.</returns>
+    public ChannelBunch HoldBunch(WorldArc arc, int channel, ArcHold? hold, double now) => ArcHoldBunches.Bunch(_replication, arc, channel, hold, now);
+
     /// <summary>The calls of one moment of an ARC's fire (<see cref="ArcFireLog"/>), in order.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="channel">Channel index.</param>
