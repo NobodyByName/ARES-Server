@@ -189,7 +189,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-0-5"></a>POI The Dam Hydroponic Dome Complex | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-6"></a>POI The Dam Old Battleground | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
 | <a id="content-root-10-6-0-7"></a>POI The Dam Pattern House | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-0-8"></a>POI The Dam Red Lakes | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-0-8"></a>POI The Dam Red Lakes | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-9"></a>POI The Dam Research Lab | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-10"></a>POI The Dam South Swamp Outpost | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-11"></a>POI The Dam Swamp Flood Spill Intake | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -198,7 +198,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-0-14"></a>POI The Dam Water Saboteur | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-15"></a>The Dam Admin Medical Bay | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-16"></a>The Dam Generator Room | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-0-17"></a>The Dam Swamp | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-0-17"></a>The Dam Swamp | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-18"></a>The Dam Ventilation Shaft | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-19"></a>The Dam Victory Ridge | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-20"></a>Dam Power Control | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -222,7 +222,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-1-9"></a>Buried City Library | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-1-10"></a>Buried City Marked For Death | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-1-11"></a>Buried City Market Correction | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
-| <a id="content-root-10-6-1-12"></a>Buried City Old Town | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-1-12"></a>Buried City Old Town | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-1-13"></a>Buried City Piazza Arbusto Pharmacy | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-1-14"></a>Buried City Piazza Roma | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-1-15"></a>Buried City Red Tower | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -239,7 +239,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-10-6-2-0"></a>POI Spaceport | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-2-0"></a>POI Spaceport | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-1"></a>POI Spaceport Admin Building | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-2"></a>POI Spaceport Admin Building Lockers | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-3"></a>POI Spaceport Admin Building Medical Exam Room | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -249,7 +249,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-2-7"></a>POI Spaceport Control Tower | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-8"></a>POI Spaceport Control Tower Top | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-9"></a>POI Spaceport Electrical Substation | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-2-10"></a>POI Spaceport Inside Walls | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-2-10"></a>POI Spaceport Inside Walls | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-11"></a>POI Spaceport Launch Towers | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
 | <a id="content-root-10-6-2-12"></a>POI Spaceport Medical Bay | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-13"></a>POI Spaceport Tunnels | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -301,11 +301,11 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-10-6-4-0"></a>Riven Tides Beaches | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
-| <a id="content-root-10-6-4-1"></a>Riven Tides Hotel | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-4-0"></a>Riven Tides Beaches | Present | Raids count the goals of Trials here; not yet shown in a live run. |
+| <a id="content-root-10-6-4-1"></a>Riven Tides Hotel | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-4-2"></a>Riven Tides POI | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-4-3"></a>RT POI Safe Harbor Secret Dig Spot | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-4-4"></a>RT POI Wave Breaker Compound | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-4-4"></a>RT POI Wave Breaker Compound | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-4-5"></a>Gondola Prototype Riven Tides | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-4-6"></a>Riven Tides Young Celestes Antenna | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-4-7"></a>Riven Tides Young Celestes Practice Area | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -331,13 +331,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-5-10"></a>Frozen Trails Main POI | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-11"></a>Frozen Trails Northen Tracks | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-12"></a>Frozen Trails Northen Tracks Researcher Lodgings | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
-| <a id="content-root-10-6-5-13"></a>Frozen Trails Observatory | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-5-13"></a>Frozen Trails Observatory | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-14"></a>Frozen Trails Radio Tower | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
-| <a id="content-root-10-6-5-15"></a>Frozen Trails Railyard | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-5-15"></a>Frozen Trails Railyard | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-16"></a>Frozen Trails Railyard Sewers | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-5-17"></a>Frozen Trails Village Central Station | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
-| <a id="content-root-10-6-5-18"></a>Frozen Trails Village Old Town | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
-| <a id="content-root-10-6-5-19"></a>Frozen Trails Village Supermarket | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-5-17"></a>Frozen Trails Village Central Station | Present | Raids count the goals of Trials here; not yet shown in a live run. |
+| <a id="content-root-10-6-5-18"></a>Frozen Trails Village Old Town | Present | Raids count the goals of Trials here; not yet shown in a live run. |
+| <a id="content-root-10-6-5-19"></a>Frozen Trails Village Supermarket | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 
 <a id="content-root-10-6-6"></a>
 
@@ -346,7 +346,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-10-6-6-0"></a>Stella Montis | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-6-1"></a>Stella Montis Medical Research | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-6-1"></a>Stella Montis Medical Research | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-6-2"></a>SM Assembly Control Rooms | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-6-3"></a>Stella Montis Security Checkpoint | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-6-4"></a>Stella Montis Security Checkpoint Control Room | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -368,7 +368,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-7-7"></a>POI Alcantara | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-7-8"></a>POI Practice Range | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
 | <a id="content-root-10-6-7-9"></a>Raider Memorial Husk | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-7-10"></a>Locked Gate Tunnel Interior | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-7-10"></a>Locked Gate Tunnel Interior | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-7-11"></a>Enelica Buildings | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-7-12"></a>Researchers Floor | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-7-13"></a>POI Field Depot Dust On The Wire | Present | Raids count the goals of quests here; not yet shown in a live run. |

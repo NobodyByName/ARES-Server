@@ -538,12 +538,13 @@ globalThis.AresContent = {
               "name": "Projects",
               "id": "projects",
               "status": "working",
-              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are open while the event is on. The console finishes a project. Raids can't count hits with a snowball yet, which one quest of the event asks for."
+              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are open while the event is on. The console finishes a project."
             },
             {
               "name": "Trials",
               "id": "trials",
-              "status": "missing"
+              "status": "present",
+              "note": "Five Trials a week from player level 15 on, with the official weeks, stars, rewards, ranks and seasons. Raids count them for whoever extracts, the best raid of the week stands, and the client is told what counts. Everybody with the same rank is in one table, which moves ranks when the week ends. 40 of the 295 Trials ask for something raids don't have yet, such as Wolfpacks and Supply Drops. The console gives points and ends a week. Not yet shown in a live run."
             }
           ]
         },
@@ -10751,8 +10752,8 @@ globalThis.AresContent = {
                 {
                   "name": "POI The Dam Red Lakes",
                   "technical": "DA_QuestArea_POI_TheDam_RedLakes",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Research Lab",
@@ -10805,8 +10806,8 @@ globalThis.AresContent = {
                 {
                   "name": "The Dam Swamp",
                   "technical": "DA_QuestArea_TheDam_Swamp",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "The Dam Ventilation Shaft",
@@ -10912,8 +10913,8 @@ globalThis.AresContent = {
                 {
                   "name": "Buried City Old Town",
                   "technical": "DA_QuestArea_BuriedCity_OldTown",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Piazza Arbusto Pharmacy",
@@ -10977,8 +10978,8 @@ globalThis.AresContent = {
                 {
                   "name": "POI Spaceport",
                   "technical": "DA_QuestArea_POI_Spaceport",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Admin Building",
@@ -11037,8 +11038,8 @@ globalThis.AresContent = {
                 {
                   "name": "POI Spaceport Inside Walls",
                   "technical": "DA_QuestArea_POI_Spaceport_InsideWalls",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Launch Towers",
@@ -11284,14 +11285,14 @@ globalThis.AresContent = {
                 {
                   "name": "Riven Tides Beaches",
                   "technical": "DA_QuestArea_RivenTides_Beaches",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Riven Tides Hotel",
                   "technical": "DA_QuestArea_RivenTides_Hotel",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Riven Tides POI",
@@ -11308,8 +11309,8 @@ globalThis.AresContent = {
                 {
                   "name": "RT POI Wave Breaker Compound",
                   "technical": "DA_QuestArea_RT_POI_Wave_Breaker_Compound",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Gondola Prototype Riven Tides",
@@ -11427,8 +11428,8 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Observatory",
                   "technical": "DA_QuestArea_FrozenTrails_Observatory",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Radio Tower",
@@ -11439,8 +11440,8 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Railyard",
                   "technical": "DA_QuestArea_FrozenTrails_Railyard",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Railyard Sewers",
@@ -11451,20 +11452,20 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Village Central Station",
                   "technical": "DA_QuestArea_FrozenTrails_Village_CentralStation",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Village Old Town",
                   "technical": "DA_QuestArea_FrozenTrails_Village_OldTown",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Village Supermarket",
                   "technical": "DA_QuestArea_FrozenTrails_Village_Supermarket",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 }
               ]
             },
@@ -11480,8 +11481,8 @@ globalThis.AresContent = {
                 {
                   "name": "Stella Montis Medical Research",
                   "technical": "DA_QuestArea_StellaMontis_MedicalResearch",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "SM Assembly Control Rooms",
@@ -11578,8 +11579,8 @@ globalThis.AresContent = {
                 {
                   "name": "Locked Gate Tunnel Interior",
                   "technical": "DA_QuestArea_LockedGate_TunnelInterior",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Enelica Buildings",

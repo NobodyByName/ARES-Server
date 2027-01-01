@@ -183,14 +183,14 @@ public sealed partial class InventoryStore
 
     private static long Seconds(DateTimeOffset? now) => (now ?? DateTimeOffset.UtcNow).ToUnixTimeSeconds();
 
-    // What the player takes into a raid of their quests, feats and projects, how many of the items those want they keep at home, in the stash and
+    // What the player takes into a raid of their quests, feats, projects and Trials, how many of the items those want they keep at home, in the stash and
     // the wallet, and what they have yet to find for the Codex.
-    private PlayerLoadout WithGoals(PlayerLoadout loadout, long now)
+    private PlayerLoadout WithGoals(PlayerLoadout loadout, DateTimeOffset? now)
     {
         HashSet<long> wanted = [.. Catalog.QuestBook.WantedItems(_state.Quests), .. Catalog.FeatBook.WantedItems(_state.Feats)];
         return loadout with
         {
-            Quests = [.. Catalog.QuestBook.Accepted(_state.Quests), .. Catalog.FeatBook.Accepted(_state.Feats), .. Catalog.ProjectBook.Accepted(_state.Projects, now)],
+            Quests = [.. Catalog.QuestBook.Accepted(_state.Quests), .. Catalog.FeatBook.Accepted(_state.Feats), .. Catalog.ProjectBook.Accepted(_state.Projects, Seconds(now)), .. now is { } time ? _rules.OpenTrials(_state, time.ToUnixTimeSeconds()) : []],
             QuestItemsInStash = [.. _state.Stash.Items.Concat(_state.Wallet).GroupBy(item => Catalog.AssetId(item.Type)).Where(group => wanted.Contains(group.Key))
                 .Select(group => new ItemAssetAmount(group.Key, group.Sum(item => item.Quantity)))],
             LockedCodexTexts = Catalog.CodexBook.ToFind(UnlockedCodex(_state)),

@@ -331,6 +331,7 @@ internal static class SyntheticHost
         TestRewardPasses.Write(directory, ItemTechnicalNames.Coins);
         TestStore.Write(directory, ItemTechnicalNames.Coins);
         TestEvents.Write(directory);
+        TestTrials.Write(directory, Asset(ItemTechnicalNames.MetalParts), enabled: false);
         TestCodex.Write(directory, TestCodex.After(1, 1), TestCodex.Find(2, CodexObjectiveTypes.Extract));
         Write(directory, AresContent.CosmeticSeedFile, new
         {

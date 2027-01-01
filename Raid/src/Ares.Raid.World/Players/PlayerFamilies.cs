@@ -82,6 +82,7 @@ internal sealed class PlayerFamilies
             new PlayerRoofRaider(raid.Channels.RoofRaider),
             new PlayerQuestObjects(raid.Channels.QuestObjects),
             new PlayerQuestLog(),
+            new PlayerTrialLog(),
             new PlayerCodexLog(),
         ])
     {
