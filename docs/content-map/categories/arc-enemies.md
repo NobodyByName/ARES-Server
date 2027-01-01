@@ -20,7 +20,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-2-0-5"></a>Spotter | Present | Built, but not yet seen in a live run: hovers high and tells the ARCs around where its target is. A Bombardier calls two of them once it fights, and they fly away when it dies. Shot down, one leaves a wreck that always holds a Spotter Relay. It doesn't explode: the game's files hold an explosion for it that nothing sets off. Operators can place one by itself, which flies away once it fights alone. |
 | <a id="content-root-2-0-6"></a>Rocketeer | Working | Flies, fights and fires exploding missiles; its parts break off. Bullets still push it too much, and it never flies over its target to attack. Built, but not yet seen in a live run: its wreck lies low enough for the frame to be searched, and each of its four thrusters can be searched where it fell, also one shot off while it still flies. What a thruster holds is a guess. |
 | <a id="content-root-2-0-7"></a>Vaporizer | Not implemented |  |
-| <a id="content-root-2-0-8"></a>ARC Reclaimer | Not implemented |  |
+| <a id="content-root-2-0-8"></a>ARC Reclaimer | Not implemented | Comes with the ARC Frigate, which has no ARCs of its own yet. |
 | <a id="content-root-2-0-9"></a>ARC Turbine | Not implemented |  |
 
 <a id="content-root-2-1"></a>

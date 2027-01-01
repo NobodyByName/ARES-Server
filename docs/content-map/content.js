@@ -1544,7 +1544,8 @@ globalThis.AresContent = {
             {
               "name": "ARC Reclaimer",
               "technical": "DA_EnemyType_Courier",
-              "status": "missing"
+              "status": "missing",
+              "note": "Comes with the ARC Frigate, which has no ARCs of its own yet."
             },
             {
               "name": "ARC Turbine",
@@ -9990,7 +9991,7 @@ globalThis.AresContent = {
           "name": "Soul's Offering",
           "technical": "Project_SoulsOffering",
           "status": "missing",
-          "note": "Not among the projects ARES has."
+          "note": "The project of an event in autumn 2026. Not among the projects ARES has."
         },
         {
           "name": "Expedition",
