@@ -116,6 +116,7 @@ public sealed partial class WorldArcs
                 {
                     ArcDeflectionMessage deflection => [ArcDomeBunches.Deflection(_replication, arc, deflection.Place)],
                     ArcPartStunMessage stun => ArcStunCalls.Contents(_replication, arc, stun),
+                    ArcJumpEffectMessage jump => [ArcJumpCalls.Content(_builds[arc.Class], arc, jump)],
                     _ => [ArcCapabilityService.CallContent(arc, message)],
                 };
                 foreach (StableSubobjectContent content in contents)
@@ -128,8 +129,8 @@ public sealed partial class WorldArcs
 
     /// <summary>Whether a message is a call on one of the ARC's components (the shots go as bullet effects instead).</summary>
     /// <param name="message">The message.</param>
-    /// <returns>True for a call on its capability service, its health service or its dome.</returns>
-    public static bool IsCall(ArcFireMessage message) => message is ArcDeflectionMessage or ArcPartStunMessage || ArcCapabilityService.IsCall(message);
+    /// <returns>True for a call on its capability service, its health service, its ability system or its dome.</returns>
+    public static bool IsCall(ArcFireMessage message) => message is ArcDeflectionMessage or ArcPartStunMessage or ArcJumpEffectMessage || ArcCapabilityService.IsCall(message);
 
     // Where the sphere of an ARC's dome is; null while it is not up.
     private (Vector3D Middle, double Radius)? Dome(WorldArc arc)

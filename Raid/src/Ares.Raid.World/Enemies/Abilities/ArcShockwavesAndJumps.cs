@@ -34,6 +34,9 @@ internal sealed class ArcShockwavesAndJumps(ArcShockwave[] waves, ArcJumping? ju
     public bool HoldsOthers => false;
 
     /// <inheritdoc/>
+    public ArcStatuses Statuses => jumping is { Flies: true } ? ArcStatuses.Jumping | ArcStatuses.FeetSilent : ArcStatuses.None;
+
+    /// <inheritdoc/>
     public ArcAttackState? StateOf(int capabilityId, IReadOnlyList<double> health)
     {
         foreach (ArcShockwave wave in waves)

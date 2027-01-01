@@ -43,7 +43,7 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
     public ulong PartInteraction(int index)
     {
         ulong interaction = AbilitySystem + 2 + (2 * (ulong)index);
-        return index >= 0 && interaction < GrabAttachment
+        return index >= 0 && interaction < BodyComponent
             ? interaction
             : throw new ArgumentOutOfRangeException(nameof(index), index, "Past the ids of an ARC");
     }
@@ -59,6 +59,9 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
 
     /// <summary>The component that tells clients whom it holds on to (<see cref="ArcGrabAttachment"/>), which only one that grabs players has.</summary>
     public ulong GrabAttachment => HealthService - 2;
+
+    /// <summary>The component of its body, which clients attach the effects of its take-off to (<see cref="ArcJumpEffects"/>); only one that jumps names it.</summary>
+    public ulong BodyComponent => GrabAttachment - 2;
 
     /// <summary>The actor is gone: every client that has it destroys it.</summary>
     public bool Destroyed { get; init; }
@@ -650,7 +653,10 @@ public sealed partial class WorldArcs
         }.ToBunch(channel, sequence, setClasses);
     }
 
-    /// <summary>Names the ARC's ability system component, its capability service, the components that only make calls and its dome, if it has one.</summary>
+    /// <summary>
+    /// Names the ARC's ability system component, its capability service, the components that only make calls, its body, if it
+    /// jumps, and its dome, if it has one.
+    /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The bunch.</returns>
     public static ChannelBunch ComponentExportBunch(WorldArc arc)
@@ -662,6 +668,7 @@ public sealed partial class WorldArcs
             ArcCapabilityService.Export(arc),
             ArcStunCalls.Export(arc),
             .. arc.Class.Crawler is null ? (StableSubobjectExport[])[] : [ArcHoldBunches.Export(arc)],
+            .. arc.Class.Jumps.Count == 0 ? (StableSubobjectExport[])[] : [ArcJumpCalls.Export(arc)],
             .. arc.Class.Shield is null ? (StableSubobjectExport[])[] : [ArcDomeBunches.Export(arc)],
         ];
         return Bunches.Exports(new ObjectExports([new DynamicActorExport(arc.Guid), .. components]), [.. components.Select(static component => component.Guid)]);

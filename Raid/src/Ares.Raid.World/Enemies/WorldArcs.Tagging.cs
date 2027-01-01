@@ -42,8 +42,13 @@ public sealed partial class WorldArcs
     public ArcStatuses Statuses(WorldArc arc, double now)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        ArcStatuses marked = IsTagged(arc, now) ? ArcStatuses.Tagged : ArcStatuses.None;
-        return _motions[arc.Index].Pounce is { } pounce && !IsWreck(arc) ? marked | pounce.Statuses : marked;
+        ArcStatuses statuses = IsTagged(arc, now) ? ArcStatuses.Tagged : ArcStatuses.None;
+        if (IsWreck(arc))
+        {
+            return statuses;
+        }
+
+        return _motions[arc.Index].Abilities.Aggregate(statuses, static (all, ability) => all | ability.Statuses);
     }
 
     /// <summary>Builds a tag-count update on an ARC's ability system component.</summary>

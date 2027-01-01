@@ -34,10 +34,10 @@ internal sealed class ArcJumping
     private readonly CollisionWorld? _collision;
     private readonly ArcStuck _stuck;
     private readonly Random _random;
+    private readonly ArcFireLog _log;
     private readonly (ArcJump Jump, ArcAbilityRun Run)? _attack;
     private readonly (ArcJump Jump, ArcAbilityRun Run)? _free;
     private (ArcJump Jump, ArcAbilityRun Run)? _current;
-    private bool _flies;
     private double? _combatAt;
     private double _retryAt = double.NegativeInfinity;
     private double _freedAt = double.NegativeInfinity;
@@ -57,6 +57,7 @@ internal sealed class ArcJumping
         ArcCapabilitySequence sequence, ArcFireLog log, int seed)
     {
         (_profile, _walking, _stride, _collision, _stuck, _random) = (profile, walking, stride, collision, new ArcStuck(profile.Stuck.Distance, profile.Stuck.Seconds), new Random(seed));
+        _log = log;
         (_attack, _free) = (Of(frees: false), Of(frees: true));
         return;
 
@@ -72,6 +73,9 @@ internal sealed class ArcJumping
     /// <summary>Whether it neither jumps nor waits for its next jump.</summary>
     public bool Idle => _current is null or { Run.Idle: true };
 
+    /// <summary>Whether it took off and has not landed.</summary>
+    public bool Flies { get; private set; }
+
     /// <summary>Moves it on to a time.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="situation">The ARC and its target now.</param>
@@ -82,19 +86,24 @@ internal sealed class ArcJumping
         _combatAt = situation.InCombat ? _combatAt ?? now : null;
         if (situation.Dead)
         {
-            _flies = false;
+            Flies = false;
             _attack?.Run.Halt(now);
             _free?.Run.Halt(now);
             return default;
         }
 
         ArcJump? landed = null;
-        if (_flies && !_stride.Airborne)
+        if (Flies && !_stride.Airborne)
         {
-            (_flies, landed) = (false, _current?.Jump);
+            (Flies, landed) = (false, _current?.Jump);
         }
 
         GoOn(now, situation);
+        if (landed is not null)
+        {
+            _log.Add(new ArcJumpEffectMessage(now, Lands: true, landed.Area.Radius, _walking.Pose.Location));
+        }
+
         return new ArcJumpOutcome(landed, Idle && !situation.Held && Decide(now, situation, shockwaveAt));
     }
 
@@ -110,10 +119,11 @@ internal sealed class ArcJumping
         {
             current.Run.Halt(now);
         }
-        else if (current.Run.Update(now, over: !_flies) && Plan(current.Jump, situation) is { } plan)
+        else if (current.Run.Update(now, over: !Flies) && Plan(current.Jump, situation) is { } plan)
         {
-            current.Run.Works = _flies = true;
+            current.Run.Works = Flies = true;
             _stride.Jump(plan);
+            _log.Add(new ArcJumpEffectMessage(now, Lands: false, current.Jump.Area.Radius, _walking.Pose.Location));
         }
     }
 

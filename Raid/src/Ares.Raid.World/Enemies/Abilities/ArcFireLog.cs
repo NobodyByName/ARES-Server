@@ -63,6 +63,13 @@ public sealed record ArcDeflectionMessage(double Time, Vector3D Place) : ArcFire
 /// <param name="Stunned">Whether they are stunned.</param>
 public sealed record ArcPartStunMessage(double Time, IReadOnlyList<int> Parts, bool Stunned) : ArcFireMessage(Time);
 
+/// <summary>The ARC takes off for a jump, or lands from one (<see cref="ArcJumpEffects"/>).</summary>
+/// <param name="Time">Raid clock, in seconds.</param>
+/// <param name="Lands">Whether it lands.</param>
+/// <param name="Radius">How far around it the jump reaches where it lands, in centimetres.</param>
+/// <param name="Place">Where its body is, in world centimetres.</param>
+public sealed record ArcJumpEffectMessage(double Time, bool Lands, double Radius, Vector3D Place) : ArcFireMessage(Time);
+
 /// <summary>One bullet the ARC fires.</summary>
 /// <param name="Time">Raid clock, in seconds.</param>
 /// <param name="Start">Muzzle position, world centimetres.</param>

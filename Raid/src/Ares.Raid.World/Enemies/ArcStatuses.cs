@@ -23,6 +23,9 @@ public enum ArcStatuses : byte
 
     /// <summary>It holds on to a player (<see cref="GameNames.ArcStatusTags.Grabbing"/>).</summary>
     Grabbing = 16,
+
+    /// <summary>Its feet are off the ground in a jump, and make no dust or noise (<see cref="GameNames.ArcStatusTags.FeetSilent"/>).</summary>
+    FeetSilent = 32,
 }
 
 /// <summary>The tags of <see cref="ArcStatuses"/>.</summary>
@@ -35,6 +38,7 @@ internal static class ArcStatusTags
         (ArcStatuses.JumpBehavior, GameNames.ArcStatusTags.JumpBehavior),
         (ArcStatuses.Jumping, GameNames.ArcStatusTags.Jumping),
         (ArcStatuses.Grabbing, GameNames.ArcStatusTags.Grabbing),
+        (ArcStatuses.FeetSilent, GameNames.ArcStatusTags.FeetSilent),
     ];
 
     /// <summary>The names of the tags of some statuses.</summary>

@@ -1,3 +1,4 @@
+using Ares.Common.GameData;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Players;
@@ -5,6 +6,7 @@ using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.GameplayTags;
@@ -134,6 +136,39 @@ public sealed class ArcStatusTests
         }
 
         Assert.Equal(0, reader.Remaining);
+    }
+
+    [Fact]
+    public void A_jump_plays_its_effects_on_the_ability_system_and_names_the_body_the_take_off_attaches_to()
+    {
+        ScriptedPlayer session = new();
+        WorldArcs arcs = session.Raid.Arcs;
+        WorldArc arc = arcs.Spawn(Arcs.Leaper, session.Member.Spawn.Location, default)!;
+        ArcJumpEffectMessage[] messages = [new(0, Lands: false, 450, default), new(0, Lands: true, 450, new Vector3D(100, -200, 50))];
+        Assert.All(messages, message => Assert.True(WorldArcs.IsCall(message)));
+        ChannelBunch bunch = arcs.CallBunch(arc, 5, messages);
+        BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+        GameplayTagTable tags = session.Raid.GameData.Data.GameplayTags;
+        foreach (GameplayCueExecutedCall expected in (GameplayCueExecutedCall[])
+            [ArcJumpEffects.Takeoff(Tag(GameNames.ArcJumpCues.Takeoff), arc.BodyComponent, 450), ArcJumpEffects.Impact(Tag(GameNames.ArcJumpCues.Impact), messages[1].Place, 450)])
+        {
+            StableSubobjectContent content = StableSubobjectContent.Read(reader);
+            Assert.Equal(arc.AbilitySystem, content.Guid);
+            Assert.Equal((expected.ToBlock().PayloadBits, Convert.ToHexString(expected.ToBlock().Payload)), (content.Content.PayloadBits, Convert.ToHexString(content.Content.Payload)));
+        }
+
+        Assert.Equal(0, reader.Remaining);
+        Assert.True(Names(arc));
+        Assert.False(Names(arcs.Spawn(Arcs.Bastion, session.Member.Spawn.Location, default)!));
+        return;
+
+        NetGameplayTag Tag(string name) => Assert.IsType<NetGameplayTag>(tags.Find(name));
+
+        static bool Names(WorldArc named)
+        {
+            ChannelBunch exports = WorldArcs.ComponentExportBunch(named);
+            return ObjectExports.Read(new BitReader(exports.Payload, exports.PayloadBits)).Exports.Records.ContainsKey(named.BodyComponent);
+        }
     }
 
     private static List<ArcPartStunMessage> Stuns(WorldArcs arcs, WorldArc arc) => [.. arcs.FireLog(arc).Since(0).OfType<ArcPartStunMessage>()];

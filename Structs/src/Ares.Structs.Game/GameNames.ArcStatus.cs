@@ -17,5 +17,18 @@ public static partial class GameNames
 
         /// <summary>It holds on to a player.</summary>
         public const string Grabbing = "Status.Grabbing";
+
+        /// <summary>A Leaper's feet make neither dust nor noise.</summary>
+        public const string FeetSilent = "Bullcrab.CollisionEffects.Blocked";
+    }
+
+    /// <summary>Gameplay cues of the jump of an ARC that walks, by tag name.</summary>
+    public static class ArcJumpCues
+    {
+        /// <summary>It takes off.</summary>
+        public const string Takeoff = "GameplayCue.Ability.Jump.Takeoff";
+
+        /// <summary>It lands.</summary>
+        public const string Impact = "GameplayCue.Ability.Jump.Impact";
     }
 }

@@ -74,6 +74,9 @@ internal interface IArcAbility
     /// <summary>Whether the ARC's other abilities find themselves held meanwhile (<see cref="ArcSituation.Held"/>).</summary>
     bool HoldsOthers { get; }
 
+    /// <summary>What it makes the ARC be or do that clients pose and sound the ARC by.</summary>
+    ArcStatuses Statuses => ArcStatuses.None;
+
     /// <summary>Moves it on to a time; it starts by itself when it is time for it.</summary>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="arc">The ARC.</param>
