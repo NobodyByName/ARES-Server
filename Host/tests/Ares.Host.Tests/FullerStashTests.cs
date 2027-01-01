@@ -60,6 +60,28 @@ public sealed class FullerStashTests : IDisposable
         Assert.Equal(items, store.Inventory.Stash.Items);
     }
 
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void What_a_player_extracts_with_is_kept(bool freeLoadout)
+    {
+        IReadOnlyList<OwnedItem> items = Overfill();
+        InventoryStore store = Open();
+        string ticket = Guid.NewGuid().ToString("D");
+        PlayerLoadout reserved = store.Reserve(ticket, freeLoadout ? PlayerInventory.Empty.Loadout : null);
+        CarriedItem[] loot = [.. Enumerable.Range(0, 3).Select(slot => new CarriedItem(CarriedPlaces.Backpack, slot,
+            new InventoryItem($"loot-{slot}", TestCatalog.Asset(ItemTechnicalNames.RubberDuck), 1, [], OwnedItem.FullDurability, OwnedItem.FullDurability, "", "", 0)))];
+
+        Assert.Equal(RaidSettlement.Saved,
+            store.Settle(new RaidResult(ticket, TestDatabase.UserId, reserved.Revision, RaidOutcomes.Extracted, loot), DateTimeOffset.UnixEpoch));
+
+        PlayerInventory after = Open().Inventory;
+        Assert.Null(after.RaidTicketId);
+        Assert.Equal(items, after.Stash.Items.Take(items.Count));
+        IReadOnlyList<OwnedItem> kept = freeLoadout ? [.. after.Stash.Items.Skip(items.Count)] : after.Loadout.Backpack.Items;
+        Assert.Equal(loot.Select(item => item.Item.InstanceId), kept.Select(item => item.InstanceId));
+    }
+
     [Fact]
     public void A_size_the_content_no_longer_has_becomes_the_largest()
     {

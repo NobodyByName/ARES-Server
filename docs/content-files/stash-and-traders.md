@@ -17,6 +17,9 @@ These files use the game backend's own format, so items appear as numeric asset 
 | Upgrades cost | Coins | Scrap value |
 | Override prices in `ares-host.conf` | `stash-upgrade-coins` | `bonus-stash-upgrade-value` |
 
+- A player with more items than slots keeps them all. The game shows as many as fit, and only what they extract with from a
+  free loadout still goes into the stash until there is room. Host's log then has a line with
+  `"player_data":"fuller_than_stash"`.
 - A player who bought a size that is no longer in the file gets the largest one that is. Host logs
   `"player_data":"unknown_stash_container"`.
 - Bonus stash slots count as stash slots.
