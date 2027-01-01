@@ -11613,7 +11613,7 @@ globalThis.AresContent = {
               "name": "The Tunnels",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_TheTunnels",
               "status": "missing",
-              "note": "Not among the events ARES has."
+              "note": "Only its picture shows, in the Codex entry of Riven Tides. Not among the events ARES has."
             },
             {
               "name": "Map unlock event",
@@ -11647,7 +11647,7 @@ globalThis.AresContent = {
               "name": "Live event currency",
               "technical": "DA_Item_Currency_LiveEventCurrency",
               "status": "missing",
-              "note": "Nothing gives or takes it yet."
+              "note": "Players got it for handing in materials at a past event. Nothing gives or takes it yet."
             },
             {
               "name": "Live event currency 3",
@@ -11659,19 +11659,19 @@ globalThis.AresContent = {
               "name": "Live event currency 4",
               "technical": "DA_Item_Currency_LiveEvent04",
               "status": "missing",
-              "note": "Nothing gives or takes it yet."
+              "note": "The Merits of a past event. Nothing gives or takes them yet."
             },
             {
               "name": "Live event currency 5",
               "technical": "DA_Item_Currency_LiveEvent05",
               "status": "missing",
-              "note": "Nothing gives or takes it yet."
+              "note": "The Merits of a past event. Nothing gives or takes them yet."
             },
             {
               "name": "Live event currency 6",
               "technical": "DA_Item_Currency_LiveEvent06",
               "status": "missing",
-              "note": "Nothing gives or takes it yet."
+              "note": "The Merits of a past event. Nothing gives or takes them yet."
             },
             {
               "name": "Winter event currency",
@@ -11688,19 +11688,19 @@ globalThis.AresContent = {
               "name": "Subway promotion A",
               "technical": "DA_Item_Currency_SubwayPromoA",
               "status": "missing",
-              "note": "Nothing gives or takes it yet."
+              "note": "Came with a code and was traded for an outfit and two items. Nothing gives or takes it yet."
             },
             {
               "name": "Subway promotion B",
               "technical": "DA_Item_Currency_SubwayPromoB",
               "status": "missing",
-              "note": "Nothing gives or takes it yet."
+              "note": "Came with a code and was traded for an outfit and two items. Nothing gives or takes it yet."
             },
             {
               "name": "Subway promotion C",
               "technical": "DA_Item_Currency_SubwayPromoC",
               "status": "missing",
-              "note": "Nothing gives or takes it yet."
+              "note": "Came with a code and was traded for an outfit and two items. Nothing gives or takes it yet."
             }
           ]
         }
@@ -17996,15 +17996,6 @@ globalThis.AresContent = {
         {
           "name": "Reward Pass",
           "children": [
-            {
-              "name": "Battle pass points",
-              "technical": "DA_Item_Currency_BattlePassPoints",
-              "status": "missing",
-              "note": "Never earned: no pass or feat uses them.",
-              "waitingOn": [
-                "reward-pass"
-              ]
-            },
             {
               "name": "Base reward pass points",
               "technical": "DA_Item_Currency_BaseRewardPassPoints",
