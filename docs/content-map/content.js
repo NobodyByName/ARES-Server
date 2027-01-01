@@ -6019,7 +6019,11 @@ globalThis.AresContent = {
             {
               "name": "Expired Pasta",
               "technical": "DA_Item_Salvage_Mat_Junk_2",
-              "status": "done"
+              "status": "almost",
+              "note": "Eating it gives 15 health at once. Not yet shown in a live run.",
+              "waitingOn": [
+                "healing"
+              ]
             },
             {
               "name": "Bloated Tuna Can",

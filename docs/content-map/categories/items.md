@@ -421,7 +421,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-8-14"></a>Colorful Shoes (Football Shoes 01 Red) | Done |  |
 | <a id="content-root-4-8-15"></a>Colorful Shoes (Football Shoes 01 Silver) | Done |  |
 | <a id="content-root-4-8-16"></a>Fancy Plate | Done |  |
-| <a id="content-root-4-8-17"></a>Expired Pasta | Done |  |
+| <a id="content-root-4-8-17"></a>Expired Pasta | Almost complete | Eating it gives 15 health at once. Not yet shown in a live run. Waiting on: [Healing and shield recharging](core-mechanics.md#content-root-0-3-11). |
 | <a id="content-root-4-8-18"></a>Bloated Tuna Can | Done | Eating it gives stamina. |
 | <a id="content-root-4-8-19"></a>Music Album | Done |  |
 | <a id="content-root-4-8-20"></a>Music Box | Done |  |

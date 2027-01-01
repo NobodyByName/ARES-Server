@@ -205,6 +205,19 @@ public sealed class StaminaItemTests
     }
 
     [Fact]
+    public void Expired_pasta_is_eaten_in_a_raid_and_heals_at_once()
+    {
+        HealingItemDefinition item = Fruit("DA_Item_Salvage_Mat_Junk_2");
+        ScriptedPlayer session = UsedAt(item, 50);
+
+        Assert.True(item.Amount > 0);
+        Assert.Equal(50 + item.Amount, session.Member.Vitals.Health);
+        Assert.Equal(2, Left(session));
+        Assert.Empty(session.Member.Healing.StaminaOverTime);
+        Assert.StartsWith("player ", Assert.Single(session.Raid.HealingLog.Events), StringComparison.Ordinal);
+    }
+
+    [Fact]
     public void Agave_juice_costs_health_past_the_shield_and_gives_stamina_for_a_while()
     {
         HealingItemDefinition item = Fruit("DA_Item_Consumable_AgaveJuice");

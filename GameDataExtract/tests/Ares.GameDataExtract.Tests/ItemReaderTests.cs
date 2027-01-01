@@ -152,7 +152,17 @@ public sealed class ItemReaderTests
     }
 
     [Fact]
-    public void Only_healing_shield_repair_and_defib_classes_and_items_that_affect_stamina_are_healing_items()
+    public void Food_that_heals_takes_the_health_from_its_effect()
+    {
+        HealingItemDefinition pasta = HealingItemReader.Definition(Sources(), "DA_Pasta", "BP_Pasta_C", "UDualUseItem", Affecting(PropertyNames.Health),
+            UntypedBag.Of(new Dictionary<string, object> { ["bConsumedOnUse"] = true }), "Effect_C", null, null, 12);
+
+        Assert.Equal((HealingEffectKind.Health, 12.0, false, 0.0), (pasta.Kind, pasta.Amount, pasta.OverTime, pasta.Duration));
+        Assert.Equal((true, true, "Effect_C"), (pasta.ConsumedOnUse, pasta.StopWhenAtMax, pasta.EffectClass));
+    }
+
+    [Fact]
+    public void Only_healing_shield_repair_and_defib_classes_and_items_that_affect_health_or_stamina_are_healing_items()
     {
         ItemSources sources = Sources();
 
@@ -160,7 +170,7 @@ public sealed class ItemReaderTests
         Assert.Equal(HealingEffectKind.Shield, Kind("UIntegratedShieldRepairItem"));
         Assert.Equal(HealingEffectKind.Revive, Kind("UIntegratedDefibItem"));
         Assert.Equal(HealingEffectKind.Stamina, Kind("UDualUseItem", PropertyNames.Stamina));
-        Assert.Null(Kind("UDualUseItem", PropertyNames.Health));
+        Assert.Equal(HealingEffectKind.Health, Kind("UDualUseItem", PropertyNames.Health));
         Assert.Null(Kind("UDualUseItem"));
         Assert.Null(Kind("UFirearmItem", PropertyNames.Stamina));
         Assert.Throws<InvalidDataException>(() => HealingItemReader.Definition(sources, "DA_Gun", "BP_Gun_C", "UFirearmItem",
