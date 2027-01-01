@@ -53,7 +53,7 @@ globalThis.AresContent = {
               "name": "Bridges that move",
               "id": "bridges",
               "status": "working",
-              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; those of the Dam are not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam. How soon a lever can be pulled again is a guess."
+              "note": "Raiders lower and raise the bridges of Stella Montis and the Dam with the levers beside them; those of the Dam are not yet shown in a live run. Items and ARCs only stay up on one that lies flat. ARCs on foot don't cross those of the Dam, as the game has no ground for them there. How soon a lever can be pulled again is a guess."
             },
             {
               "name": "Lifts",
