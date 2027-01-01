@@ -11634,8 +11634,8 @@ globalThis.AresContent = {
             {
               "name": "Rank",
               "technical": "Codex_Rank",
-              "status": "missing",
-              "note": "The server ranks nobody yet."
+              "status": "present",
+              "note": "The player's rank in Trials and their points of the week, from player level 15 on. Not yet shown in a live run."
             },
             {
               "name": "Rounds played",
