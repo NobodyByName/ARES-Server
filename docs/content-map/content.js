@@ -1570,7 +1570,7 @@ globalThis.AresContent = {
               "name": "Leaper",
               "technical": "DA_EnemyType_BullCrab",
               "status": "working",
-              "note": "Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations look wrong. With the game's own trained networks, which an operator needs an older copy of the game for, physics moves its body and legs; not yet seen in a live run. Once destroyed, its core and each of its legs can be searched. How it runs and limps, when it attacks and what its core and legs hold are estimates."
+              "note": "Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations looked wrong. Not yet seen in a live run: its animations as it is alarmed, loses its target and calms down, the effects as it takes off and as it lands, and that its feet are silent in the air. With the game's own trained networks, which an operator needs an older copy of the game for, physics moves its body and legs; not yet seen in a live run either. Once destroyed, its core and each of its legs can be searched. How it runs and limps, when it attacks and what its core and legs hold are estimates."
             },
             {
               "name": "Shredder",
@@ -1623,25 +1623,25 @@ globalThis.AresContent = {
               "name": "Pop",
               "technical": "DA_EnemyType_RollBot_Pop",
               "status": "working",
-              "note": "Rolls after players, leaps and explodes. Its leap and how sharply it turns still need tuning."
+              "note": "Rolls after players, leaps and explodes. Its leap and how sharply it turns still need tuning. That its insides turn upright whenever it stops is not yet seen in a live run."
             },
             {
               "name": "Fireball",
               "technical": "DA_EnemyType_RollBot_Flamethrower",
               "status": "working",
-              "note": "Rolls up to players, opens its armor and burns them. It leaves fire on the ground when it dies; how that fire spreads is inferred, and it burns players only."
+              "note": "Rolls up to players, opens its armor and burns them. It leaves fire on the ground when it dies; how that fire spreads is inferred, and it burns players only. That its insides turn upright whenever it stops is not yet seen in a live run."
             },
             {
               "name": "Comet",
               "technical": "DA_EnemyType_Rollbot_Boom",
               "status": "working",
-              "note": "Charges at players, chases them and blows itself up beside them. Its charge and its blast knock players back."
+              "note": "Charges at players, chases them and blows itself up beside them. Its charge and its blast knock players back. That its insides turn upright whenever it stops is not yet seen in a live run."
             },
             {
               "name": "ARC Surveyor",
               "technical": "DA_EnemyType_RollBot",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: scans in quiet places and rams whoever disturbs it, which knocks players back. Its armor is searched part by part, on its wreck or where it fell when it was shot off; what it holds is a guess."
+              "note": "Built, but not yet seen in a live run: scans in quiet places, its insides turning upright whenever it stops, and rams whoever disturbs it, which knocks players back. Its armor is searched part by part, on its wreck or where it fell when it was shot off; what it holds is a guess."
             }
           ]
         },
