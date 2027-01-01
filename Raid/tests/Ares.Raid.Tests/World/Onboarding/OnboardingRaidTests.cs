@@ -512,6 +512,9 @@ public sealed class OnboardingRaidTests
         Assert.Single(raid.Extraction.Points);
         Assert.Empty(raid.Loot.Containers);
         Assert.Empty(raid.Pickups.All);
+        MapData withContainers = TestGameData.Dam.With(content => content with { Onboarding = raid.GameData.Map.Onboarding });
+        Assert.NotEmpty(withContainers.PlacedLoot);
+        Assert.Equal(withContainers.PlacedLoot, OnboardingMap.Usable(withContainers).PlacedLoot);
         Assert.Null(raid.Lighting);
         Assert.Empty(raid.ActiveDataLayers);
         Assert.DoesNotContain(raid.StaticActors, actor => actor.Channel == ChannelLayout.DataLayers);
@@ -597,6 +600,7 @@ public sealed class OnboardingRaidTests
         ExtractionPoints = [content.ExtractionPoints[0] with { Cell = s_dynamic.Package, Actor = Elevator }],
         SignalCircuits = [],
         HiddenBunker = null,
+        PlacedLoot = [],
         Onboarding = new OnboardingRaid(
             [Item("DA_Item_Pistol_01", 1, 0.99), Item("DA_Item_LightAmmo", 87, 1), Item("DA_Item_HealingHoT_Small", 2, 1)],
             new OnboardingLook([], [], []), 3.5, [], new AmbushDoor(s_dynamic.Package, AmbushedDoor,

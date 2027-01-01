@@ -140,6 +140,16 @@ public sealed record PlacedPickup(string Cell, string Actor, Vector3D Location, 
 /// <summary>The classes and script members the onboarding raid is read from, and the values its scripts keep to themselves.</summary>
 public static class OnboardingClasses
 {
+    /// <summary>
+    /// Tags of what is inside the containers of the raid's map: the backpacks (each has one of its own below it), the downed raider, the
+    /// medical bag, the container to breach and the torch ginger.
+    /// </summary>
+    public static IReadOnlyList<string> LootTypes { get; } =
+    [
+        "Loot.Container.OnboardingBackpack", "Loot.Container.OnboardingDownedRaider", "Loot.Container.OnboardingMedicalBag",
+        "Loot.Container.OnboardingTutorialContainer", "Loot.Container.TorchGinger",
+    ];
+
     /// <summary>Script class of the checkpoints.</summary>
     public const string Checkpoint = "/Script/Angelscript.PioneerCheckpointVolume";
 
