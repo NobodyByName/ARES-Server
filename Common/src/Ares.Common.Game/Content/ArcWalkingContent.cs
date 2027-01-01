@@ -25,7 +25,8 @@ internal sealed record ArcWalkingDocument(
     [property: JsonPropertyName("wandering")] ArcWanderingDocument? Wandering = null,
     [property: JsonPropertyName("rise")] double Rise = 0,
     [property: JsonPropertyName("lean")] double Lean = 0,
-    [property: JsonPropertyName("maneuvers")] ArcManeuverDocument? Maneuvers = null);
+    [property: JsonPropertyName("maneuvers")] ArcManeuverDocument? Maneuvers = null,
+    [property: JsonPropertyName("trained")] bool Trained = false);
 
 /// <summary>How a walking ARC wanders about without a route (see <see cref="ArcWandering"/>).</summary>
 internal sealed record ArcWanderingDocument(
@@ -132,6 +133,7 @@ internal static class ArcWalkingContent
             AnkleHeight = row.AnkleHeight,
             Rise = row.Rise,
             Lean = row.Lean,
+            Trained = row.Trained,
             Wandering = row.Wandering is { } wandering ? new ArcWandering(wandering.Radius, wandering.Least, wandering.RestSeconds) : null,
             Head = row.Head is { } head ? new ArcTurningHead(head.Bone, head.TurnRate, head.GunTilt) { SlumpDegrees = head.SlumpDegrees } : null,
             Maneuvers = row.Maneuvers is { } maneuvers ? ArcManeuverContent.Profile(name, maneuvers, row.StopDistance, invalid) : null,

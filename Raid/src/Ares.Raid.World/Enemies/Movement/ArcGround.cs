@@ -118,6 +118,12 @@ internal abstract class ArcGround
     {
     }
 
+    /// <summary>Takes the strength from its joints, such as while it is stunned, or gives it back. Only an ARC that stands by that strength falls.</summary>
+    /// <param name="limp">Whether it has none.</param>
+    public virtual void Limp(bool limp)
+    {
+    }
+
     /// <summary>Tells it which of its thrusters still push, after a part of it broke.</summary>
     /// <param name="working">Whether each of them does, in the order of their parts.</param>
     /// <returns>Whether that slows it down; false for an ARC that does not hover.</returns>

@@ -257,7 +257,8 @@ public sealed class GiantStompTests
         Double3 foot = stride.FootAt(FrontLeft);
         Assert.Null(stride.StompAt(FrontLeft, foot + new Double3(1000, 0, 0)));
         Assert.NotNull(stride.StompAt(FrontLeft, foot));
-        stride.Lose(FrontLeft);
+        int gone = stride.Legs[FrontLeft].LowerPartId;
+        stride.Break(part => part != gone);
         Assert.Null(stride.StompAt(FrontLeft, foot));
     }
 

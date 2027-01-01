@@ -35,6 +35,9 @@ public sealed record ArcWalkingProfile(double BodyRadius, double Mass, double He
     /// <summary>How far it leans to the outside of a turn, in degrees for each degree per second it turns.</summary>
     public double Lean { get; init; }
 
+    /// <summary>Whether it walks by the networks the game's own ARC learned to walk with, where the game data holds them, and not by the numbers here.</summary>
+    public bool Trained { get; init; }
+
     /// <summary>How it wanders about when it has no route to walk, or null for an ARC that stands then.</summary>
     public ArcWandering? Wandering { get; init; }
 

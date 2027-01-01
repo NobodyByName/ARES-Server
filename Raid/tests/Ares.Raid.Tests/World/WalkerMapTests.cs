@@ -221,7 +221,7 @@ public sealed class WalkerMapTests
     }
 
     // The raid's own world: some spawners are on ground of a data layer.
-    private static (CollisionWorld World, RaidGameData Game) Map(string name)
+    internal static (CollisionWorld World, RaidGameData Game) Map(string name)
     {
         RaidGameData game = RealMaps.Game(name);
         if (game.Data.ArcWalkers.All.IsEmpty)
@@ -238,14 +238,14 @@ public sealed class WalkerMapTests
         select (arc.Key, (ArcWalkingProfile)arc.Value.Profile.Movement!, arc.Value.Walker!, new GroundNavigation(game.GroundMeshes[arc.Key.GroundAgent!]));
 
     // Spawners a walker comes from, spread over the map.
-    private static IEnumerable<ArcSpawner> Spawners(RaidGameData game, ArcClass type)
+    internal static IEnumerable<ArcSpawner> Spawners(RaidGameData game, ArcClass type)
     {
         ArcSpawner[] all = [.. game.ArcSpawners.Where(spawner => (spawner.Routes.Count > 0 || type.Feet is not null) && spawner.EnemyTypes.Contains(type.EnemyType))];
         return all.Where((_, index) => index % Math.Max(1, all.Length / SpawnersPerWalker) == 0).Take(SpawnersPerWalker);
     }
 
     // Where a walker is sent from a spawner: along its route, or around the spawner when it has none.
-    private static ImmutableArray<Vector3D> Stops(RaidGameData game, ArcSpawner spawner) => spawner.Routes.Count > 0
+    internal static ImmutableArray<Vector3D> Stops(RaidGameData game, ArcSpawner spawner) => spawner.Routes.Count > 0
         ? Route(game, spawner).Points
         :
         [
@@ -271,7 +271,7 @@ public sealed class WalkerMapTests
             watch.Start();
             walker.Advance(now, heard, false);
             watch.Stop();
-            ArcStride body = walker.Stride;
+            ArcStride body = (ArcStride)walker.Stride;
             rise = Math.Max(rise, Math.Abs(body.Velocity.Z));
             tilt = Math.Max(tilt, Math.Acos(Math.Clamp(ArcHoverMath.Rotate(body.Turn, ArcHoverMath.Up).Z, -1, 1)) * 180 / Math.PI);
             trunk = Math.Min(trunk, body.Location.Z - (Down(world, body.Location, 200) ?? double.NegativeInfinity));
@@ -327,7 +327,7 @@ public sealed class WalkerMapTests
             world.Raycast(new Vector3D(place.X, place.Y, place.Z + from), -Vector3.UnitZ, 1000, GameCollisionChannels.Minion, CollisionComplexity.Simple);
     }
 
-    private static double Length(Vector3D from, IReadOnlyList<Vector3D> corners)
+    internal static double Length(Vector3D from, IReadOnlyList<Vector3D> corners)
     {
         double length = 0;
         foreach (Vector3D corner in corners)

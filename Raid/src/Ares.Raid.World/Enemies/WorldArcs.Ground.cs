@@ -4,6 +4,7 @@ using Ares.Common.Maps;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
+using Ares.Raid.World.Enemies.Movement.Trained;
 using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
@@ -20,6 +21,9 @@ public sealed partial class WorldArcs
 {
     /// <summary>What finds ways over the map's ground, by body size (<see cref="ArcClass.GroundAgent"/>); without, ARCs go straight.</summary>
     public IReadOnlyDictionary<string, IGroundPaths>? GroundPaths { get; init; }
+
+    // Room for the networks of ARCs that learned to walk.
+    private readonly ArcWalkScratch _walkScratch = new();
 
     // How deep under a place the next surface below it may lie, so that the same one isn't found again.
     private const double SurfaceDepth = 50;
@@ -155,7 +159,7 @@ public sealed partial class WorldArcs
             ArcStandingProfile standing => new ArcStanding(standing, arc.Class.WreckBody, arc.Location, arc.Rotation, post, collision),
             ArcCrawlingProfile crawling => new ArcCrawling(crawling, arc.Class.WreckBody, arc.Location, yaw, collision, PathsOf(arc.Class), seed),
             ArcWalkingProfile walking when _builds[arc.Class].Walker is { } walker =>
-                new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed)
+                new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed, _builds[arc.Class].Gaits is { } gaits ? (gaits, _walkScratch) : null)
                 {
                     LowerLegs = arc.Class.Feet?.LowerLegs,
                     CorePartId = arc.Class.SearchedPart is { Kind: LeaperArc.CorePartKind } core ? core.PartId : null,
@@ -177,6 +181,7 @@ public sealed partial class WorldArcs
 
         // Stunned or staggering it stands still and faces no one; what is mounted somewhere does not turn at all.
         ground.Slump(motion.Staggered && !IsWreck(arc));
+        ground.Limp(motion.Helpless && !IsWreck(arc));
         if (!motion.Helpless)
         {
             ground.Advance(now, perception, AbilityHoldsStill(motion));

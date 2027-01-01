@@ -54,7 +54,8 @@ try
 {
     gameData = GameDataStartup.Load(configuration.GameDataDirectory, MapSelection.Only(configuration.Map), out gameDataLoaded);
     content = AresContent.Load(configuration.ContentDirectory);
-    raidData = new RaidGameData(gameData, gameData.Map(configuration.Map), content, configuration.Settings);
+    raidData = new RaidGameData(gameData, gameData.Map(configuration.Map), content, configuration.Settings,
+        weights: walk => ArcTrainedWalks.ReadWeights(GameDataDirectory.Open(configuration.GameDataDirectory!), walk));
 }
 catch (Exception error) when (error is GameDataException or AresContentException)
 {
@@ -213,6 +214,15 @@ foreach ((ArcClass arc, ArcBuild build) in raidData.ArcBuilds)
             ["arc"] = arc.Name,
         });
     }
+}
+
+foreach (ArcClass arc in raidData.UntrainedWalkers)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "ARC walks by the numbers in its file: the game data does not hold how it learned to walk",
+        ["arc"] = arc.Name,
+    });
 }
 
 foreach (ArcClass arc in raidData.MissingWalkers)

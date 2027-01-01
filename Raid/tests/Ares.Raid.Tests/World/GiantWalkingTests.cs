@@ -229,10 +229,7 @@ public sealed class GiantWalkingTests
         Pass(1, 60);
         Assert.InRange(walker.Pose.Location.Z, Profile.Height - 30, Profile.Height + 30);
 
-        for (int leg = 0; leg < walker.Stride.Legs.Count; leg++)
-        {
-            walker.Stride.Lose(leg);
-        }
+        walker.Stride.Break(_ => false);
 
         Pass(60, 60 + (30 * 10));
         Assert.InRange(walker.Pose.Location.Z, Profile.Belly - HollowDepth - 5, Profile.Belly - HollowDepth + 5);

@@ -1,5 +1,6 @@
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
+using Ares.Raid.World.Enemies.Movement.Trained;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
@@ -75,6 +76,9 @@ public sealed record ArcBuild
 
     /// <summary>Its body and joints, or null for an ARC that does not walk on legs.</summary>
     public ArcWalker? Walker { get; init; }
+
+    /// <summary>The ways it learned to walk, or null for an ARC that walks by its profile.</summary>
+    public ArcTrainedGaits? Gaits { get; init; }
 
     /// <summary>Finds an ARC's own game data.</summary>
     /// <param name="data">The game data.</param>
