@@ -44,14 +44,12 @@ public sealed class ShippedQuestTests
         119910510, // Loot ARC enemies
         141256458, // Damage ARC Turbines
         162092216, // Search Raider Caches
-        245961485, // Damage flying ARC using Fireworks
         280984905, // Loot ARC enemies
         316800189, // Damage ARC using Wolfpack
         319235079, // Search Raider Caches
         334497027, // Disarm mines during Locked Gate
         350916637, // Loot ARC enemies
         417947867, // Search Raider Caches
-        427273022, // Damage ARC enemies using the Deadline
         466323163, // Damage ARC using a single Trailblazer
         489945682, // Deal damage using a Bully Fragmenter
         496462694, // Damage Vaporizers
@@ -60,10 +58,8 @@ public sealed class ShippedQuestTests
         524287842, // Search Supply Drops
         550430102, // Damage Vaporizers
         572760761, // Destroy multiple ARC enemies with a Wolfpack
-        603373793, // Deal as much damage as possible using a Blaze Grenade
         637091121, // Damage ARC enemies using Pop Triggers
         648405770, // Search Supply Drops
-        648445136, // Damage ARC using a single Deadline
         667934268, // Damage ARC enemies using Fireball Burners
         669586301, // Search Supply Drops
         684422020, // Deal Damage using Skulker Targeter
@@ -74,11 +70,9 @@ public sealed class ShippedQuestTests
         782488689, // Search destroyed ARC
         850262204, // Deal damage using single Bully Fragmenter
         865965529, // Search Raider Caches
-        886543531, // Damage Flying ARC using Snap Blast
         891222774, // Search Supply Drops
         904929439, // Search frozen Raider Caches
         920653186, // Damage ARC Turbines
-        996505250, // Damage ARC enemies using a Deadline
     ];
 
     private static IReadOnlyList<QuestDefinition> Quests => ShippedContent.Value.Quests;
@@ -236,9 +230,10 @@ public sealed class ShippedQuestTests
 
         private IEnumerable<ArcClass> Enemies(long id) => Arcs.All.Where(arc => data.QuestTargets.IsArc(id, arc.Class.Class));
 
-        // Weapons, with what they fire, the Raider Tool, mines and the grenades raids have.
+        // Weapons, with what they fire, the Raider Tool, mines, traps with a blast and the grenades raids have.
         private bool Damages(ItemDefinition item) =>
             data.Items.FirearmsByClass.ContainsKey(item.ItemClass) || data.Items.JumpMinesByTechnicalName.ContainsKey(item.TechnicalName) || item.TechnicalName == GameNames.Items.RaiderTool
+            || (data.Items.DeployableTrapsByTechnicalName.TryGetValue(item.TechnicalName, out DeployableTrapDefinition? trap) && trap.Blast?.Damage is not null)
             || (data.Items.ThrowablesByTechnicalName.TryGetValue(item.TechnicalName, out ThrowableDefinition? thrown) && WorldGrenades.IsSupported(thrown)
                 && (thrown.Blast?.Damage is not null || (thrown.Leaves is { } left && data.Items.GroundFiresByClass.ContainsKey(left))));
 
