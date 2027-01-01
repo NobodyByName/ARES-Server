@@ -1,4 +1,5 @@
 using Ares.Raid.Transport;
+using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Characters;
@@ -89,6 +90,11 @@ internal interface IPlayerChannelsContext
     /// <param name="pickup">Pickup index.</param>
     /// <returns>True while it does.</returns>
     bool HasPickup(int pickup);
+
+    /// <summary>Whether the client has an extraction capsule, so that a ping may be on it.</summary>
+    /// <param name="capsule">The capsule.</param>
+    /// <returns>True while it does.</returns>
+    bool HasCapsule(MultiProbeCapsule capsule);
 
     /// <summary>Whether the client has a loot container.</summary>
     /// <param name="container">Container index.</param>

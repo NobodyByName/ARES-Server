@@ -336,6 +336,29 @@ public sealed class PingTests
     }
 
     [Fact]
+    public void A_ping_on_a_part_of_an_extraction_point_is_placed_at_the_point()
+    {
+        ScriptedRaiders raid = Party(out ScriptedPlayer maker, out ScriptedPlayer mate);
+        ExtractionPoint point = maker.Raid.Extraction.Points[0];
+        NetObjectReference part = new(NetObjectReference.PathGuid, new NetObjectReference(NetObjectReference.PathGuid, NetObjectReference.None, point.Name, 1), "StaticMesh", 1);
+        Ask(maker, On(part, null) with { Location = default });
+        raid.Run(1);
+        Assert.Equal(point.Placement.Location, Spawned(mate).Position);
+    }
+
+    [Fact]
+    public void A_pin_on_a_door_keeps_its_place_on_it()
+    {
+        ScriptedRaiders raid = Party(out ScriptedPlayer maker, out ScriptedPlayer mate);
+        Door door = maker.Raid.Doors.Doors[0];
+        Vector3D place = Assert.IsType<Vector3D>(maker.Raid.Doors.PlaceOf(door.Buttons[0]));
+        NewPingRequest request = On(new NetObjectReference(door.Guid), null) with { Intent = PingIntent.Pin };
+        Ask(maker, request);
+        raid.Run(1);
+        Assert.Equal(place with { X = place.X + request.Location.X }, Spawned(mate).Position);
+    }
+
+    [Fact]
     public void An_unknown_target_is_never_passed_on()
     {
         ScriptedRaiders raid = Party(out ScriptedPlayer maker, out ScriptedPlayer mate);
