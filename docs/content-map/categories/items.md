@@ -164,6 +164,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-5-41"></a>Dam Control Tower Key | Done |  |
 | <a id="content-root-4-5-42"></a>Dam Staff Room Key | Done |  |
 | <a id="content-root-4-5-43"></a>Dam Surveillance Key | Done |  |
+| <a id="content-root-4-5-44"></a>Storm Hut Override Code | Not implemented | Lies buried in Snowblind raids and opens a Storm Hut. The places where it lies give nothing yet, and no hut opens. |
 
 <a id="content-root-4-6"></a>
 

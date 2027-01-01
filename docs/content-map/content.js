@@ -4015,6 +4015,12 @@ globalThis.AresContent = {
               "name": "Dam Surveillance Key",
               "technical": "DA_Item_Salvage_TheDamUtilityKey4",
               "status": "done"
+            },
+            {
+              "name": "Storm Hut Override Code",
+              "technical": "DA_Item_Salvage_BlizzardKeyItem",
+              "status": "missing",
+              "note": "Lies buried in Snowblind raids and opens a Storm Hut. The places where it lies give nothing yet, and no hut opens."
             }
           ]
         },
@@ -8991,6 +8997,12 @@ globalThis.AresContent = {
               "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
             {
+              "name": "Ornate Cottage Sofa",
+              "technical": "DA_OutpostFurniture_AntiqueItalianSofa_01_A",
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
+            },
+            {
               "name": "Bar Stool 01 A",
               "technical": "DA_OutpostFurniture_BarStool_01_A",
               "status": "present",
@@ -9011,6 +9023,12 @@ globalThis.AresContent = {
             {
               "name": "CA Lamp Floor 02 A",
               "technical": "DA_OutpostFurniture_CA_LampFloor_02_A",
+              "status": "present",
+              "note": "Can be made, placed, put away and taken apart in the Outpost."
+            },
+            {
+              "name": "Cast Iron Stove",
+              "technical": "DA_OutpostFurniture_CastIronStove",
               "status": "present",
               "note": "Can be made, placed, put away and taken apart in the Outpost."
             },
@@ -13841,6 +13859,15 @@ globalThis.AresContent = {
               ]
             },
             {
+              "name": "Backpack Attachment Straw Ram",
+              "technical": "DA_OI_BackpackAttachment_StrawRam_01_A",
+              "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
               "name": "Backpack Attachment Tick Trophy 01 A",
               "technical": "DA_OI_BackpackAttachment_TickTrophy_01_A",
               "status": "almost",
@@ -14363,6 +14390,15 @@ globalThis.AresContent = {
               ]
             },
             {
+              "name": "Backpack Charm Pump Oiler",
+              "technical": "DA_OI_BackpackCharm_Oiler_01_A",
+              "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
               "name": "Backpack Charm Origami 01 A",
               "technical": "DA_OI_BackpackCharm_Origami_01_A",
               "status": "almost",
@@ -14447,6 +14483,16 @@ globalThis.AresContent = {
               "name": "Backpack Charm Remove Before Flight 01 A",
               "technical": "DA_OI_BackpackCharm_RemoveBeforeFlight_01_A",
               "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
+              "name": "Backpack Charm New Year Oil Lamp",
+              "technical": "DA_OI_BackpackCharm_RomanOilLamp_01_A",
+              "status": "almost",
+              "note": "Nothing known gives it, so only an operator can.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -14734,6 +14780,15 @@ globalThis.AresContent = {
             {
               "name": "Backpack Container Fieldphone",
               "technical": "DA_OI_BackpackContainer_Fieldphone",
+              "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
+              "name": "Backpack Container Bandit",
+              "technical": "DA_OI_BackpackContainer_FringeBag",
               "status": "almost",
               "waitingOn": [
                 "store",
@@ -15158,6 +15213,16 @@ globalThis.AresContent = {
               "name": "Face Face 20 Pio",
               "technical": "DA_OI_Face_Face_20_Pio",
               "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
+              "name": "Face Joe",
+              "technical": "DA_OI_Face_Joe",
+              "status": "almost",
+              "note": "Nothing known gives it, so only an operator can.",
               "waitingOn": [
                 "store",
                 "reward-pass"
@@ -15605,6 +15670,15 @@ globalThis.AresContent = {
               ]
             },
             {
+              "name": "Facial Hair Anchor Beard",
+              "technical": "DA_OI_FacialHair_AnchorBeard",
+              "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
               "name": "Facial Hair Beard Full",
               "technical": "DA_OI_FacialHair_BeardFull",
               "status": "almost",
@@ -15751,6 +15825,15 @@ globalThis.AresContent = {
             {
               "name": "Hair Buzzcut",
               "technical": "DA_OI_Hair_Buzzcut",
+              "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
+              "name": "Hair Caesar Cut",
+              "technical": "DA_OI_Hair_CaesarCut",
               "status": "almost",
               "waitingOn": [
                 "store",
@@ -15956,8 +16039,26 @@ globalThis.AresContent = {
               ]
             },
             {
+              "name": "Outfit Shepherd",
+              "technical": "DA_OI_Outfit_Aries",
+              "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
               "name": "Outfit Aviator",
               "technical": "DA_OI_Outfit_Aviator",
+              "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
+              "name": "Outfit Nessuno",
+              "technical": "DA_OI_Outfit_Bandit",
               "status": "almost",
               "waitingOn": [
                 "store",
@@ -16613,6 +16714,15 @@ globalThis.AresContent = {
               ]
             },
             {
+              "name": "Outfit Ragno",
+              "technical": "DA_OI_Outfit_Theraphosa",
+              "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
               "name": "Outfit Tick Hunter",
               "technical": "DA_OI_Outfit_TickHunter",
               "status": "almost",
@@ -16732,6 +16842,15 @@ globalThis.AresContent = {
             {
               "name": "Raider Tool Bastion Mace",
               "technical": "DA_OI_RaiderTool_BastionMace",
+              "status": "almost",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
+              "name": "Raider Tool Bell Bearer",
+              "technical": "DA_OI_RaiderTool_BellBearer",
               "status": "almost",
               "waitingOn": [
                 "store",
@@ -17201,6 +17320,16 @@ globalThis.AresContent = {
             {
               "name": "Rooster Outfit Station Master Hat",
               "technical": "DA_OI_RoosterOutfit_StationMasterHat",
+              "status": "almost",
+              "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
+              "waitingOn": [
+                "store",
+                "reward-pass"
+              ]
+            },
+            {
+              "name": "Rooster Outfit Ragno Helmet",
+              "technical": "DA_OI_RoosterOutfit_Theraphosa",
               "status": "almost",
               "note": "Can be put on Scrappy in the menu. Most of these outfits are in the store, a few come from Reward Passes, Trials or the Envoys.",
               "waitingOn": [
