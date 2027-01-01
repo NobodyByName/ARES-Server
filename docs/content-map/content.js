@@ -3397,7 +3397,7 @@ globalThis.AresContent = {
               "name": "Volcanic Rock",
               "technical": "DA_Item_Throwable_VolcanicRock",
               "status": "present",
-              "note": "Thrown and pushes back on impact. Not yet shown in a live run."
+              "note": "Thrown, hurts and pushes back on impact."
             }
           ]
         },
@@ -6046,7 +6046,8 @@ globalThis.AresContent = {
             {
               "name": "Bloated Tuna Can",
               "technical": "DA_Item_Salvage_Mat_Junk_3",
-              "status": "done"
+              "status": "done",
+              "note": "Eating it gives stamina."
             },
             {
               "name": "Music Album",
@@ -6575,7 +6576,7 @@ globalThis.AresContent = {
               "name": "Apricot",
               "technical": "DA_Item_Consumable_Apricot",
               "status": "working",
-              "note": "Can't be eaten in a raid yet.",
+              "note": "Eating it gives stamina.",
               "waitingOn": [
                 "recycling",
                 "field-crafting",
@@ -6586,7 +6587,7 @@ globalThis.AresContent = {
               "name": "Lemon",
               "technical": "DA_Item_Consumable_Lemon",
               "status": "working",
-              "note": "Can't be eaten in a raid yet.",
+              "note": "Eating it gives stamina.",
               "waitingOn": [
                 "recycling",
                 "field-crafting",
@@ -6605,7 +6606,7 @@ globalThis.AresContent = {
               "name": "Olives",
               "technical": "DA_Item_Consumable_Olives",
               "status": "working",
-              "note": "Can't be eaten in a raid yet.",
+              "note": "Eating it gives stamina.",
               "waitingOn": [
                 "recycling",
                 "field-salvage"
@@ -6615,7 +6616,7 @@ globalThis.AresContent = {
               "name": "Prickly Pear",
               "technical": "DA_Item_Consumable_PricklyPear",
               "status": "working",
-              "note": "Can't be eaten in a raid yet.",
+              "note": "Eating it gives stamina.",
               "waitingOn": [
                 "recycling",
                 "field-crafting",
@@ -6678,7 +6679,7 @@ globalThis.AresContent = {
               "name": "Snowball",
               "technical": "DA_Item_Snowball",
               "status": "present",
-              "note": "Thrown and pushes back on impact. Not yet shown in a live run."
+              "note": "Thrown, hurts and pushes back on impact."
             }
           ]
         },
