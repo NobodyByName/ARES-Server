@@ -105,7 +105,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-0-4-0"></a>Loot containers | Done |  |
 | <a id="content-root-0-4-1"></a>Loose loot | Done |  |
 | <a id="content-root-0-4-2"></a>Dropping and picking up items | Working | Dropped items fall, bounce and come to rest on the ground. A picked-up item goes into a free weapon, shield or quick slot first where it belongs in one, which is not yet shown in a live run. Dropped items do not collide with each other, and the weapon in hand cannot be dropped. |
-| <a id="content-root-0-4-3"></a>Inventory management | Working | Whole-stack moves, splitting and merging only. A gun can be unloaded from its menu, not yet shown in a live run; that rounds without room in the backpack fall to the ground is a guess. A player who has carried more than 128 different guns, usable items and stacks of them in one raid, split ones included, can be dropped from it. |
+| <a id="content-root-0-4-3"></a>Inventory management | Working | Whole-stack moves, splitting and merging only. A gun can be unloaded from its menu, not yet shown in a live run; that rounds without room in the backpack fall to the ground is a guess. |
 | <a id="content-root-0-4-4"></a>Locked rooms and keys | Working | The anti-exploit jets burn raiders caught inside a room that is still locked. |
 
 <a id="content-root-0-5"></a>

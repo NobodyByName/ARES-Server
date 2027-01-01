@@ -410,7 +410,7 @@ globalThis.AresContent = {
               "name": "Inventory management",
               "id": "inventory",
               "status": "working",
-              "note": "Whole-stack moves, splitting and merging only. A gun can be unloaded from its menu, not yet shown in a live run; that rounds without room in the backpack fall to the ground is a guess. A player who has carried more than 128 different guns, usable items and stacks of them in one raid, split ones included, can be dropped from it."
+              "note": "Whole-stack moves, splitting and merging only. A gun can be unloaded from its menu, not yet shown in a live run; that rounds without room in the backpack fall to the ground is a guess."
             },
             {
               "name": "Locked rooms and keys",
