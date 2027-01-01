@@ -58,10 +58,19 @@ public sealed partial class BackendRoutes
     /// <summary>Registers all routes against the services.</summary>
     public BackendRoutes(HostSettings settings, IdentityService identity, PlayerRegistry players, SocialService social, SignInService signIn,
         LauncherTokens launcherTokens, RaidScenarios scenarios, JsonEventLog log, TimeProvider time, VoiceServer? voice = null,
-        RegistrationService? registration = null)
+        RegistrationService? registration = null, Func<CancellationToken, Task<bool>>? mongoPing = null)
     {
         // ARES endpoints.
         Open(Get, PublicStatus.Path, (_, _) => Task.FromResult(ServiceReply.Ok(PublicStatus.Current(settings, players))));
+        if (mongoPing is not null)
+        {
+            Open(Get, ReadinessStatus.Path, async (_, token) =>
+            {
+                ReadinessStatus readiness = await ReadinessStatus.EvaluateAsync(
+                    mongoPing, players.HasAllocator, settings.Registration, cancellationToken: token).ConfigureAwait(false);
+                return new ServiceReply(readiness.Ready ? 200 : 503, readiness);
+            });
+        }
         Open(Get, ArchiveKeysEndpoint.Path, (_, _) => Task.FromResult(ServiceReply.Ok(settings.ArchiveKeys.ToDocument(settings.GameBuild))));
         Open(Post, SignInService.StartPath, (request, _) => Task.FromResult(signIn.Start(request.Read<SignInStartRequest>())));
         Open(Post, SignInService.FinishPath, (request, _) => Task.FromResult(signIn.Finish(request.Read<SignInFinishRequest>())));
