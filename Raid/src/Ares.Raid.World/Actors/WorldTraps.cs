@@ -181,11 +181,12 @@ public sealed class WorldTraps(int most, ITrapSurroundings raid, Random random)
 
     /// <summary>Whether a trap does what the game's does, so that raiders can put it down; the others stay in their stack.</summary>
     /// <param name="trap">The trap.</param>
-    /// <returns>Whether it does.</returns>
-    public static bool IsSupported(DeployableTrapDefinition trap)
+    /// <param name="grenade">The grenade in it; null for none the raid knows.</param>
+    /// <returns>Whether it does: a grenade trap once its grenade can be thrown too.</returns>
+    public static bool IsSupported(DeployableTrapDefinition trap, ThrowableDefinition? grenade)
     {
         ArgumentNullException.ThrowIfNull(trap);
-        return DeployedTraps.KindOf(trap.ActorClass) is TrapKind.SurgeCoil or TrapKind.Noisemaker or TrapKind.Deadline or TrapKind.WhiteFlag or TrapKind.RemoteFlare or TrapKind.Fireworks;
+        return DeployedTraps.KindOf(trap.ActorClass) is { } kind && (kind != TrapKind.Grenade || (grenade is not null && WorldGrenades.IsSupported(grenade)));
     }
 
     /// <summary>Every trap of the raid by index, also those that are gone.</summary>

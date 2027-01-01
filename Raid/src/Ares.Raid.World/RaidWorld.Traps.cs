@@ -132,6 +132,14 @@ public sealed partial class RaidWorld
         {
             Shove(trap.Owner.Id, place, push, GameData.Mines.PushesThroughWalls);
         }
+
+        // The grenade in it falls out, from where it just does not touch what the trap is on, and goes off as one that was thrown.
+        if (trap.Kind == TrapKind.Grenade && GameData.Items.Traits.Of(GameData.Data.Items.ByTechnicalName[trap.Trap.TechnicalName].UsableIndex).TrapGrenade is { } grenade)
+        {
+            double radius = Radius(grenade);
+            Vector3D above = trap.Rotation.Rotate(new Vector3D(0, 0, radius + 1));
+            _ = Grenades.Drop(trap.Owner, grenade, Sum(place, above), trap.Rotation, radius, WorldSeconds(Clock()));
+        }
     }
 
     // The item of something that was taken back lies in its place for anybody to take.

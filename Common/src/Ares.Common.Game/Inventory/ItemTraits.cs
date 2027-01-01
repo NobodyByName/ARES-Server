@@ -43,6 +43,9 @@ public sealed record ItemTraits(int UsableIndex)
     /// <summary>What else a use of the item puts down (a trap, a flag, a box of fireworks); null for items that put down none of these.</summary>
     public DeployableTrapDefinition? Trap { get; init; }
 
+    /// <summary>The throwable that <see cref="Trap"/> lets out when it goes off; null for one that lets out none.</summary>
+    public ThrowableDefinition? TrapGrenade { get; init; }
+
     /// <summary>What a use of the item bars a door with; null for items that bar none.</summary>
     public DoorBlockerDefinition? DoorBlocker { get; init; }
 
@@ -162,6 +165,9 @@ public sealed class ItemTraitsTable
                     Barricade = barricades.GetValueOrDefault(index),
                     Zipline = ziplines.GetValueOrDefault(index),
                     Trap = traps.GetValueOrDefault(index),
+                    TrapGrenade = traps.GetValueOrDefault(index) is { Leaves: { } grenade }
+                        ? throwables.Values.FirstOrDefault(item => item.ThrowActorClass.Equals(grenade, StringComparison.Ordinal))
+                        : null,
                     DoorBlocker = doorBlockers.GetValueOrDefault(index),
                     Throwable = throwables.GetValueOrDefault(index),
                     Beacon = beacons.GetValueOrDefault(index),

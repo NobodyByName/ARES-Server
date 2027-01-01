@@ -117,7 +117,7 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
         {
             Mine = mine,
         },
-        { Trap: { } trap } when WorldTraps.IsSupported(trap) => new HandItemUse(trap.HoldDuration, trap.ConsumedOnUse, trap.WalkOnPrimaryUse, trap.BlockSprintDuringPrimaryUse)
+        { Trap: { } trap } when WorldTraps.IsSupported(trap, traits.TrapGrenade) => new HandItemUse(trap.HoldDuration, trap.ConsumedOnUse, trap.WalkOnPrimaryUse, trap.BlockSprintDuringPrimaryUse)
         {
             Trap = trap,
         },

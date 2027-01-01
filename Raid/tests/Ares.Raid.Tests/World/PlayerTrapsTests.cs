@@ -1,14 +1,18 @@
 using System.Numerics;
 using Ares.Common.Game.Inventory;
+using Ares.Common.Maps;
+using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.Tests.World.Movement;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Movement;
@@ -340,10 +344,64 @@ public sealed class PlayerTrapsTests
     }
 
     [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_gas_grenade_trap_gases_the_foe_who_walks_into_its_laser_or_stands_by_when_it_is_shot(bool shot)
+    {
+        RequireTraps();
+        Vector3D spawn = new ScriptedPlayer().Member.Spawn.Location;
+        MapCollisionBuilder ground = SyntheticMaps.Builder();
+        ground.AddPlacement(ground.AddBody(SyntheticMaps.Body("ground", boxes: [SyntheticMaps.Box(new Vector3(9000, 9000, 10))])), ground.AddCell("/Game/Cell", []),
+            SyntheticMaps.At(spawn.X, spawn.Y, spawn.Z - 11), PlacementFlags.BlocksPawn | CollisionChannelMask.Of(GameCollisionChannels.Minion));
+        ScriptedRaiders raid = new(new ScriptedPlayer(collision: ground.Build()));
+        ScriptedPlayer foe = raid.Join(Other);
+        raid.StandAt(foe, spawn with { X = spawn.X + 2000 });
+        raid.Run(SpawnInEffect.Seconds);
+        RaidTrap trap = Place(raid, TrapKind.Grenade, Self, 1500);
+        raid.Run(GrenadeTraps.ArmDelay + 1);
+        RaidTrap armed = Now(raid, trap);
+        Assert.Equal((TrapPhase.Standing, GrenadeTraps.Reach), (armed.Phase, armed.Laser));
+        Assert.Empty(raid.First.Raid.Gas.Live);
+        float before = foe.Channels.SimulatedCharacter!.Value.Stamina.Stamina;
+
+        if (shot)
+        {
+            Assert.True(raid.First.Raid.Traps.Hit(trap.Index, 1000, Self, raid.World));
+        }
+        else
+        {
+            raid.StandAt(foe, trap.Location);
+        }
+
+        raid.Run(1.5);
+        RaidGasCloud cloud = Assert.Single(raid.First.Raid.Gas.Live);
+        Assert.Equal(GasClouds.GasGrenade, cloud.Kind);
+        Assert.InRange(ArcRoutes.Distance(cloud.Location, trap.Location), 0, 70);
+        Assert.Equal((TrapPhase.Gone, 1, 1), (Now(raid, trap).Phase, Destroyed(raid.First), Destroyed(foe)));
+        raid.Run(1);
+        Assert.True(foe.Channels.SimulatedCharacter!.Value.Stamina.Stamina < before);
+        Assert.True(foe.Member.Vitals.IsFullHealth);
+    }
+
+    [Fact]
+    public void A_grenade_trap_can_be_put_down_once_its_grenade_can_be_thrown()
+    {
+        RequireTraps();
+        foreach (DeployableTrapDefinition trap in TestGameData.Data.Items.DeployableTraps.Where(trap => DeployedTraps.KindOf(trap.ActorClass) == TrapKind.Grenade))
+        {
+            ThrowableDefinition? grenade = TestGameData.Data.Items.Throwables.FirstOrDefault(item => item.ThrowActorClass == trap.Leaves);
+            Assert.Equal(grenade is not null && WorldGrenades.IsSupported(grenade), Use(trap) is not null);
+        }
+
+        Assert.Equal(GasClouds.GasGrenade.CloudClass, Definition(TrapKind.Grenade).Leaves);
+    }
+
+    [Theory]
     [InlineData(TrapKind.SurgeCoil)]
     [InlineData(TrapKind.Noisemaker)]
     [InlineData(TrapKind.Deadline)]
     [InlineData(TrapKind.WhiteFlag)]
+    [InlineData(TrapKind.Grenade)]
     public void A_raider_puts_a_trap_down_with_their_controls(TrapKind kind)
     {
         RequireTraps();
@@ -404,9 +462,12 @@ public sealed class PlayerTrapsTests
         return world.Traps.Place(new RoundShooter(owner, pawn, 0, place, false), Definition(kind), kind, place, default, raid.World);
     }
 
-    // The first trap of the game of a kind.
+    // The first trap of the game of a kind that raiders can put down.
     private static DeployableTrapDefinition Definition(TrapKind kind) =>
-        TestGameData.Data.Items.DeployableTraps.First(trap => DeployedTraps.KindOf(trap.ActorClass) == kind);
+        TestGameData.Data.Items.DeployableTraps.First(trap => DeployedTraps.KindOf(trap.ActorClass) == kind && Use(trap) is not null);
+
+    private static HandItemUse? Use(DeployableTrapDefinition trap) =>
+        HandItemUse.Of(TestGameData.Items.Traits.Of(TestGameData.Data.Items.ByTechnicalName[trap.TechnicalName].UsableIndex));
 
     // Two raiders of different squads in one place, both of whom may disarm what the first put down.
     private static ScriptedRaiders Pair(out ScriptedPlayer foe)
