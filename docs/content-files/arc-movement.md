@@ -411,7 +411,7 @@ from place to place around hers. The slower an ARC turns, the more it slows down
 game decides where its joints turn. It then stumbles, slips and catches itself,
 stands up high on its legs where it stops, and drops while it is stunned or staggers. The game
 data has to hold these networks, which needs [an older copy of the game](../game-data.md). Of the fields below,
-it then uses only its speeds, `stopDistance`, `replanSeconds`, `wandering`, `height`, `bodyRadius` and `belly`; lost legs slow it down by
+it then uses only its speeds, `stopDistance`, `replanSeconds`, `wandering`, `height` and `bodyRadius`; lost legs slow it down by
 themselves, and it stays where it is once the `speed` of `limps` is 0. Without the networks,
 or with `trained` set to `false`, it walks by the numbers below.
 

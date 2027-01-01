@@ -1,11 +1,14 @@
 using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
+using Ares.Common.Maps;
 using Ares.Common.Testing;
+using Ares.Raid.Tests.World.Collision;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Enemies.Movement.Trained;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game.Collision;
 using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.Tests.World;
@@ -222,6 +225,38 @@ public sealed class ArcTrainedTests
     }
 
     [Fact]
+    public void A_dead_one_falls_on_when_what_it_lay_on_is_gone()
+    {
+        CollisionWorld ground = Ground((new Double3(2000, 2000, 50), 0), (new Double3(50, 50, 50), 0));
+        ArcTrainedRig rig = new(Profile, TrainedShape.Gaits(), new ArcWalkScratch(), ground, null, 1);
+        rig.Place(new Double3(300, 0, 0), 0);
+        Assert.False(rig.DropFrom([0]));
+        for (int tick = 0; tick < 30 * 25 && !rig.AtRest; tick++)
+        {
+            rig.Fall(Tick);
+        }
+
+        Assert.True(rig.AtRest);
+        Assert.False(rig.DropFrom([]));
+        Assert.True(rig.DropFrom([0]));
+        Assert.False(rig.AtRest);
+    }
+
+    [Theory]
+    [InlineData(0)]
+    [InlineData(45)]
+    [InlineData(200)]
+    public void On_a_slope_it_is_put_with_every_foot_above_the_ground(double yaw)
+    {
+        const double Slope = 30;
+        ArcTrainedRig rig = new(Profile, TrainedShape.Gaits(), new ArcWalkScratch(), Ground((new Double3(5000, 5000, 50), Slope)), null, 1);
+        rig.Place(default, yaw);
+        Double3 up = ArcHoverMath.Rotate(ArcHoverMath.FromRotator(new Rotator(Slope, 0, 0)), ArcHoverMath.Up);
+        double[] heights = [.. rig.Poses.Select(pose => Double3.Dot(pose.Foot, up))];
+        Assert.InRange(heights.Min(), 0, 5);
+    }
+
+    [Fact]
     public void A_leg_that_breaks_off_no_longer_carries_it()
     {
         ArcTrainedRig rig = new(Profile, TrainedShape.Gaits(), new ArcWalkScratch(), null, null, 1);
@@ -275,6 +310,22 @@ public sealed class ArcTrainedTests
         return;
 
         static ArcTrainedStep Step(ArcTrainedWalk walk) => new(walk, new ArcWalkNetwork(walk, new float[walk.WeightCount()]));
+    }
+
+    // Boxes with the middle of their top at the origin, each with its half extents and how steep it lies, in degrees.
+    private static CollisionWorld Ground(params (Double3 Half, double Slope)[] boxes)
+    {
+        MapCollisionBuilder builder = SyntheticMaps.Builder();
+        int cell = builder.AddCell("/Game/Cell", []);
+        foreach ((Double3 half, double slope) in boxes)
+        {
+            Quaternion turn = ArcHoverMath.FromRotator(new Rotator(slope, 0, 0));
+            Double3 middle = ArcHoverMath.Rotate(turn, ArcHoverMath.Up) * -half.Z;
+            int body = builder.AddBody(SyntheticMaps.Body($"/Game/Test/SM_Box{half.X}.SM_Box{half.X}", boxes: [SyntheticMaps.Box(half.ToVector3())]));
+            builder.AddPlacement(body, cell, SyntheticMaps.At(middle.X, middle.Y, middle.Z, turn), CollisionChannelMask.Of(GameCollisionChannels.Minion));
+        }
+
+        return new CollisionWorld(builder.Build());
     }
 
     // How far the ends of each joint are apart, at most.

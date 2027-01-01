@@ -26,6 +26,9 @@ internal sealed class ArcTrainedRig : IArcJumper
     // Where it is put it stands this far over the ground, in centimetres, and drops onto it.
     private const double PutRoom = 2;
 
+    // What faces up at least this much is ground, and no wall.
+    private const double LeastGround = 0.5;
+
     // How far from it something it only faces counts as being, in centimetres.
     private const double FocusDistance = 2000;
 
@@ -200,7 +203,7 @@ internal sealed class ArcTrainedRig : IArcJumper
         for (int leg = 0; leg < _legs.Length; leg++)
         {
             Double3 foot = _body.FootOf(leg);
-            lift = Math.Max(lift, (GroundBelow(foot with { Z = middle.Z }) ?? ground.Z) - foot.Z);
+            lift = Math.Max(lift, GroundAt(foot, middle) - foot.Z);
         }
 
         _walker.Put(middle + (ArcHoverMath.Up * (lift + PutRoom)), turn);
@@ -327,13 +330,16 @@ internal sealed class ArcTrainedRig : IArcJumper
     /// <inheritdoc/>
     public bool DropFrom(IReadOnlyList<int> gone)
     {
-        if (!AtRest || !ArcSliding.LayOn(_collision, gone, Location, Location, _profile.Belly))
+        if (!AtRest || !_walker.Frame.Feelers.Any(Lay))
         {
             return false;
         }
 
         (_dead, _resting) = (0, 0);
         return true;
+
+        bool Lay(ArcFeeler feeler) =>
+            _body.Has(feeler.Body) && ArcSliding.LayOn(_collision, gone, _body.PlaceOf(feeler.Body, feeler.From), _body.PlaceOf(feeler.Body, feeler.To), feeler.Radius);
     }
 
     private ArcTrainedGait GaitAt(double speed) => speed > _walkSpeed ? ArcTrainedGait.Sprint : ArcTrainedGait.Walk;
@@ -389,6 +395,18 @@ internal sealed class ArcTrainedRig : IArcJumper
         }
 
         return touches;
+    }
+
+    // How high the ground is where a foot is to be, seen from its middle. A slope that rises above the middle before it gets
+    // there goes on as it is where it does.
+    private double GroundAt(Double3 foot, Double3 middle)
+    {
+        Double3 over = (foot - middle) with { Z = 0 };
+        double far = over.Length();
+        Double3 way = ArcHoverMath.SafeNormal2D(over);
+        return _surroundings.Look(middle, way, far, out ArcSighting slope) && slope.Normal.Z > LeastGround
+            ? middle.Z - ((far - slope.Distance) * Double3.Dot(way, slope.Normal) / slope.Normal.Z)
+            : GroundBelow(foot with { Z = middle.Z }) ?? middle.Z - _profile.Height;
     }
 
     private double? GroundBelow(Double3 place) => _surroundings.Look(place, new Double3(0, 0, -1), GroundReach, out ArcSighting seen) ? place.Z - seen.Distance : null;
