@@ -270,6 +270,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.Barricades, items.Barricades, json.BarricadeDefinition);
         writer.WriteTable(GameTables.DeployableZiplines, items.DeployableZiplines, json.DeployableZiplineDefinition);
         writer.WriteTable(GameTables.DeployableTraps, items.DeployableTraps, json.DeployableTrapDefinition);
+        writer.WriteTable(GameTables.DoorBlockers, items.DoorBlockers, json.DoorBlockerDefinition);
         writer.WriteTable(GameTables.Throwables, items.Throwables, json.ThrowableDefinition);
         writer.WriteTable(GameTables.GroundFires, items.GroundFires, json.GroundFireDefinition);
         writer.WriteTable(GameTables.HealthSprays, items.HealthSprays, json.HealthSprayDefinition);
