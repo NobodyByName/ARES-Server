@@ -245,6 +245,7 @@ public sealed partial class BackendRoutes
         Player(Get, ProgressionPaths.RoundStats, async (_, player, token) =>
             ServiceReply.Ok((await player.Matchmaking.SettledInventoryAsync(token).ConfigureAwait(false)).RoundStats(time.GetUtcNow())));
         AddProjects(log, time);
+        AddExpeditions(log, time);
 
         // The Trials. A raid's result gives points, so it is settled first.
         Trials(Get, ProgressionPaths.MasteryObjectives, (inventory, _) => inventory.Trials(time.GetUtcNow()));
@@ -307,12 +308,14 @@ public sealed partial class BackendRoutes
 
     /// <summary>
     /// The route for <paramref name="method"/> and <paramref name="path"/>, or one registered for any
-    /// method on that path, or null. Every path below the quests' has one, and what is sent to any below the compensations' claims them.
+    /// method on that path, or null. Every path below the quests' and the Expeditions' has one, and what is sent to any below the compensations'
+    /// claims them.
     /// </summary>
     public BackendRoute? Find(string method, string path)
     {
         return _routes.GetValueOrDefault(Key(method, path)) ?? _routes.GetValueOrDefault(Key(AnyMethod, path))
-            ?? (path.StartsWith(OtherQuestPaths, StringComparison.Ordinal) ? _otherQuests : null)
+            ?? (path.StartsWith(OtherQuestPaths, StringComparison.Ordinal) ? _otherQuests
+                : path.StartsWith(ProgressionPaths.OtherExpeditions, StringComparison.Ordinal) ? _otherExpeditions : null)
             ?? (method == Post && path.StartsWith(OtherCompensationPaths, StringComparison.Ordinal) ? _routes[Key(Post, ProgressionPaths.ClaimCompensations)] : null);
     }
 
@@ -323,9 +326,6 @@ public sealed partial class BackendRoutes
         (Post, IdentityPaths.TenancyUserSync),
         (Get, PlatformPaths.Proxy),
         (Get, PlatformPaths.Quilkin),
-        (Get, ProgressionPaths.Expeditions),
-        (Get, ProgressionPaths.ExpeditionsCatchUp),
-        (Get, ProgressionPaths.Bonuses),
         (Get, ProgressionPaths.CommunityEvent),
         (Post, PlatformPaths.Announcements),
         (Get, ProgressionPaths.MicrosoftStoreAccessToken),
