@@ -246,6 +246,18 @@ public sealed class PingTests
     }
 
     [Fact]
+    public void A_ping_on_a_bombardier_starts_from_the_place_below_its_body_that_clients_know()
+    {
+        ScriptedRaiders raid = Party(out ScriptedPlayer maker, out ScriptedPlayer mate);
+        WorldArc arc = Near(raid, maker, Arcs.Bombardier, 20);
+        Vector3D shown = maker.Raid.Arcs.ShownPose(arc).Location;
+        Assert.InRange(maker.Raid.Arcs.Pose(arc).Location.Z - shown.Z, 130, 155.001);
+        Ask(maker, On(new NetObjectReference(arc.Guid), null) with { Space = PingSpace.Actor, Location = default });
+        raid.Run(1);
+        Assert.InRange(Spawned(mate).Position.Z - shown.Z, -60, 60);
+    }
+
+    [Fact]
     public void A_ping_on_an_arc_goes_when_the_arc_dies_and_one_on_its_wreck_says_salvage()
     {
         ScriptedRaiders raid = Party(out ScriptedPlayer maker, out ScriptedPlayer mate);
@@ -507,10 +519,12 @@ public sealed class PingTests
         return raid;
     }
 
-    private static WorldArc Wasp(ScriptedRaiders raid, ScriptedPlayer near)
+    private static WorldArc Wasp(ScriptedRaiders raid, ScriptedPlayer near) => Near(raid, near, Arcs.Wasp, 300);
+
+    private static WorldArc Near(ScriptedRaiders raid, ScriptedPlayer near, ArcClass type, double above)
     {
         Vector3D at = near.Member.Spawn.Location;
-        WorldArc arc = near.Raid.Arcs.Spawn(Arcs.Wasp, at with { X = at.X + 800, Z = at.Z + 300 }, default)!;
+        WorldArc arc = near.Raid.Arcs.Spawn(type, at with { X = at.X + 800, Z = at.Z + above }, default)!;
         Assert.Equal(AdminRefusal.None, near.Operator.ForceArcAlertness(arc.Index, ArcAiState.Idle, null));
         raid.Run(Settled);
         Assert.True(near.Channels.HasArc(arc.Index));
