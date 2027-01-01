@@ -52,7 +52,7 @@ The copy is written next to the log, as `host-shared.log` for `host.log`, and re
 versions and of ARES-Raid work too, as long as they hold the events and not the text of the console.
 
 Every start of Host is in the log with the `commit` it was built from, so whoever helps you can see which fixes you have. The
-console shows it with `status`. It is `unknown` when you built ARES from a downloaded zip and not from a Git clone.
+console shows it with `status`. It is `unknown` when you built ARES from downloaded sources and not from a Git clone.
 
 | In the log | In the copy |
 | --- | --- |

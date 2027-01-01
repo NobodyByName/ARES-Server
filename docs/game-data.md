@@ -59,14 +59,17 @@ too: a Raid does not start on collision files in the format of another ARES vers
   over the `toc-key` line: the key as 64 hex digits, optionally prefixed with `0x`. Whitespace is ignored and `#`
   starts a comment.
 
-**Run it** from this repository (the .NET SDK is the only other requirement):
+**Run it** in the folder of your ARES-Server download. On Windows the program is `.\ARES-GameDataExtract\ARES-GameDataExtract.exe`, and the
+command goes on one line, without the `\` at the ends:
 
 ```sh
-dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
+./ARES-GameDataExtract/ARES-GameDataExtract extract \
   --game "/path/to/Arc Raiders" \
   --keys "ipfs://<address posted for your game build>" \
-  --out /path/to/gamedata
+  --out ARES-Host/gamedata
 ```
+
+In a clone of this repository, `dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract` and the same options do it with the .NET SDK.
 
 | Option | Meaning |
 | --- | --- |
@@ -110,8 +113,8 @@ networks from it, and nothing else, into your own game data (`arc-trained-walks.
 Without it, everything works: these ARCs walk the way ARES computes, and ARES-Raid's log says at startup which ones do.
 ARES contains none of these networks. They are part of the game, so do not share the game data that holds them.
 
-**Point Host at it:** set `game-data-dir` in `ares-host.conf` to the output folder (relative paths are
-relative to the configuration file) and restart Host. It is required: Host loads the game data when it
+**Point Host at it:** Host looks in the folder `gamedata` next to `ares-host.conf`. For another one, set `game-data-dir` there (relative paths are
+relative to that file). Then restart Host. The game data is required: Host loads it when it
 starts and refuses to start (exit code 2, with the reason on standard error) when the setting is empty,
 the folder or its `manifest.json` is missing, it was extracted from another game build, a file is missing,
 malformed or changed after extraction, or a game name ARES needs (an item, a map, a gameplay tag…) is missing.
@@ -125,8 +128,8 @@ maps there to go on without it.
 ARES-GameDataExtract on any machine with the supported game build installed, copy the output folder to the
 server, for example `scp -r gamedata user@server:/srv/ares/`, and set `game-data-dir` there.
 
-**Check it worked:** at startup the Host log shows `"game_data": "loaded"` with the folder, game build,
-item count and maps. When Host starts a raid, the Host log shows the Raid's same event and
+**Check it worked:** at startup the Host log shows `"game_data": "loaded"` (`game data: loaded` in the console) with the folder,
+game build, item count and maps. When Host starts a raid, the Host log shows the Raid's same event and
 `"map_collision": "loaded"` with its placement and height-field counts. Map collision stays optional:
 `"map_collision": "unavailable"` comes with a `warning` that says why (the collision file is missing or
 damaged), and raids then run without collision. `"arrival_collision": "unavailable"` says the same of
