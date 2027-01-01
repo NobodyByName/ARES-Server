@@ -11829,10 +11829,10 @@ globalThis.AresContent = {
                   "note": "Its texts unlock from meeting it, and raids don't have it yet. Unlock it with the codex command."
                 },
                 {
-                  "name": "Laser Rocketeer",
-                  "technical": "Codex_ARC_LaserRocketeer",
+                  "name": "Vaporizer",
+                  "technical": "ARC_Vaporizer",
                   "status": "missing",
-                  "note": "The codex has no entry of this name. The Vaporizer, which may be it, unlocks from meeting it, and raids don't have it yet."
+                  "note": "Its texts unlock from meeting it, and raids don't have it yet. Unlock it with the codex command."
                 },
                 {
                   "name": "Leaper",
@@ -12303,10 +12303,10 @@ globalThis.AresContent = {
               "name": "Events",
               "children": [
                 {
-                  "name": "Winter Event",
+                  "name": "Candleberry Banquet",
                   "technical": "Codex_WinterEvent",
                   "status": "missing",
-                  "note": "The codex has no entry of this name. The Candleberry Banquet, which may be it, stays locked: what unlocks it is not known."
+                  "note": "What unlocks it is not known. Unlock it with the codex command."
                 }
               ]
             }
