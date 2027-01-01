@@ -26,6 +26,9 @@ public enum ArcStatuses : byte
 
     /// <summary>Its feet are off the ground in a jump, and make no dust or noise (<see cref="GameNames.ArcStatusTags.FeetSilent"/>).</summary>
     FeetSilent = 32,
+
+    /// <summary>It is a ball that holds its place or brakes for it, and keeps its insides upright (<see cref="GameNames.ArcStatusTags.Stabilized"/>).</summary>
+    Stabilized = 64,
 }
 
 /// <summary>The tags of <see cref="ArcStatuses"/>.</summary>
@@ -39,6 +42,7 @@ internal static class ArcStatusTags
         (ArcStatuses.Jumping, GameNames.ArcStatusTags.Jumping),
         (ArcStatuses.Grabbing, GameNames.ArcStatusTags.Grabbing),
         (ArcStatuses.FeetSilent, GameNames.ArcStatusTags.FeetSilent),
+        (ArcStatuses.Stabilized, GameNames.ArcStatusTags.Stabilized),
     ];
 
     /// <summary>The names of the tags of some statuses.</summary>

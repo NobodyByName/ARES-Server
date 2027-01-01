@@ -1,3 +1,4 @@
+using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Replication;
@@ -48,7 +49,9 @@ public sealed partial class WorldArcs
             return statuses;
         }
 
-        return _motions[arc.Index].Abilities.Aggregate(statuses, static (all, ability) => all | ability.Statuses);
+        ArcMotion motion = _motions[arc.Index];
+        statuses = motion.Abilities.Aggregate(statuses, static (all, ability) => all | ability.Statuses);
+        return motion.Ground is ArcRolling { Holds: true } ? statuses | ArcStatuses.Stabilized : statuses;
     }
 
     /// <summary>Builds a tag-count update on an ARC's ability system component.</summary>

@@ -18,6 +18,9 @@ public static partial class GameNames
         /// <summary>It holds on to a player.</summary>
         public const string Grabbing = "Status.Grabbing";
 
+        /// <summary>A rolling one holds its place, from the moment it brakes until it sets off.</summary>
+        public const string Stabilized = "Status.Stability.Active";
+
         /// <summary>A Leaper's feet make neither dust nor noise.</summary>
         public const string FeetSilent = "Bullcrab.CollisionEffects.Blocked";
     }
