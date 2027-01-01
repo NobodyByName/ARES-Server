@@ -1,5 +1,6 @@
 using Ares.Common.Game.Players;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Journeys;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game.Characters;
@@ -224,6 +225,11 @@ public sealed class StaminaItemTests
 
         Assert.Equal(PlayerStateStatus.Dbno, session.Member.Vitals.Status);
         Assert.Empty(session.Member.Healing.StaminaOverTime);
+
+        // The end of the round tells them that they downed themselves, and with what.
+        JourneyHit hit = Assert.Single(session.Member.Journey.Hits);
+        Assert.Equal((session.Member.Id, session.Member.Id, TestGameData.Data.Items.ByTechnicalName[item.TechnicalName].AssetId), (hit.By!.Value, hit.Victim, hit.ItemAssetId));
+        Assert.Equal(hit, session.Member.Journey.DownedBy);
     }
 
     // A raider with this much health who used the item, with full stamina.
