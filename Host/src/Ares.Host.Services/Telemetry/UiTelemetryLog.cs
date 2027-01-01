@@ -15,11 +15,6 @@ public static partial class UiTelemetryLog
     /// <summary>Loggable rows for the events of a telemetry batch.</summary>
     public static IReadOnlyList<JsonObject> Project(ReadOnlyMemory<byte> body)
     {
-        if (body.IsEmpty)
-        {
-            return [];
-        }
-
         List<JsonObject> rows = [];
         foreach (UiTelemetryEvent item in UiTelemetry.ReadEvents(body))
         {

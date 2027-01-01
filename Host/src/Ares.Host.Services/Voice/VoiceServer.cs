@@ -550,13 +550,13 @@ public sealed class VoiceServer : IDisposable
 
     private void LogStray(IPEndPoint source, ReadOnlySpan<byte> packet, string reason)
     {
-        if (Interlocked.Increment(ref _strayDatagrams) <= MaximumLoggedStrayDatagrams)
+        if (++_strayDatagrams <= MaximumLoggedStrayDatagrams)
         {
             _log.Write("voice_stray_datagram", new JsonObject
             {
                 ["from"] = source.ToString(),
                 ["reason"] = reason,
-                ["first_byte"] = packet.IsEmpty ? null : packet[0],
+                ["first_byte"] = packet[0],
                 ["bytes"] = packet.Length,
             });
         }
