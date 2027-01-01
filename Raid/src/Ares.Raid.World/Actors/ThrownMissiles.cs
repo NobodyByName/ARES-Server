@@ -52,7 +52,7 @@ public sealed class ThrownMissile
     internal ThrownMissile(int index, RaidGrenade grenade, ThrowableMissiles missiles, MissileFlight flight, ThrownMissileLaunch launch, double now)
     {
         (Index, Grenade, Missiles, LaunchedAt, MovedAt) = (index, grenade, missiles, now, now);
-        (Location, _facing, _target, AimsAfter) = (grenade.Location, grenade.Rotation, launch.Target, launch.AimsAfter);
+        (Location, _facing, _target, AimsAfter, Armed) = (grenade.Location, grenade.Rotation, launch.Target, launch.AimsAfter, launch.Armed);
         _steering = new MissileSteering(ArcHoverTuning.GravityZ * flight.GravityScale, flight.ReachedDistance)
         {
             Facing = Double3.From(grenade.Rotation.Rotate(new Vector3D(1, 0, 0))),
@@ -91,7 +91,7 @@ public sealed class ThrownMissile
     /// <summary>The fastest it flies, in centimetres per second.</summary>
     public double MaxSpeed => _steering.MaxSpeed;
 
-    /// <summary>Whether it got a target, which arms it for good.</summary>
+    /// <summary>Whether it explodes where it hits: it got a target, which arms it for good, or needs none.</summary>
     public bool Armed { get; private set; }
 
     /// <summary>How it ended.</summary>
@@ -163,9 +163,10 @@ public sealed class ThrownMissile
 /// <summary>How a missile leaves its throwable.</summary>
 /// <param name="Velocity">Its velocity, in centimetres per second.</param>
 /// <param name="MaxSpeed">The fastest it flies, in centimetres per second.</param>
-/// <param name="Target">What it flies at; null for nothing, so that it never arms.</param>
+/// <param name="Target">What it flies at; null for nothing, so that it never arms by itself.</param>
 /// <param name="AimsAfter">Seconds until it gets its target.</param>
-internal readonly record struct ThrownMissileLaunch(Vector3D Velocity, double MaxSpeed, ThrownMissileTarget? Target, double AimsAfter);
+/// <param name="Armed">Whether it explodes without a target.</param>
+internal readonly record struct ThrownMissileLaunch(Vector3D Velocity, double MaxSpeed, ThrownMissileTarget? Target, double AimsAfter, bool Armed = false);
 
 /// <summary>
 /// The missiles throwables send (<see cref="ThrowableMissiles"/>). The raid flies them: each steers to its ARC by itself and

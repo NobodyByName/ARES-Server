@@ -45,6 +45,10 @@ public sealed partial class RaidWorld
             case { Flight: not null, Sharing: { } sharing } missiles:
                 LaunchPack(grenade, missiles, sharing);
                 break;
+            case { Flight: { } flight }:
+                // A Comet Igniter's goes straight down and needs no target.
+                _ = ThrownMissiles.Launch(grenade, new ThrownMissileLaunch(new Vector3D(0, 0, -flight.MaxSpeed), flight.MaxSpeed, null, 0, Armed: true), Clock());
+                break;
         }
     }
 

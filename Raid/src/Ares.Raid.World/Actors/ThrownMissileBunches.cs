@@ -79,7 +79,7 @@ public sealed class ThrownMissileBunches
             new StableSubobjectExport(Mover(missile), actor, ArcHomingMissiles.MovementComponent, ArcHomingMissiles.MovementExportChecksum),
             new StableSubobjectExport(Targeting(missile), actor, ThrowableMissileComponent.Name, ThrowableMissileComponent.ExportChecksum),
         ]);
-        return Bunches.Exports(exports, [Mover(missile), Targeting(missile)]);
+        return Bunches.Exports(exports, Own(missile) is null ? [Mover(missile), Targeting(missile)] : [Mover(missile)]);
     }
 
     /// <summary>Opens a missile's channel: spawns it where it is, as it is now.</summary>
@@ -103,7 +103,7 @@ public sealed class ThrownMissileBunches
             values[PropertyNames.Instigator] = (ulong)thrower;
         }
 
-        ActorContentBlock actor = _replication.Encode(ThrowableMissileComponent.ActorClass, values, named ? _state.Objects([thrower]) : null);
+        ActorContentBlock actor = _replication.Encode(Layout(missile), values, named ? _state.Objects([thrower]) : null);
         ActorSpawn spawn = new(Guid(missile.Index), Archetype(missile.Missiles), 0, missile.Location, missile.Rotation)
         {
             Velocity = missile.Velocity == default ? null : missile.Velocity,
@@ -113,7 +113,7 @@ public sealed class ThrownMissileBunches
             Components =
             [
                 Moved(missile),
-                .. missile.Armed ? (StableSubobjectContent[])[new StableSubobjectContent(Targeting(missile), ThrowableMissileComponent.TargetReceived(true))] : [],
+                .. missile.Armed && Own(missile) is null ? (StableSubobjectContent[])[new StableSubobjectContent(Targeting(missile), ThrowableMissileComponent.TargetReceived(true))] : [],
             ],
         }.ToBunch(channel, sequence, []);
     }
@@ -125,7 +125,7 @@ public sealed class ThrownMissileBunches
     public ChannelBunch MovementBunch(ThrownMissile missile, int channel)
     {
         ArgumentNullException.ThrowIfNull(missile);
-        ActorContentBlock actor = _replication.Encode(ThrowableMissileComponent.ActorClass, new Dictionary<string, object?> { [PropertyNames.ReplicatedMovement] = Movement(missile) });
+        ActorContentBlock actor = _replication.Encode(Layout(missile), new Dictionary<string, object?> { [PropertyNames.ReplicatedMovement] = Movement(missile) });
         return Bunches.Actor(channel, writer =>
         {
             actor.Write(writer);
@@ -150,8 +150,15 @@ public sealed class ThrownMissileBunches
     public ChannelBunch HitBunch(ThrownMissile missile, int channel)
     {
         ArgumentNullException.ThrowIfNull(missile);
-        return ArcShellBunches.HitBunch(_replication, missile.Location, missile.HitNormal, channel);
+        return Own(missile) is { } own
+            ? Bunches.Actor(channel, _replication.Calls().Call(own, FunctionNames.MulticastExploded, new Dictionary<string, object?>(), RpcDirection.Multicast))
+            : ArcShellBunches.HitBunch(_replication, missile.Location, missile.HitNormal, channel);
     }
+
+    // The class of a missile that knows no target and ends with a call of its own; null for any other.
+    private static string? Own(ThrownMissile missile) => ThrownItems.Of(missile.Grenade.Definition.TechnicalName)?.MissileClass;
+
+    private static string Layout(ThrownMissile missile) => Own(missile) ?? ThrowableMissileComponent.ActorClass;
 
     private static ulong Mover(ThrownMissile missile) => Guid(missile.Index) + 2;
 

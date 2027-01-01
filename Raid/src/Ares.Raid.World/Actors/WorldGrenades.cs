@@ -104,7 +104,7 @@ public sealed class RaidGrenade(
     /// <summary>The ARCs that came near enough so far, by index, for one that looks for some; it does not forget those that left again.</summary>
     internal HashSet<int> Found { get; } = [];
 
-    /// <summary>Raid world time (seconds) it found the first ARC; null before, and for one that looks for none.</summary>
+    /// <summary>Raid world time (seconds) it found the first ARC, or it came to <see cref="ThrownItem.SecondsToCall"/>; null before, and for one that does neither.</summary>
     public double? FoundAt { get; internal set; }
 
     /// <summary>Raid world time (seconds) it gave up looking for an ARC; null before, and once it found one.</summary>
@@ -225,7 +225,7 @@ public sealed class WorldGrenades(
     /// (<see cref="ThrownItem.SecondsFromTouch"/>) and the Seeker Grenade.
     /// </returns>
     public static bool IsSupported(ThrowableDefinition definition) =>
-        IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition) || IsLure(definition) || IsSeeker(definition) || IsWolfpack(definition)
+        IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition) || IsLure(definition) || IsSeeker(definition) || IsTimedLauncher(definition)
         || (SecondsFromTouch(definition) is not null && definition.MaxLaunchVelocity > 0);
 
     // How long after its first touch one goes off; null for one with a fuse from the throw.
@@ -366,9 +366,9 @@ public sealed class WorldGrenades(
     private static bool IsSeeker(ThrowableDefinition definition) =>
         definition is { RemoteTrigger: false, MaxLaunchVelocity: > 0, Missiles: { Flight: not null, Seeking: not null } };
 
-    // The Wolfpack, which bursts into missiles that it shares out among the ARCs around it.
-    private static bool IsWolfpack(ThrowableDefinition definition) =>
-        definition is { RemoteTrigger: false, FuseSeconds: > 0, MaxLaunchVelocity: > 0, Missiles: { Flight: not null, Sharing: not null } };
+    // One that sends its missiles after a while, without having to find an ARC first: the Wolfpack and the Comet Igniter.
+    private static bool IsTimedLauncher(ThrowableDefinition definition) =>
+        definition is { RemoteTrigger: false, TriggerType: "Start", FuseSeconds: > 0, MaxLaunchVelocity: > 0, Missiles: { Flight: not null, Seeking: null } };
 
     private static Vector3D Cross(Vector3D a, Vector3D b) => new((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
 
@@ -483,6 +483,11 @@ public sealed class WorldGrenades(
                 {
                     grenade.CallsAt += LureGrenades.CallInterval;
                     call?.Invoke(grenade);
+                }
+
+                if (grenade.FoundAt is null && now - grenade.ThrownAt >= ThrownItems.Of(grenade.Definition.TechnicalName)?.SecondsToCall)
+                {
+                    grenade.FoundAt = now;
                 }
 
                 if (grenade is { DetonateOnImpact: true, StuckAt: null } && now - grenade.ThrownAt >= MaxFlightSeconds)
