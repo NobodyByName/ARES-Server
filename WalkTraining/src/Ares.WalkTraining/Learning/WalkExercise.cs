@@ -44,6 +44,9 @@ public sealed record WalkExercise
     /// <summary>A try also ends as a fall when it got nowhere for about so many seconds though it was told to go; 0 for never. Otherwise who meets something hard learns that standing there is safe.</summary>
     public double Patience { get; init; }
 
+    /// <summary>How long a cycle of calm steps takes, in seconds: a stride is full when it gets a foot as far as the body is told to go in that time.</summary>
+    public double StrideSeconds { get; init; } = 1.3;
+
     /// <summary>How often each kind of ground comes, against the others. What is not named never comes.</summary>
     public ImmutableDictionary<string, double> Grounds { get; init; } = ImmutableDictionary<string, double>.Empty;
 

@@ -49,6 +49,12 @@ internal enum WalkPupilNumber
 
     /// <summary>What the first foot carries, one being its whole weight. The other three follow.</summary>
     FirstFoot = 14,
+
+    /// <summary>
+    /// How much of a full stride the first foot made that it just landed from: what it got on through the air the way it is to go,
+    /// as a share of the way at the speed it was told in <see cref="WalkExercise.StrideSeconds"/>. 0 while it lands from none. The other three follow.
+    /// </summary>
+    FirstStride = 18,
 }
 
 /// <summary>The numbers by <see cref="WalkPupilNumber"/>.</summary>
@@ -56,7 +62,7 @@ internal enum WalkPupilNumber
 internal struct WalkPupilReport
 {
     /// <summary>How many numbers there are.</summary>
-    public const int Count = (int)WalkPupilNumber.FirstFoot + 4;
+    public const int Count = (int)WalkPupilNumber.FirstStride + 4;
 
     private float _first;
 

@@ -181,6 +181,7 @@ public sealed class WalkLearningTests : IDisposable
 
         float carried = Enumerable.Range(0, 4).Sum(foot => report[WalkPupilNumber.FirstFoot + foot]);
         Assert.InRange(carried, 0.95f, 1.2f);
+        Assert.All(Enumerable.Range(0, 4), foot => Assert.Equal(0, report[WalkPupilNumber.FirstStride + foot]));
         Assert.InRange(report[WalkPupilNumber.Pull], 0.01f, 2f);
         Assert.InRange(report[WalkPupilNumber.Work], 0f, 10f);
         Assert.Equal(0, report[WalkPupilNumber.Scrape]);

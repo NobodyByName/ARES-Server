@@ -52,7 +52,7 @@ class Field:
         self.reports = self._table("reportsAt", layout["reports"], np.float32)
         # How each goes on, the kind of ground it is on (-1 for level ground), the kind it learns on (-1 for none) and its level there.
         self.states = self._table("statesAt", 4, np.int32)
-        self.report_names = {name[0].lower() + name[1:]: index for index, name in enumerate(layout["reportNames"])}
+        self.report_names = {name[0].lower() + name[1:]: at for name, at in layout["reportNames"].items()}
         self._waits = False
         self.seconds = 1 / lesson.get("decisionsPerSecond", 15)
 

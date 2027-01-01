@@ -59,6 +59,7 @@ internal sealed record MadeUpGait
         return new WalkLegSeries($"leg {leg}")
         {
             Foot = feet,
+            Hip = [.. times.Select(time => new Double3(Speed * time, 0, 150))],
             Sole = [.. feet.Select(static foot => foot.Z)],
             Ahead = [.. feet.Zip(times, (foot, time) => foot.X - (Speed * time))],
             Angles = [.. WalkSeries.Joints.Select((_, joint) => times.Select(time => 10 * (joint + 1) * Math.Sin(Turn(time) - (2 * Math.PI * offset))).ToArray())],

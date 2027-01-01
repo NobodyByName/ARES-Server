@@ -71,6 +71,19 @@ public sealed class WalkNumbersTests
     }
 
     [Fact]
+    public void Strides_go_from_landing_to_landing_and_reach_ahead_of_the_hip_and_behind_it()
+    {
+        // Its first foot lands below the hip, 300 x 1.4 = 420 centimetres after it did before, and stands for 0.6 of that.
+        Assert.Equal(420, Number(new MadeUpGait(), "leg 0 foot strides"), 10.0);
+        Assert.Equal(0, Number(new MadeUpGait(), "leg 0 foot lands ahead of its hip"), 12.0);
+        Assert.Equal(252, Number(new MadeUpGait(), "leg 0 foot leaves behind its hip"), 12.0);
+
+        // Twice as many steps are half as long at the same speed.
+        Assert.Equal(210, Number(new MadeUpGait { Cycle = 0.7 }, "leg 0 foot strides"), 10.0);
+        Assert.Equal(0, Number(new MadeUpGait { Speed = 20 }, "leg 0 foot strides"));
+    }
+
+    [Fact]
     public void Speed_height_tilt_and_work_are_those_of_the_body()
     {
         MadeUpGait gait = new();

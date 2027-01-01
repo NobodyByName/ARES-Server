@@ -34,6 +34,9 @@ internal sealed class WalkPupil
     // It fell once it lies for so long, in seconds.
     private const double FallenSeconds = 0.3;
 
+    // A foot that was off the ground for less than this only trembled.
+    private const double LeastAirSeconds = 0.1;
+
     // It starts up to this far beside the way, in centimetres, and turned this far off it, in degrees.
     private const double StartAside = 60;
     private const double StartTurned = 30;
@@ -71,6 +74,9 @@ internal sealed class WalkPupil
     private double _toWalk;
     private double _stuck;
     private int _tried;
+    private readonly Double3[] _left = new Double3[4];
+    private readonly double[] _air = new double[4];
+    private readonly double[] _strides = new double[4];
 
     /// <summary>Makes an ARC that learns.</summary>
     /// <param name="subject">The ARC.</param>
@@ -122,6 +128,7 @@ internal sealed class WalkPupil
         }
 
         report = default;
+        Array.Clear(_strides);
         int steps = 0;
         for (_due = false; !_due; steps++)
         {
@@ -129,6 +136,11 @@ internal sealed class WalkPupil
         }
 
         report.Share(steps);
+        for (int limb = 0; limb < _strides.Length; limb++)
+        {
+            report[WalkPupilNumber.FirstStride + limb] = (float)_strides[limb];
+        }
+
         double height = _rig.Location.Z - _rig.Poses.Min(static pose => pose.Foot.Z);
         report[WalkPupilNumber.Height] = (float)((_rig.Location.Z - Footing()) / _subject.Profile.Height);
         bool lies = WalkRecorder.Lies(_subject, _rig.Turn, height) || height < _subject.Profile.Height * Exercise.Lowest || _rig.Tilt > Exercise.Steepest;
@@ -206,6 +218,8 @@ internal sealed class WalkPupil
         (_time, _orderEnds, _lay, _walked, _toWalk, _stuck) = (0, 0, 0, 0, 0, 0);
         _pushAt = After(Exercise.PushSeconds);
         KeepFeet();
+        _feet.CopyTo(_left, 0);
+        Array.Clear(_air);
     }
 
     private void Order()
@@ -271,6 +285,7 @@ internal sealed class WalkPupil
             report[WalkPupilNumber.Work] += (float)(Math.Abs(work) / (StepSeconds * _load));
             scrapes |= body.Touches[ArcWalkerFrame.UpperOf(limb)].Touching;
             ArcTouch touch = body.Touches[ArcWalkerFrame.LowerOf(limb)];
+            Stride(limb, touch.Touching, way);
             if (!touch.Touching)
             {
                 continue;
@@ -283,6 +298,24 @@ internal sealed class WalkPupil
         }
 
         report[WalkPupilNumber.Scrape] += scrapes ? 1 : 0;
+    }
+
+    // Keeps where each foot left the ground, and how full its stride is once it lands.
+    private void Stride(int limb, bool touches, Double3 way)
+    {
+        Double3 foot = _rig.Walker.Body.FootOf(limb);
+        if (!touches)
+        {
+            _air[limb] += StepSeconds;
+            return;
+        }
+
+        if (_air[limb] >= LeastAirSeconds && _speed > 0)
+        {
+            _strides[limb] = Math.Clamp(Double3.Dot(foot - _left[limb], way) / (_speed * Exercise.StrideSeconds), 0, 1);
+        }
+
+        (_left[limb], _air[limb]) = (foot, 0);
     }
 
     private void KeepFeet()

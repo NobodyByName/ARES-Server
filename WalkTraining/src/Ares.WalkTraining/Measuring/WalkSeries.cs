@@ -13,6 +13,9 @@ internal sealed record WalkLegSeries(string Name)
     /// <summary>Where the foot is, in centimetres.</summary>
     public required Double3[] Foot { get; init; }
 
+    /// <summary>Where its hip is, in centimetres.</summary>
+    public required Double3[] Hip { get; init; }
+
     /// <summary>How far the lowest corner of the foot is over the ground, in centimetres.</summary>
     public required double[] Sole { get; init; }
 
@@ -93,6 +96,7 @@ internal sealed record WalkSeries(double StepSeconds)
                     return new WalkLegSeries(names[leg])
                     {
                         Foot = [.. moments.Select(moment => moment.Legs[leg].Pose.Foot)],
+                        Hip = [.. moments.Select(moment => moment.Legs[leg].Pose.Hip)],
                         Sole = [.. moments.Select(moment => moment.Legs[leg].Sole)],
                         Ahead = [.. moments.Select((moment, index) => Double3.Dot(moment.Legs[leg].Pose.Foot - moment.Place, headings[index]))],
                         Angles = [.. Joints.Select((_, joint) => angles.Select(all => all[joint]).ToArray())],

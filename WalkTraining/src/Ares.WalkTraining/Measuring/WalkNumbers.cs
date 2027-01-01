@@ -20,6 +20,10 @@ internal static class WalkNumbers
     private const double StandingSpeed = 100;
     private const double OnGround = 3;
 
+    // A foot that stands or swings for less than this only trembled, in seconds. The way it goes is where the body gets to from so long before to so long after.
+    private const double LeastPhaseSeconds = 0.1;
+    private const double WaySeconds = 0.5;
+
     // It is stuck while it gets less far than this in so long, in centimetres and seconds.
     private const double StuckDistance = 100;
     private const double StuckSeconds = 2;
@@ -128,6 +132,7 @@ internal static class WalkNumbers
                 standing[moment] += speeds[moment] < StandingSpeed ? 1 : 0;
             }
 
+            AddStrides(numbers, series, leg, speeds);
             double[] sliding = [.. speeds.Where((_, moment) => leg.Sole[moment] < OnGround && leg.Sole[moment + 1] < OnGround)];
             double[] stands = [.. leg.Sole.Skip(1).Where((_, moment) => speeds[moment] < StandingSpeed)];
             numbers[new WalkMeasure($"{leg.Name} foot stands", "share", WalkTopic.Feet, 0.04) { Leg = leg.Name }] = speeds.Count(static speed => speed < StandingSpeed) / (double)count;
@@ -138,6 +143,52 @@ internal static class WalkNumbers
 
         numbers[new WalkMeasure("feet that stand", "", WalkTopic.Feet, 0.1)] = standing.Average();
         numbers[new WalkMeasure("exactly half the feet stand", "share", WalkTopic.Feet, 0.05)] = standing.Count(feet => 2 * feet == series.Legs.Length) / (double)count;
+    }
+
+    // From where a foot comes down to where it comes down next, and how far in front of its hip and behind it a stand starts and ends, along the way it goes.
+    private static void AddStrides(Dictionary<WalkMeasure, double> numbers, WalkSeries series, WalkLegSeries leg, double[] speeds)
+    {
+        List<(int From, int To)> stands = Stands(speeds, (int)Math.Round(LeastPhaseSeconds / series.StepSeconds));
+        int around = (int)Math.Round(WaySeconds / series.StepSeconds);
+
+        // How the walk starts and ends says nothing about a stride.
+        double[] leaves = [.. stands.Where(stand => stand.To < speeds.Length).Select(stand => -Ahead(stand.To))];
+        int[] landings = [.. stands.Select(static stand => stand.From).Where(static from => from > 0)];
+        double[] lands = [.. landings.Select(Ahead)];
+        double[] strides = [.. landings.Zip(landings.Skip(1), (from, to) => Along(leg.Foot[to] - leg.Foot[from], from, to))];
+        numbers[new WalkMeasure($"{leg.Name} foot strides", "cm", WalkTopic.Feet, 20) { FineShare = 0.05, Leg = leg.Name }] = strides.Length == 0 ? 0 : Middle(strides);
+        numbers[new WalkMeasure($"{leg.Name} foot lands ahead of its hip", "cm", WalkTopic.Feet, 15) { Leg = leg.Name }] = lands.Length == 0 ? 0 : Middle(lands);
+        numbers[new WalkMeasure($"{leg.Name} foot leaves behind its hip", "cm", WalkTopic.Feet, 15) { Leg = leg.Name }] = leaves.Length == 0 ? 0 : Middle(leaves);
+        return;
+
+        double Ahead(int moment) => Along(leg.Foot[moment] - leg.Hip[moment], Math.Max(0, moment - around), Math.Min(series.Count - 1, moment + around));
+
+        double Along(Double3 far, int from, int to) => Double3.Dot(far, ArcHoverMath.SafeNormal2D(series.Place[to] - series.Place[from]));
+    }
+
+    // When a foot stands, from the first moment to the one after the last: without the moments it only trembled.
+    private static List<(int From, int To)> Stands(double[] speeds, int least)
+    {
+        List<(int From, int To)> stands = [];
+        for (int moment = 0; moment < speeds.Length; moment++)
+        {
+            if (speeds[moment] >= StandingSpeed)
+            {
+                continue;
+            }
+
+            if (stands.Count > 0 && moment - stands[^1].To < least)
+            {
+                stands[^1] = (stands[^1].From, moment + 1);
+            }
+            else
+            {
+                stands.Add((moment, moment + 1));
+            }
+        }
+
+        _ = stands.RemoveAll(stand => stand.To - stand.From < least);
+        return stands;
     }
 
     private static void AddBody(Dictionary<WalkMeasure, double> numbers, WalkSeries series)
