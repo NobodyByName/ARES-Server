@@ -55,6 +55,21 @@ public sealed partial class RaidWorld
         Grenades.Throw(PlacedBy(player.Id, origin), thrown.Definition, origin, unit, Radius(thrown.Definition), WorldSeconds(now), thrown.ChargeFactor, taken);
     }
 
+    // A Li'l Smoke Grenade falls from the middle of a raider whose shield broke (Emergency Smoke), and goes off where it lands as one
+    // that was thrown.
+    private void DropSmoke(RaidPlayer player, double world)
+    {
+        if (player.ShieldBreakSmoke?.Take() != true || player.Motion?.Motion is not { } motion
+            || !GameData.Data.Items.ThrowablesByTechnicalName.TryGetValue(ThrownItems.SmallSmoke.TechnicalName, out ThrowableDefinition? smoke))
+        {
+            return;
+        }
+
+        Vector3D middle = motion.Position with { Z = motion.Position.Z + MeleePose.Centre(motion.Character?.OnCrouchedCapsule == true) };
+        Rotator facing = new(0, double.RadiansToDegrees(motion.Yaw ?? 0), 0);
+        _ = Grenades.Drop(PlacedBy(player.Id, middle), smoke, smoke.TechnicalName, middle, facing, Radius(smoke), world);
+    }
+
     // How far a throwable's body, which it shares with the item on the ground, reaches from its centre.
     internal double Radius(ThrowableDefinition throwable) =>
         GameData.Data.Items.PickupBodies.TryGetValue(throwable.TechnicalName, out PickupBody? body) && !body.Points.IsEmpty

@@ -876,6 +876,7 @@ public sealed partial class RaidWorld
 
         foreach (RaidPlayer player in Players)
         {
+            DropSmoke(player, world);
             switch (player)
             {
                 case { Left: false, Departed: false, SpawnedAt: not null, Vitals.IsDead: false } when over && !Leaving(player.Id):

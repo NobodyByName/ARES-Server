@@ -1,6 +1,7 @@
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Players;
 using Ares.Common.Game.Skills;
+using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
@@ -34,16 +35,13 @@ public sealed class AugmentSkillTests
         Assert.True(TestGameData.Raid.Skills.Contains(skill));
     }
 
-    [Theory]
-    [InlineData("DA_CharacterSkill_EmergencySmoke", -726496223L, "CharacterSkillEffect.EmergencySmoke")]
-    public void Switched_augment_skills_load_with_expected_tags_and_remain_unapplied(string name, long assetId, string grantedTag)
+    [RealDataFact]
+    public void Every_skill_of_an_augment_is_applied()
     {
-        CharacterSkillDefinition? skill = TestGameData.Data.Skills.Find(assetId);
-        Assert.NotNull(skill);
-        Assert.Equal(name, skill.Name);
-        Assert.Null(skill.LevelTag);
-        Assert.Equal([grantedTag], skill.Effect.GrantedTags);
-        Assert.False(TestGameData.Raid.Skills.Contains(skill));
+        long[] attached = [.. TestGameData.Data.Items.Augments.SelectMany(augment => augment.AttachedSkillAssetIds).Distinct()];
+
+        Assert.NotEmpty(attached);
+        Assert.All(attached, id => Assert.True(TestGameData.Raid.Skills.Contains(TestGameData.Data.Skills.Find(id)!)));
     }
 
     [Fact]
@@ -321,7 +319,7 @@ public sealed class AugmentSkillTests
         double[] clock = [Start];
         PlayerVitals vitals = new(TestGameData.Raid.PlayerVitals, TestGameData.Raid.PlayerDamage with { Lethal = true },
             new RaidInventory(TestGameData.Items, ShieldTests.WithShield()), TestGameData.Data.PlayerDowned, PlayerDownedSettings.Default, () => clock[0]);
-        AugmentSkillRules rules = new(1, 25.5, 5, 15, 3, 3.1, 15, 0.1, 150, 45);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15, 15, 3, 3.1, 15, 0.1, 150, 45);
         ShieldBreakStaminaBoost boost = new(vitals, rules);
 
         // Non-breaking hit does not trigger.
@@ -536,7 +534,7 @@ public sealed class AugmentSkillTests
         PlayerVitals target = player.Member.Vitals;
         Assert.True(target.Down());
         Assert.True(target.DefibRevive(30));
-        AugmentSkillRules rules = new(1, 25.5, 5, 15, 3, 3.1, 15, 0.1, 150, 45);
+        AugmentSkillRules rules = new(1, 25.5, 5, 15, 15, 3, 3.1, 15, 0.1, 150, 45);
         return (new RevivalHealingCloud(rules), rules, player.Raid, target, player.Member.Motion!.Motion.Position);
     }
 

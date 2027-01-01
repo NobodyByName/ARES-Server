@@ -303,7 +303,7 @@ All four values are guesses, and so is that an ARC gets the same push as a raide
 
 ## Augment skills
 
-`augment-skills.json` sets what the skills of two augments do where the game data doesn't say. All values must be above 0.
+`augment-skills.json` sets what the skills of augments do where the game data doesn't say. All values must be above 0.
 
 | Field | Meaning |
 | --- | --- |
@@ -311,8 +311,17 @@ All four values are guesses, and so is that an ARC gets the same push as a raide
 | `emergencyAdrenalineStamina` | Looting Mk. 3 (Cautious): stamina the raider gets in all when their shield breaks. |
 | `emergencyAdrenalineSeconds` | Seconds over which that stamina comes in. |
 | `emergencyAdrenalineCooldownSeconds` | Seconds before another break of the shield gives stamina again. |
+| `emergencySmokeCooldownSeconds` | Tactical Mk. 2 and Mk. 3 (Smoke): seconds before another break of the shield drops a Li'l Smoke Grenade again. |
+| `revivalTopUpDurationSeconds` | Tactical Mk. 3 (Healing): seconds the cloud heals after a revive. |
+| `revivalTopUpMaxEffectDurationSeconds` | Seconds the cloud can be seen. |
+| `revivalTopUpHealthPerSecond` | Health everyone in the cloud gets back per second. |
+| `revivalTopUpPeriodSeconds` | Seconds between two steps of that healing. |
+| `revivalTopUpRadiusCm` | How far the cloud reaches, in centimeters. |
+| `revivalTopUpCooldownSeconds` | Seconds before another revive leaves a cloud again. |
 
-The stamina and how long it takes are those of the game's weak Adrenaline Shot. The seconds before the next one are a guess.
+The stamina and how long it takes are those of the game's weak Adrenaline Shot. The seconds before the next stamina and before
+the next smoke grenade are guesses: the game only says that there is a fixed time. The smoke itself is that of a Li'l Smoke
+Grenade.
 
 ## Grappling Hook
 
