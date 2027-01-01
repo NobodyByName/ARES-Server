@@ -180,7 +180,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-1-4-1-0"></a>Buried Day | Present | Regular raids draw it; not yet checked in a live run. |
-| <a id="content-root-1-4-1-1"></a>Riventides Frigate Overcast | Not implemented | No raid draws it: the ARC Frigate condition doesn't come to this map. |
+| <a id="content-root-1-4-1-1"></a>Riventides Frigate Overcast | Present | No raid draws it by default, because the ARC Frigate condition doesn't come to this map, but --lighting and raid-lighting serve it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-2"></a>Golden Overcast | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-3"></a>Misty Morning | Present | Regular raids draw it; not yet checked in a live run. |
 | <a id="content-root-1-4-1-4"></a>Night | Present | Raids under the Night Raid condition draw it; not yet checked in a live run. |
@@ -290,6 +290,5 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-1-9-0"></a>Generic | Not implemented |  |
-| <a id="content-root-1-9-1"></a>Onboarding Level | Working | The elevator at the end of the onboarding raid, with the sound of its own when it is called. |
-| <a id="content-root-1-9-2"></a>Practice Range | Not implemented |  |
+| <a id="content-root-1-9-0"></a>Onboarding Level | Working | The elevator at the end of the onboarding raid, with the sound of its own when it is called. |
+| <a id="content-root-1-9-1"></a>Practice Range | Not implemented | The way out of the Practice Range, which can't be entered yet. |

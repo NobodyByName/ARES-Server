@@ -1180,8 +1180,8 @@ globalThis.AresContent = {
                 {
                   "name": "Riventides Frigate Overcast",
                   "technical": "DA_SessionMod_Weather_Riventides_Frigate_Overcast",
-                  "status": "missing",
-                  "note": "No raid draws it: the ARC Frigate condition doesn't come to this map."
+                  "status": "present",
+                  "note": "No raid draws it by default, because the ARC Frigate condition doesn't come to this map, but --lighting and raid-lighting serve it; not yet checked in a live run."
                 },
                 {
                   "name": "Golden Overcast",
@@ -1473,11 +1473,6 @@ globalThis.AresContent = {
           "name": "Extraction points, map not resolved",
           "children": [
             {
-              "name": "Generic",
-              "technical": "DA_ExtractionPoint_Generic",
-              "status": "missing"
-            },
-            {
               "name": "Onboarding Level",
               "technical": "DA_ExtractionPoint_OnboardingLevel",
               "status": "working",
@@ -1486,7 +1481,8 @@ globalThis.AresContent = {
             {
               "name": "Practice Range",
               "technical": "DA_ExtractionPoint_PracticeRange",
-              "status": "missing"
+              "status": "missing",
+              "note": "The way out of the Practice Range, which can't be entered yet."
             }
           ]
         }
