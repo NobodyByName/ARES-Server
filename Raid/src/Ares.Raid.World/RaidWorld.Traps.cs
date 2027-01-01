@@ -90,6 +90,9 @@ public sealed partial class RaidWorld
                 case TrapEffect.Shock or TrapEffect.Burst:
                     raid.Burst(trap, place);
                     break;
+                case TrapEffect.Wave:
+                    raid.Shove(trap.Owner.Id, place, Even(Deadlines.WaveReach, Deadlines.WaveForce), raid.GameData.Mines.PushesThroughWalls, arcs: false);
+                    break;
                 case TrapEffect.TakenBack:
                     raid.LeaveItem(trap.DisarmedBy ?? trap.Owner.Id, trap.Trap.TechnicalName, trap.Location, trap.Rotation, world);
                     break;

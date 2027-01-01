@@ -8,7 +8,7 @@
 - [Starting cosmetics](#starting-cosmetics)
 - [Downed flare](#downed-flare)
 - [Carried objects](#carried-objects)
-- [Mines](#mines)
+- [Mines and traps](#mines-and-traps)
 - [Bull Rush](#bull-rush)
 - [Augment skills](#augment-skills)
 - [Grappling Hook](#grappling-hook)
@@ -218,25 +218,27 @@ ARES's guesses:
 - A depot takes any number of crates. The loot of a new one joins what is left, as far as there is room, and waits while someone
   is looking inside.
 
-## Mines
+## Mines and traps
 
-The game files say how long a mine takes to put down and to arm, what sets it off and what its burst does. `mines.json` sets
-the rest:
+The game files say how long a mine or a trap takes to put down and to arm, what sets it off and what it does then. `mines.json`
+sets the rest:
 
 | Field | Meaning |
 | --- | --- |
-| `most` | Most mines in a raid at once, at least 1. One more takes the oldest away, but never one that was set off. |
-| `cullDistance` | How far away players see a mine, in centimetres. |
+| `most` | Most mines in a raid at once, and most traps, at least 1. One more takes the oldest away, but never one that was set off. |
+| `cullDistance` | How far away players see a mine or a trap, in centimetres. |
 | `jumpSlowing` | Share of its speed a mine that jumped loses each second, besides what gravity does. 0: only gravity slows it. |
-| `pushesThroughWalls` | Whether a Pulse Mine also pushes players and ARCs behind a wall. |
+| `pushesThroughWalls` | Whether a Pulse Mine, or the blast of a trap, also pushes players and ARCs behind a wall. |
 | `arcStunSeconds` | How long a Jolt Mine or a Showstopper stuns an ARC, in seconds. |
+| `coilArcStunSeconds` | How long a shock of a Surge Coil stuns an ARC, in seconds. 0: not at all. |
 | `arcStunThrust` | Share of their force the thrusters of a stunned flying ARC keep, from 0 to 1. With little of it the ARC sinks to the ground. |
 | `gasThroughWalls` | Whether a Gas Mine's cloud also takes stamina from players behind a wall. |
 
 What is missing so far:
 
 - Players don't see on an ARC that it is stunned, only that it sinks or stands still and stops shooting.
-- Only bullets damage a mine. Explosions, another mine's included, and melee attacks do nothing to it.
+- Only bullets damage a mine or a trap. Explosions, another mine's included, and melee attacks do nothing to it.
+- A Surge Coil doesn't lure ARCs, which it does in the game.
 
 These are ARES's guesses:
 
@@ -251,7 +253,11 @@ These are ARES's guesses:
 - A mine stays when the player who put it down dies, extracts or leaves the raid.
 - ARCs a mine hurts go for its owner where they stood when they put it down.
 - A wall between a mine and an ARC keeps the mine from noticing it, whatever the ARC's size.
-- No mine does anything to a player in the pod of an extraction capsule while `podProtection` in
+- Each shock of a Surge Coil goes to the nearest player or ARC in its sight, its owner included. It stuns every kind of ARC as a
+  whole and equally long.
+- ARCs hear a Noisemaker as far as a breached door.
+- Traps stay, and are noticed by ARCs, as mines are.
+- No mine or trap does anything to a player in the pod of an extraction capsule while `podProtection` in
   [`extraction-capsules.json`](extraction-capsules.md) is on.
 
 ## Bull Rush

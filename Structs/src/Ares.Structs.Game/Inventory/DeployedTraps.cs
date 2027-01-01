@@ -1,3 +1,4 @@
+using Ares.Structs.Game.Physics;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Net.Replication;
 
@@ -177,8 +178,14 @@ public static class Deadlines
     /// <summary>How far above it the explosion is, in centimetres.</summary>
     public const double BlastHeight = 10;
 
-    /// <summary>Seconds from then until it is gone.</summary>
+    /// <summary>Seconds from then until it is gone, and its wave reaches the raiders around it.</summary>
     public const double GoneAfter = 0.2;
+
+    /// <summary>How far the wave reaches, in centimetres.</summary>
+    public const double WaveReach = 1800;
+
+    /// <summary>How hard the wave pushes.</summary>
+    public const ForceMagnitude WaveForce = ForceMagnitude.Medium;
 }
 
 /// <summary>How the laser of a grenade trap works (<c>ALaserTripMineWorldItem</c> and its Blueprint).</summary>

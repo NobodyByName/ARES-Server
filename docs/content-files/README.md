@@ -47,7 +47,7 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |
-| The mines players put down | `mines.json` | [Players](players.md#mines) |
+| The mines and traps players put down | `mines.json` | [Players](players.md#mines-and-traps) |
 | How hard the Bull Rush skill pushes | `bull-rush.json` | [Players](players.md#bull-rush) |
 | What the skills of some augments do | `augment-skills.json` | [Players](players.md#augment-skills) |
 | What using the Grappling Hook costs | `grappling-hook.json` | [Players](players.md#grappling-hook) |

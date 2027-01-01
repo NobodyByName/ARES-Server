@@ -252,9 +252,44 @@ public sealed class PlayerTrapsTests
         Assert.Empty(Left(raid.First));
     }
 
+    [Fact]
+    public void A_deadline_goes_off_by_itself_and_hurts_less_further_away()
+    {
+        ScriptedRaiders raid = Pair(out ScriptedPlayer foe);
+        ScriptedPlayer owner = raid.First;
+        ScriptedPlayer far = raid.Join(44, InventoryTests.StandardLoadout() with { UserId = 44 });
+        Vector3D spawn = owner.Member.Spawn.Location;
+        WorldArcs arcs = owner.Raid.Arcs;
+        raid.StandAt(foe, spawn with { X = spawn.X + 200 });
+        raid.StandAt(far, spawn with { X = spawn.X - 1300 });
+        WorldArc arc = arcs.Spawn(Arcs.Turret, spawn with { Y = spawn.Y + 600 }, default)!;
+        double full = arcs.Health(arc)!.Health.Sum();
+        raid.Run(SpawnInEffect.Seconds);
+        RaidTrap trap = Place(raid, TrapKind.Deadline, Self, 0);
+        Assert.False(owner.Raid.Traps.Hit(trap.Index, 1000, Other, raid.World));
+        Assert.Null(trap.TakingBack);
+
+        raid.Run(Deadlines.Fuse - 0.5);
+        Assert.Equal(TrapPhase.Standing, Now(raid, trap).Phase);
+        Assert.Equal((true, true), (owner.Member.Vitals.IsFullHealth, foe.Member.Vitals.IsFullHealth));
+        raid.Run(1);
+
+        RaidTrap after = Now(raid, trap);
+        Assert.Equal((TrapPhase.Gone, FunctionNames.MulticastUnderscoreDetonate), (after.Phase, Assert.Single(after.Calls).Function));
+        Assert.Equal((1, 1), (Count(far, owner.Raid.TrapBunches.CallBunch(after, after.Calls[0], 0)), Destroyed(far)));
+        Assert.Equal((true, true), (Out(owner), Out(foe)));
+        Assert.False(Out(far));
+        Assert.False(far.Member.Vitals.IsFullHealth && far.Member.Vitals.ShieldIsFull);
+        Assert.True(arcs.Health(arc)!.Health.Sum() < full);
+        return;
+
+        static bool Out(ScriptedPlayer player) => player.Member.Vitals.Status != PlayerStateStatus.Alive;
+    }
+
     [Theory]
     [InlineData(TrapKind.SurgeCoil)]
     [InlineData(TrapKind.Noisemaker)]
+    [InlineData(TrapKind.Deadline)]
     public void A_raider_puts_a_trap_down_with_their_controls(TrapKind kind)
     {
         Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.IsEmpty, "The game data has no traps.");
@@ -281,9 +316,10 @@ public sealed class PlayerTrapsTests
         Assert.Equal((kind, TrapPhase.Standing, Self), (placed.Kind, placed.Phase, placed.Owner.Id));
         Assert.InRange(placed.Location.X, spawn.X + 100, spawn.X + 220);
         Assert.Equal(1, inventory.Containers[inventory.Belt].Items[0]!.Amount);
-        ChannelBunch interaction = session.Raid.TrapBunches.InteractionBunch(placed, 0);
-        Assert.Equal((1, 1), (Count(session, interaction), Count(foe, interaction)));
+        Assert.Equal((1, 1), (Opened(session), Opened(foe)));
         return;
+
+        static int Opened(ScriptedPlayer player) => player.Sent.Count(bunch => bunch.Opened && player.Raid.Channels.Traps.Contains(bunch.Channel));
 
         // One frame of both clients at a time.
         void Both(int steps, Func<int, ulong> controls)

@@ -167,12 +167,19 @@ public sealed partial class RaidWorld
     private void Shove(long owner, Vector3D place, JumpMinePush push, bool throughWalls)
     {
         double radius = ForceMagnitudes.Radius(push.Reach);
-        if (Arcs.Around(place, radius, throughWalls) is not { } reach)
+        Shove(owner, place, push.Weakens ? BlastPush.Even(radius, push.Force, ForceMagnitude.VerySmall) : Even(radius, push.Force), throughWalls);
+    }
+
+    // A push that is as strong everywhere within its reach.
+    private static BlastPush Even(double radius, ForceMagnitude force) => new(radius, [new BlastPushStep(double.PositiveInfinity, force)]);
+
+    private void Shove(long owner, Vector3D place, BlastPush strength, bool throughWalls, bool arcs = true)
+    {
+        if (Arcs.Around(place, strength.Radius, throughWalls) is not { } reach)
         {
             return;
         }
 
-        BlastPush strength = push.Weakens ? BlastPush.Even(radius, push.Force, ForceMagnitude.VerySmall) : new BlastPush(radius, [new BlastPushStep(double.PositiveInfinity, push.Force)]);
         foreach (ReachedPlayer reached in reach.Players)
         {
             if (Unsheltered(reached.Target) is { } player && CanHinder(owner, player))
@@ -181,7 +188,7 @@ public sealed partial class RaidWorld
             }
         }
 
-        foreach (ReachedArc reached in reach.Arcs)
+        foreach (ReachedArc reached in arcs ? reach.Arcs : [])
         {
             Double3 way = Double3.From(reached.Way);
             Arcs.ApplyBulletHit(Arcs.All[reached.Index], (Double3.From(place) + way).ToVector3D(), reached.Way, strength.At(way.Length()));
