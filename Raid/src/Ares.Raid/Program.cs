@@ -206,6 +206,15 @@ foreach ((ArcClass arc, ArcBuild build) in raidData.ArcBuilds)
         });
     }
 
+    if (build.LacksGait(arc))
+    {
+        log.Write(new JsonObject
+        {
+            ["warning"] = "ARC walks in a simpler way and never stomps: the game data does not tell how it walks; extract the game data again",
+            ["arc"] = arc.Name,
+        });
+    }
+
     if (build.LacksAttacks)
     {
         log.Write(new JsonObject
