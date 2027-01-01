@@ -538,7 +538,7 @@ globalThis.AresContent = {
               "name": "Projects",
               "id": "projects",
               "status": "working",
-              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are in but closed since the event ended. The console finishes a project. Raids can't count hits with a snowball yet, which one quest of the event asks for."
+              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are open while the event is on. The console finishes a project. Raids can't count hits with a snowball yet, which one quest of the event asks for."
             },
             {
               "name": "Trials",
@@ -607,7 +607,7 @@ globalThis.AresContent = {
               "name": "Reward Pass",
               "id": "reward-pass",
               "status": "working",
-              "note": "The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself, as a live run showed for the first seven levels of Frozen Trail; choosing another pass is not yet shown in one. Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is over since its event ended. Players who bought the Premium Pass in the store get its premium rewards too."
+              "note": "The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself, as a live run showed for the first seven levels of Frozen Trail; choosing another pass is not yet shown in one. Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is open while its event is on. Players who bought the Premium Pass of Frozen Trail in the store get its premium rewards too."
             },
             {
               "name": "Codex",
@@ -11621,37 +11621,42 @@ globalThis.AresContent = {
               "name": "Winter Event",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_WinterEvent",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "Miniature Voyages",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_MiniatureVoyages",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "The Tunnels",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_TheTunnels",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "Map unlock event",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_MapUnlock",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "Live event 3",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_03",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "Live event 5",
               "technical": "DA_Persistence_GenericMedia_LiveEvent05",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
+            },
+            {
+              "name": "Flickering Flames",
+              "status": "working",
+              "note": "The operator switches it on and off, by hand or by date, and its Reward Pass and its two projects open and close with it. A live run showed the banner of the main menu, the pass and the first project. Its own screen and currency are missing."
             }
           ]
         },
@@ -11662,37 +11667,37 @@ globalThis.AresContent = {
               "name": "Live event currency",
               "technical": "DA_Item_Currency_LiveEventCurrency",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Live event currency 3",
               "technical": "DA_Item_Currency_LiveEvent03",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Live event currency 4",
               "technical": "DA_Item_Currency_LiveEvent04",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Live event currency 5",
               "technical": "DA_Item_Currency_LiveEvent05",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Live event currency 6",
               "technical": "DA_Item_Currency_LiveEvent06",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Winter event currency",
               "technical": "DA_Item_Currency_WinterEvent",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             }
           ]
         },
@@ -11703,19 +11708,19 @@ globalThis.AresContent = {
               "name": "Subway promotion A",
               "technical": "DA_Item_Currency_SubwayPromoA",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Subway promotion B",
               "technical": "DA_Item_Currency_SubwayPromoB",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Subway promotion C",
               "technical": "DA_Item_Currency_SubwayPromoC",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             }
           ]
         }

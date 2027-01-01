@@ -1,6 +1,7 @@
 using System.Net;
 using System.Text.Json;
 using Ares.Common.Game.Content;
+using Ares.Common.Game.Events;
 using Ares.Common.Game.RewardPasses;
 using Ares.Common.Game.Store;
 using Ares.Common.Testing;
@@ -192,6 +193,31 @@ public sealed class StoreTests : IDisposable
     }
 
     [Fact]
+    public void The_premium_of_a_pass_is_sold_and_gives_its_rewards_while_its_event_is_on()
+    {
+        // The pass's own dates are over: only the event opens it.
+        InventoryStore store = Create(tokens: 1000, passEnds: 1, live: true);
+        LiveEvent live = store.Catalog.Events.All[0];
+        Refused("product_not_sold", store, Premium);
+
+        store.Catalog.Events.Switch(live, LiveEventStates.On);
+        Assert.Equal(200, Buy(store, Premium).StatusCode);
+        Assert.Equal(500, Tokens(store));
+        store.AddItem(SyntheticHost.PassCurrencies[2], s_now, 100);
+
+        store.Catalog.Events.Switch(live, LiveEventStates.Off);
+        Assert.Empty(store.ClaimRewardPass(s_now).BattlePassStates);
+        Assert.Equal(0, Stash(store, ItemTechnicalNames.Oil));
+        Refused("product_not_sold", store, Premium);
+
+        store.Catalog.Events.Switch(live, LiveEventStates.On);
+        Assert.Equal((BattlePassTiers.Premium, 2), State(store.ClaimRewardPass(s_now)));
+        Assert.Equal((BattlePassTiers.Premium, 2), State(store.ClaimRewardPass(s_now)));
+        Assert.Equal(1, Stash(store, ItemTechnicalNames.Oil));
+        Refused("product_already_owned", store, Premium);
+    }
+
+    [Fact]
     public void The_client_gets_the_products_and_a_titled_section_as_a_row_of_tiles()
     {
         StoreResponse response = Assert.IsType<StoreResponse>(Create(tokens: 0).Catalog.StoreBook.Response);
@@ -282,7 +308,7 @@ public sealed class StoreTests : IDisposable
     private static OwnedItem Item(string type, long quantity) =>
         new(Guid.NewGuid().ToString("D"), type, quantity, OwnedItem.FullDurability, OwnedItem.FullDurability, "tag", 0);
 
-    private InventoryStore Create(long tokens, long passEnds = 4_000_000_000, bool passes = true)
+    private InventoryStore Create(long tokens, long passEnds = 4_000_000_000, bool passes = true, bool live = false)
     {
         string directory = Path.Combine(_database.Directory, "content");
         _ = SyntheticHost.Content(directory);
@@ -299,6 +325,11 @@ public sealed class StoreTests : IDisposable
             PremiumItem = PremiumItem,
             Pages = [.. pass.Pages, new RewardPassPage(Pass + 3, [new RewardPassEntry(1, 1, 0, [oil], Premium: true), new RewardPassEntry(2, 2, 0, [wires], Premium: true)])],
         }]);
+        if (live)
+        {
+            TestEvents.Write(directory, new LiveEvent("Party", LiveEventStates.Dates, [Pass], []));
+        }
+
         string file = Path.Combine(directory, AresContent.RewardPassesFile);
         File.WriteAllText(file, File.ReadAllText(file).Replace("\"enabled\":true", passes ? "\"enabled\":true" : "\"enabled\":false", StringComparison.Ordinal));
         InventoryStore store = Reload(SyntheticHost.CatalogOf(AresContent.Load(directory)));

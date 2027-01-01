@@ -561,7 +561,7 @@ public sealed partial class InventoryStore
         }
     }
 
-    public PlayerLoadout Reserve(string ticketId, PlayerLoadoutState? freeLoadout = null)
+    public PlayerLoadout Reserve(string ticketId, PlayerLoadoutState? freeLoadout = null, DateTimeOffset? now = null)
     {
         if (!Guid.TryParseExact(ticketId, "D", out Guid ticket) || ticket.ToString("D") != ticketId)
         {
@@ -581,12 +581,12 @@ public sealed partial class InventoryStore
             if (freeLoadout is not null)
             {
                 PlayerInventory synthetic = new(_state.Revision, new PlayerStash(0, []), freeLoadout);
-                PlayerLoadout free = WithGoals(InventorySnapshots.Loadout(InventoryProjection.Create(Catalog, _userId, synthetic).Snapshot, _state.Skills, recipeUnlocks));
+                PlayerLoadout free = WithGoals(InventorySnapshots.Loadout(InventoryProjection.Create(Catalog, _userId, synthetic).Snapshot, _state.Skills, recipeUnlocks), Seconds(now));
                 Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, free, IsFreeLoadout: true) { SeparateLoadout = freeLoadout });
                 return free;
             }
 
-            PlayerLoadout loadout = WithGoals(InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, recipeUnlocks));
+            PlayerLoadout loadout = WithGoals(InventorySnapshots.Loadout(_projection.Snapshot, _state.Skills, recipeUnlocks), Seconds(now));
             Save(_state with { RaidTicketId = ticketId }, new InventoryReservation(ticketId, loadout));
             return loadout;
         }

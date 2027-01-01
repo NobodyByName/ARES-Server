@@ -206,12 +206,13 @@ public sealed class InventoryCatalog
         Feats = content.Feats;
         FeatBook = new FeatBook(Feats);
         _emotes = [.. data.Emotes.All.Select(emote => emote.AssetId)];
+        Events = new EventBook(content.Events);
         RewardPasses = content.RewardPasses;
         RewardPassUnlocks = [.. RewardPasses.Items.Select(item => item.GameAssetId)];
-        RewardPassBook = new RewardPassBook(RewardPasses, AssetId);
+        RewardPassBook = new RewardPassBook(RewardPasses, Events, AssetId);
         Projects = content.Projects;
         _projectTexts = content.ProjectTexts;
-        ProjectBook = new ProjectBook(Projects);
+        ProjectBook = new ProjectBook(Projects, Events);
         long[] projectRewards = [.. Projects.All.SelectMany(project => project.Rewards).SelectMany(package => package.RewardedItems ?? []).Select(reward => reward.GameAssetId)];
         IEnumerable<long> projectTargets = Projects.All.SelectMany(project => project.Goals).Where(goal => goal.GoalType == ProjectGoalTypes.ContributeItems).SelectMany(goal => goal.TargetIds);
         if (projectRewards
@@ -260,7 +261,7 @@ public sealed class InventoryCatalog
         }
 
         StoreBook = new StoreBook(Store, _storeTexts, AssetId);
-        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table, ProjectTable).ItemDescriptions.ItemDescriptions;
+        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table(0), ProjectBook.Table(0)).ItemDescriptions.ItemDescriptions;
         ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
         foreach ((IEnumerable<long> assets, string file) in new[]
                  {
@@ -369,6 +370,9 @@ public sealed class InventoryCatalog
     /// <summary>Which feats a player has, and how far they are.</summary>
     internal FeatBook FeatBook { get; }
 
+    /// <summary>Which live events are on.</summary>
+    public EventBook Events { get; }
+
     /// <summary>The Reward Passes.</summary>
     public RewardPassContent RewardPasses { get; }
 
@@ -388,9 +392,8 @@ public sealed class InventoryCatalog
     internal ProjectBook ProjectBook { get; }
 
     /// <summary>The English title of a project.</summary>
-    internal string ProjectTitle(ProjectDefinition project) => _projectTexts.Title(project.Id);
-
-    private ProjectTable ProjectTable => new(Projects.Enabled ? [.. Projects.All.Select(project => project.Description)] : []);
+    /// <param name="project">The project.</param>
+    public string ProjectTitle(ProjectDefinition project) => _projectTexts.Title(project.Id);
 
     // Everything the game takes for a quest.
     private IEnumerable<QuestDefinition> AllQuests => Quests.Concat(Feats.All).Concat(Projects.Quests);
@@ -740,19 +743,22 @@ public sealed class InventoryCatalog
     private static bool OnSale(OfferDescription offer, long now) => (offer.StartDate == OfferDescription.NoDate || now >= offer.StartDate)
         && (offer.EndDate == OfferDescription.NoDate || now < offer.EndDate);
 
-    // The tables served at now, and their hash; they change with the Envoy window, so the last window's are kept.
+    // The tables served at now, and their hash; they change with the Envoy window, when an event is switched and, for one that is on by hand, every day (UTC), so the last ones are kept.
     private ServedTables Served(DateTimeOffset now)
     {
         long window = _envoyWeeks.Count == 0 ? 0 : EnvoyRotation.Window(now);
         lock (_servedLock)
         {
-            if (_served is { } current && current.Window == window)
+            object switched = Events.Switched;
+            long seconds = now.ToUnixTimeSeconds();
+            long day = seconds / 86_400;
+            if (_served is { } current && current.Window == window && current.Day == day && current.Switched == switched)
             {
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. AllQuests.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table, ProjectTable);
-            ServedTables served = new(window, data,
+            GameDataResponse data = BackendContent.GameData([.. AllQuests.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table(seconds), ProjectBook.Table(seconds));
+            ServedTables served = new(window, day, switched, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;
             return served;
@@ -809,5 +815,5 @@ public sealed class InventoryCatalog
     private int CapacityOf(PlayerLoadoutState loadout, long branch) => Items.ContainerSlots(FrameAssetId(loadout), branch);
 }
 
-/// <summary>The definition tables served during one Envoy window, and their hash.</summary>
-internal sealed record ServedTables(long Window, GameDataResponse Data, string Hash);
+/// <summary>The definition tables served during one day of an Envoy window until an event is switched (<see cref="EventBook.Switched"/>), and their hash.</summary>
+internal sealed record ServedTables(long Window, long Day, object Switched, GameDataResponse Data, string Hash);
