@@ -131,10 +131,6 @@ public sealed partial class RaidWeapons
         if (upfront)
         {
             _hookPower.Consume(gadget.ActivationCost, frame);
-            if (gadget.DrainPerSecond > 0 && _hookPower.Power <= 0)
-            {
-                return;
-            }
         }
 
         int stale = node.Uses.FindLastIndex(use => use.End is { } end && end + 64 < frame);

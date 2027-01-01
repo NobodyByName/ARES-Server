@@ -51,6 +51,12 @@ public sealed class VoiceServer : IDisposable
     public VoiceServer(IPAddress bind, int port, IPAddress mediaAddress, string clientUrl, JsonEventLog log, TimeProvider time)
     {
         ArgumentNullException.ThrowIfNull(bind);
+        ArgumentOutOfRangeException.ThrowIfNegative(port);
+        ArgumentOutOfRangeException.ThrowIfGreaterThan(port, IPEndPoint.MaxPort);
+        ArgumentNullException.ThrowIfNull(mediaAddress);
+        ArgumentException.ThrowIfNullOrWhiteSpace(clientUrl);
+        ArgumentNullException.ThrowIfNull(log);
+        ArgumentNullException.ThrowIfNull(time);
         _log = log;
         Time = time;
         MediaAddress = mediaAddress;
@@ -418,6 +424,11 @@ public sealed class VoiceServer : IDisposable
 
     private void OnDatagram(ReadOnlySpan<byte> packet, IPEndPoint source)
     {
+        if (packet.IsEmpty)
+        {
+            return;
+        }
+
         if (Stun.IsStun(packet))
         {
             OnStun(packet, source);

@@ -1,5 +1,6 @@
 using Ares.Common.Game.Players;
 using Ares.Raid.World.Inventory;
+using Ares.Raid.World.Journeys;
 using Ares.Raid.World.Movement;
 using Ares.Raid.World.Players;
 using Ares.Structs.Game.Characters;
@@ -9,7 +10,7 @@ using Ares.Structs.Game.Replication;
 
 namespace Ares.Raid.Tests.World;
 
-/// <summary>The items that restore stamina (the Adrenaline Shot).</summary>
+/// <summary>The items that restore stamina (the Adrenaline Shot and fruit).</summary>
 public sealed class StaminaItemTests
 {
     private const ulong Allowed = 1UL << WeaponProtocol.AllowPrimaryBit;
@@ -146,6 +147,109 @@ public sealed class StaminaItemTests
         Assert.Empty(session.Member.Healing.StaminaOverTime);
         Assert.Equal(1, PlayerHealingTests.Count(session, session.Raid.State.EffectsRemoved(session.Player, ids, afterAdd).Content));
     }
+
+    [Theory]
+    [InlineData("DA_Item_Consumable_Apricot")]
+    [InlineData("DA_Item_Consumable_Lemon")]
+    [InlineData("DA_Item_Consumable_Olives")]
+    [InlineData("DA_Item_Consumable_PricklyPear")]
+    public void A_fruit_is_eaten_in_a_raid_and_gives_its_stamina_at_once(string name)
+    {
+        HealingItemDefinition item = Fruit(name);
+        (ScriptedPlayer eats, Guid id, float fed) = Gassed(item, Hold);
+        (ScriptedPlayer waits, _, float hungry) = Gassed(item, Allowed);
+
+        Assert.Equal(new ItemUseState(id, false, ItemEndUseReason.Finished), eats.Member.Weapons.UseState);
+        Assert.Equal((2, 3), (Left(eats), Left(waits)));
+        Assert.Equal(item.Amount, fed - hungry, 1e-3);
+        Assert.Empty(eats.Member.Healing.StaminaOverTime);
+    }
+
+    // A raider in gas, which leaves them short of stamina, with these controls for as long as a use takes: what is left of it afterwards.
+    private static (ScriptedPlayer Session, Guid Id, float Stamina) Gassed(HealingItemDefinition item, ulong controls)
+    {
+        (ScriptedPlayer session, Guid id, ulong itemObject) = PlayerHealingTests.Session(item);
+        double now = PlayerHealingTests.Draw(session, itemObject);
+        session.Member.Gas.Breathe(session.Raid.WorldSeconds(now));
+        // It is not used with full stamina: the gas takes some first.
+        const uint Pressed = Start + 10;
+        uint completion = Pressed + PlayerHealingTests.Frames(item.HoldDuration);
+        now = PlayerHealingTests.Run(session, Start, Pressed - 1, now, 1, _ => Allowed);
+        now = PlayerHealingTests.Run(session, Pressed, completion, now, 1, latest => latest == Pressed && controls == Hold ? Press : controls);
+        PlayerHealingTests.Run(session, completion + 1, completion + 5, now, 1, _ => Allowed);
+        return (session, id, session.Channels.SimulatedCharacter!.Value.Stamina.Stamina);
+    }
+
+    [Fact]
+    public void A_fruit_is_not_eaten_with_full_stamina()
+    {
+        HealingItemDefinition item = Fruit("DA_Item_Consumable_Apricot");
+        (ScriptedPlayer session, _, ulong itemObject) = PlayerHealingTests.Session(item);
+        double now = PlayerHealingTests.Draw(session, itemObject);
+        PlayerHealingTests.Run(session, Start, Start + PlayerHealingTests.Frames(item.HoldDuration) + 5, now, 1, latest => latest == Start ? Press : Hold);
+
+        Assert.Null(session.Member.Weapons.UseState);
+        Assert.Equal(3, Left(session));
+    }
+
+    [Fact]
+    public void Fruit_mix_is_eaten_in_a_raid_and_heals_too()
+    {
+        HealingItemDefinition item = Fruit("DA_Item_Consumable_FruitMix");
+        ScriptedPlayer session = UsedAt(item, 50);
+
+        Assert.Equal(50 + item.Health, session.Member.Vitals.Health);
+        Assert.Equal(2, Left(session));
+        Assert.Empty(session.Raid.PlayerDamage.Events);
+        Assert.Contains("used DA_Item_Consumable_FruitMix (stamina): applied 50 health 50 -> 75 ", Assert.Single(session.Raid.HealingLog.Events), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Agave_juice_costs_health_past_the_shield_and_gives_stamina_for_a_while()
+    {
+        HealingItemDefinition item = Fruit("DA_Item_Consumable_AgaveJuice");
+        ScriptedPlayer session = UsedAt(item, 50);
+
+        Assert.Equal(50 - item.Damage, session.Member.Vitals.Health);
+        Assert.Equal(session.Member.Vitals.Shield.MaxHealth, session.Member.Vitals.Shield.Health);
+        Assert.Equal(2, Left(session));
+        Assert.Equal((item.Duration, 63), Assert.Single(session.Member.Healing.StaminaOverTime.Select(run => (run.Duration, run.Executions))));
+        Assert.Contains("hit by DA_Item_Consumable_AgaveJuice", Assert.Single(session.Raid.PlayerDamage.Events), StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Agave_juice_downs_a_raider_with_too_little_health_left()
+    {
+        HealingItemDefinition item = Fruit("DA_Item_Consumable_AgaveJuice");
+        ScriptedPlayer session = UsedAt(item, item.Damage - 1);
+
+        Assert.Equal(PlayerStateStatus.Dbno, session.Member.Vitals.Status);
+        Assert.Empty(session.Member.Healing.StaminaOverTime);
+
+        // The end of the round tells them that they downed themselves, and with what.
+        JourneyHit hit = Assert.Single(session.Member.Journey.Hits);
+        Assert.Equal((session.Member.Id, session.Member.Id, TestGameData.Data.Items.ByTechnicalName[item.TechnicalName].AssetId), (hit.By!.Value, hit.Victim, hit.ItemAssetId));
+        Assert.Equal(hit, session.Member.Journey.DownedBy);
+    }
+
+    // A raider with this much health who used the item, with full stamina.
+    private static ScriptedPlayer UsedAt(HealingItemDefinition item, double health)
+    {
+        (ScriptedPlayer session, _, ulong itemObject) = PlayerHealingTests.Session(item);
+        double now = PlayerHealingTests.Draw(session, itemObject);
+        session.Member.Vitals.SetHealth(health);
+        PlayerHealingTests.Run(session, Start, Start + PlayerHealingTests.Frames(item.HoldDuration) + 2, now, 1, latest => latest == Start ? Press : Hold);
+        return session;
+    }
+
+    private static HealingItemDefinition Fruit(string name)
+    {
+        HealingItemDefinition? item = TestGameData.Data.Items.HealingItems.FirstOrDefault(candidate => candidate.TechnicalName == name);
+        Assert.SkipWhen(item is null, "The game data was extracted before it held the fruit.");
+        return item;
+    }
+
+    private static long Left(ScriptedPlayer session) => session.Member.Inventory.Containers[session.Member.Inventory.Belt].Items[0]!.Amount;
 
     private static void Use(PlayerHealing healing, uint frame) => healing.Complete(new CompletedUse(Shot(true), Guid.Empty, frame), 10, default);
 

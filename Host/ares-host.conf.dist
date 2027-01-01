@@ -24,8 +24,18 @@ motd = ""
 # Empty: the Steam build supported by this ARES release.
 game-build =
 # Most raids Host runs at once (one ARES-Raid process each): 0-10000. A raid is on one map: with 1, players who pick
-# another map wait until the running raid is over.
+# another map wait until the running raid is over. The first raids of new players (onboarding-raids) come on top.
 raid-capacity = 1
+# Whether accounts created from now on start with the game's own first raid, which each new player goes through alone before
+# they make their character: on or off. Accounts that exist already never get it, and turning it off leaves the accounts that
+# have it as they are. Host's console command "account onboarding <name>" sends a single one through it, and
+# "account onboarding <name> off" takes one out of it. It needs raids and the game data of that map.
+onboarding = on
+# Most of those first raids at once: 1-1000. They come on top of raid-capacity, so the other raids never wait for them, but one
+# new player more than this waits until another is done. They use the ports after those of the other raids: with
+# raid-capacity = 1 and raid-port = 7777, the first one is on UDP 7778. Open that port too if players join from outside, or
+# new accounts get no further.
+onboarding-raids = 1
 
 # STORAGE AND KEYS
 # MongoDB runs independently of Host. Use a distinct database name per private server.
@@ -59,7 +69,7 @@ raid-fill-seconds =
 # (1 to 100). Queueing again starts afresh.
 raid-start-attempts = 3
 # Raids listen on Host's bind address and advertise the public-origin host to players.
-# UDP game port of the first raid; each further raid uses the next port.
+# UDP game port of the first raid; each further raid uses the next port, those of onboarding-raids after those of raid-capacity.
 raid-port = 7777
 # Loopback allocation API port of the first raid, counted the same way. Must not include port.
 raid-control-port = 17778

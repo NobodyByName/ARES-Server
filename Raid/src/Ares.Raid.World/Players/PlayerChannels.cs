@@ -152,8 +152,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     bool IPlayerChannelsContext.InteractorExported => _frames.InteractorExported;
 
-    // Where the player is for relevance: an operator teleport's destination, else the latest reported position, else
-    // the spawn.
+    // Where the player is for relevance: a teleport's destination, else the latest reported position, else the spawn.
     private Vector3D RelevancePosition => _teleport is { } teleport ? teleport.Position
         : InputFrame is { } latest && _input.Position(latest) is { } position ? position : _member.Spawn.Location;
 
@@ -256,6 +255,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         ServiceInputAcknowledgement(io.Sender);
+        ServiceCheckpoint(io.Sender);
         if (!ServiceTeleport(io.Sender, now))
         {
             using LoopProfile.Timer frames = _raid.FramesSection.Time();
@@ -464,6 +464,26 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             foreach (PlacedMine placed in _member.Weapons.TakePlacedMines())
             {
                 _raid.PutDown(_member, placed, now);
+            }
+
+            foreach (PlacedTrap placed in _member.Weapons.TakePlacedTraps())
+            {
+                _raid.PutDown(_member, placed, now);
+            }
+
+            foreach (string item in _member.Weapons.TakeUsedRemotes())
+            {
+                _ = _raid.Traps.Trigger(_member.Id, item, _raid.WorldSeconds(now));
+            }
+
+            if (_member.Inventory.HasEmptyStacks)
+            {
+                _member.Inventory.DropEmptyStacks(item => _raid.Traps.Waits(_member.Id, _raid.GameData.Data.Items.All[item].TechnicalName));
+            }
+
+            foreach (PlacedDoorBlocker placed in _member.Weapons.TakePlacedDoorBlockers())
+            {
+                _raid.PutDown(_member, placed);
             }
 
             foreach (PlacedBarricade placed in _member.Weapons.TakePlacedBarricades())
@@ -992,7 +1012,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         [
             .. DownedEffectClasses, .. ElectrifiedEffectClasses, .. CarriedLoadEffectClasses, .. ShieldSpeedEffectClasses, .. BurningEffectClasses,
             .. ConditionEffectClasses, .. SkillEffectClasses, .. GrabbedEffectClasses, .. BlastStunEffectClasses, .. GassedEffectClasses,
-            .. GiantStunEffectClasses, .. SeatedEffectClasses,
+            .. GiantStunEffectClasses, .. SeatedEffectClasses, .. SurgeCoilEffectClasses,
         ];
         foreach (AbilityGrant grant in DefaultAbilities.Raider.Append(SpawnInEffect.ClassDefault).Concat(healing.Concat(statuses).Select(WorldState.EffectClass)))
         {

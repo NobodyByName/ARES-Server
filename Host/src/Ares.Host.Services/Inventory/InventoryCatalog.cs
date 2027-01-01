@@ -55,6 +55,8 @@ public sealed class InventoryCatalog
     private readonly HashSet<long> _emotes;
     private readonly LoadoutBranches _carried;
     private readonly int _walletCapacity;
+    private readonly long _largestStashContainerAssetId;
+    private readonly long _largestBonusContainerAssetId;
     private readonly Lock _servedLock = new();
     private ServedTables? _served;
 
@@ -110,8 +112,10 @@ public sealed class InventoryCatalog
         }
         StashSlotAssetId = content.Stash.SlotAssetId;
         FirstStashContainerAssetId = content.Stash.FirstContainerAssetId;
+        _largestStashContainerAssetId = content.Stash.Tiers[^1].GameAssetId;
         BonusStashSlotAssetId = content.Stash.BonusSlotAssetId;
         FirstBonusContainerAssetId = content.Stash.FirstBonusContainerAssetId;
+        _largestBonusContainerAssetId = content.Stash.BonusTiers[^1].GameAssetId;
         AugmentContentSlotAssetId = data.Names.AugmentContentSlotAssetId;
         long coins = CoinsAssetId = data.Names.Coins.AssetId;
         _upgrades = content.Stash.Tiers.Zip(stashUpgrades.Coins).ToDictionary(pair => pair.First.GameAssetId, IReadOnlyList<ItemUpgradeDescription> (pair) =>
@@ -205,12 +209,13 @@ public sealed class InventoryCatalog
         Feats = content.Feats;
         FeatBook = new FeatBook(Feats);
         _emotes = [.. data.Emotes.All.Select(emote => emote.AssetId)];
+        Events = new EventBook(content.Events);
         RewardPasses = content.RewardPasses;
         RewardPassUnlocks = [.. RewardPasses.Items.Select(item => item.GameAssetId)];
-        RewardPassBook = new RewardPassBook(RewardPasses, AssetId);
+        RewardPassBook = new RewardPassBook(RewardPasses, Events, AssetId);
         Projects = content.Projects;
         _projectTexts = content.ProjectTexts;
-        ProjectBook = new ProjectBook(Projects);
+        ProjectBook = new ProjectBook(Projects, Events);
         long[] projectRewards = [.. Projects.All.SelectMany(project => project.Rewards).SelectMany(package => package.RewardedItems ?? []).Select(reward => reward.GameAssetId)];
         IEnumerable<long> projectTargets = Projects.All.SelectMany(project => project.Goals).Where(goal => goal.GoalType == ProjectGoalTypes.ContributeItems).SelectMany(goal => goal.TargetIds);
         if (projectRewards
@@ -279,7 +284,7 @@ public sealed class InventoryCatalog
         CheckAreas(Trials.Goals, data.QuestTargets);
         TrialBook = new TrialBook(Trials, _trialTexts);
         StoreBook = new StoreBook(Store, _storeTexts, AssetId);
-        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table, ProjectTable).ItemDescriptions.ItemDescriptions;
+        IReadOnlyList<ItemDescription> descriptions = BackendContent.GameData([], [], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table(0), ProjectBook.Table(0)).ItemDescriptions.ItemDescriptions;
         ILookup<long, ItemDescription> byAsset = descriptions.ToLookup(item => item.GameAssetId);
         foreach ((IEnumerable<long> assets, string file) in new[]
                  {
@@ -389,6 +394,9 @@ public sealed class InventoryCatalog
     /// <summary>Which feats a player has, and how far they are.</summary>
     internal FeatBook FeatBook { get; }
 
+    /// <summary>Which live events are on.</summary>
+    public EventBook Events { get; }
+
     /// <summary>The Reward Passes.</summary>
     public RewardPassContent RewardPasses { get; }
 
@@ -423,9 +431,8 @@ public sealed class InventoryCatalog
     internal ProjectBook ProjectBook { get; }
 
     /// <summary>The English title of a project.</summary>
-    internal string ProjectTitle(ProjectDefinition project) => _projectTexts.Title(project.Id);
-
-    private ProjectTable ProjectTable => new(Projects.Enabled ? [.. Projects.All.Select(project => project.Description)] : []);
+    /// <param name="project">The project.</param>
+    public string ProjectTitle(ProjectDefinition project) => _projectTexts.Title(project.Id);
 
     // Everything the game takes for a quest.
     private IEnumerable<QuestDefinition> AllQuests => Quests.Concat(Feats.All).Concat(Projects.Quests);
@@ -625,6 +632,9 @@ public sealed class InventoryCatalog
     /// <summary>Slots of the stash: those of its container tier and of its Bonus container tier; zero for an uninitialized stash.</summary>
     internal int StashCapacity(PlayerStash stash) => checked(MainStashCapacity(stash) + ContainerSlots(BonusStashSlotAssetId, stash.BonusContainerAssetId));
 
+    /// <summary>Slots of the stash with the largest tier of both containers.</summary>
+    internal int LargestStashCapacity => StashCapacity(new PlayerStash(_largestStashContainerAssetId, []) { BonusContainerAssetId = _largestBonusContainerAssetId });
+
     /// <summary>Slots of the stash's container tier alone, which come before the Bonus container's.</summary>
     internal int MainStashCapacity(PlayerStash stash) => ContainerSlots(StashSlotAssetId, stash.ContainerAssetId);
 
@@ -773,40 +783,87 @@ public sealed class InventoryCatalog
     private static bool OnSale(OfferDescription offer, long now) => (offer.StartDate == OfferDescription.NoDate || now >= offer.StartDate)
         && (offer.EndDate == OfferDescription.NoDate || now < offer.EndDate);
 
-    // The tables served at now, and their hash; they change with the Envoy window and when the weeks of the Trials come round again, so the last ones are kept.
+    // The tables served at now, and their hash; they change with the Envoy window, when the weeks of the Trials come round again, when an event is
+    // switched and, for one that is on by hand, every day (UTC), so the last ones are kept.
     private ServedTables Served(DateTimeOffset now)
     {
+        long seconds = now.ToUnixTimeSeconds();
         long window = _envoyWeeks.Count == 0 ? 0 : EnvoyRotation.Window(now);
-        long round = TrialBook.Round(now.ToUnixTimeSeconds());
+        long round = TrialBook.Round(seconds);
+        long day = seconds / 86_400;
         lock (_servedLock)
         {
-            if (_served is { } current && current.Window == window && current.Round == round)
+            object switched = Events.Switched;
+            if (_served is { } current && current.Window == window && current.Round == round && current.Day == day && current.Switched == switched)
             {
                 return current;
             }
 
-            GameDataResponse data = BackendContent.GameData([.. AllQuests.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table, ProjectTable) with
+            GameDataResponse data = BackendContent.GameData([.. AllQuests.Select(quest => quest.Description)], [.. _permanentOffers, .. EnvoyOffers(now)], _servedItems, Levels, Skills.Tree.Table, Codex.Table, RewardPassBook.Table(seconds), ProjectBook.Table(seconds)) with
             {
                 Trials = TrialBook.Table,
                 Ranks = TrialBook.Ranks,
                 Seasons = TrialBook.Seasons(round),
             };
-            ServedTables served = new(window, round, data,
+            ServedTables served = new(window, round, day, switched, data,
                 "ares-host-" + Convert.ToHexStringLower(SHA256.HashData(JsonSerializer.SerializeToUtf8Bytes(data, BackendJson.Options))));
             _served = served;
             return served;
         }
     }
 
+    /// <summary>
+    /// The stash with the largest tier in place of a container the content no longer has, as after an operator took out a size they had added:
+    /// whoever bought it owned every tier before it. The same stash when its containers are known.
+    /// </summary>
+    internal PlayerStash WithKnownContainers(PlayerStash stash)
+    {
+        bool known = stash.ContainerAssetId == 0 || Container(StashSlotAssetId, stash.ContainerAssetId) is not null;
+        bool knownBonus = stash.BonusContainerAssetId == 0 || Container(BonusStashSlotAssetId, stash.BonusContainerAssetId) is not null;
+        return known && knownBonus ? stash : stash with
+        {
+            ContainerAssetId = known ? stash.ContainerAssetId : _largestStashContainerAssetId,
+            BonusContainerAssetId = knownBonus ? stash.BonusContainerAssetId : _largestBonusContainerAssetId,
+        };
+    }
+
+    /// <summary>
+    /// The inventory with the carried items in the stash whose slot their container does not have, as after the content gave the backpack fewer
+    /// slots. The same inventory when every item has its slot.
+    /// </summary>
+    internal PlayerInventory WithFittingCarriedItems(PlayerInventory inventory)
+    {
+        PlayerInventory fitting = inventory;
+        foreach (InventoryArea area in Enum.GetValues<InventoryArea>().Where(InventoryAreas.UsesSlots))
+        {
+            int capacity = LoadoutCapacity(inventory.Loadout, area);
+            ILookup<bool, OwnedItem> items = InventoryAreas.Items(inventory, area).ToLookup(item => item.Slot >= capacity);
+            if (!items[true].Any())
+            {
+                continue;
+            }
+
+            fitting = InventoryAreas.WithItems(fitting, area, [.. items[false]]);
+            fitting = InventoryAreas.WithItems(fitting, InventoryArea.Stash, [.. fitting.Stash.Items, .. items[true].Select(item => item with { Slot = null })]);
+        }
+
+        return fitting;
+    }
+
     // Slots of the container tier a stash slot holds, or zero when it holds none.
     private int ContainerSlots(long slotAssetId, long containerAssetId) => containerAssetId == 0 ? 0
-        : ((SingleItemSlot)ByAsset[slotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(containerAssetId)
-            && ByAsset.TryGetValue(containerAssetId, out ItemDescription? container) && container.SlotConfig is ItemSlotArray slots
-            ? checked((int)slots.NumberOfSlots)
-            : throw new InvalidDataException("Unsupported stash container");
+        : checked((int)(Container(slotAssetId, containerAssetId) ?? throw new InvalidDataException("Unsupported stash container")).NumberOfSlots);
+
+    // The container a stash slot can hold, or null when the content has no such container for it.
+    private ItemSlotArray? Container(long slotAssetId, long containerAssetId) =>
+        ((SingleItemSlot)ByAsset[slotAssetId].SlotConfig!).AllowedSlotAssetIds.Contains(containerAssetId)
+            ? ByAsset.GetValueOrDefault(containerAssetId)?.SlotConfig as ItemSlotArray : null;
 
     private int CapacityOf(PlayerLoadoutState loadout, long branch) => Items.ContainerSlots(FrameAssetId(loadout), branch);
 }
 
-/// <summary>The definition tables served during one Envoy window and one round of the Trials, and their hash.</summary>
-internal sealed record ServedTables(long Window, long Round, GameDataResponse Data, string Hash);
+/// <summary>
+/// The definition tables served during one day of an Envoy window and of a round of the Trials, until an event is switched
+/// (<see cref="EventBook.Switched"/>), and their hash.
+/// </summary>
+internal sealed record ServedTables(long Window, long Round, long Day, object Switched, GameDataResponse Data, string Hash);

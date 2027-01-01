@@ -83,6 +83,12 @@ internal sealed class HostHarness : IAsyncLifetime
     /// <summary>The Host's <see cref="HostSettings.PartyMaxSize"/> from its next start on, or null for the default.</summary>
     public int? PartyMaxSize { get; set; }
 
+    /// <summary>The Host's <see cref="HostSettings.Onboarding"/> from its next start on.</summary>
+    public bool Onboarding { get; set; } = true;
+
+    /// <summary>The Host's <see cref="HostConfiguration.GameDataDirectory"/> from its next start on; it only looks there for the onboarding raid's map.</summary>
+    public string? GameDataDirectory { get; set; }
+
     /// <summary>The Host's JSON event log so far.</summary>
     public string Log => _log.ToString();
 
@@ -94,6 +100,8 @@ internal sealed class HostHarness : IAsyncLifetime
     public PlayerRegistry Players => App.Services.GetRequiredService<PlayerRegistry>();
 
     public SocialService Social => App.Services.GetRequiredService<SocialService>();
+
+    public AccountDirectory Accounts => App.Services.GetRequiredService<AccountDirectory>();
 
     public InviteDirectory Invites => App.Services.GetRequiredService<InviteDirectory>();
 
@@ -132,7 +140,9 @@ internal sealed class HostHarness : IAsyncLifetime
                 RouteDelayScale = 0,
                 MapConditions = MapConditions,
                 Registration = Registration,
+                Onboarding = Onboarding,
             },
+            GameDataDirectory = GameDataDirectory,
             Content = ShippedContent.Value,
             Bind = IPAddress.Loopback,
             Port = 18080,

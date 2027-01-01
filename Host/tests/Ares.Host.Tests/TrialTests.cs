@@ -52,16 +52,18 @@ public sealed class TrialTests : IDisposable
         Assert.Equal(80, Points(Reload(store.Catalog), Day(2)));
     }
 
-    [Fact]
-    public void A_star_without_room_waits_for_it()
+    [Theory]
+    [InlineData(0)]
+    [InlineData(2)]
+    public void A_star_without_room_waits_for_it(int moreThanSlots)
     {
         InventoryStore store = Create();
-        store.Import(store.Inventory with
-        {
-            Stash = store.Inventory.Stash with { Items = [.. Enumerable.Range(0, store.Catalog.StashCapacity(store.Inventory.Stash)).Select(_ => Item(ItemTechnicalNames.Wires, 1000))] },
-        }, store.Inventory.Revision);
+        OwnedItem[] full = [.. Enumerable.Range(0, store.Catalog.StashCapacity(store.Inventory.Stash) + moreThanSlots).Select(_ => Item(ItemTechnicalNames.Wires, 1000))];
+        _database.ReplaceInventory(JsonSerializer.Serialize(store.Inventory with { Stash = store.Inventory.Stash with { Items = full } }, InventoryStore.SerializationOptions));
+        store = Reload(store.Catalog);
         Raid(store, 5, Day(1));
         Assert.Equal(TrialRewardStates.Unlocked, store.Trials(Day(1))!.Objectives[0].MilestoneRewardStates[0]);
+        Assert.Equal(full.Select(item => item.InstanceId), Reload(store.Catalog).Inventory.Stash.Items.Select(item => item.InstanceId));
 
         store.Import(store.Inventory with { Stash = store.Inventory.Stash with { Items = [] } }, store.Inventory.Revision);
 

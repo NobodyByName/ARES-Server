@@ -22,7 +22,8 @@ Ceasefire.
 `alertness.decayPerSecond`.
 
 An idle ARC that no player is near sleeps: it stays where it is and neither looks nor listens for steps. It wakes up when
-a player comes near, someone shoots it or an ARC of its group calls it. One that walks or rolls stops first.
+a player comes near, someone shoots it or an ARC of its group calls it. One that walks or rolls stops first. A Queen and a
+Matriarch never sleep.
 
 Most ARCs only sleep where nobody can see them. `dormantDistance` in `awareness` sets a shorter distance in centimetres,
 and players can see an ARC that sleeps beyond it: the shipped Ticks sleep from 30 m, Comets and Shredders from 80 m,
@@ -152,5 +153,5 @@ angle, how clear the sight line was, the awareness, and the cause:
 | --- | --- |
 | Sight | `sight`, `instant` |
 | Noise | `step-crouch`, `step-walk`, `step-run`, `step-sprint`, `slide`, `landing`, `gunshot`, `near-miss` |
-| World | `world-elevator-call`, `world-elevator-departure`, `world-door-breach` |
+| World | `world-elevator-call`, `world-elevator-departure`, `world-door-breach`, `world-noisemaker` |
 | Other | `hit`, `group`, `distress`, `decay` (also when its target goes down), `forced` |

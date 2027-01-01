@@ -31,6 +31,8 @@ namespace Ares.Common.Game.Inventory;
 /// <param name="JumpMines">The mines raiders put down.</param>
 /// <param name="Barricades">The barricades raiders put up; empty when extracted before they were read.</param>
 /// <param name="DeployableZiplines">The ziplines raiders put up; empty when extracted before they were read.</param>
+/// <param name="DeployableTraps">The other things raiders put down; empty when extracted before they were read.</param>
+/// <param name="DoorBlockers">The items raiders bar doors with; empty when extracted before they were read.</param>
 /// <param name="Throwables">The throwables raiders throw; empty when extracted before they were read.</param>
 /// <param name="EmperorBeacons">The Emperor Beacons raiders set down.</param>
 /// <param name="MetalDetectors">The metal detectors; none without the buried loot's table.</param>
@@ -62,6 +64,8 @@ internal sealed record ItemDataSources(
     IReadOnlyList<JumpMineDefinition> JumpMines,
     IReadOnlyList<BarricadeDefinition> Barricades,
     IReadOnlyList<DeployableZiplineDefinition> DeployableZiplines,
+    IReadOnlyList<DeployableTrapDefinition> DeployableTraps,
+    IReadOnlyList<DoorBlockerDefinition> DoorBlockers,
     IReadOnlyList<ThrowableDefinition> Throwables,
     IReadOnlyList<EmperorBeaconDefinition> EmperorBeacons,
     IReadOnlyList<MetalDetector> MetalDetectors,
@@ -89,7 +93,8 @@ internal sealed record ItemDataSources(
             data.Items.ScrapValues, names.Coins.AssetId, menu.Augments.FrameAssetIds, menu.Augments.MaxWeights, menu.Augments.BranchAssetIds, names.AugmentSlotAssetId,
             [.. menu.Shields.Items.Concat(menu.Weapons.Items).Where(row => data.Items.ByAssetId.TryGetValue(row.Description.GameAssetId, out ItemDefinition? item)
                 && item.Category is ItemCategory.Launcher or ItemCategory.Rifle or ItemCategory.Armor)],
-            names.RaiderTool, names.Unarmed, names.SnapHook, names.GrapplingHook, data.Items.HealingItems, data.Items.JumpMines, data.Items.Barricades, data.Items.DeployableZiplines, data.Items.Throwables, data.Items.EmperorBeacons,
+            names.RaiderTool, names.Unarmed, names.SnapHook, names.GrapplingHook, data.Items.HealingItems, data.Items.JumpMines, data.Items.Barricades, data.Items.DeployableZiplines,
+            data.Items.DeployableTraps, data.Items.DoorBlockers, data.Items.Throwables, data.Items.EmperorBeacons,
             [.. data.BuriedLoot?.Detectors.Where(detector => data.Items.ByTechnicalName.ContainsKey(detector.TechnicalName)) ?? []],
             data.Items.Cameras,
             [.. data.Items.GadgetItems.Where(gadget => gadget.Descender is not null && data.Items.ByTechnicalName.ContainsKey(gadget.TechnicalName))],

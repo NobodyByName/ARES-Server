@@ -350,7 +350,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "working",
-              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. Traps are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. They put down Surge Coils, Noisemakers, Deadlines, White Flags, Remote Raider Flares, Fireworks Boxes and Gas Grenade Traps and bar doors with Door Blockers, which is not yet shown in a live run. The traps with a smoke, blaze or lure grenade are missing."
             },
             {
               "name": "Gadgets",
@@ -538,7 +538,7 @@ globalThis.AresContent = {
               "name": "Projects",
               "id": "projects",
               "status": "working",
-              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are in but closed since the event ended. The console finishes a project."
+              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are open while the event is on. The console finishes a project."
             },
             {
               "name": "Trials",
@@ -602,13 +602,13 @@ globalThis.AresContent = {
               "name": "Store",
               "id": "store",
               "status": "working",
-              "note": "Players buy outfits, emotes, stencils, bundles and the Premium Pass with Raider Tokens, at the official prices; a bundle costs less by what they own of it. Packs of Raider Tokens, which the official store sells for real money, cost coins, and an operator can take them away. Emotes from the store are owned, but raids play only the eight every raider has. A live run showed an outfit bought, its bundle at the lower price, the Premium Pass and a pack of tokens."
+              "note": "Players buy outfits, emotes, stencils, bundles and the Premium Pass with Raider Tokens, at the official prices; a bundle costs less by what they own of it. What the official store sells for real money, such as packs of Raider Tokens, is left out, and an operator can sell it for coins. Emotes from the store are owned, but raids play only the eight every raider has. A live run showed an outfit bought, its bundle at the lower price, the Premium Pass and a pack of tokens."
             },
             {
               "name": "Reward Pass",
               "id": "reward-pass",
               "status": "working",
-              "note": "The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself, as a live run showed for the first seven levels of Frozen Trail; choosing another pass is not yet shown in one. Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is over since its event ended. Players who bought the Premium Pass in the store get its premium rewards too."
+              "note": "The points of feats and milestones go into the pass the player chose, and every level gives its free reward by itself, as a live run showed for the first seven levels of Frozen Trail; choosing another pass is not yet shown in one. Frozen Trail and Legacy have 60 and 62 levels. Flickering Flames is open while its event is on. Players who bought the Premium Pass of Frozen Trail in the store get its premium rewards too."
             },
             {
               "name": "Codex",
@@ -1454,7 +1454,7 @@ globalThis.AresContent = {
               "name": "Onboarding",
               "technical": "DA_Level_OnboardingArray",
               "status": "working",
-              "note": "New accounts still start with it finished, unless the operator sends one through it. A live run went from the start to the character creator. The intro video, waking up in the rags with the pistol, ammunition and bandages of the start, the stormy night, the hints and the ground all work in it. So do the barricaded door with its breach of five seconds, the film of the ambush behind it, which hurts the player, robs them and puts them on the other side, the elevator with its fade to black, and the video in the menu afterwards. What the player carries goes to their stash; whoever dies or quits starts over with nothing saved. The containers and the raider to search do nothing yet, the raider on the roof doesn't shoot and can't be hit, no ARCs come, and nobody comes back at a checkpoint. Guesses: the elevator never shuts down, the name of the option by which the game itself remembers a finished raid, and that the client's word on the robbery already counts during the last moments of the breach."
+              "note": "Every new account starts with it, unless the operator turns that off (`onboarding` in `ares-host.conf`); accounts from before never get it, and `account onboarding` on the console still sends a single one through it. It does not wait for the other raids: `onboarding-raids` sets how many run at once. That new accounts get it was not yet seen in the game. A live run went from the start to the character creator. The intro video, waking up in the rags with the pistol, ammunition and bandages of the start, the stormy night, the hints and the ground all work in it. So do the barricaded door with its breach of five seconds, the film of the ambush behind it, which hurts the player, robs them and puts them on the other side, the elevator with its fade to black, and the video in the menu afterwards. What the player carries goes to their stash; whoever dies or quits starts over with nothing saved. New and not yet seen in the game: the backpacks, the medical bag, the container to breach, the downed raider and the torch ginger can be searched, the rubber duck and the Vita Shot that lie there can be picked up, and the message about a created Embark ID no longer comes before the raid. Not yet seen in the game either: whoever goes down gets up again 3.5 seconds later at the last checkpoint they reached, with full health; giving up still ends the raid; the raider on the roof shoots at the player 3.2 seconds after the player comes near or shoots them, hits at most three times, and can be shot; a Wasp is sent once when the player walks into the mire, a Snitch 12 seconds after the elevator was called, each 4 to 6 seconds before it is there, and one more Wasp if the Snitch calls for help. Guesses: how fast the raider shoots and how the ARCs arrive (`onboarding.json`), that the raider stops once the Wasp of the film comes for them, what the containers hold (`typePools` in `loot-contents.json`), the elevator never shuts down, the name of the option by which the game itself remembers a finished raid, and that the client's word on the robbery already counts during the last moments of the breach."
             }
           ]
         },
@@ -1525,7 +1525,8 @@ globalThis.AresContent = {
             {
               "name": "Snitch (Onboarding)",
               "technical": "DA_EnemyType_SnitchDrone_Onboarding",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: comes in a new player's first raid after the elevator was called, and calls one Wasp. It is the Snitch of the other maps, with their health and loot instead of its own."
             },
             {
               "name": "Spotter",
@@ -1563,19 +1564,19 @@ globalThis.AresContent = {
               "name": "Tick",
               "technical": "DA_EnemyType_Tick",
               "status": "working",
-              "note": "Waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off. Many of its animations look wrong. Not yet seen in a live run: pulling it off with the interact button, by the held raider or by one next to them, and shaking it off with a zipline, a ladder, a Snap Hook that catches or by running out of stamina. How long several of them take to pull off is a guess."
+              "note": "Waits on ceilings, jumps at players, holds on and bites. A dodge roll shakes it off. Many of its animations looked wrong. Not yet seen in a live run: that it now clings to its ceiling, crouches before a jump and hangs on the body of the raider it holds, pulling it off with the interact button, by the held raider or by one next to them, and shaking it off with a zipline, a ladder, a Snap Hook that catches or by running out of stamina. How long several of them take to pull off is a guess."
             },
             {
               "name": "Leaper",
               "technical": "DA_EnemyType_BullCrab",
               "status": "working",
-              "note": "Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations look wrong. Once destroyed, its core and each of its legs can be searched. How it runs and limps, when it attacks and what its core and legs hold are estimates."
+              "note": "Walks on its legs, jumps at players, lets out shockwaves, pushes those it runs into, loses legs and falls apart. Many of its animations look wrong. With the game's own trained networks, which an operator needs an older copy of the game for, physics moves its body and legs; not yet seen in a live run. Once destroyed, its core and each of its legs can be searched. How it runs and limps, when it attacks and what its core and legs hold are estimates."
             },
             {
               "name": "Shredder",
               "technical": "DA_EnemyType_Runner",
               "status": "working",
-              "note": "Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations look wrong. That its wreck falls and can be searched is not yet shown in a live run."
+              "note": "Hovers up to players and throws shrapnel to all sides, and its shockwave knocks players back. Many of its animations looked wrong. Not yet shown in a live run: that its thrusters now flare up every few seconds while it hovers in place and show shocks while it is stunned, and that its wreck falls and can be searched."
             },
             {
               "name": "Skulker",
@@ -1605,13 +1606,13 @@ globalThis.AresContent = {
               "name": "Queen",
               "technical": "DA_EnemyType_Peppermint",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. She lobs a rain of grenades, three or, at four or more players, six, stomps with a front foot at players it reaches, and lets out a shockwave at players near her, which drains shields, stuns and throws them back; the cover of her core opens for that. Out of sight of her target she goes to where she sees it. A leg falls off once its weak point breaks, and she staggers then; the armor on a leg falls to the ground. How far from her target she goes, how she limps, how fast she notices players, when she uses which attack and what her parts hold are estimates. She fires three lasers from her head: one follows her target, one sweeps across it and one fires eight short beams. They end at walls, and the ground the first two run over burns players for a few seconds; when she uses which is derived from how the game weighs her attacks. Her core can be searched whether its cover is open or shut when she dies. She doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m."
+              "note": "Built, but not yet seen in a live run: walks about on six legs and over rocks, looks at players and goes after them, hurts and pushes away who is at her feet, loses legs and armor, falls apart and is searched part by part. She lobs a rain of grenades, three or, at four or more players, six, stomps with a front foot at players it reaches, and lets out a shockwave at players near her, which drains shields, stuns and throws them back; the cover of her core opens for that. Out of sight of her target she goes to where she sees it. A leg falls off once its weak point breaks, and she staggers then; the armor on a leg falls to the ground. Forces move her heavy body the way the original game does it: it swings on after she stops, leans, bobs with her steps and drops onto her legs when she staggers. Where she goes and which attack she uses is one choice with the original game's values, so she keeps doing something while players stand still. How fast she notices players and what her parts hold are estimates. She fires three lasers from her head: one follows her target, one sweeps across it and one fires eight short beams. They end at walls, and the ground the first two run over burns players for a few seconds. Her core can be searched whether its cover is open or shut when she dies. She doesn't shake off players who stand on her."
             },
             {
               "name": "Matriarch",
               "technical": "DA_EnemyType_Spearmint",
               "status": "working",
-              "note": "Goes after players, stomps, fires salvos of homing missiles, puts up a dome for 20 seconds, over and over, that stops shots from outside, and calls groups of other ARCs to her side. She loses the armor on her legs and her legs, falls apart, and her legs can be searched once she is dead. Launcher rounds hurt her legs. That these can be searched where they fall while she lives is not yet shown in a live run. The same goes for four fixes: the plates of her head and the padded covers of her knees fall off once they break, her core stays in her head once she is dead, she walks on while the only player near is hidden from ARCs, and in a long fight, once one of her parts was hit more than 255 times, hits on it still show and her death is still noticed, which should bring back the explosion, end her sounds and leave her wreck. Not right yet: she stands completely still when she is stunned or when the player she fights does. ARCs see and shoot through her dome, which is not how the game does it, and she never uses her longer one of three minutes. Her gas, flashbangs and smoke are missing, and she doesn't shake off players who stand on her. Beside tall rocks her body can jump up or down by up to 4 m. How she limps, how fast she notices players, how often she stomps, how her missiles leave, how the ARCs she calls arrive, how long she waits between two calls and what her parts hold are estimates."
+              "note": "Goes after players, stomps, fires salvos of homing missiles, puts up a dome for 20 seconds, over and over, that stops shots from outside, and calls groups of other ARCs to her side. She loses the armor on her legs and her legs, falls apart, and her legs can be searched once she is dead. Launcher rounds hurt her legs. That these can be searched where they fall while she lives is not yet shown in a live run. The same goes for four fixes: the plates of her head and the padded covers of her knees fall off once they break, her core stays in her head once she is dead, she walks on while the only player near is hidden from ARCs, and in a long fight, once one of her parts was hit more than 255 times, hits on it still show and her death is still noticed, which should bring back the explosion, end her sounds and leave her wreck. New and not yet seen in a live run: forces move her heavy body the way the original game does it, so it swings on after she stops, leans, bobs with her steps and drops onto her legs when she staggers, and for a stomp she turns the leg to the player and rears up. Where she goes and which attack she uses is one choice with the original game's values, so she keeps doing something while players stand still. ARCs see and shoot through her dome, which is not how the game does it, and she never uses her longer one of three minutes. Her gas, flashbangs and smoke are missing, and she doesn't shake off players who stand on her. How fast she notices players, how her missiles leave, how the ARCs she calls arrive, how long she waits between two calls and what her parts hold are estimates."
             }
           ]
         },
@@ -3099,8 +3100,8 @@ globalThis.AresContent = {
             {
               "name": "Agave Juice",
               "technical": "DA_Item_Consumable_AgaveJuice",
-              "status": "present",
-              "note": "Can be carried, but not used in a raid yet.",
+              "status": "almost",
+              "note": "Drinking it costs 5 health, past the shield, and gives stamina for 12.5 seconds.",
               "waitingOn": [
                 "healing"
               ]
@@ -3108,8 +3109,8 @@ globalThis.AresContent = {
             {
               "name": "Fruit Mix",
               "technical": "DA_Item_Consumable_FruitMix",
-              "status": "present",
-              "note": "Can be carried, but not used in a raid yet.",
+              "status": "almost",
+              "note": "Eating it gives health and stamina.",
               "waitingOn": [
                 "healing"
               ]
@@ -3395,7 +3396,7 @@ globalThis.AresContent = {
               "name": "Volcanic Rock",
               "technical": "DA_Item_Throwable_VolcanicRock",
               "status": "present",
-              "note": "Thrown and pushes back on impact. Not yet shown in a live run."
+              "note": "Thrown, hurts and pushes back on impact."
             }
           ]
         },
@@ -3448,10 +3449,7 @@ globalThis.AresContent = {
               "name": "Gas Grenade Trap",
               "technical": "DA_Item_LaserTrap_StaminaDoT",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down. After a second its laser is on, and whoever walks into it, its owner too, or shoots the trap gets the cloud of a Gas Grenade there. Its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Lure Grenade Trap",
@@ -3475,10 +3473,7 @@ globalThis.AresContent = {
               "name": "Deadline",
               "technical": "DA_Item_TimedMine_Explosive",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down; it goes off by itself 7.7 seconds later, hurts raiders and ARCs within 15 metres, less further away, and throws raiders over. Nothing stops it. Not yet shown in a live run."
             }
           ]
         },
@@ -3489,10 +3484,7 @@ globalThis.AresContent = {
               "name": "Remote Raider Flare",
               "technical": "DA_Item_Deployable_RemoteFlareTrap",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down and set it off from afar with the remote in their hand. The flare of a downed raider then goes up over it for everybody to see. Shots break it, and its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Barricade Kit",
@@ -3504,28 +3496,19 @@ globalThis.AresContent = {
               "name": "Door Blocker",
               "technical": "DA_Item_DoorBlocker",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders hang it on a closed door that takes one. The door then stays shut for everybody until somebody breaches it, which takes the blocker away. That a door behind it still needs its key or power afterwards, and that power which opens a door by itself takes the blocker off, are guesses. Not yet shown in a live run."
             },
             {
               "name": "Surge Coil",
               "technical": "DA_Item_EmitterTrap_TeslaCoil",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down; after 3 seconds it gives the nearest raider or ARC within 10 metres, its owner included, a shock twice a second, until it is worn out, shot or disarmed. That the nearest one gets it, and how long it stuns an ARC, are guesses. It doesn't lure ARCs yet. Not yet shown in a live run."
             },
             {
               "name": "Fireworks Box",
               "technical": "DA_Item_RemoteTrap_FireworkBox",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down and set it off from afar with the remote in their hand. It launches twelve rockets, the same for everybody, which ARCs hear from farther than a gun. It explodes when it is shot. In the game some of the rockets explode and do damage too; here none does. Not yet shown in a live run."
             },
             {
               "name": "Emperor Beacon",
@@ -3537,10 +3520,7 @@ globalThis.AresContent = {
               "name": "White Flag",
               "technical": "DA_Item_WhiteFlag",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it up, everybody sees it in the same place, and its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Zipline",
@@ -3593,10 +3573,7 @@ globalThis.AresContent = {
               "name": "Noisemaker",
               "technical": "DA_Item_Deployable_SoundTrap",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down; it rings while a raider of another squad is in sight within 8 metres, and 4 seconds longer. ARCs hear it from farther than a gun. Shots break it, and its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Acoustic Guitar",
@@ -6068,7 +6045,8 @@ globalThis.AresContent = {
             {
               "name": "Bloated Tuna Can",
               "technical": "DA_Item_Salvage_Mat_Junk_3",
-              "status": "done"
+              "status": "done",
+              "note": "Eating it gives stamina."
             },
             {
               "name": "Music Album",
@@ -6597,7 +6575,7 @@ globalThis.AresContent = {
               "name": "Apricot",
               "technical": "DA_Item_Consumable_Apricot",
               "status": "working",
-              "note": "Can't be eaten in a raid yet.",
+              "note": "Eating it gives stamina.",
               "waitingOn": [
                 "recycling",
                 "field-crafting",
@@ -6608,7 +6586,7 @@ globalThis.AresContent = {
               "name": "Lemon",
               "technical": "DA_Item_Consumable_Lemon",
               "status": "working",
-              "note": "Can't be eaten in a raid yet.",
+              "note": "Eating it gives stamina.",
               "waitingOn": [
                 "recycling",
                 "field-crafting",
@@ -6627,7 +6605,7 @@ globalThis.AresContent = {
               "name": "Olives",
               "technical": "DA_Item_Consumable_Olives",
               "status": "working",
-              "note": "Can't be eaten in a raid yet.",
+              "note": "Eating it gives stamina.",
               "waitingOn": [
                 "recycling",
                 "field-salvage"
@@ -6637,7 +6615,7 @@ globalThis.AresContent = {
               "name": "Prickly Pear",
               "technical": "DA_Item_Consumable_PricklyPear",
               "status": "working",
-              "note": "Can't be eaten in a raid yet.",
+              "note": "Eating it gives stamina.",
               "waitingOn": [
                 "recycling",
                 "field-crafting",
@@ -6700,7 +6678,7 @@ globalThis.AresContent = {
               "name": "Snowball",
               "technical": "DA_Item_Snowball",
               "status": "present",
-              "note": "Thrown and pushes back on impact. Not yet shown in a live run."
+              "note": "Thrown, hurts and pushes back on impact."
             }
           ]
         },
@@ -10774,8 +10752,8 @@ globalThis.AresContent = {
                 {
                   "name": "POI The Dam Red Lakes",
                   "technical": "DA_QuestArea_POI_TheDam_RedLakes",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Research Lab",
@@ -10828,8 +10806,8 @@ globalThis.AresContent = {
                 {
                   "name": "The Dam Swamp",
                   "technical": "DA_QuestArea_TheDam_Swamp",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "The Dam Ventilation Shaft",
@@ -10935,8 +10913,8 @@ globalThis.AresContent = {
                 {
                   "name": "Buried City Old Town",
                   "technical": "DA_QuestArea_BuriedCity_OldTown",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Piazza Arbusto Pharmacy",
@@ -11000,8 +10978,8 @@ globalThis.AresContent = {
                 {
                   "name": "POI Spaceport",
                   "technical": "DA_QuestArea_POI_Spaceport",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Admin Building",
@@ -11060,8 +11038,8 @@ globalThis.AresContent = {
                 {
                   "name": "POI Spaceport Inside Walls",
                   "technical": "DA_QuestArea_POI_Spaceport_InsideWalls",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Launch Towers",
@@ -11307,14 +11285,14 @@ globalThis.AresContent = {
                 {
                   "name": "Riven Tides Beaches",
                   "technical": "DA_QuestArea_RivenTides_Beaches",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Riven Tides Hotel",
                   "technical": "DA_QuestArea_RivenTides_Hotel",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Riven Tides POI",
@@ -11331,8 +11309,8 @@ globalThis.AresContent = {
                 {
                   "name": "RT POI Wave Breaker Compound",
                   "technical": "DA_QuestArea_RT_POI_Wave_Breaker_Compound",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Gondola Prototype Riven Tides",
@@ -11450,8 +11428,8 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Observatory",
                   "technical": "DA_QuestArea_FrozenTrails_Observatory",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Radio Tower",
@@ -11462,8 +11440,8 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Railyard",
                   "technical": "DA_QuestArea_FrozenTrails_Railyard",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Railyard Sewers",
@@ -11474,20 +11452,20 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Village Central Station",
                   "technical": "DA_QuestArea_FrozenTrails_Village_CentralStation",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Village Old Town",
                   "technical": "DA_QuestArea_FrozenTrails_Village_OldTown",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Village Supermarket",
                   "technical": "DA_QuestArea_FrozenTrails_Village_Supermarket",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 }
               ]
             },
@@ -11503,8 +11481,8 @@ globalThis.AresContent = {
                 {
                   "name": "Stella Montis Medical Research",
                   "technical": "DA_QuestArea_StellaMontis_MedicalResearch",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "SM Assembly Control Rooms",
@@ -11601,8 +11579,8 @@ globalThis.AresContent = {
                 {
                   "name": "Locked Gate Tunnel Interior",
                   "technical": "DA_QuestArea_LockedGate_TunnelInterior",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of Trials here; not yet shown in a live run."
                 },
                 {
                   "name": "Enelica Buildings",
@@ -11644,37 +11622,42 @@ globalThis.AresContent = {
               "name": "Winter Event",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_WinterEvent",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "Miniature Voyages",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_MiniatureVoyages",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "The Tunnels",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_TheTunnels",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "Map unlock event",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_MapUnlock",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "Live event 3",
               "technical": "DA_Persistence_GenericMedia_LiveEvent_03",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
             },
             {
               "name": "Live event 5",
               "technical": "DA_Persistence_GenericMedia_LiveEvent05",
               "status": "missing",
-              "note": "The server runs no live events yet."
+              "note": "Not among the events ARES has."
+            },
+            {
+              "name": "Flickering Flames",
+              "status": "working",
+              "note": "The operator switches it on and off, by hand or by date, and its Reward Pass and its two projects open and close with it. A live run showed the banner of the main menu, the pass and the first project. Its own screen and currency are missing."
             }
           ]
         },
@@ -11685,37 +11668,37 @@ globalThis.AresContent = {
               "name": "Live event currency",
               "technical": "DA_Item_Currency_LiveEventCurrency",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Live event currency 3",
               "technical": "DA_Item_Currency_LiveEvent03",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Live event currency 4",
               "technical": "DA_Item_Currency_LiveEvent04",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Live event currency 5",
               "technical": "DA_Item_Currency_LiveEvent05",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Live event currency 6",
               "technical": "DA_Item_Currency_LiveEvent06",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Winter event currency",
               "technical": "DA_Item_Currency_WinterEvent",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             }
           ]
         },
@@ -11726,19 +11709,19 @@ globalThis.AresContent = {
               "name": "Subway promotion A",
               "technical": "DA_Item_Currency_SubwayPromoA",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Subway promotion B",
               "technical": "DA_Item_Currency_SubwayPromoB",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             },
             {
               "name": "Subway promotion C",
               "technical": "DA_Item_Currency_SubwayPromoC",
               "status": "missing",
-              "note": "Nothing gives or takes it yet: the server runs no events."
+              "note": "Nothing gives or takes it yet."
             }
           ]
         }
@@ -11754,13 +11737,13 @@ globalThis.AresContent = {
               "name": "Overview",
               "technical": "Codex_PlayerStats_Overview",
               "status": "present",
-              "note": "Adds up what raids count from now on; earlier raids are not in it. Items crafted in Speranza are not counted yet. Not yet shown in a live run."
+              "note": "Adds up what raids count from now on; earlier raids are not in it. Not yet shown in a live run."
             },
             {
               "name": "Player stats",
               "technical": "Codex_PlayerStats",
               "status": "present",
-              "note": "Damage, kills, heals, revives, consumables, containers and items crafted in raids. Guesses: damage to raiders is health and shield together, and a container counts once a raid when it is opened. Not yet shown in a live run."
+              "note": "Damage, kills, heals, revives, consumables, containers and items crafted at stations and in raids. Guesses: damage to raiders is health and shield together, a container counts once a raid when it is opened, and research points don't count as crafted items. Only the crafted items were checked in a live run."
             },
             {
               "name": "Round history",

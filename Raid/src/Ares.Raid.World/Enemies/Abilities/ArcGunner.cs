@@ -49,7 +49,12 @@ internal sealed class ArcGunner(ArcFireControl control, ArcGround? ground, World
             || (ground?.HoldsFire(Muzzle(), ground.Aim ?? aimed with { Z = aimed.Z + control.Profile.AimHeight }, control.Weapon.Ability.MaxMuzzleDeviationDegrees) != true
                 && FacesTarget(aimed));
         bool armed = !dead && ArcGun.IntactPart(control.Weapon, situation.Health) is not null;
-        return new ArcFireSituation(armed, dead, _perception.Alertness, target, _perception.TargetVisible, feet, steady) { Points = points, Held = situation.Held };
+        return new ArcFireSituation(armed, dead, _perception.Alertness, target, _perception.TargetVisible, feet, steady)
+        {
+            Points = points,
+            Held = situation.Held,
+            Chosen = situation.Choice is { } choice ? choice.CapabilityId == control.Weapon.CapabilityId : null,
+        };
     }
 
     /// <inheritdoc/>

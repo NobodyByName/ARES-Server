@@ -2,6 +2,7 @@ using System.Collections.Frozen;
 using System.Collections.ObjectModel;
 using Ares.Common.Game.Codex;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Events;
 using Ares.Common.Game.Experience;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
@@ -159,6 +160,9 @@ public sealed class AresContent
     /// <summary>What the levers of the bridges that move do.</summary>
     public const string BridgesFile = "bridges.json";
 
+    /// <summary>What a new player's first raid does that the game files do not say.</summary>
+    public const string OnboardingFile = "onboarding.json";
+
     /// <summary>Which map conditions each map offers, and when.</summary>
     public const string MapConditionsFile = "map-conditions.json";
 
@@ -203,6 +207,9 @@ public sealed class AresContent
 
     /// <summary>The projects: their steps, quests and rewards.</summary>
     public const string ProjectsFile = "projects.json";
+
+    /// <summary>The live events: when each is on, and which Reward Passes and projects belong to it.</summary>
+    public const string EventsFile = "events.json";
 
     /// <summary>The words of the projects, by language.</summary>
     public const string ProjectTextsFile = "project-texts.json";
@@ -255,9 +262,10 @@ public sealed class AresContent
         Feats = new FeatContent(Read<FeatsDocument>(FeatsFile), QuestTexts, Quests, problem => Invalid(FeatsFile, problem));
         RewardPasses = new RewardPassContent(Read<RewardPassesDocument>(RewardPassesFile), problem => Invalid(RewardPassesFile, problem));
         Store = new StoreContent(Read<StoreDocument>(StoreFile), problem => Invalid(StoreFile, problem));
-        StoreTexts = new StoreTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<long, string>>>(StoreTextsFile), Store, problem => Invalid(StoreTextsFile, problem));
+        StoreTexts = new StoreTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<long, string>?>>(StoreTextsFile), Store, problem => Invalid(StoreTextsFile, problem));
         ProjectTexts = new ProjectTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, ProjectText?>?>>(ProjectTextsFile), problem => Invalid(ProjectTextsFile, problem));
         Projects = new ProjectContent(Read<ProjectsDocument>(ProjectsFile), QuestTexts, [.. Quests, .. Feats.All], problem => Invalid(ProjectsFile, problem));
+        Events = new EventContent(Read<EventsDocument>(EventsFile), RewardPasses, Projects, problem => Invalid(EventsFile, problem));
         Trials = new TrialContent(Read<TrialsDocument>(TrialsFile), problem => Invalid(TrialsFile, problem));
         TrialTexts = new TrialTexts(Read<IReadOnlyDictionary<string, TrialLanguage?>>(TrialTextsFile), Trials, problem => Invalid(TrialTextsFile, problem));
         if (Quests.Concat(Feats.All).Concat(Projects.Quests).SelectMany(quest => quest.Goals.Keys.Append(quest.Id)).FirstOrDefault(id => Trials.Find(id) is not null) is var taken and not 0)
@@ -292,6 +300,7 @@ public sealed class AresContent
         EmperorBeacons = EmperorBeaconContent.Rules(Read<EmperorBeaconDocument>(EmperorBeaconsFile), problem => Invalid(EmperorBeaconsFile, problem));
         FlashFreezes = FlashFreezeContent.Rules(Read<FlashFreezeDocument>(FlashFreezesFile), problem => Invalid(FlashFreezesFile, problem));
         Bridges = BridgeContent.Rules(Read<BridgeDocument>(BridgesFile), problem => Invalid(BridgesFile, problem));
+        Onboarding = OnboardingContent.Rules(Read<OnboardingDocument>(OnboardingFile), problem => Invalid(OnboardingFile, problem));
         MapConditionDocument mapConditions = Read<MapConditionDocument>(MapConditionsFile);
         MapConditions = MapConditionContent.Schedule(mapConditions, problem => Invalid(MapConditionsFile, problem));
         StormSenses = MapConditionContent.Senses(mapConditions, problem => Invalid(MapConditionsFile, problem));
@@ -458,8 +467,8 @@ public sealed class AresContent
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, OutpostFile, OutpostOffersFile, SkinOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
-        DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
-        SkillTreeFile, QuestsFile, FeatsFile, RewardPassesFile, StoreFile, StoreTextsFile, TrialsFile, TrialTextsFile, ProjectsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
+        DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, OnboardingFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        SkillTreeFile, QuestsFile, FeatsFile, RewardPassesFile, StoreFile, StoreTextsFile, TrialsFile, TrialTextsFile, ProjectsFile, EventsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
     /// <summary>The file of an ARC: how it moves, perceives players, takes damage and fires.</summary>
@@ -612,6 +621,9 @@ public sealed class AresContent
     /// <summary>The rules of the bridges that raiders move with levers that the game files do not hold.</summary>
     public BridgeRules Bridges { get; }
 
+    /// <summary>The rules of a new player's first raid that the game files do not hold.</summary>
+    public OnboardingRules Onboarding { get; }
+
     /// <summary>Which map conditions each map offers, and when.</summary>
     public MapConditionSchedule MapConditions { get; }
 
@@ -641,6 +653,9 @@ public sealed class AresContent
 
     /// <summary>The titles of the store's sections.</summary>
     public StoreTexts StoreTexts { get; }
+
+    /// <summary>The live events.</summary>
+    public EventContent Events { get; }
 
     /// <summary>The projects.</summary>
     public ProjectContent Projects { get; }

@@ -7,20 +7,22 @@ namespace Ares.Host.Services.Inventory;
 internal sealed class RewardPassBook
 {
     private readonly RewardPassContent _content;
+    private readonly EventBook _events;
 
     /// <summary>Builds the book.</summary>
     /// <param name="content">The passes.</param>
+    /// <param name="events">The live events, which decide when their passes are open.</param>
     /// <param name="assetId">The asset id of an item by its technical name.</param>
-    internal RewardPassBook(RewardPassContent content, Func<string, long> assetId)
+    internal RewardPassBook(RewardPassContent content, EventBook events, Func<string, long> assetId)
     {
         _content = content;
+        _events = events;
         PointsFrom = content.Passes.Count == 0 ? 0 : assetId(content.PointsFrom);
         Points = content.Passes.ToDictionary(pass => pass.BattlePassId, pass => assetId(pass.Points));
-        Table = new BattlePassTable(content.Enabled ? [.. content.Passes.Select(Description)] : []);
     }
 
-    /// <summary>The definitions.</summary>
-    internal BattlePassTable Table { get; }
+    /// <summary>The definitions, with the dates they have at <paramref name="now"/>, in Unix seconds.</summary>
+    internal BattlePassTable Table(long now) => new([.. Dated(now).Select(Description)]);
 
     /// <summary>Asset id of the currency that becomes points of a pass.</summary>
     internal long PointsFrom { get; }
@@ -29,7 +31,7 @@ internal sealed class RewardPassBook
     internal IReadOnlyDictionary<long, long> Points { get; }
 
     /// <summary>The passes players can go on with at <paramref name="now"/>, in Unix seconds.</summary>
-    internal IEnumerable<RewardPass> Open(long now) => _content.Enabled ? _content.Passes.Where(pass => pass.IsOpen(now)) : [];
+    internal IEnumerable<RewardPass> Open(long now) => Dated(now).Where(pass => pass.IsOpen(now));
 
     /// <summary>What everybody can still get of <paramref name="pass"/>, by level.</summary>
     internal static IEnumerable<RewardPassEntry> Left(RewardPass pass, PlayerRewardPasses? own) =>
@@ -63,10 +65,15 @@ internal sealed class RewardPassBook
             Bought(pass, inventory) ? BattlePassTiers.Premium : BattlePassTiers.Free)),
     ];
 
+    /// <summary>Whether an item is the premium of a pass players can't go on with at <paramref name="now"/>, in Unix seconds.</summary>
+    internal bool IsClosedPremium(long item, long now) => _content.Passes.Any(pass => pass.PremiumItem == item) && Open(now).All(pass => pass.PremiumItem != item);
+
     private static bool Bought(RewardPass pass, PlayerInventory inventory) => pass.PremiumItem is { } premium && inventory.Unlocks.Contains(premium);
 
     /// <summary>What an entry gives, each part of an item as an item of its own that the other names in its slots.</summary>
     internal static QuestRewardPackage Package(RewardPassEntry entry) => RewardPackages.Of(entry.Rewards, entry.Shown);
+
+    private IEnumerable<RewardPass> Dated(long now) => _content.Enabled ? _content.Passes.Select(pass => _events.Dated(pass, now)) : [];
 
     private BattlePassDescription Description(RewardPass pass)
     {
