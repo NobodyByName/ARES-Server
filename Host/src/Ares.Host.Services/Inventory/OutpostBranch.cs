@@ -10,6 +10,9 @@ namespace Ares.Host.Services.Inventory;
 /// </summary>
 internal sealed class OutpostBranch
 {
+    /// <summary>How many pieces of furniture and stations the game's menu stores at most.</summary>
+    internal const int StoragePlaces = 6;
+
     private readonly OutpostContent _content;
     private readonly PlayerOutpost? _outpost;
     private readonly Dictionary<string, (string Holder, int Index)> _slots = new(StringComparer.Ordinal);
@@ -56,6 +59,18 @@ internal sealed class OutpostBranch
 
     /// <summary>Whether <paramref name="instanceId"/> is a piece or a slot of the Outpost.</summary>
     internal bool Contains(string instanceId) => _slots.ContainsKey(instanceId) || _outpost?.Piece(instanceId) is not null;
+
+    /// <summary>How many pieces of furniture and stations are stored. What stands on a stored piece is stored with it and not counted, and Scrappy takes no place either.</summary>
+    /// <param name="content">The Outpost's content.</param>
+    /// <param name="outpost">The Outpost.</param>
+    /// <param name="stations">The instance ids of the player's stations.</param>
+    internal static int Stored(OutpostContent content, PlayerOutpost outpost, IEnumerable<string> stations)
+    {
+        HashSet<string> known = [.. outpost.Pieces.Where(piece => content.IsPiece(piece.AssetId)).Select(piece => piece.InstanceId)];
+        HashSet<string> held = [.. outpost.Places.Where(place => known.Contains(place.HolderId)).Select(place => place.InstanceId)];
+        return outpost.Pieces.Where(piece => known.Contains(piece.InstanceId) && !content.IsRoom(piece.AssetId)).Select(piece => piece.InstanceId).Concat(stations)
+            .Count(id => !held.Contains(id));
+    }
 
     /// <summary>
     /// Moves pieces, stations and Scrappy between slots, or puts them away with a move to no slot. Everything that moves is lifted out first,

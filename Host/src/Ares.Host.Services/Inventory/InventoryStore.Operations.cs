@@ -118,6 +118,12 @@ public sealed partial class InventoryStore
                     }
                 }
 
+                // Moving in stores every station until the client says where they stand.
+                if (_state.Outpost is not null && Stored(applied.Inventory) is > OutpostBranch.StoragePlaces and var stored && stored > Stored(_state))
+                {
+                    return ServiceReply.Error(400, "too_many_stored_pieces");
+                }
+
                 string augmentSlot = _projection.Snapshot.Items.Single(item => item.GameAssetId == Catalog.AugmentContentSlotAssetId).InstanceId;
                 if (ParentMoveLayout.Apply(Catalog, _userId, applied, cosmeticMoves[false], augmentSlot, etag, updatedAt, out bool moved) is not { } placed)
                 {
@@ -176,10 +182,15 @@ public sealed partial class InventoryStore
 
             bool AtHome(string id) => workshop.Contains(id) || outpost.Contains(id) || _state.Outpost is not null && id == scrappy;
 
+            Dictionary<string, long> Stations(PlayerInventory inventory) =>
+                (inventory.Workshop?.Stations ?? []).ToDictionary(station => WorkshopBranch.StationInstanceId(Catalog.Workshop, _userId, station.AssetId), station => station.AssetId);
+
+            int Stored(PlayerInventory inventory) => OutpostBranch.Stored(Catalog.Outpost, inventory.Outpost!, Stations(inventory).Keys);
+
             // The stations and Scrappy as the Outpost can hold them.
             Dictionary<string, long> Fittings(PlayerInventory inventory)
             {
-                Dictionary<string, long> fittings = (inventory.Workshop?.Stations ?? []).ToDictionary(station => WorkshopBranch.StationInstanceId(Catalog.Workshop, _userId, station.AssetId), station => station.AssetId);
+                Dictionary<string, long> fittings = Stations(inventory);
                 if (inventory.Scrappy is { } owned)
                 {
                     fittings.Add(scrappy, owned.Level);

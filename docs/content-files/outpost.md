@@ -6,7 +6,8 @@
 
 A player gets there with the project [Sheltered Retreat](projects.md). Once it is done, the game moves them in by itself with the offer
 `moveIn`: the workshop goes, its stations stand in the first room from then on, and Scrappy has a place there too. Every room more opens the
-next level, whose reward pays for another room.
+next level, whose reward pays for another room. Six pieces of furniture and stations can be stored at a time, as the menu of the game shows no
+more.
 
 ## Fields
 

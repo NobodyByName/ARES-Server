@@ -142,6 +142,58 @@ public sealed class OutpostTests : IDisposable
         Refused("item_not_recyclable", store, new RecycleItem(hall.InstanceId, null));
     }
 
+    [Fact]
+    public void Storage_holds_six_pieces_and_refuses_one_more_without_losing_it()
+    {
+        InventoryStore store = Moved(0);
+        InventoryItem hall = Item(store, TestOutpost.Hall);
+        string table = Item(store, TestOutpost.Table).InstanceId;
+        string station = Item(store, store.Catalog.Workshop.StartingStations[0]).InstanceId;
+        string scrappy = InventoryProjection.ScrappyInstanceId(TestDatabase.UserId);
+
+        // The station is stored too, Scrappy does not count, and neither does the chair on the table.
+        Move(store, (station, hall.Slots[1]));
+        Move(store, (station, null));
+        Move(store, (scrappy, hall.Slots[1]));
+        Move(store, (scrappy, null));
+        for (int chair = 0; chair < 5; chair++)
+        {
+            _ = Buy(store, MakeChair);
+        }
+
+        PlayerInventory full = store.Inventory;
+        Refused("too_many_stored_pieces", store, new AcceptOffer(MakeChair, 1, null, []));
+        Refused("too_many_stored_pieces", store, new SetItemParents(table, []));
+        Refused("too_many_stored_pieces", store, new AcceptOffer(MakeChair, 1, null, []) { SlotInstanceId = hall.Slots[0] });
+        Assert.Equal(full.Revision, store.Inventory.Revision);
+        Assert.Equal(table, Held(store, hall, 0)?.InstanceId);
+
+        // One that comes out makes room for one.
+        Move(store, (station, hall.Slots[0]));
+        Move(store, (table, hall.Slots[1]));
+        Refused("too_many_stored_pieces", store, new SetItemParents(table, []), new SetItemParents(station, []));
+        Move(store, (table, null));
+        Assert.Equal(station, Held(store, hall, 0)?.InstanceId);
+    }
+
+    [Fact]
+    public void Who_stored_more_pieces_than_fit_keeps_them_and_can_place_but_not_add_any()
+    {
+        InventoryStore store = Moved(8);
+        InventoryItem hall = Item(store, TestOutpost.Hall);
+        string table = Item(store, TestOutpost.Table).InstanceId;
+        string placed = Item(store, TestOutpost.Chair).InstanceId;
+        string stored = store.Inventory.Outpost!.Pieces[^1].InstanceId;
+
+        Assert.Equal(9, Reload(store.Catalog).Snapshot.Items.Count(item => item.GameAssetId == TestOutpost.Chair));
+        Move(store, (stored, hall.Slots[1]));
+        // Taking the table apart would store the chair on it.
+        Refused("too_many_stored_pieces", store, new RecycleItem(table, null));
+        Move(store, (stored, Item(store, TestOutpost.Table).Slots[0]), (placed, hall.Slots[1]));
+
+        Assert.Equal((stored, placed), (Held(store, Item(store, TestOutpost.Table), 0)?.InstanceId, Held(store, hall, 1)?.InstanceId));
+    }
+
     [RealDataFact]
     public void The_shipped_Outpost_opens_with_its_project_and_can_be_built_and_furnished_whole()
     {
@@ -176,6 +228,9 @@ public sealed class OutpostTests : IDisposable
             store.Import(store.Inventory with { Unlocks = [.. store.Inventory.Unlocks.Union(offer.RequiredItems.Select(item => item.ItemGameAssetId).Where(catalog.IsUnlock)).Except(offer.RewardPackage.RewardedItems.Select(item => item.GameAssetId))] }, store.Inventory.Revision);
             Pay(offer);
             _ = Buy(store, offer.OfferId);
+            // So many pieces fit into no storage.
+            PlayerOutpost outpost = store.Inventory.Outpost!;
+            store.Import(store.Inventory with { Outpost = outpost with { Pieces = [.. outpost.Pieces.Where(piece => content.IsRoom(piece.AssetId) || outpost.Places.Any(place => place.InstanceId == piece.InstanceId))] } }, store.Inventory.Revision);
         }
 
         return;
@@ -215,8 +270,25 @@ public sealed class OutpostTests : IDisposable
     private static void Move(InventoryStore store, params IReadOnlyList<(string Item, string? Slot)> moves) =>
         Assert.IsType<InventoryOperationsResponse>(store.Commit(new InventoryOperationsRequest([.. moves.Select(move => new SetItemParents(move.Item, move.Slot is null ? [] : [move.Slot]))], null), s_now).Body);
 
-    private static void Refused(string error, InventoryStore store, InventoryOperation operation) =>
-        Assert.Equal(error, Assert.IsType<ErrorResponse>(store.Commit(new InventoryOperationsRequest([operation], null), s_now).Body).Error);
+    private static void Refused(string error, InventoryStore store, params IReadOnlyList<InventoryOperation> operations) =>
+        Assert.Equal(error, Assert.IsType<ErrorResponse>(store.Commit(new InventoryOperationsRequest(operations, null), s_now).Body).Error);
+
+    // A player who moved in, with that many chairs in storage.
+    private InventoryStore Moved(int chairs)
+    {
+        InventoryStore store = Create();
+        _ = Buy(store, TestOutpost.MoveIn);
+        PlayerOutpost outpost = store.Inventory.Outpost!;
+        store.Import(store.Inventory with
+        {
+            Outpost = outpost with { Pieces = [.. outpost.Pieces, .. Enumerable.Range(0, chairs).Select(_ => new OutpostPiece(Guid.NewGuid().ToString("D"), TestOutpost.Chair))] },
+            Stash = store.Inventory.Stash with
+            {
+                Items = [.. Enumerable.Range(0, 3).Select(_ => new OwnedItem(Guid.NewGuid().ToString("D"), ItemTechnicalNames.Wires, 10, OwnedItem.FullDurability, OwnedItem.FullDurability, "tag", 0))],
+            },
+        }, store.Inventory.Revision);
+        return store;
+    }
 
     private InventoryStore Create()
     {
