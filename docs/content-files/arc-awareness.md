@@ -152,5 +152,5 @@ angle, how clear the sight line was, the awareness, and the cause:
 | --- | --- |
 | Sight | `sight`, `instant` |
 | Noise | `step-crouch`, `step-walk`, `step-run`, `step-sprint`, `slide`, `landing`, `gunshot`, `near-miss` |
-| World | `world-elevator-call`, `world-elevator-departure`, `world-door-breach` |
+| World | `world-elevator-call`, `world-elevator-departure`, `world-door-breach`, `world-noisemaker` |
 | Other | `hit`, `group`, `distress`, `decay` (also when its target goes down), `forced` |

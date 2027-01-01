@@ -190,8 +190,71 @@ public sealed class PlayerTrapsTests
         Assert.Equal(FunctionNames.MulticastOnZap, zap.Function);
     }
 
+    [Fact]
+    public void A_noisemaker_rings_while_a_foe_is_near_and_a_while_longer_but_not_for_its_owner()
+    {
+        ScriptedRaiders raid = Pair(out ScriptedPlayer foe);
+        ScriptedPlayer owner = raid.First;
+        Vector3D spawn = owner.Member.Spawn.Location;
+        raid.StandAt(foe, spawn with { X = spawn.X + 3000 });
+        RaidTrap trap = Place(raid, TrapKind.Noisemaker, Self, Beside);
+        raid.Run(1);
+        Assert.False(Now(raid, trap).Rings);
+
+        raid.StandAt(foe, spawn with { X = spawn.X + 700 });
+        RaidTrap ringing = Now(raid, trap);
+        Assert.True(ringing.Rings);
+        ChannelBunch told = owner.Raid.TrapBunches.StateBunch(ringing, 0);
+        Assert.Equal((1, 1), (Count(owner, told), Count(foe, told)));
+
+        raid.StandAt(foe, spawn with { X = spawn.X + 3000 });
+        raid.Run(Noisemakers.RingsOn - 1.5);
+        Assert.True(Now(raid, trap).Rings);
+        raid.Run(2);
+        Assert.False(Now(raid, trap).Rings);
+        Assert.Equal(1, Count(foe, owner.Raid.TrapBunches.StateBunch(ringing with { Rings = false }, 0)));
+    }
+
+    [Fact]
+    public void Arcs_hear_a_noisemaker_that_rings()
+    {
+        ScriptedRaiders raid = Pair(out _);
+        Vector3D spawn = raid.First.Member.Spawn.Location;
+        WorldArcs arcs = raid.First.Raid.Arcs;
+        WorldArc arc = arcs.Spawn(Arcs.Wasp, new Vector3D(spawn.X + 3000, spawn.Y, spawn.Z + 300), default)!;
+        _ = Place(raid, TrapKind.Noisemaker, Self, 2500);
+        raid.Run(1);
+        Assert.DoesNotContain(arcs.AlertnessEvents, Heard);
+        _ = Place(raid, TrapKind.Noisemaker, Self, Beside);
+        raid.Run(1);
+        Assert.Contains(arcs.AlertnessEvents, Heard);
+        return;
+
+        bool Heard(ArcAlertnessLogEntry entry) => entry.Arc == arc.Index && entry.Change.Cause.Sense == ArcSense.WorldNoise;
+    }
+
+    [Fact]
+    public void A_bullet_breaks_a_noisemaker_for_good()
+    {
+        ScriptedRaiders raid = Pair(out _);
+        RaidTrap trap = Place(raid, TrapKind.Noisemaker, Self, Beside);
+        raid.Run(1);
+        for (int shot = 0; shot < 50 && !Now(raid, trap).Gone; shot++)
+        {
+            raid.First.Raid.BulletHits.Sink!.Hit(Shot(raid, trap, Other));
+        }
+
+        raid.Run(0.5);
+        RaidTrap broken = Now(raid, trap);
+        TrapCall call = Assert.Single(broken.Calls);
+        Assert.Equal((TrapPhase.Gone, FunctionNames.MulticastOnDead), (broken.Phase, call.Function));
+        Assert.Equal((1, 1), (Count(raid.First, raid.First.Raid.TrapBunches.CallBunch(broken, call, 0)), Destroyed(raid.First)));
+        Assert.Empty(Left(raid.First));
+    }
+
     [Theory]
     [InlineData(TrapKind.SurgeCoil)]
+    [InlineData(TrapKind.Noisemaker)]
     public void A_raider_puts_a_trap_down_with_their_controls(TrapKind kind)
     {
         Assert.SkipWhen(TestGameData.Data.Items.DeployableTraps.IsEmpty, "The game data has no traps.");

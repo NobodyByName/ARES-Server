@@ -1,3 +1,4 @@
+using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
@@ -83,6 +84,9 @@ public sealed partial class RaidWorld
         {
             switch (effect)
             {
+                case TrapEffect.Noise:
+                    raid.Arcs.HearWorldNoise(ArcWorldNoise.Noisemaker, place, raid.Clock());
+                    break;
                 case TrapEffect.Shock or TrapEffect.Burst:
                     raid.Burst(trap, place);
                     break;
