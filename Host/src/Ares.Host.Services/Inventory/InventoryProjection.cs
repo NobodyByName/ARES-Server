@@ -1,3 +1,4 @@
+using System.Diagnostics.CodeAnalysis;
 using System.Globalization;
 using System.Security.Cryptography;
 using System.Text;
@@ -119,7 +120,12 @@ internal sealed class InventoryProjection
         items.AddRange(Cosmetics.Items);
         Workshop = new WorkshopBranch(catalog.Workshop, userId, inventory.Workshop, inventory.Outpost is not null, Structure);
         items.AddRange(Workshop.Items);
-        Outpost = new OutpostBranch(catalog.Outpost, userId, inventory.Outpost, Structure);
+        Outpost = new OutpostBranch(catalog.Outpost, userId, inventory.Outpost,
+        [
+            .. Workshop.Items.Select(station => station.InstanceId),
+            .. InventoryAreas.Items(inventory, InventoryArea.Outpost).Select(displayed => displayed.InstanceId),
+            .. inventory.Scrappy is null ? (string[])[] : [ScrappyInstanceId(userId)],
+        ], Structure);
         items.AddRange(Outpost.Items);
         foreach ((string id, string holder, int index, long asset) in Outpost.StandingSlots())
         {
@@ -321,9 +327,17 @@ internal sealed class InventoryProjection
                     SafePockets.Items.Count: <= InventorySnapshots.MaximumItems,
                     Auxiliary.Items.Count: <= InventorySnapshots.MaximumItems,
                 },
-                OperationReceipts.Count: <= 32,
-            }
-            || inventory.RaidTicketId is { } ticket && (!Guid.TryParseExact(ticket, "D", out Guid id) || id.ToString("D") != ticket)
+            })
+        {
+            throw new InvalidDataException("Invalid revision or too many carried items");
+        }
+
+        if (inventory.RaidTicketId is { } ticket && (!Guid.TryParseExact(ticket, "D", out Guid id) || id.ToString("D") != ticket))
+        {
+            throw new InvalidDataException("Invalid raid ticket id");
+        }
+
+        if (inventory.OperationReceipts.Count > 32
             || inventory.OperationReceipts.Any(receipt => receipt is not { RequestId.Length: > 0 and <= 128, Sha256.Length: 64 }
                 || receipt.RequestId.Any(character => char.IsControl(character) || char.IsWhiteSpace(character))
                 || receipt.Sha256.Any(character => !char.IsAsciiHexDigitLower(character))
@@ -333,13 +347,13 @@ internal sealed class InventoryProjection
                 || receipt.DeletedItemIds.Distinct(StringComparer.Ordinal).Count() != receipt.DeletedItemIds.Count)
             || inventory.OperationReceipts.Select(receipt => receipt.RequestId).Distinct(StringComparer.Ordinal).Count() != inventory.OperationReceipts.Count)
         {
-            throw new InvalidDataException("Invalid player inventory");
+            throw new InvalidDataException("Invalid operation receipts");
         }
 
-        // Content can lose what a player still has, so these name it for the log.
+        // What a save holds of these was set aside before (InventoryFit); an import is refused.
         ThrowIfUnknown("unlock items", inventory.Unlocks.Where(asset => !catalog.IsUnlock(asset)));
         ThrowIfUnknown("workshop stations", inventory.Workshop?.Stations.Select(station => station.AssetId).Where(asset => !catalog.Workshop.IsStation(asset)) ?? []);
-        ThrowIfUnknown("limited offers", inventory.OfferTransactions.Select(transaction => transaction.OfferId).Where(offerId => catalog.Offer(offerId) is not { Limited.MaxAmount: > 0 }));
+        ThrowIfUnknown("limited offers", inventory.OfferTransactions.Select(transaction => transaction.OfferId).Where(offerId => !catalog.IsLimited(offerId)));
         if (inventory.Unlocks.Distinct().Count() != inventory.Unlocks.Count)
         {
             throw new InvalidDataException("Invalid unlock items");
@@ -417,6 +431,14 @@ internal sealed class InventoryProjection
             throw new InvalidDataException("Invalid offer transactions");
         }
 
+        foreach (OwnedItem item in inventory.SetAside?.Items ?? [])
+        {
+            if (!ValidItem(item) || item.Mods?.All(ValidItem) == false)
+            {
+                throw new InvalidDataException($"An item that is set aside is malformed: {TypeOf(item)}");
+            }
+        }
+
         HashSet<string> ids = [];
         foreach (InventoryArea area in Enum.GetValues<InventoryArea>())
         {
@@ -426,28 +448,32 @@ internal sealed class InventoryProjection
             HashSet<int> slots = [];
             if (!allowOverflow && contents.Count > (area == InventoryArea.Stash ? Math.Max(capacity, storedStashItems) : capacity))
             {
-                throw new InvalidDataException("Inventory capacity exceeded");
+                throw new InvalidDataException($"Inventory capacity exceeded: {contents.Count} items in {capacity} slots of {area}");
             }
 
             foreach (OwnedItem item in contents)
             {
-                if (!ValidItem(item) || !ids.Add(item.InstanceId)
-                    || !InventoryAreas.UsesSlots(area) && item.Slot is not null
-                    || InventoryAreas.UsesSlots(area) && (item.Slot is not { } slot || slot < 0 || slot >= InventorySnapshots.MaximumItems || !allowOverflow && slot >= capacity || !slots.Add(slot)))
+                string? problem = !ValidItem(item) ? "is malformed"
+                    : !ids.Add(item.InstanceId) ? "has the id of another item"
+                    : !InventoryAreas.UsesSlots(area) ? item.Slot is null ? null : "has a slot where there are none"
+                    : item.Slot is not { } slot ? "has no slot"
+                    : slot < 0 || slot >= InventorySnapshots.MaximumItems || !allowOverflow && slot >= capacity ? "is in a slot that is not there"
+                    : slots.Add(slot) ? null : "is in the slot of another item";
+                if (problem is not null)
                 {
-                    throw new InvalidDataException($"Invalid owned item or position (area={area}, slot={item.Slot}, capacity={capacity}, item={item.InstanceId})");
+                    throw new InvalidDataException($"An item of {area} {problem}: {item.Type} (slot={item.Slot}, capacity={capacity})");
                 }
 
                 ItemDescription definition = catalog.ByAsset[catalog.AssetId(item.Type)];
                 if (item.Quantity > definition.MaxAmount || !definition.Stackable && item.Quantity != 1)
                 {
-                    throw new InvalidDataException("Invalid item quantity");
+                    throw new InvalidDataException($"Invalid item quantity: {item.Quantity} of {item.Type} in {area}, at most {catalog.StackLimit(item.Type)}");
                 }
 
                 if ((area == InventoryArea.Wallet) != catalog.IsCurrency(item.Type)
                     || area == InventoryArea.Wallet && contents.Count(other => other.Type == item.Type) != 1)
                 {
-                    throw new InvalidDataException("Currencies belong in the wallet, one stack each");
+                    throw new InvalidDataException($"Currencies belong in the wallet, one stack each: {item.Type} in {area}");
                 }
 
                 // Installed mods: one per mod slot, an item the slot allows, with a unique identity.
@@ -460,7 +486,7 @@ internal sealed class InventoryProjection
                         || catalog.ByAsset[modSlots[modSlot]].SlotConfig is not SingleItemSlot single
                         || !single.AllowedSlotAssetIds.Contains(catalog.AssetId(mod.Type)))
                     {
-                        throw new InvalidDataException("Invalid installed weapon mod");
+                        throw new InvalidDataException($"Invalid installed weapon mod: {mod.Type} in slot {mod.Slot} of {item.Type} in {area}");
                     }
                 }
 
@@ -468,7 +494,7 @@ internal sealed class InventoryProjection
                 if (item.Skin is { } skin && (skin is not { AssetId: not 0, ETag.Length: <= 128, UpdatedAt: >= 0 }
                         || !Guid.TryParseExact(skin.InstanceId, "D", out _) || !ids.Add(skin.InstanceId)))
                 {
-                    throw new InvalidDataException("Invalid item skin");
+                    throw new InvalidDataException($"Invalid item skin: {skin.AssetId} on {item.Type} in {area}");
                 }
             }
         }
@@ -482,8 +508,10 @@ internal sealed class InventoryProjection
         && quests.All(quest => quest.State is QuestStatuses.Accepted or QuestStatuses.Completed
             && quest.Goals.All(goal => goal.Amount >= 0) && quest.Goals.DistinctBy(goal => goal.GoalId).Count() == quest.Goals.Count);
 
+    private static string TypeOf(OwnedItem? item) => item?.Type ?? "nothing";
+
     // Whether an owned item, installed or not, is well formed by itself.
-    private static bool ValidItem(OwnedItem? item) =>
+    private static bool ValidItem([NotNullWhen(true)] OwnedItem? item) =>
         item is { InstanceId.Length: > 0 and <= 128, Type.Length: > 0 and <= 256, Quantity: > 0, ETag.Length: <= 128, UpdatedAt: >= 0 }
         && !item.InstanceId.Any(char.IsControl) && double.IsFinite(item.Durability) && double.IsFinite(item.MaxDurability)
         && item.Durability >= 0 && item.MaxDurability >= item.Durability;

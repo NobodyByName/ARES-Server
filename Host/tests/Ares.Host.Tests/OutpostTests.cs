@@ -101,6 +101,31 @@ public sealed partial class OutpostTests : IDisposable
     }
 
     [Fact]
+    public void A_station_level_the_content_no_longer_has_leaves_its_slot_empty_until_it_is_back()
+    {
+        InventoryStore store = Create();
+        _ = Buy(store, TestOutpost.MoveIn);
+        long level = store.Catalog.Workshop.StartingStations[0];
+        string station = Item(store, level).InstanceId;
+        InventoryItem hall = Item(store, TestOutpost.Hall);
+        Move(store, (station, hall.Slots[1]));
+        string saved = _database.InventoryJson;
+        string unknown = saved.Replace($"\"assetId\" : {level},", "\"assetId\" : 123456789,", StringComparison.Ordinal);
+        Assert.NotEqual(saved, unknown);
+        _database.ReplaceInventory(unknown);
+
+        store = Reload(store.Catalog);
+        Assert.Null(Held(store, hall, 1));
+        Assert.Equal(123456789, Assert.Single(store.Inventory.SetAside!.Stations).AssetId);
+
+        store.AddItem(ItemTechnicalNames.Wires, DateTimeOffset.UnixEpoch);
+        _database.ReplaceInventory(_database.InventoryJson.Replace("\"assetId\" : 123456789,", $"\"assetId\" : {level},", StringComparison.Ordinal));
+        store = Reload(store.Catalog);
+        Assert.Equal(station, Held(store, hall, 1)?.InstanceId);
+        Assert.Null(store.Inventory.SetAside);
+    }
+
+    [Fact]
     public void A_room_is_built_at_a_door_with_its_ticket_and_reaches_the_next_level()
     {
         InventoryStore store = Create();

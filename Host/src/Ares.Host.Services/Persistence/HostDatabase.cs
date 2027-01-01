@@ -261,7 +261,7 @@ public sealed partial class HostDatabase : IDisposable
 
         PlayerLoadoutState loadout = Decode<PlayerLoadoutState>(record["loadout"], InventoryStore.SerializationOptions);
         // What lost its slot since is in the player's stash and no longer part of the loadout.
-        PlayerInventory inventory = catalog.WithFittingItems(new PlayerInventory(record["inventoryRevision"].AsInt64, new PlayerStash(0, []), loadout));
+        PlayerInventory inventory = InventoryFit.Of(catalog, userId, new PlayerInventory(record["inventoryRevision"].AsInt64, new PlayerStash(0, []), loadout)).Inventory;
         // A player without skills, recipe unlocks, accepted quests or locked Codex texts has none in the record either.
         IReadOnlyList<SkillRank> skills = record.TryGetValue("skills", out BsonValue? ranks) ? Decode<ReservedSkills>(ranks, InventoryStore.SerializationOptions).Ranks : [];
         IReadOnlyList<long> unlocks = record.TryGetValue("recipeUnlocks", out BsonValue? recipes) ? [.. recipes.AsBsonArray.Select(recipe => recipe.AsInt64)] : [];
@@ -386,19 +386,22 @@ public sealed partial class HostDatabase : IDisposable
 
     private static T Decode<T>(BsonValue value, JsonSerializerOptions options)
     {
+        string what = typeof(T).Name;
         if (!value.IsBsonDocument)
         {
-            throw new InvalidDataException("Invalid account document section");
+            throw new InvalidDataException($"The saved {what} is no document");
         }
 
         try
         {
             return JsonSerializer.Deserialize<T>(value.AsBsonDocument.ToJson(s_json), options)
-                ?? throw new InvalidDataException("Account document section is empty");
+                ?? throw new InvalidDataException($"The saved {what} is empty");
         }
-        catch (JsonException)
+        catch (JsonException error)
         {
-            throw new InvalidDataException("Malformed account document section");
+            // The member says where the problem is, and holds nothing of the player. The game chose the names of an account's settings.
+            string place = typeof(T) == typeof(AccountStateDocument) ? "" : $" at {error.Path}";
+            throw new InvalidDataException($"The saved {what} has a member that is missing, unknown or of another kind{place}", error);
         }
     }
 

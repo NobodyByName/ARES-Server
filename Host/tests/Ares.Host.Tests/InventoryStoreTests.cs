@@ -213,7 +213,7 @@ public sealed class InventoryStoreTests : IDisposable
     {
         InventoryStore store = Create();
         BsonDocument inventory = _database.Account["inventory"].AsBsonDocument;
-        inventory["stash"]["items"][0]["type"] = "unknown";
+        inventory["stash"]["items"][0]["quantity"] = 0;
         _database.ReplaceInventory(inventory.ToJson());
         Assert.Throws<InvalidDataException>(() => new InventoryStore(_database.Store, TestDatabase.UserId, TestCatalog.Real));
         Assert.Throws<InvalidDataException>(() => store.Snapshot);

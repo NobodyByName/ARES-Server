@@ -90,13 +90,13 @@ public sealed partial class SharedLogTests : IDisposable
             """{"player_data":"unreadable","player":"player-1","problem":"Invalid item quantity: 500 of DA_Item_Gone in Backpack, at most 100"}""",
             """{"player_data":"unreadable","player":"player-1","problem":"Unknown unlock items: -1837396810, 1735689600"}""",
             """{"player_data":"unreadable","player":"player-1","problem":"The saved PlayerInventory has a member that is missing, unknown or of another kind at $.stash.containerAssetId"}""",
-            """{"player_data":"unknown_set_aside","player":"player-1","items":["DA_Item_Gone"],"unlocks":[-1837396810],"stations":[1735689600],"offers":[-464533975]}""",
+            """{"player_data":"set_aside","player":"player-1","items":["DA_Item_Gone"],"unlocks":[-1837396810],"stations":[1735689600],"offers":[-464533975]}""",
         ], SharedLog.Rewrite(
         [
             """{"player_data":"unreadable","player":1234567890123456789,"problem":"Invalid item quantity: 500 of DA_Item_Gone in Backpack, at most 100"}""",
             """{"player_data":"unreadable","player":1234567890123456789,"problem":"Unknown unlock items: -1837396810, 1735689600"}""",
             """{"player_data":"unreadable","player":1234567890123456789,"problem":"The saved PlayerInventory has a member that is missing, unknown or of another kind at $.stash.containerAssetId"}""",
-            """{"player_data":"unknown_set_aside","player":1234567890123456789,"items":["DA_Item_Gone"],"unlocks":[-1837396810],"stations":[1735689600],"offers":[-464533975]}""",
+            """{"player_data":"set_aside","player":1234567890123456789,"items":["DA_Item_Gone"],"unlocks":[-1837396810],"stations":[1735689600],"offers":[-464533975]}""",
         ]));
     }
 

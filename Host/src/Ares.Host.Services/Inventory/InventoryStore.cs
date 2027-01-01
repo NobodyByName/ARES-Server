@@ -71,8 +71,7 @@ public sealed partial class InventoryStore
     private readonly InventoryRules _rules;
     private readonly JsonEventLog? _log;
     private readonly HostPlugins? _plugins;
-    private bool _itemsMoved;
-    private bool _containerReplaced;
+    private readonly HashSet<string> _logged = new(StringComparer.Ordinal);
     private long _version;
     private PlayerInventory _state;
     private InventoryProjection _projection;
@@ -106,49 +105,59 @@ public sealed partial class InventoryStore
     private (PlayerInventory State, long Version) Read()
     {
         (PlayerInventory state, long version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
-        return (WithFittingItems(WithKnownContainers(WithKnownScrappy(state))), version);
+        return (Fitting(WithKnownScrappy(state)), version);
     }
 
-    // Puts items whose slot is gone, carried or in the Outpost, into the stash, even a full one. The save itself changes with the player's next
-    // inventory change.
-    private PlayerInventory WithFittingItems(PlayerInventory inventory)
+    // The saved inventory as it fits the content (InventoryFit). The save itself changes with the player's next inventory change.
+    private PlayerInventory Fitting(PlayerInventory saved)
     {
-        PlayerInventory fitting = Catalog.WithFittingItems(inventory);
-        int moved = fitting.Stash.Items.Count - inventory.Stash.Items.Count;
-        if (moved == 0 || _itemsMoved)
+        FittedInventory fitted = InventoryFit.Of(Catalog, _userId, saved);
+        if (fitted.Inventory.Stash is var stash && (stash.ContainerAssetId, stash.BonusContainerAssetId) != (saved.Stash.ContainerAssetId, saved.Stash.BonusContainerAssetId))
         {
-            return fitting;
+            LogOnce("unknown_stash_container", new JsonObject { ["containers"] = new JsonArray(saved.Stash.ContainerAssetId, saved.Stash.BonusContainerAssetId) });
         }
 
-        _itemsMoved = true;
-        _log?.Write(new JsonObject { ["player_data"] = "carried_without_slot", ["player"] = _userId, ["count"] = moved });
-        return fitting;
+        if (fitted.Moved > 0)
+        {
+            LogOnce("carried_without_slot", new JsonObject { ["count"] = fitted.Moved });
+        }
+
+        if (fitted.Split.Count > 0)
+        {
+            LogOnce("stack_over_limit", new JsonObject { ["items"] = Array(fitted.Split) });
+        }
+
+        if (fitted.SetAside.Count > 0)
+        {
+            LogOnce("set_aside", new JsonObject
+            {
+                ["items"] = Array(fitted.SetAside.Items.Select(item => item.Type).Distinct()),
+                ["unlocks"] = Array(fitted.SetAside.Unlocks),
+                ["stations"] = Array(fitted.SetAside.Stations.Select(station => station.AssetId)),
+                ["offers"] = Array(fitted.SetAside.OfferTransactions.Select(transaction => transaction.OfferId)),
+            });
+        }
+
+        return fitted.Inventory;
+
+        static JsonArray Array<T>(IEnumerable<T> values) => new([.. values.Select(value => JsonValue.Create(value))]);
     }
 
-    // Gives the stash its largest size in place of one the content no longer has, which a player bought before it was taken out.
-    // The save itself changes with the player's next inventory change.
-    private PlayerInventory WithKnownContainers(PlayerInventory inventory)
+    // Logs what was changed to load the player, once: the save is read again and again until it changes.
+    private void LogOnce(string what, JsonObject details)
     {
-        PlayerStash stash = Catalog.WithKnownContainers(inventory.Stash);
-        if (stash == inventory.Stash)
+        if (!_logged.Add(what))
         {
-            return inventory;
+            return;
         }
 
-        PlayerInventory known = inventory with { Stash = stash };
-        if (_containerReplaced)
+        JsonObject line = new() { ["player_data"] = what, ["player"] = _userId };
+        foreach ((string name, JsonNode? value) in details)
         {
-            return known;
+            line[name] = value?.DeepClone();
         }
 
-        _containerReplaced = true;
-        _log?.Write(new JsonObject
-        {
-            ["player_data"] = "unknown_stash_container",
-            ["player"] = _userId,
-            ["containers"] = new JsonArray(inventory.Stash.ContainerAssetId, inventory.Stash.BonusContainerAssetId),
-        });
-        return known;
+        _log?.Write(line);
     }
 
     private void Refresh()
@@ -170,14 +179,20 @@ public sealed partial class InventoryStore
     /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
     /// cosmetics the seed's owned items and look, a missing workshop its starting stations, a missing Scrappy his first level,
     /// every unlock item the player lacks and the Codex texts of the items they have, and takes back the points of skills the tree
-    /// no longer has. The tiers survive emptying the inventory.
+    /// no longer has. The tiers survive emptying the inventory. What was set aside and is known by now comes back first.
     /// </summary>
     public void InitializeLayout(DateTimeOffset now)
     {
         lock (_lock)
         {
             Refresh();
-            PlayerInventory candidate = WithLayout(_state, now);
+            (PlayerInventory given, int returned) = InventoryFit.GiveBack(Catalog, _userId, _state);
+            if (returned > 0)
+            {
+                LogOnce("set_aside_returned", new JsonObject { ["count"] = returned });
+            }
+
+            PlayerInventory candidate = WithLayout(given, now);
             if (candidate != _state)
             {
                 Save(candidate with { Revision = checked(_state.Revision + 1) });

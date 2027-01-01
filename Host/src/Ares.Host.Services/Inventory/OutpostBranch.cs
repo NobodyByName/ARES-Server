@@ -21,8 +21,9 @@ internal sealed class OutpostBranch
     /// <param name="content">The Outpost's content.</param>
     /// <param name="userId">The player.</param>
     /// <param name="outpost">What the player has of it.</param>
+    /// <param name="others">The ids of what can stand there besides the pieces: the player's stations, Scrappy and the items on the furniture.</param>
     /// <param name="structure">Makes the node of an asset at a structural path with its ordered children.</param>
-    internal OutpostBranch(OutpostContent content, long userId, PlayerOutpost? outpost, Func<long, string, IReadOnlyList<string>, InventoryItem> structure)
+    internal OutpostBranch(OutpostContent content, long userId, PlayerOutpost? outpost, IEnumerable<string> others, Func<long, string, IReadOnlyList<string>, InventoryItem> structure)
     {
         (_content, _outpost) = (content, outpost);
         List<InventoryItem> items = [];
@@ -32,9 +33,10 @@ internal sealed class OutpostBranch
             return;
         }
 
-        // An update of the content can take a piece away that a player has. Its slot is empty then, and what stood on it is stored.
+        // An update of the content can take a piece or a station away that a player has. Its slot is empty then, and what stood on it is stored.
         HashSet<string> gone = [.. outpost.Pieces.Where(piece => !content.IsPiece(piece.AssetId)).Select(piece => piece.InstanceId)];
-        Dictionary<(string, int), string> held = outpost.Places.Where(place => !gone.Contains(place.InstanceId)).ToDictionary(place => (place.HolderId, place.Slot), place => place.InstanceId);
+        HashSet<string> present = [.. outpost.Pieces.Select(piece => piece.InstanceId).Except(gone), .. others];
+        Dictionary<(string, int), string> held = outpost.Places.Where(place => present.Contains(place.InstanceId)).ToDictionary(place => (place.HolderId, place.Slot), place => place.InstanceId);
         foreach (OutpostPiece piece in outpost.Pieces.Where(piece => !gone.Contains(piece.InstanceId)))
         {
             List<string> slots = [];

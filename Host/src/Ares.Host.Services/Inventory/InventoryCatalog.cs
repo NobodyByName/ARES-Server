@@ -57,6 +57,9 @@ public sealed class InventoryCatalog
     private readonly int _walletCapacity;
     private readonly long _largestStashContainerAssetId;
     private readonly long _largestBonusContainerAssetId;
+    private readonly HashSet<long> _stashContainers;
+    private readonly HashSet<long> _bonusContainers;
+    private readonly HashSet<long> _stashAccepts;
     private readonly Lock _servedLock = new();
     private ServedTables? _served;
 
@@ -116,6 +119,15 @@ public sealed class InventoryCatalog
         BonusStashSlotAssetId = content.Stash.BonusSlotAssetId;
         FirstBonusContainerAssetId = content.Stash.FirstBonusContainerAssetId;
         _largestBonusContainerAssetId = content.Stash.BonusTiers[^1].GameAssetId;
+        _stashContainers = [.. content.Stash.Tiers.Select(tier => tier.GameAssetId)];
+        _bonusContainers = [.. content.Stash.BonusTiers.Select(tier => tier.GameAssetId)];
+        // An item may come to lie in any slot of the two stashes.
+        _stashAccepts =
+        [
+            .. content.Stash.Tiers.Concat(content.Stash.BonusTiers).Select(tier => ((ItemSlotArray)tier.SlotConfig!).SlotAssetId).Distinct()
+                .Select(slot => ByAsset[slot].SlotConfig is SingleItemSlot single ? single.AllowedSlotAssetIds : [])
+                .Aggregate((IEnumerable<long> all, IEnumerable<long> more) => all.Intersect(more)),
+        ];
         AugmentContentSlotAssetId = data.Names.AugmentContentSlotAssetId;
         long coins = CoinsAssetId = data.Names.Coins.AssetId;
         _upgrades = content.Stash.Tiers.Zip(stashUpgrades.Coins).ToDictionary(pair => pair.First.GameAssetId, IReadOnlyList<ItemUpgradeDescription> (pair) =>
@@ -815,52 +827,87 @@ public sealed class InventoryCatalog
     }
 
     /// <summary>
-    /// The stash with the largest tier in place of a container the content no longer has, as after an operator took out a size they had added:
-    /// whoever bought it owned every tier before it. The same stash when its containers are known.
+    /// The inventory with the largest stash size in place of one that is none of the content's, as after an operator took out a size they had added:
+    /// whoever bought it owned every size before it. The same inventory when its sizes are known.
     /// </summary>
-    internal PlayerStash WithKnownContainers(PlayerStash stash)
+    internal PlayerInventory WithKnownContainers(PlayerInventory inventory)
     {
-        bool known = stash.ContainerAssetId == 0 || Container(StashSlotAssetId, stash.ContainerAssetId) is not null;
-        bool knownBonus = stash.BonusContainerAssetId == 0 || Container(BonusStashSlotAssetId, stash.BonusContainerAssetId) is not null;
-        return known && knownBonus ? stash : stash with
+        PlayerStash stash = inventory.Stash;
+        bool known = stash.ContainerAssetId == 0 || _stashContainers.Contains(stash.ContainerAssetId);
+        bool knownBonus = stash.BonusContainerAssetId == 0 || _bonusContainers.Contains(stash.BonusContainerAssetId);
+        return known && knownBonus ? inventory : inventory with
         {
-            ContainerAssetId = known ? stash.ContainerAssetId : _largestStashContainerAssetId,
-            BonusContainerAssetId = knownBonus ? stash.BonusContainerAssetId : _largestBonusContainerAssetId,
+            Stash = stash with
+            {
+                ContainerAssetId = known ? stash.ContainerAssetId : _largestStashContainerAssetId,
+                BonusContainerAssetId = knownBonus ? stash.BonusContainerAssetId : _largestBonusContainerAssetId,
+            },
         };
     }
 
-    /// <summary>
-    /// The inventory with the carried items in the stash whose slot their container does not have, as after the content gave the backpack fewer
-    /// slots, and the items in the Outpost whose furniture is gone or no longer takes them. The same inventory when every item has its slot.
-    /// </summary>
-    internal PlayerInventory WithFittingItems(PlayerInventory inventory)
+    /// <summary>Whether the game data has an item of that technical name that players can have.</summary>
+    internal bool Knows(string name) => Items.AssetIds.ContainsKey(name);
+
+    /// <summary>Whether <paramref name="offerId"/> is an offer with a stock, whose purchases are counted.</summary>
+    internal bool IsLimited(long offerId) => Offer(offerId) is { Limited.MaxAmount: > 0 };
+
+    /// <summary>The most of an item in one stack.</summary>
+    internal long StackLimit(string name) => ByAsset[AssetId(name)] is { Stackable: true, MaxAmount: > 1 and var most } ? most : 1;
+
+    /// <summary>Whether the stash takes an item.</summary>
+    internal bool StashAccepts(string name) => !IsCurrency(name) && _stashAccepts.Contains(AssetId(name));
+
+    /// <summary>Whether a mod's slot is one of <paramref name="weapon"/> and takes the mod.</summary>
+    internal bool TakesMod(OwnedItem weapon, OwnedItem mod)
     {
-        PlayerInventory fitting = inventory;
-        if (inventory.Outpost is { } outpost)
-        {
-            ILookup<bool, OwnedItem> displayed = outpost.Items.ToLookup(item => OutpostBranch.Displays(Outpost, outpost, item.InstanceId, AssetId(item.Type)));
-            if (displayed[false].Any())
-            {
-                fitting = InventoryAreas.WithItems(fitting, InventoryArea.Outpost, [.. displayed[true]]);
-                fitting = InventoryAreas.WithItems(fitting, InventoryArea.Stash, [.. fitting.Stash.Items, .. displayed[false]]);
-            }
-        }
-
-        foreach (InventoryArea area in Enum.GetValues<InventoryArea>().Where(InventoryAreas.UsesSlots))
-        {
-            int capacity = LoadoutCapacity(inventory.Loadout, area);
-            ILookup<bool, OwnedItem> items = InventoryAreas.Items(inventory, area).ToLookup(item => item.Slot >= capacity);
-            if (!items[true].Any())
-            {
-                continue;
-            }
-
-            fitting = InventoryAreas.WithItems(fitting, area, [.. items[false]]);
-            fitting = InventoryAreas.WithItems(fitting, InventoryArea.Stash, [.. fitting.Stash.Items, .. items[true].Select(item => item with { Slot = null })]);
-        }
-
-        return fitting;
+        IReadOnlyList<long> slots = Items.ModSlots(AssetId(weapon.Type));
+        return mod.Slot is not { } slot || slot < slots.Count && (slot < 0 || ByAsset[slots[slot]].SlotConfig is SingleItemSlot single && single.AllowedSlotAssetIds.Contains(AssetId(mod.Type)));
     }
+
+    /// <summary>
+    /// Whether an area has the place a known item is in and takes the item there. A place no content ever had, such as a negative slot, is not
+    /// looked at here: an inventory with one is refused.
+    /// </summary>
+    internal bool Takes(PlayerInventory inventory, InventoryArea area, OwnedItem item)
+    {
+        // A currency is only ever in the wallet: an inventory with one elsewhere is refused.
+        if (IsCurrency(item.Type))
+        {
+            return true;
+        }
+
+        long asset = AssetId(item.Type);
+        return area switch
+        {
+            InventoryArea.Stash => _stashAccepts.Contains(asset),
+            InventoryArea.Wallet => false,
+            InventoryArea.Outpost => inventory.Outpost is { } outpost && OutpostBranch.Displays(Outpost, outpost, item.InstanceId, asset),
+            InventoryArea.Augment => Items.SupportsAugment(asset) && ContentSlotTakes(Items.AugmentSlotAssetId, asset),
+            _ => !(item.Slot >= LoadoutCapacity(inventory.Loadout, area)) && CarriedBranch(inventory.Loadout, area) is { } branch && ContentSlotTakes(branch, asset),
+        };
+    }
+
+    // The branch of the carried frame with an area's slots, or null when the frame has none.
+    private long? CarriedBranch(PlayerLoadoutState loadout, InventoryArea area)
+    {
+        long frame = FrameAssetId(loadout);
+        return area switch
+        {
+            InventoryArea.Shield => Items.TryBranch(frame, _carried.Shield),
+            InventoryArea.MainWeapon => Items.TryBranch(frame, _carried.MainWeapon),
+            InventoryArea.SecondaryWeapon => Items.TryBranch(frame, _carried.SecondaryWeapon),
+            InventoryArea.Backpack => Items.TryBranch(frame, _carried.Backpack),
+            InventoryArea.QuickUse => Items.TryBranch(frame, _carried.QuickUse),
+            InventoryArea.SafePockets => Items.TryBranch(frame, _carried.SafePockets),
+            InventoryArea.Auxiliary => Items.ExtraBranches(frame) is [var extra, ..] ? extra : null,
+            _ => null,
+        };
+    }
+
+    // Whether the slots of a branch's container take an item.
+    private bool ContentSlotTakes(long branch, long asset) =>
+        ByAsset[branch].SlotConfig is SingleItemSlot { DefaultSlotAssetId: var container } && ByAsset[container].SlotConfig is ItemSlotArray slots
+        && ByAsset[slots.SlotAssetId].SlotConfig is SingleItemSlot slot && slot.AllowedSlotAssetIds.Contains(asset);
 
     // Slots of the container tier a stash slot holds, or zero when it holds none.
     private int ContainerSlots(long slotAssetId, long containerAssetId) => containerAssetId == 0 ? 0

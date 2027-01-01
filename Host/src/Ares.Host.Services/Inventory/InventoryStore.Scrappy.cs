@@ -63,7 +63,7 @@ public sealed partial class InventoryStore
             return inventory;
         }
 
-        LogOnce(new JsonObject
+        LogLeftOut(new JsonObject
         {
             ["scrappy"] = "left_out_unknown_content",
             ["player"] = _userId,
@@ -73,7 +73,7 @@ public sealed partial class InventoryStore
         });
         return inventory with { Scrappy = new PlayerScrappy(knownLevel ? scrappy.Level : content.Levels[0], [.. finds[true]], [.. food[true]]) };
 
-        void LogOnce(JsonObject leftOut)
+        void LogLeftOut(JsonObject leftOut)
         {
             string line = leftOut.ToJsonString();
             if (line == _leftOutOfScrappy)

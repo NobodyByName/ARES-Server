@@ -136,11 +136,26 @@ problem; for one of your changes it names [your file](my-changes.md#when-host-re
 - The two prices of an offer or station upgrade, `cost` and `costPackage`, differ.
 - A container of `stash.json` or `loadout.json` got [another number of slots](stash-and-traders.md#stash).
 
-## If one player gets errors after a change
+## What players have that you remove
 
-Don't remove an item, station level, unlock item or limited offer that a player has or bought. Host still starts, but it can't
-load that player: the game gets errors, and their console commands fail. Host's log has a line with
-`"player_data":"unreadable"`, the player's id and what is unknown. Put it back and restart Host. The player's data is unchanged.
+You can remove an item, mod, station level, unlock item or limited offer that a player has or bought. Host keeps it with the player's
+data, but the game doesn't show it, and it can't be sold or used. When you put it back and restart Host, the player has it again the
+next time Host loads them; an item comes back to the stash, once that has room. Host's log tells about it, each line with the
+player's id:
+
+| `player_data` | What happened |
+| --- | --- |
+| `set_aside` | These `items`, `unlocks`, `stations` and `offers` are kept but not shown: they are unknown by now, or no stash or wallet has room for them |
+| `set_aside_returned` | The player has `count` of them back |
+| `stack_over_limit` | A stack of these `items` was over today's limit. The rest is in stacks of its own in the stash, or set aside until there is room |
+| `carried_without_slot` | `count` items went to the stash, because their slot is gone or no longer takes them |
+| `unknown_stash_container` | The player's stash size is gone, so they got the largest one |
+
+## If Host can't load a player
+
+Host refuses data that is damaged, or that a newer version of ARES saved. The game gets errors, and console commands for that player
+fail. Host's log has a line with `"player_data":"unreadable"`, the player's id and the `problem`. The player's data is
+unchanged. `share-log` keeps the line, without the id.
 
 ## Units
 
