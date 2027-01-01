@@ -159,6 +159,24 @@ Loot files of your own can leave a raid without printers, or without a code. The
 has a warning that names the missing codes. Add the chance `Loot.Container.CodePrinter` to `loot-spawn.json` and the pools of
 the four tags to `loot-contents.json`, as in the files ARES comes with.
 
+### The onboarding raid
+
+The raid a new player starts with has nine things to search, at fixed places: five backpacks, a medical bag, a container to
+breach, a downed raider and a torch ginger. They are always there. The game files give each a container tag, but don't say what
+is in it, so ARES guesses by what it is: the medical bag holds what medical bags hold, the torch ginger gives one, and the others
+hold what raiders' backpacks hold.
+
+| Tag | What |
+| --- | --- |
+| `Loot.Container.OnboardingBackpack` | The backpacks; `.A` to `.E` below it are the single ones |
+| `Loot.Container.OnboardingMedicalBag` | The medical bag |
+| `Loot.Container.OnboardingTutorialContainer` | The container to breach |
+| `Loot.Container.OnboardingDownedRaider` | The downed raider |
+| `Loot.Container.TorchGinger` | The torch ginger |
+
+Loot files of your own need the chances of these tags in `loot-spawn.json` and a pool for each in `typePools`, as in the files
+ARES comes with. Without a chance, they stay away.
+
 ### Snow piles, plants, fruit trees and bird nests
 
 Snow piles and plants have no loot screen. What they hold goes into the backpack when the raider has finished collecting, and

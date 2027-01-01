@@ -47,7 +47,7 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | Starting cosmetics | `cosmetics-seed.json` | [Players](players.md#starting-cosmetics) |
 | The flare of a downed player | `downed-flare.json` | [Players](players.md#downed-flare) |
 | The objects players carry in their hands | `carrying.json` | [Players](players.md#carried-objects) |
-| The mines players put down | `mines.json` | [Players](players.md#mines) |
+| The mines and traps players put down | `mines.json` | [Players](players.md#mines-and-traps) |
 | How hard the Bull Rush skill pushes | `bull-rush.json` | [Players](players.md#bull-rush) |
 | What the skills of some augments do | `augment-skills.json` | [Players](players.md#augment-skills) |
 | What using the Grappling Hook costs | `grappling-hook.json` | [Players](players.md#grappling-hook) |
@@ -62,6 +62,7 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | When the panels of Redirection shut, and how long the ARCs they call follow | `emperor-beacons.json` | [Emperor Beacons](emperor-beacons.md) |
 | Whether blizzards come and go on Pendola Pass, and how long before one its shelters open | `flash-freezes.json` | [Flash freezes](flash-freezes.md) |
 | Whether the levers of the bridges also raise them, and how long a lever stays down | `bridges.json` | [Bridges and lifts](bridges.md) |
+| How fast the raider on the roof shoots in a new player's first raid, and how the ARCs arrive there | `onboarding.json` | [A new player's first raid](onboarding.md) |
 | How an ARC flies, idle and in combat | `arcs/<name>.json`, `movement` | [ARC movement](arc-movement.md#movement) |
 | How an ARC sees and hears players | `arcs/<name>.json`, `awareness` | [ARC awareness](arc-awareness.md) |
 | How much bushes and trees hide | `visibility-blockers.json` | [ARC awareness](arc-awareness.md#bushes-and-tree-canopies) |
@@ -128,6 +129,7 @@ problem; for one of your changes it names [your file](my-changes.md#when-host-re
 - A field is misspelled, unknown or missing.
 - A value is out of range, or names an item, tag, map or class the game data doesn't have.
 - The two prices of an offer or station upgrade, `cost` and `costPackage`, differ.
+- A container of `stash.json` or `loadout.json` got [another number of slots](stash-and-traders.md#stash).
 
 ## If one player gets errors after a change
 

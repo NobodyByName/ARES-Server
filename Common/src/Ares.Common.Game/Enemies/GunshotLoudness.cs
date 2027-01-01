@@ -12,6 +12,9 @@ public static class GunshotLoudness
     /// <summary>The reach of a gun of ordinary loudness: an ARC hears it from its own range for shots.</summary>
     public const double Ordinary = 1;
 
+    /// <summary>The reach of a Noisemaker, which is louder than any gun.</summary>
+    public const double Noisemaker = 36800 / OrdinaryRange;
+
     // How far the ordinary gun carries, in centimetres, and the decibels that make a noise carry ten times as far.
     private const double OrdinaryRange = 25000;
     private const double DecibelsPerDecade = 30;

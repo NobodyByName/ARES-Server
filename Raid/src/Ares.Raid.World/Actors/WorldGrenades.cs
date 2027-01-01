@@ -213,18 +213,33 @@ public sealed class WorldGrenades(
     public RaidGrenade Throw(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Vector3D direction, double radius, double now, double chargeFactor = 1, Vector3D takenAlong = default)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        if (!IsSupported(definition))
-        {
-            throw new ArgumentException($"{definition.TechnicalName} is not a supported throwable.", nameof(definition));
-        }
-
         double length = Math.Sqrt((direction.X * direction.X) + (direction.Y * direction.Y) + (direction.Z * direction.Z));
         Vector3D unit = length > 1e-6
             ? new Vector3D(direction.X / length, direction.Y / length, direction.Z / length)
             : new Vector3D(1, 0, 0);
         double speed = definition.MaxLaunchVelocity * chargeFactor;
         Vector3D velocity = new((unit.X * speed) + takenAlong.X, (unit.Y * speed) + takenAlong.Y, (unit.Z * speed) + UpwardVelocity + takenAlong.Z);
-        Rotator rotation = new(0, Math.Atan2(unit.Y, unit.X) * (180.0 / Math.PI), 0);
+        return Add(owner, definition, origin, new Rotator(0, Math.Atan2(unit.Y, unit.X) * (180.0 / Math.PI), 0), velocity, radius, now);
+    }
+
+    /// <summary>A trap lets its grenade out, which falls from there and is like one that was thrown.</summary>
+    /// <param name="owner">Who put the trap down.</param>
+    /// <param name="definition">Extracted grenade definition (must satisfy <see cref="IsSupported"/>).</param>
+    /// <param name="origin">Where it is, in world centimetres.</param>
+    /// <param name="rotation">How it lies.</param>
+    /// <param name="radius">Its radius, in centimetres.</param>
+    /// <param name="now">Current raid world time in seconds.</param>
+    /// <returns>The spawned grenade.</returns>
+    public RaidGrenade Drop(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Rotator rotation, double radius, double now) =>
+        Add(owner, definition, origin, rotation, default, radius, now);
+
+    private RaidGrenade Add(RoundShooter owner, ThrowableDefinition definition, Vector3D origin, Rotator rotation, Vector3D velocity, double radius, double now)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        if (!IsSupported(definition))
+        {
+            throw new ArgumentException($"{definition.TechnicalName} is not a supported throwable.", nameof(definition));
+        }
 
         double? fromTouch = SecondsFromTouch(definition);
         double fuseSeconds = fromTouch is null ? definition.FuseSeconds!.Value : double.PositiveInfinity;

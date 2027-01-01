@@ -8,7 +8,7 @@ using Ares.Structs.Game.Enemies;
 namespace Ares.Raid.Tests.World;
 
 /// <summary>A Leaper on a floor among scripted players, through the raid's ARCs.</summary>
-public sealed class LeaperTests
+public class LeaperTests
 {
     private const ulong Target = WalkerYard.Target;
     private const double FloorHeight = WalkerYard.FloorHeight;
@@ -57,7 +57,7 @@ public sealed class LeaperTests
 
         // It stands on its legs again, and waits before it jumps once more.
         yard.Run(2);
-        Assert.InRange(yard.Height, 60, 200);
+        Assert.InRange(yard.Height, 60, Highest);
         Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Name == ArcShockwavesAndJumps.JumpEventName && entry.Entry.Contains("reaching 1 players", StringComparison.Ordinal));
         Assert.Equal(1, yard.States().Count(state => state == s_jump.Active));
     }
@@ -140,7 +140,7 @@ public sealed class LeaperTests
         Vector3D stopped = yard.Pose.Location;
         int told = yard.States().Count;
         yard.Run(5.5);
-        Assert.InRange(ArcRoutes.Distance(stopped, yard.Pose.Location), 0, 10);
+        Assert.InRange(ArcRoutes.Distance(stopped, yard.Pose.Location), 0, Sinks);
         Assert.Equal(told, yard.States().Count);
         Assert.Empty(yard.Blasts);
 
@@ -161,7 +161,7 @@ public sealed class LeaperTests
         Vector3D landed = yard.Pose.Location;
         Assert.InRange(yard.Height, 0, 200);
         yard.Run(3.5);
-        Assert.InRange(ArcRoutes.Distance(landed, yard.Pose.Location), 0, 10);
+        Assert.InRange(ArcRoutes.Distance(landed, yard.Pose.Location), 0, Sinks);
         Assert.False(yard.Arcs.IsWreck(yard.Arc));
     }
 
@@ -177,7 +177,7 @@ public sealed class LeaperTests
         Assert.True(yard.Arcs.ForceAlertness(yard.Arc, new ArcForcedAlertness(ArcAiState.Idle, 0)));
         yard.Until(() => yard.States().Contains(s_jump.Failure), 5);
         yard.Run(1);
-        Assert.InRange(yard.Height, 60, 200);
+        Assert.InRange(yard.Height, 60, Highest);
     }
 
     [Fact]
@@ -192,13 +192,13 @@ public sealed class LeaperTests
         yard.Run(8);
         Assert.Empty(yard.Blasts);
         Assert.True(yard.Arcs.WreckAtRest(yard.Arc));
-        Assert.InRange(yard.Height, 0, 120);
+        Assert.InRange(yard.Height, 0, Lies);
 
         // Clients show its body and its core only where they are told these are.
         IReadOnlyList<ArcPartPose> parts = ArcPartPoses.FromValue(yard.Arcs.State(yard.Arc)[LeaperArc.PartPosesSlot].Value).Parts;
         Assert.InRange(ArcRoutes.Distance(yard.Pose.Location, Assert.Single(parts, part => part.PartId == LeaperArc.FramePartId).Location), 0, 2);
         Vector3D core = Assert.Single(parts, part => part.PartId == LeaperArc.CorePartId).Location;
-        Assert.InRange(core.Z - WalkerYard.FloorHeight, 0, 120);
+        Assert.InRange(core.Z - WalkerYard.FloorHeight, 0, Lies);
         Assert.InRange(ArcRoutes.Distance(core, yard.Arcs.WreckLocation(yard.Arc, 0)), 0, 2);
     }
 
@@ -211,6 +211,7 @@ public sealed class LeaperTests
         WalkerYard yard = new(
             Arcs.Leaper,
             shutIn: true,
+            Change,
             (new Vector3D(100000 + Room, 100000, High), new Vector3(20, Room, 400)),
             (new Vector3D(100000 - Room, 100000, High), new Vector3(20, Room, 400)),
             (new Vector3D(100000, 100000 + Room, High), new Vector3(Room, 20, 400)),
@@ -233,7 +234,7 @@ public sealed class LeaperTests
         WorldArc comet = yard.Arcs.Spawn(Arcs.Comet, WalkerYard.Place with { Z = FloorHeight + 60 }, default)!;
         yard.Run(5);
         Assert.InRange(yard.Arcs.Pose(comet).Location.Z, FloorHeight + 40, FloorHeight + 80);
-        Assert.InRange(yard.Height, 60, 200);
+        Assert.InRange(yard.Height, 60, Highest);
     }
 
     [Fact]
@@ -251,5 +252,17 @@ public sealed class LeaperTests
         Assert.InRange(double.Hypot(at.X - WalkerYard.Place.X, at.Y - WalkerYard.Place.Y), 0, 20);
     }
 
-    private static WalkerYard Yard(params (Vector3D At, Vector3 Half)[] walls) => new(Arcs.Leaper, shutIn: false, walls);
+    // What is different about it than about the shipped one.
+    private protected virtual Func<ArcBuild, ArcBuild>? Change => null;
+
+    // How high above the floor its middle is at most while it stands.
+    private protected virtual double Highest => 200;
+
+    // How far its middle still moves while it is stunned, once it is down.
+    private protected virtual double Sinks => 10;
+
+    // How high above the floor its middle is at most as a wreck.
+    private protected virtual double Lies => 120;
+
+    private protected WalkerYard Yard(params (Vector3D At, Vector3 Half)[] walls) => new(Arcs.Leaper, shutIn: false, Change, walls);
 }

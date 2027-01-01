@@ -74,6 +74,8 @@ dotnet run --project GameDataExtract/src/Ares.GameDataExtract -- extract \
 | `--keys <list>` | Archive keys sources (keys files, URLs or `ipfs://<cid>`, comma-separated), like Host's `archive-keys-file`. |
 | `--toc-key <file>` | Optional TOC key file; takes precedence over the keys' `toc-key` line. |
 | `--maps <list>` | Optional: the maps to extract, comma-separated, for example `TheDam_02_P,Spaceport_01_P`. The game data then holds only these. Default: every raid map and the map of the onboarding raid, `OnboardingArray`. |
+| `--older-game <dir>` | Optional: folder of an older copy of the game you have, for how ARCs learned to walk (below). |
+| `--older-keys <file>` | The keys file of that older game build, with its `toc-key` line; needed with `--older-game`. |
 | `--out <dir>` | Folder for the game data; created when missing; must not be inside the game folder. |
 | `--help`, `--version` | Show the usage, or the ARES version and supported game build. |
 
@@ -99,6 +101,14 @@ an earlier extraction only once everything is read, so a failed run leaves it as
 could not be read, 2 invalid options or inputs: a missing folder or file, no key source holding the supported
 build's keys, or a TOC key that does not decrypt the game's archive index, and 3 that a map could not be read: the game
 data is written without it, and the message names the map and the reason. The keys are never printed.
+
+**How ARCs learned to walk:** on the official servers, physics moves the legs of ARCs such as the Leaper, and a small neural network decides where the joints
+turn. Older builds of the game held these networks; the supported build does not. If you have an older copy of the game that
+holds them, name its folder with `--older-game` and its keys file with `--older-keys`. ARES-GameDataExtract then takes the
+networks from it, and nothing else, into your own game data (`arc-trained-walks.json` and the folder `arc-trained-walks/`).
+
+Without it, everything works: these ARCs walk the way ARES computes, and ARES-Raid's log says at startup which ones do.
+ARES contains none of these networks. They are part of the game, so do not share the game data that holds them.
 
 **Point Host at it:** set `game-data-dir` in `ares-host.conf` to the output folder (relative paths are
 relative to the configuration file) and restart Host. It is required: Host loads the game data when it

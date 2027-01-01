@@ -78,6 +78,23 @@ public sealed class RaidReservationTests : IAsyncLifetime
             item => item.GameAssetId == TestCatalog.Asset(ItemTechnicalNames.LootingMk1)).InstanceId);
     }
 
+    [Fact]
+    public async Task A_start_waits_until_the_raid_that_holds_the_loadout_answers_again()
+    {
+        (string bearer, InventoryStore store, string ticket, _) = await _host.ReserveLootingAugment();
+
+        // Loaded anew, the player has no ticket, but their loadout is still reserved.
+        _host.Players.Forget(TestDatabase.UserId);
+        await _host.Post("/v1/shared/social/party/v2/create", new { }, bearer);
+        _host.Raid.StatusUnavailable = true;
+        HttpResponseMessage refused = await _host.Post("/v1/shared/match/start", new { matchmakingScenario = "TheDam" }, bearer);
+        Assert.Equal(HttpStatusCode.ServiceUnavailable, refused.StatusCode);
+        Assert.Equal(ticket, store.ReservedTicketId);
+
+        _host.Raid.StatusUnavailable = false;
+        Assert.Equal(ticket, await _host.StartMatch(bearer));
+    }
+
     [Theory]
     [InlineData(false)]
     [InlineData(true)]

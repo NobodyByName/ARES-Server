@@ -157,6 +157,9 @@ public sealed class AresContent
     /// <summary>What the levers of the bridges that move do.</summary>
     public const string BridgesFile = "bridges.json";
 
+    /// <summary>What a new player's first raid does that the game files do not say.</summary>
+    public const string OnboardingFile = "onboarding.json";
+
     /// <summary>Which map conditions each map offers, and when.</summary>
     public const string MapConditionsFile = "map-conditions.json";
 
@@ -269,6 +272,7 @@ public sealed class AresContent
         EmperorBeacons = EmperorBeaconContent.Rules(Read<EmperorBeaconDocument>(EmperorBeaconsFile), problem => Invalid(EmperorBeaconsFile, problem));
         FlashFreezes = FlashFreezeContent.Rules(Read<FlashFreezeDocument>(FlashFreezesFile), problem => Invalid(FlashFreezesFile, problem));
         Bridges = BridgeContent.Rules(Read<BridgeDocument>(BridgesFile), problem => Invalid(BridgesFile, problem));
+        Onboarding = OnboardingContent.Rules(Read<OnboardingDocument>(OnboardingFile), problem => Invalid(OnboardingFile, problem));
         MapConditionDocument mapConditions = Read<MapConditionDocument>(MapConditionsFile);
         MapConditions = MapConditionContent.Schedule(mapConditions, problem => Invalid(MapConditionsFile, problem));
         StormSenses = MapConditionContent.Senses(mapConditions, problem => Invalid(MapConditionsFile, problem));
@@ -435,7 +439,7 @@ public sealed class AresContent
     public static IReadOnlyList<string> FileNames { get; } = [StashFile, LoadoutFile, FreeLoadoutFile, RecyclingFile, TraderOffersFile, EnvoyOffersFile, UnlockItemsFile, WorkshopFile, WorkshopOffersFile, OutpostFile, OutpostOffersFile, SkinOffersFile, RecipeUnlocksFile, ScrappyFile, FieldCraftingFile, FieldSalvageFile, ItemUpgradesFile, ItemRepairsFile,
         QualityLevelsFile, LootSpawnFile, LootContentsFile,
         LootRulesFile, ArcLootFile, BreachItemsFile, ArcPopulationFile, BulletImpactsFile, ArcDamageFile, PlayerDamageFile, DownedFlareFile, CarryingFile, MinesFile, BullRushFile, AugmentSkillsFile, GrapplingHookFile,
-        DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
+        DistantLandingsFile, ExtractionCapsulesFile, HiddenBunkerFile, LandedExtractorsFile, ArcProbesFile, EmperorBeaconsFile, FlashFreezesFile, BridgesFile, OnboardingFile, MapConditionsFile, VisibilityBlockersFile, CosmeticSeedFile, ExperienceFile,
         SkillTreeFile, QuestsFile, FeatsFile, RewardPassesFile, ProjectsFile, ProjectTextsFile, QuestTextsFile, CodexFile, CodexTextsFile, .. Arcs.All.Select(ArcFile),
         .. GameNames.Maps.All.Select(ArcSpawnersFile)];
 
@@ -588,6 +592,9 @@ public sealed class AresContent
 
     /// <summary>The rules of the bridges that raiders move with levers that the game files do not hold.</summary>
     public BridgeRules Bridges { get; }
+
+    /// <summary>The rules of a new player's first raid that the game files do not hold.</summary>
+    public OnboardingRules Onboarding { get; }
 
     /// <summary>Which map conditions each map offers, and when.</summary>
     public MapConditionSchedule MapConditions { get; }
