@@ -227,6 +227,9 @@ public sealed partial class PlayerMovement
     /// <summary>Largest distance the simulation was off when the body continued from a reported position.</summary>
     public double WorstReseed { get; private set; }
 
+    /// <summary>Whether only the client's reports have the character stand on the latest simulated frame: the level's collision holds no ground there.</summary>
+    public bool StandsByReportsOnly { get; private set; }
+
     /// <summary>State after the latest simulated frame.</summary>
     public CharacterState Latest => _simulation.State;
 
@@ -609,6 +612,7 @@ public sealed partial class PlayerMovement
         ArgumentNullException.ThrowIfNull(input);
         uint frame = Frame + 1;
         bool guessed = false;
+        StandsByReportsOnly = false;
         if (input.Movement(frame) is { } movement && input.Claims(frame) is { } claims)
         {
             (_movement, _claims) = (movement, claims);
@@ -802,6 +806,7 @@ public sealed partial class PlayerMovement
                 && !BodyMotion.Supported(unsupported) && heldItem?.Descender?.Works(frame) != true && StandsByReports(input, frame))
             {
                 state = _simulation.Reseat(BodyMotion.StandAt(unsupported, reported));
+                StandsByReportsOnly = true;
             }
         }
 

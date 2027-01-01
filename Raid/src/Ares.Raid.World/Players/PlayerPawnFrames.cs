@@ -183,6 +183,9 @@ internal sealed partial class PlayerPawnFrames
     /// <param name="interaction">The interaction, times in raid world seconds.</param>
     public void RunInteraction(PawnInteraction interaction) => _interaction = interaction;
 
+    /// <summary>Whether the frames show an interaction the server runs for the character.</summary>
+    public bool Interacting => _interaction is { Event: not (LastInteractionEvent.Succeeded or LastInteractionEvent.Failed) };
+
     /// <summary>The server-run interaction, if any, ended successfully: the frames show it succeeded.</summary>
     public void SucceedInteraction() =>
         _interaction = _interaction is { } ended ? ended with { Event = LastInteractionEvent.Succeeded } : null;

@@ -432,6 +432,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 movement.Advance(_input, _member.Weapons.Armed, _member.Weapons.TakeHeldItem());
                 FeedFalls();
                 FeedGrapplingHook();
+                WatchStuck(movement, stunned, held, now);
             }
 
             FeedCrawling();
