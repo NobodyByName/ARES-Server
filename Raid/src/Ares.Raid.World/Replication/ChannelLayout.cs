@@ -51,9 +51,9 @@ public sealed class ChannelLayout
     // within their relevance range; past that the nearest get them (see PlayerArcs).
     private const int ArcChannels = 96;
 
-    // Channels the downed raiders' flare launchers and flares share; each holds one while the client has it. A flare lives
-    // about 40 seconds and a raider fires at most one per cooldown, so a few raiders going down together fit.
-    private const int FlareChannels = 8;
+    // Channels the flare launchers and flares share; each holds one while the client has it. A flare lives about 40 seconds. A
+    // downed raider fires at most one per cooldown, but one remote can fire all Remote Raider Flares a raider has put down.
+    private const int FlareChannels = 32;
 
     // Channels the ARCs' missiles share; each holds one while it flies near the client and a moment after. An ARC fires one
     // every few seconds and it lives a second or two, so many ARCs firing at once fit. A shell may burst into eight grenades
