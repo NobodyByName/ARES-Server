@@ -461,9 +461,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-15-2-4"></a>Boo | Not implemented | Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet. Waiting on: [Emotes](core-mechanics.md#content-root-0-7-3). |
 | <a id="content-root-15-2-5"></a>Bow 04 | Not implemented | Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet. Waiting on: [Emotes](core-mechanics.md#content-root-0-7-3). |
 | <a id="content-root-15-2-6"></a>Bow And Arrow 00 | Not implemented | Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet. Waiting on: [Emotes](core-mechanics.md#content-root-0-7-3). |
-| <a id="content-root-15-2-7"></a>Camera Heart | Not implemented | Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet. Waiting on: [Emotes](core-mechanics.md#content-root-0-7-3). |
-| <a id="content-root-15-2-8"></a>Camera Peace | Not implemented | Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet. Waiting on: [Emotes](core-mechanics.md#content-root-0-7-3). |
-| <a id="content-root-15-2-9"></a>Camera Wave | Not implemented | Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet. Waiting on: [Emotes](core-mechanics.md#content-root-0-7-3). |
+| <a id="content-root-15-2-7"></a>Camera Heart | Present | Raiders make it while their camera is turned to them, and other players see it. Not yet shown in a live run. |
+| <a id="content-root-15-2-8"></a>Camera Peace | Present | Raiders make it while their camera is turned to them, and other players see it. Not yet shown in a live run. |
+| <a id="content-root-15-2-9"></a>Camera Wave | Present | Raiders make it while their camera is turned to them, and other players see it. Not yet shown in a live run. |
 | <a id="content-root-15-2-10"></a>Cant Hear You 00 | Not implemented | Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet. Waiting on: [Emotes](core-mechanics.md#content-root-0-7-3). |
 | <a id="content-root-15-2-11"></a>Cheer 00 | Not implemented | Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet. Waiting on: [Emotes](core-mechanics.md#content-root-0-7-3). |
 | <a id="content-root-15-2-12"></a>Clap Prayer | Not implemented | Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet. Waiting on: [Emotes](core-mechanics.md#content-root-0-7-3). |

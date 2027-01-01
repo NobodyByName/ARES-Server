@@ -5,8 +5,8 @@ using Ares.Structs.Net.Replication;
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// A player's emotes as their own client plays them: the client picks an emote of the character's list by index
-/// (optionally after naming who its voice line answers), then activates the emote ability, which ends when the client
+/// A player's emotes as their own client plays them: the client picks an emote of the character's list or a selfie emote
+/// by index (optionally after naming who its voice line answers), then activates the emote ability, which ends when the client
 /// ends or cancels it or when the emote's duration runs out. The calls are taken as received and applied when the packet
 /// commits; each activation and end is published on <see cref="RaidPlayer.Emote"/> for every client that shows the
 /// character.
@@ -21,12 +21,13 @@ internal sealed class PlayerEmotes
     private enum EmoteCallKind
     {
         Select,
+        SelectSelfie,
         QuickReply,
         Activate,
         End,
     }
 
-    /// <summary>Calls taken that pointed outside the emote list, or activated the ability with no emote picked.</summary>
+    /// <summary>Calls taken that pointed outside the emotes of their list, or activated the ability with no emote picked.</summary>
     public int Rejected { get; private set; }
 
     /// <summary>A copy for speculative packet processing.</summary>
@@ -42,6 +43,10 @@ internal sealed class PlayerEmotes
     /// <summary>The client picked the emote at an index of the character's list (<c>Server_SetEmoteData</c>).</summary>
     /// <param name="index">The index.</param>
     public void Select(int index) => _calls.Add(new EmoteCall(EmoteCallKind.Select, index, EmoteQuickReplyState.None, PredictionKey.None));
+
+    /// <summary>The client picked the emote at an index of the selfie emotes (<c>Server_SetSelfieEmoteData</c>).</summary>
+    /// <param name="index">The index.</param>
+    public void SelectSelfie(int index) => _calls.Add(new EmoteCall(EmoteCallKind.SelectSelfie, index, EmoteQuickReplyState.None, PredictionKey.None));
 
     /// <summary>
     /// The client named who the next emote's voice line answers (<c>Server_SetQuickreplyData</c>): an invalid reply
@@ -92,8 +97,8 @@ internal sealed class PlayerEmotes
 
             switch (call.Kind)
             {
-                case EmoteCallKind.Select:
-                    _selected = emotes.At(call.Index);
+                case EmoteCallKind.Select or EmoteCallKind.SelectSelfie:
+                    _selected = (call.Kind == EmoteCallKind.Select ? emotes.List : emotes.Selfies).ElementAtOrDefault(call.Index);
                     Rejected += _selected is null ? 1 : 0;
                     break;
                 case EmoteCallKind.QuickReply:

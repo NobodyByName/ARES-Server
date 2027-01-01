@@ -165,6 +165,44 @@ public sealed class EmoteTests
     }
 
     [Fact]
+    public void A_selfie_emote_reaches_the_players_who_see_the_character_and_ends_with_its_ability()
+    {
+        (ScriptedPlayer first, ScriptedPlayer second, double at) = Pair();
+        EmoteDefinition selfie = TestGameData.Raid.Data.Emotes.DefaultSelfieEmotes[1];
+        Assert.Equal("DA_Emote_Camera_Peace", selfie.TechnicalName);
+
+        Pick(first, 1, FunctionNames.ServerSetSelfieEmoteData);
+        Activate(first, RaidEmotes.AbilityHandle, 96);
+        at = Run(first, second, at);
+
+        PlayerEmote played = first.Member.Emote!;
+        Assert.Equal((selfie, true), (played.Emote, played.Active));
+        Assert.Equal(1, Shown(second, first, played));
+        Dictionary<string, object?> values = Decode(first, first.Raid.State.EmoteContent(first.Player, played));
+        ulong enter = first.Raid.Imports.Animations[selfie.Animation.Enter!];
+        Assert.Equal(enter, (ulong)values[$"{Animation}.{PropertyNames.Enter}"]!);
+        Assert.Contains(second.Sent, bunch => bunch.PackageExports && Exports(bunch).Contains(enter));
+
+        AbilityCall(first, FunctionNames.ServerEndAbility, RaidEmotes.AbilityHandle, PredictionKey.None);
+        _ = Run(first, second, at);
+
+        Assert.False(first.Member.Emote!.Active);
+        Assert.Equal(1, Count(second, first.Raid.State.EmoteTagChange(first.Player, TestGameData.Raid.Data.Names.AbilityEmoteTag, playing: false).Write));
+    }
+
+    [Fact]
+    public void A_pick_outside_the_selfie_emotes_plays_no_emote()
+    {
+        (ScriptedPlayer first, ScriptedPlayer second, double at) = Pair();
+        Pick(first, TestGameData.Raid.Data.Emotes.DefaultSelfieEmotes.Length, FunctionNames.ServerSetSelfieEmoteData);
+        Activate(first, RaidEmotes.AbilityHandle, 3);
+        _ = Run(first, second, at);
+
+        Assert.Null(first.Member.Emote);
+        Assert.Equal(2, first.Channels.RejectedEmoteCalls);
+    }
+
+    [Fact]
     public void Picks_outside_the_list_and_other_abilities_play_no_emote()
     {
         (ScriptedPlayer first, ScriptedPlayer second, double at) = Pair();
@@ -278,9 +316,9 @@ public sealed class EmoteTests
     }
 
     // The client picks an emote on its emote component, named by path.
-    private static void Pick(ScriptedPlayer player, int index) =>
+    private static void Pick(ScriptedPlayer player, int index, string function = FunctionNames.ServerSetEmoteData) =>
         player.ComponentCall(ChannelLayout.Pawn, player.Player.Pawn, EmoteProtocol.ComponentName,
-            EmoteCall(player, FunctionNames.ServerSetEmoteData, new Dictionary<string, object?> { [PropertyNames.Index] = index, [PropertyNames.Unknown2] = 0 }));
+            EmoteCall(player, function, new Dictionary<string, object?> { [PropertyNames.Index] = index, [PropertyNames.Unknown2] = 0 }));
 
     private static ActorContentBlock EmoteCall(ScriptedPlayer player, string function, Dictionary<string, object?> parameters) =>
         player.Raid.State.Replication.Calls().Call(EmoteProtocol.ComponentClass, function, parameters, RpcDirection.Server);

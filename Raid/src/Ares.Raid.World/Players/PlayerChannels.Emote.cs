@@ -47,24 +47,26 @@ public sealed partial class PlayerChannels
         RpcCodec calls = _raid.State.Replication.Calls(_raid.State.Objects(_mapped));
         foreach ((NetField field, ActorFieldPayload payload) in calls.ReadFields(EmoteProtocol.ComponentClass, content, RpcDirection.Server))
         {
-            if (field.Name is not (FunctionNames.ServerSetEmoteData or FunctionNames.ServerSetQuickreplyData))
-            {
-                Count($"emote:{field.Name}");
-                continue;
-            }
-
             try
             {
-                if (field.Name == FunctionNames.ServerSetEmoteData)
+                switch (field.Name)
                 {
-                    // The call's second value is not understood; it is read and left.
-                    _emotes.Select((int)calls.ReadParameters(field, payload)[PropertyNames.Index]!);
-                    continue;
+                    // The second value of both picks is not understood; it is read and left.
+                    case FunctionNames.ServerSetEmoteData:
+                        _emotes.Select((int)calls.ReadParameters(field, payload)[PropertyNames.Index]!);
+                        break;
+                    case FunctionNames.ServerSetSelfieEmoteData:
+                        _emotes.SelectSelfie((int)calls.ReadParameters(field, payload)[PropertyNames.Index]!);
+                        break;
+                    case FunctionNames.ServerSetQuickreplyData:
+                        IReadOnlyDictionary<string, object?> reply = calls.ReadParameters(field, payload)[PropertyNames.NewData] as IReadOnlyDictionary<string, object?>
+                            ?? throw new InvalidPacketException("Quick reply without its data");
+                        _emotes.QuickReply(reply[PropertyNames.IsValid] as bool? ?? false, (PingBroadcastType)(reply[PropertyNames.BroadcastType] as ulong? ?? 0));
+                        break;
+                    default:
+                        Count($"emote:{field.Name}");
+                        break;
                 }
-
-                IReadOnlyDictionary<string, object?> reply = calls.ReadParameters(field, payload)[PropertyNames.NewData] as IReadOnlyDictionary<string, object?>
-                    ?? throw new InvalidPacketException("Quick reply without its data");
-                _emotes.QuickReply(reply[PropertyNames.IsValid] as bool? ?? false, (PingBroadcastType)(reply[PropertyNames.BroadcastType] as ulong? ?? 0));
             }
             catch (InvalidPacketException)
             {

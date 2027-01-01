@@ -17494,29 +17494,20 @@ globalThis.AresContent = {
             {
               "name": "Camera Heart",
               "technical": "DA_Emote_Camera_Heart",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
-              "waitingOn": [
-                "emotes"
-              ]
+              "status": "present",
+              "note": "Raiders make it while their camera is turned to them, and other players see it. Not yet shown in a live run."
             },
             {
               "name": "Camera Peace",
               "technical": "DA_Emote_Camera_Peace",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
-              "waitingOn": [
-                "emotes"
-              ]
+              "status": "present",
+              "note": "Raiders make it while their camera is turned to them, and other players see it. Not yet shown in a live run."
             },
             {
               "name": "Camera Wave",
               "technical": "DA_Emote_Camera_Wave",
-              "status": "missing",
-              "note": "Raids only offer the eight emotes every raider has; this one can't be owned or chosen yet.",
-              "waitingOn": [
-                "emotes"
-              ]
+              "status": "present",
+              "note": "Raiders make it while their camera is turned to them, and other players see it. Not yet shown in a live run."
             },
             {
               "name": "Cant Hear You 00",
