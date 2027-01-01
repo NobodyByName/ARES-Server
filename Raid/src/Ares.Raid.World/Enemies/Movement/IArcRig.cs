@@ -125,3 +125,65 @@ internal interface IArcJumper : IArcRig
     /// <param name="seconds">For how long.</param>
     void Fly(double seconds);
 }
+
+/// <summary>The body of an ARC whose feet others ask for: clients work its legs out from them, and they hurt whoever is near.</summary>
+internal interface IArcTreader : IArcRig
+{
+    /// <summary>Whether a foot is on its way to its next place.</summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    /// <returns>True in a step; false for a leg that is gone.</returns>
+    bool Swings(int leg);
+
+    /// <summary>Where the sole of a foot is, in world centimetres.</summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    /// <returns>The place.</returns>
+    Double3 FootAt(int leg);
+
+    /// <summary>Where the end of a leg is that stands or steps, in world centimetres: its ankle, or what is left above that.</summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    /// <returns>The place.</returns>
+    Double3 EndAt(int leg);
+
+    /// <summary>The step out of its turn a foot is on.</summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    /// <returns>How long ago it began and how long it takes, in seconds; null for any other step.</returns>
+    (double Ago, double Seconds)? OutOfTurn(int leg);
+
+    /// <summary>Which end of a leg it stands on: its foot (0), or the next one up that it has left.</summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    /// <returns>The number of that end, or null for a leg that is gone.</returns>
+    int? Sole(int leg);
+}
+
+/// <summary>The body of a giant that stomps with a foot: it turns and moves for that, while the others carry it.</summary>
+internal interface IArcStomper : IArcTreader
+{
+    /// <summary>Whether a foot stomps, still stands where it did, or goes back to where the ARC needs it after that.</summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    /// <returns>True from <see cref="Stomp"/> until it stands there.</returns>
+    bool Stomps(int leg);
+
+    /// <summary>
+    /// The ground a foot can stomp at a place, however far that is: the ARC comes nearer for it, and the foot goes as far as its
+    /// leg does. The lower part of the leg has room over it.
+    /// </summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    /// <param name="place">The place, on the ground, in world centimetres.</param>
+    /// <returns>The ground; null when it cannot, such as without the leg.</returns>
+    ArcFooting? StompAt(int leg, Double3 place);
+
+    /// <summary>Starts a stomp: until <see cref="EndStomp"/> the ARC moves for it, wherever it is told to go.</summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    /// <param name="ground">Where the foot comes down (<see cref="StompAt"/>).</param>
+    /// <param name="seconds">How long it takes to get there.</param>
+    void Stomp(int leg, ArcFooting ground, double seconds);
+
+    /// <summary>Has a foot on its way in a stomp come down somewhere else.</summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    /// <param name="ground">Where (<see cref="StompAt"/>).</param>
+    void Redirect(int leg, ArcFooting ground);
+
+    /// <summary>Ends a stomp: a foot that is down stands there and steps on with the others, and one on its way goes back to where the ARC needs it.</summary>
+    /// <param name="leg">Index in <see cref="IArcRig.Legs"/>.</param>
+    void EndStomp(int leg);
+}

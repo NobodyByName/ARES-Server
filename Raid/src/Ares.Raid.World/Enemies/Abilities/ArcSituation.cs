@@ -14,6 +14,9 @@ public readonly record struct ArcSituation(bool Dead, IReadOnlyList<double> Heal
     /// <summary>Whether something else the ARC does is in the ability's way, for an ability that waits for others.</summary>
     public bool Held { get; init; }
 
+    /// <summary>What an ARC that chooses its attacks among its moves has its abilities do; null for one whose attacks start when it suits them.</summary>
+    public ArcAttackChoice? Choice { get; init; }
+
     /// <summary>Whether an electric shock stuns it or it staggers: it is held then, has no target, and all its parts count as broken.</summary>
     public bool Stunned { get; init; }
 

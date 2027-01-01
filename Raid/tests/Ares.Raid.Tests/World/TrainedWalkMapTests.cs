@@ -47,7 +47,7 @@ public sealed class TrainedWalkMapTests
         ArcTrainedGaits gaits = TrainedLeaper.Gaits;
         (CollisionWorld world, RaidGameData game) = WalkerMapTests.Map(name);
         ArcBuild build = game.ArcBuilds[Arcs.Leaper];
-        ArcWalkingProfile profile = (ArcWalkingProfile)build.Profile.Movement! with { Wandering = null };
+        ArcWalkingProfile profile = (ArcWalkingProfile)build.Profile.Movement!;
         GroundNavigation paths = new(game.GroundMeshes[Arcs.Leaper.GroundAgent!]);
         Random random = new(1);
         ArcWalkScratch scratch = new();

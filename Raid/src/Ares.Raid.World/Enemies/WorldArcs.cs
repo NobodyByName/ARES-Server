@@ -301,7 +301,7 @@ public sealed partial class WorldArcs
             _domed.Add(arc.Index);
         }
 
-        return new ArcMotion(flight, profile, collision, seed, health, SensesOf(arc))
+        ArcMotion motion = new(flight, profile, collision, seed, health, SensesOf(arc))
         {
             Movement = movement,
             Ground = ground,
@@ -322,6 +322,12 @@ public sealed partial class WorldArcs
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
             Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision, seed),
         };
+        if (ground is ArcWalking { Choice: { } choice })
+        {
+            choice.Facts = new MoveFacts(this, arc, motion);
+        }
+
+        return motion;
     }
 
     /// <summary>

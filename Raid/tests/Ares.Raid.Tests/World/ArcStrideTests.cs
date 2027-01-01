@@ -218,10 +218,7 @@ public sealed class ArcStrideTests
         Assert.Equal(0, ArcHoverMath.ToRotator(stride.Turn).Roll, 1);
         int[] gone = [.. stride.Legs.Take(lost).Select(leg => leg.LowerPartId)];
         stride.Break(part => !gone.Contains(part));
-        for (int leg = 0; leg < lost; leg++)
-        {
-            Assert.False(stride.Stands(leg));
-        }
+        Assert.All(Enumerable.Range(0, stride.Legs.Count), leg => Assert.Equal(leg >= lost, stride.Stands(leg)));
 
         Run(stride, 4, Toward(new Double3(100000, 0, 0), 300));
         double from = stride.Location.X;

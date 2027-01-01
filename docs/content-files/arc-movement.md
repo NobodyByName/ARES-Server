@@ -404,14 +404,19 @@ for a place to shoot from again.
 `walking` in `arcs/leaper.json`, `arcs/bastion.json`, `arcs/bombardier.json`, `arcs/queen.json`, `arcs/bully.json` and
 `arcs/matriarch.json`: how an ARC walks on its legs. Each foot stands on the ground, then steps to where the body will need
 it, and the body follows the ground under its feet. It roams along its spawner's `routes`, without the parts of them that it
-can't reach, and turns back where a long part is missing. The spawners of a Queen or a Matriarch have no routes: she wanders
-from place to place around hers. The slower an ARC turns, the more it slows down before a corner.
+can't reach, and turns back where a long part is missing. The slower an ARC turns, the more it slows down before a corner.
+
+A Queen and a Matriarch walk differently. How they carry their weight, when they lift which foot, where they go and when they
+use which attack all comes from the game data, so most of `walking` does nothing for them: only `bodyRadius`, `height`, `belly`,
+`head` and `replanSeconds` count. Game data from an older version lacks that. Raid then
+warns when it starts, and the two walk as the other fields say, come near their target, never stomp, and stand where they are
+while they notice nobody. Extract the game data again to get the real thing.
 
 **The Leaper can also walk as it learned to** (`trained`): physics moves its body and legs, and a small neural network of the
 game decides where its joints turn. It then stumbles, slips and catches itself,
 stands up high on its legs where it stops, and drops while it is stunned or staggers. The game
 data has to hold these networks, which needs [an older copy of the game](../game-data.md). Of the fields below,
-it then uses only its speeds, `stopDistance`, `replanSeconds`, `wandering`, `height` and `bodyRadius`; lost legs slow it down by
+it then uses only its speeds, `stopDistance`, `replanSeconds`, `height` and `bodyRadius`; lost legs slow it down by
 themselves, and it stays where it is once the `speed` of `limps` is 0. Without the networks,
 or with `trained` set to `false`, it walks by the numbers below.
 
@@ -431,7 +436,7 @@ guess.
 The Queen's size and legs come from the game. Her walking speed, her steps at that speed, where her feet stand and how fast she
 turns and turns her head are measured on the original game's while she was calm. Her speed in a fight (`chaseSpeed`), how fast she
 gets there (`acceleration`) and the speed of her steps then follow from the game's own settings. How near she comes (`stopDistance`),
-how far she wanders, how high she lifts her feet in a fight, slopes and how she limps are guesses.
+how high she lifts her feet in a fight, slopes and how she limps are guesses.
 
 The Matriarch has the Queen's legs and walks like her. Where her feet stand and how high her body is are measured on the original
 game's; the rest is the Queen's.
@@ -451,9 +456,6 @@ game's; the rest is the Queen's.
 | `lean` | How far its body leans to the outside of a turn: degrees for each degree per second it turns. 0 if left out. Times `turnRate` it has to stay below 45. |
 | `belly` | How far its body reaches below its middle: it keeps that much room above the ground, and lies that high once it is dead. 60 if left out. |
 | `ankleHeight` | How high above the ground its legs end, for an ARC with feet of their own below them. 0 if left out. |
-| `wandering` | How it roams without a route. Leave it out for an ARC that stands then. |
-| `wandering.radius`, `wandering.least` | How far from where it came to it goes, and how long each walk is at least, in a straight line. |
-| `wandering.restSeconds` | How long it stands at each place. |
 | `stance` | Where each foot stands under it (`forward`, `right`), and when in its stride it steps (`phase`, 0 to 1). `bone` names the leg. |
 | `strides` | How it steps at some speeds, slowest first. Between two of them it steps in between. |
 | `strides[].seconds` | How long a stride takes, in which each foot steps once. |
@@ -473,18 +475,18 @@ game's; the rest is the Queen's.
 
 ### Near its target
 
-`maneuvers` in the `walking` of `arcs/bully.json`, `arcs/bastion.json`, `arcs/queen.json` and `arcs/matriarch.json`: what an ARC does once it is
-within `stopDistance` of its target. It stands there while it sees the target. Behind a wall, it looks for a place around the
-target from which it sees it, and goes there. When there is none, such as for a player deep inside a building, it goes from place to
+`maneuvers` in the `walking` of `arcs/bully.json` and `arcs/bastion.json`: what an ARC does once it is within `stopDistance` of
+its target. It stands there while it sees the target. Behind a wall, it looks for a place around the target from which it sees it,
+and goes there. When there is none, such as for a player deep inside a building, it goes from place to
 place until there is.
 
 A Bully also draws back now and then, then comes back. Near its target it fires its shotgun, and farther away it lobs its
 shells, which need a longer way (`shooting.start.minDistance`).
 
 What makes a place good (`weights`), when an ARC looks for another one and when a Bully draws back follow the game's own
-settings. How far from its target it looks for a place is a guess, and so are the weights of the Queen and the Matriarch.
-That those two go to where they see their target whenever they have nothing better to do comes from the game. A Bombardier has no `maneuvers`: on the original game's
-servers it would rather stay behind cover than see its target.
+settings. How far from its target it looks for a place is a guess. A Bombardier has no `maneuvers`: on the original game's
+servers it would rather stay behind cover than see its target. A Queen and a Matriarch have none either: what they do in a fight
+comes from the game data.
 
 **The useful ones for difficulty** are `retreat.restSeconds` and `pause.seconds`.
 

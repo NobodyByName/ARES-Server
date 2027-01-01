@@ -38,20 +38,20 @@ public sealed partial class WorldArcs
     private IGroundPaths? PathsOf(ArcClass arc) =>
         arc.GroundAgent is { } agent ? GroundPaths?.GetValueOrDefault(agent) ?? GroundPaths?.GetValueOrDefault(GroundAgents.ExtraSmall) : null;
 
-    /// <summary>Where the middle of an ARC spawned at a place comes to: one that wanders starts on ground nearby that it can get away from.</summary>
+    /// <summary>Where the middle of an ARC spawned at a place comes to: a giant starts on ground nearby that it can get away from.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="place">Where it is to be spawned, without a route.</param>
     /// <returns>The place.</returns>
     public Vector3D StartOf(ArcClass arc, Vector3D place)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        if (MovementOf(arc) is not ArcWalkingProfile { Wandering: { } wandering } walking)
+        if (MovementOf(arc) is not ArcWalkingProfile walking || _builds[arc].Walker?.Moves is not { } moves)
         {
             return place;
         }
 
         Double3 middle = ArcHoverMath.Up * walking.Height;
-        return (ArcWanderer.HomeOf(wandering, PathsOf(arc), Double3.From(place) - middle) + middle).ToVector3D();
+        return (ArcHomeGround.Near(moves.Calm.Places.Reach, PathsOf(arc), Double3.From(place) - middle) + middle).ToVector3D();
     }
 
     /// <summary>
@@ -162,6 +162,7 @@ public sealed partial class WorldArcs
                 new ArcWalking(walking, walker, arc.Location, yaw, collision, PathsOf(arc.Class), route, seed, _builds[arc.Class].Gaits is { } gaits ? (gaits, _walkScratch) : null)
                 {
                     LowerLegs = arc.Class.Feet?.LowerLegs,
+                    WorldStart = _worldStart,
                     CorePartId = arc.Class.SearchedPart is { Kind: LeaperArc.CorePartKind } core ? core.PartId : null,
                 },
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
@@ -232,7 +233,7 @@ public sealed partial class WorldArcs
 
             if (arc.Class.Animations is { CoreCover: not null })
             {
-                animator.CoverCore(now, motion.Abilities.Any(static ability => ability is { Kind: ArcAbilityKind.ShockwavesAndJumps or ArcAbilityKind.Laser, Idle: false }), motion.Stunned, motion.Shield is { View.Up: true });
+                animator.CoverCore(now, CoreOpens(motion), motion.Stunned, motion.Shield is { View.Up: true });
             }
         }
 
@@ -255,6 +256,9 @@ public sealed partial class WorldArcs
             animator.Open(up.Z >= 0, ((target.X - at.X) * along.X) + ((target.Y - at.Y) * along.Y) >= 0);
         }
     }
+
+    // Whether what a giant does opens the cover of its core.
+    private static bool CoreOpens(ArcMotion motion) => motion.Abilities.Any(static ability => ability is { Kind: ArcAbilityKind.ShockwavesAndJumps or ArcAbilityKind.Laser, Idle: false });
 
     // Whether an ARC fires, on the move or not, or stands still for something it does.
     private static bool Acts(ArcMotion motion) => motion.Gun is { Fires: true } || AbilityHoldsStill(motion);

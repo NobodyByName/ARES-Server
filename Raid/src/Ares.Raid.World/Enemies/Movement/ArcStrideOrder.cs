@@ -7,9 +7,12 @@ namespace Ares.Raid.World.Enemies.Movement;
 /// <param name="Place">The place to walk toward, or null to stand.</param>
 /// <param name="Speed">Its top speed, in centimetres per second.</param>
 /// <param name="Left">How far it still has to walk before it is to stand, in centimetres.</param>
-/// <param name="Face">Where it is to turn to while it stands, or null.</param>
+/// <param name="Face">Where it is to turn to, or null to face where it walks. One that only walks ahead turns there while it stands.</param>
 internal readonly record struct ArcStrideOrder(Double3? Place, double Speed, double Left, Double3? Face)
 {
+    /// <summary>How sharply its way turns ahead, from 0 (straight) to 1.</summary>
+    public double Bend { get; init; }
+
     /// <summary>Whether it has no strength: it sinks down over its feet until it has it again.</summary>
     public bool Weak { get; init; }
 

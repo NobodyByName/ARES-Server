@@ -264,7 +264,7 @@ public sealed class RaidGameData
         }
 
         // A walk that does not fit its legs is refused here, not when the first one spawns.
-        _ = new ArcStride(profile, walker, null);
+        _ = ArcWalking.RigOf(profile, walker, null, null);
         if (profile.Head is { } head)
         {
             _ = new ArcHead(head, walker, 0);

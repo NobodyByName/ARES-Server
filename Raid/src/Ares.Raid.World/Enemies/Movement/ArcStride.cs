@@ -14,7 +14,7 @@ namespace Ares.Raid.World.Enemies.Movement;
 /// need it. The body's height and tilt follow the ground its feet stand on, and how its legs are turned follows from
 /// where its feet are (<see cref="ArcLeg"/>). It gives the same walk for the same orders.
 /// </summary>
-internal sealed partial class ArcStride : IArcJumper
+internal sealed partial class ArcStride : IArcJumper, IArcTreader
 {
     // Speeds the body turns up to its fastest turn within, in degrees per second squared, and how hard it turns toward a
     // way: this many degrees per second for each degree it is off.
@@ -294,6 +294,15 @@ internal sealed partial class ArcStride : IArcJumper
         }
     }
 
+    /// <inheritdoc/>
+    public int? Sole(int leg) => _feet[leg].Lost ? null : 0;
+
+    /// <inheritdoc/>
+    public Double3 EndAt(int leg) => _poses[leg].Foot;
+
+    /// <inheritdoc/>
+    public (double Ago, double Seconds)? OutOfTurn(int leg) => null;
+
     /// <summary>Whether a jump into the air comes down on ground with room for it to walk on, with nothing in the way.</summary>
     /// <param name="plan">The jump.</param>
     /// <returns>Whether it does; always true where it knows no ways.</returns>
@@ -480,7 +489,7 @@ internal sealed partial class ArcStride : IArcJumper
             return;
         }
 
-        Drive(seconds, Array.Exists(_feet, foot => foot.Stomps) ? ArcStrideOrder.Stand() : order);
+        Drive(seconds, order);
         double speed = _level.Length();
         ArcStrideStep step = StepAt(speed);
         Tread(seconds, step);
@@ -587,24 +596,16 @@ internal sealed partial class ArcStride : IArcJumper
 
         _stride = (_stride + (seconds / step.Seconds)) % 1;
         double swing = 1 - step.Standing;
-        // While one stomps, the others stand once they have done the step they were on.
-        bool stomps = Array.Exists(_feet, foot => foot.Stomps);
         for (int leg = 0; leg < _feet.Length; leg++)
         {
             ref Foot foot = ref _feet[leg];
-            if (foot.Stomps)
-            {
-                MoveStomp(seconds, ref foot);
-                continue;
-            }
-
             if (!foot.Swings)
             {
                 foot = foot with { Stood = foot.Stood + seconds, Kept = foot.Kept && !moves };
                 double turn = ((_stride - _stances[leg].Phase + 1) % 1) / swing;
                 bool due = turn <= 0.5 && foot.Stood >= LeastStand * step.Seconds && (moves || !Near(leg));
                 double miss = foot.Lost ? 0 : Misses(leg);
-                if (stomps || (!due && !(miss > Strain && !foot.Kept && Standing() > (miss > 2 * Strain ? 1 : 2))))
+                if (!due && !(miss > Strain && !foot.Kept && Standing() > (miss > 2 * Strain ? 1 : 2)))
                 {
                     continue;
                 }
@@ -612,7 +613,7 @@ internal sealed partial class ArcStride : IArcJumper
                 foot = foot with { Swings = true, From = foot.At, To = foot.At, Through = 0, Lift = step.Lift, Kept = !moves };
             }
 
-            foot = foot with { Through = foot.Through + (seconds / Math.Max(swing * step.Seconds, foot.Takes)), Kept = foot.Kept && !moves };
+            foot = foot with { Through = foot.Through + (seconds / (swing * step.Seconds)), Kept = foot.Kept && !moves };
             if (foot.Through >= 1)
             {
                 foot = new Foot(foot.Footing with { Place = foot.To }) { Lost = foot.Lost, Kept = foot.Kept };
@@ -790,13 +791,13 @@ internal sealed partial class ArcStride : IArcJumper
         Double3 middle = default;
         foreach (ref readonly Foot foot in _feet.AsSpan())
         {
-            middle += (foot.Bears - (ArcHoverMath.Up * (foot.Lost ? sag : 0))) * (1.0 / _feet.Length);
+            middle += (foot.To - (ArcHoverMath.Up * (foot.Lost ? sag : 0))) * (1.0 / _feet.Length);
         }
 
         (double xx, double xy, double yy, double xz, double yz) = (0, 0, 0, 0, 0);
         foreach (ref readonly Foot foot in _feet.AsSpan())
         {
-            Double3 way = foot.Bears - (ArcHoverMath.Up * (foot.Lost ? sag : 0)) - middle;
+            Double3 way = foot.To - (ArcHoverMath.Up * (foot.Lost ? sag : 0)) - middle;
             (double x, double y) = (Double3.Dot(way, forward), Double3.Dot(way, right));
             (xx, xy, yy, xz, yz) = (xx + (x * x), xy + (x * y), yy + (y * y), xz + (x * way.Z), yz + (y * way.Z));
         }
@@ -815,7 +816,7 @@ internal sealed partial class ArcStride : IArcJumper
         for (int leg = 0; leg < _feet.Length; leg++)
         {
             ref Foot foot = ref _feet[leg];
-            if (foot.Swings || foot.Lost || foot.Stomps || Misses(leg) <= DragRoom)
+            if (foot.Swings || foot.Lost || Misses(leg) <= DragRoom)
             {
                 continue;
             }
