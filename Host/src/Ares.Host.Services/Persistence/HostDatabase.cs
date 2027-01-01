@@ -15,8 +15,8 @@ namespace Ares.Host.Services.Persistence;
 /// <summary>A stale database update; callers must reload before trying the operation again.</summary>
 public sealed class PersistenceConflictException() : InvalidOperationException("Player data changed; reload before retrying");
 
-/// <summary>A database failure: MongoDB unreachable, or an operation it rejected.</summary>
-public sealed class PersistenceException(string message, Exception cause) : InvalidOperationException(message, cause);
+/// <summary>A database failure: MongoDB unreachable or not set up for ARES, or an operation it rejected.</summary>
+public sealed class PersistenceException(string message, Exception? cause = null) : InvalidOperationException(message, cause);
 
 /// <summary>The skills a raid reservation holds, as its record stores them.</summary>
 internal sealed record ReservedSkills(IReadOnlyList<SkillRank> Ranks);
@@ -73,9 +73,11 @@ public sealed partial class HostDatabase : IDisposable
         }
     }
 
-    /// <summary>Creates the indexes the account table relies on.</summary>
+    /// <summary>Checks that MongoDB can do what ARES needs, and creates the indexes the account table relies on.</summary>
+    /// <exception cref="PersistenceException">MongoDB is unreachable, or runs without a replica set.</exception>
     public void Initialize()
     {
+        RequireReplicaSet(Execute(() => _client.GetDatabase("admin").RunCommand<BsonDocument>(new BsonDocument("hello", 1))));
         Execute(() => _accounts.Indexes.CreateMany(
         [
             new CreateIndexModel<BsonDocument>(Builders<BsonDocument>.IndexKeys.Ascending("nameKey"), new CreateIndexOptions { Unique = true }),
@@ -83,6 +85,22 @@ public sealed partial class HostDatabase : IDisposable
         ]));
         InitializeSocial();
         InitializeInvites();
+    }
+
+    /// <summary>Checks that MongoDB has transactions. A single server has none, and that would only show once a player changes something.</summary>
+    /// <param name="hello">Its answer to the command <c>hello</c>.</param>
+    /// <exception cref="PersistenceException">It has none; the message says what to do.</exception>
+    internal static void RequireReplicaSet(BsonDocument hello)
+    {
+        if (hello.Contains("setName") || hello.GetValue("msg", "") == "isdbgrid")
+        {
+            return;
+        }
+
+        throw new PersistenceException(hello.Contains("isreplicaset")
+            ? "MongoDB has a replica set that was never started. Run rs.initiate() once in mongosh, as the README of ARES-Server shows"
+            : "MongoDB runs without a replica set, which ARES needs, also with a single server. Set replSetName in its configuration, restart it "
+                + "and run rs.initiate() once in mongosh, as the README of ARES-Server shows");
     }
 
     /// <summary>Stores a new account with empty game settings and inventory.</summary>
