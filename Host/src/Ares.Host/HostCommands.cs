@@ -68,7 +68,7 @@ internal sealed partial class HostCommands(JsonEventLog log)
             "account rename <name> <new-name>  Rename an account (also its in-game name)",
             "account ban <name> / account unban <name>  Block or allow sign-in",
             "account delete <name>  Delete an account and all its player data",
-            "account onboarding <name>  Send a player through the first start of a new account again: settings, videos, onboarding raid (where they can only walk around so far) and character creator; the inventory stays",
+            "account onboarding <name>  Send a player through the first start of a new account again: settings, videos, onboarding raid and character creator; the inventory stays",
             "account onboarding <name> off  Count the whole first start as done, as for every other account",
         ], (words, _, reply) => RunGuarded("Account command", reply, services => Account(services, words, reply)),
             Complete: preceding => preceding switch

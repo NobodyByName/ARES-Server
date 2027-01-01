@@ -6,7 +6,7 @@ using Ares.Structs.Net.Replication;
 
 namespace Ares.Raid.World.Enemies;
 
-/// <summary>Tracker Rounds marks on ARCs (<c>TaggingTime</c>).</summary>
+/// <summary>Tracker Rounds marks on ARCs (<c>TaggingTime</c>), and the tags of their ability systems clients know them by.</summary>
 public sealed partial class WorldArcs
 {
     private static readonly NetFieldTable s_tagFields = new(GameReplication.Catalog, CharacterDefaults.AbilitySystem.Class);
@@ -35,14 +35,15 @@ public sealed partial class WorldArcs
         return true;
     }
 
-    /// <summary>Whether an ARC is marked by Tracker Rounds at <paramref name="now"/>.</summary>
+    /// <summary>What an ARC is or does that its clients know by tags of its ability system.</summary>
     /// <param name="arc">The ARC.</param>
-    /// <param name="now">World time, in seconds.</param>
-    /// <returns>True while live and before its mark expires.</returns>
-    public bool IsTagged(WorldArc arc, double now)
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>The statuses; none for a wreck.</returns>
+    public ArcStatuses Statuses(WorldArc arc, double now)
     {
         ArgumentNullException.ThrowIfNull(arc);
-        return !IsWreck(arc) && !_arcs[arc.Index].Destroyed && now < _motions[arc.Index].TaggedUntil;
+        ArcStatuses marked = IsTagged(arc, now) ? ArcStatuses.Tagged : ArcStatuses.None;
+        return _motions[arc.Index].Pounce is { } pounce && !IsWreck(arc) ? marked | pounce.Statuses : marked;
     }
 
     /// <summary>Builds a tag-count update on an ARC's ability system component.</summary>
@@ -56,4 +57,8 @@ public sealed partial class WorldArcs
         delta.Write(writer);
         return ActorContentBlock.OfFields(s_tagFields.Count, new ActorFieldPayload(s_tagContainerField, writer.ToArray(), writer.Length));
     }
+
+    // Whether an ARC is marked by Tracker Rounds: while live and before its mark expires.
+    private bool IsTagged(WorldArc arc, double now) =>
+        !IsWreck(arc) && !_arcs[arc.Index].Destroyed && now < _motions[arc.Index].TaggedUntil;
 }

@@ -240,7 +240,7 @@ public sealed class QueenLaserTests
         Assert.InRange(ground.Flames.Count, 3, 6);
         Assert.All(ground.Flames, flame => Assert.InRange(flame.Z, WalkerYard.FloorHeight - 1, WalkerYard.FloorHeight + 1));
         Assert.All(ground.Flames.Zip(ground.Flames.Skip(1)).SkipLast(1), pair => Assert.True(ArcRoutes.Distance(pair.First, pair.Second) > laser.Scorch!.Radius));
-        yard.Until(() => yard.Arcs.Fires.Count == 0, 10);
+        yard.Until(() => !yard.Arcs.Fires.Contains(ground), 10);
         Assert.InRange(yard.Now - over, 2, laser.Scorch!.Seconds + 0.1);
     }
 
@@ -259,7 +259,7 @@ public sealed class QueenLaserTests
     {
         ArcBuild queen = TestGameData.Arc(Arcs.Queen);
         SkipWithout(queen);
-        WalkerYard yard = new(Arcs.Queen, shutIn: false, build => WithoutGrenades(Calm(build, capability, change)), walls);
+        WalkerYard yard = new(Arcs.Queen, shutIn: false, build => WalkerYard.OnlyUses(WithoutGrenades(Calm(build, capability, change)), capability), walls);
         yard.Run(1);
         yard.Player(Distance);
         yard.Fight();

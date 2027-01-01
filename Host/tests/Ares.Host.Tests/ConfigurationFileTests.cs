@@ -212,6 +212,11 @@ public sealed class ConfigurationFileTests : IDisposable
     [InlineData("session-control-token-file = operator-token", "requires both")]
     [InlineData("raid-players = 0", "--raid-players must be at least 1")]
     [InlineData("raid-fill-seconds = 1801", "--raid-fill-seconds must be from 0 to 1800")]
+    [InlineData("onboarding = true", "--onboarding must be on or off")]
+    [InlineData("onboarding-raids = 0", "--onboarding-raids must be 1-1000")]
+    [InlineData("raid-port = 65535", "--onboarding-raids")]
+    [InlineData("raid-control-port = 18079", "must not include the Host --port")]
+    [InlineData("raid-control-port = 19000\nadmin-port = 19001", "not in the --raid-control-port range")]
     [InlineData("raid-start-attempts = 0", "--raid-start-attempts must be 1-100")]
     [InlineData("loot-cull-distance = 0", "--loot-cull-distance must be at least 1")]
     [InlineData("extraction-ready-seconds = -1", "--extraction-seconds and --extraction-ready-seconds must be 0 or more")]
@@ -388,6 +393,30 @@ public sealed class ConfigurationFileTests : IDisposable
         {
             Assert.Equal(option.Default, shipped[option.Key]);
         }
+    }
+
+    [Theory]
+    [InlineData("", true, 1)]
+    [InlineData("onboarding = on\nonboarding-raids = 4", true, 4)]
+    [InlineData("onboarding = off", false, 1)]
+    public void New_accounts_start_with_the_onboarding_raid_unless_it_is_off_also_with_a_file_from_before_the_setting(string content, bool on, int raids)
+    {
+        Write(content);
+        HostSettings settings = Parse().Settings;
+        Assert.Equal((on, raids), (settings.Onboarding, settings.OnboardingRaids));
+    }
+
+    [Fact]
+    public void The_voice_port_is_none_of_the_raids_ports()
+    {
+        File.WriteAllText(Path.Combine(_directory, "operator-token"), new string('a', 64));
+        File.WriteAllText(Path.Combine(_directory, "ARES-Raid"), "");
+
+        // One raid and one onboarding raid take the raid port and the one after it.
+        Write("raid-executable = ARES-Raid\nsession-control-token-file = operator-token\nraid-port = 18079\nvoice-port = 18081");
+        Assert.Equal(18081, Parse().Settings.VoicePort);
+        Write("raid-executable = ARES-Raid\nsession-control-token-file = operator-token\nraid-port = 18080\nvoice-port = 18081");
+        Assert.Contains("--voice-port must not be in the --raid-port range", Assert.Throws<CommandLineException>(() => Parse()).Message, StringComparison.Ordinal);
     }
 
     [Fact]

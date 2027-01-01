@@ -127,6 +127,9 @@ internal static class HostOptions
         GameBuild.SteamBuildId.ToString(CultureInfo.InvariantCulture));
     internal static HostOption RaidCapacity { get; } = new("raid-capacity", "<n>", "Most raids Host runs at once",
         HostSettings.DefaultRaidCapacity.ToString(CultureInfo.InvariantCulture));
+    internal static HostOption Onboarding { get; } = new("onboarding", "<mode>", "Whether new accounts start with the onboarding raid: on or off", "on");
+    internal static HostOption OnboardingRaids { get; } = new("onboarding-raids", "<n>",
+        "Most onboarding raids at once, on top of --raid-capacity; they use the ports after those raids'", Text(HostSettings.DefaultOnboardingRaids));
     internal static HostOption LogFile { get; } = new("log-file", "<path>", "Append JSON events to a file while keeping the console interactive");
     internal static HostOption Console { get; } = new("console", "<mode>", "Console: auto, interactive, plain or json", "auto");
     private static HostOption ShareLog { get; } = new(HostCommands.ShareLog, "<file>", "Alone: copy a log without names, ids and addresses, to post it, and exit");
@@ -138,7 +141,7 @@ internal static class HostOptions
     [
         Port, Bind, PublicOrigin, AllowNetworkClients, MongoDbUri, MongoDbUriFile, MongoDbDatabase, RaidExecutable, SessionControlTokenFile,
         RaidPlayers, RaidFillSeconds, RaidStartAttempts, RaidPort, RaidControlPort, AdminPort, RaidMaps, MapConditions, RaidLighting, LootCullDistance, ExtractionSeconds, ExtractionReadySeconds, ExploitTrapResetSeconds, HatchOpenSeconds, OverweightSlowdownPercent, ShieldSkillSlowdownPercent, GearWearRate, RaidStartElapsedSeconds, GameDataDirectory, ContentDirectory, ChangesDirectory, PluginsDirectory, PluginsOff, StashUpgradeCoins, BonusStashUpgradeValue, EnvoyRotationStart, EnvoyRotationDays, SkillResetCoins, ClientFeatureFlags, VoicePort, VoiceAddress, VoiceUrl, PartyMaxSize, PartyConfirmSeconds, OfflineAfterSeconds, MaxBlockedPlayers, Registration, AuthKeyFile,
-        ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, LogFile, Console,
+        ArchiveKeysFile, ServerName, Motd, GameBuildId, RaidCapacity, Onboarding, OnboardingRaids, LogFile, Console,
     ];
 
     /// <summary>Options that take no argument.</summary>

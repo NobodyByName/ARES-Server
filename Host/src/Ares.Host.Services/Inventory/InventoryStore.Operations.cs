@@ -10,6 +10,9 @@ public sealed partial class InventoryStore
 {
     private const int MaximumReceipts = 32;
 
+    // Removed item ids that the receipts before the newest keep together. A full stash of weapons has about 3000.
+    private const int MaximumOlderDeletedIds = 4096;
+
     public ServiceReply Commit(InventoryOperationsRequest request, DateTimeOffset now)
     {
         ServiceReply reply = Commit(request, now, out ReservedLook? look);
@@ -139,13 +142,13 @@ public sealed partial class InventoryStore
             IReadOnlyList<string> deleted;
             try
             {
-                InventoryProjection projection = InventoryProjection.Create(Catalog, _userId, candidate);
+                InventoryProjection projection = Project(candidate);
                 HashSet<string> remaining = projection.Snapshot.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
                 deleted = [.. before.Keys.Where(id => !remaining.Contains(id))];
                 candidate = candidate with
                 {
                     OperationReceipts = string.IsNullOrEmpty(request.RequestId) ? _state.OperationReceipts
-                        : [.. _state.OperationReceipts.TakeLast(MaximumReceipts - 1), new InventoryOperationReceipt(request.RequestId, digest) { DeletedItemIds = deleted }],
+                        : WithReceipt(_state.OperationReceipts, new InventoryOperationReceipt(request.RequestId, digest) { DeletedItemIds = deleted }),
                 };
                 Save(candidate, projection);
                 look = ReservedLookChange(saved.Cosmetics);
@@ -185,6 +188,22 @@ public sealed partial class InventoryStore
                 return fittings;
             }
         }
+    }
+
+    // The receipts with a new one, so that big sales don't fill the save. The oldest forget which items went away first: such a request still
+    // isn't carried out twice, only its repeated reply no longer names them.
+    private static List<InventoryOperationReceipt> WithReceipt(IReadOnlyList<InventoryOperationReceipt> receipts, InventoryOperationReceipt added)
+    {
+        int left = MaximumOlderDeletedIds;
+        List<InventoryOperationReceipt> kept = [added];
+        foreach (InventoryOperationReceipt receipt in receipts.Reverse().Take(MaximumReceipts - 1))
+        {
+            left -= receipt.DeletedItemIds.Count;
+            kept.Add(left >= 0 ? receipt : receipt with { DeletedItemIds = [] });
+        }
+
+        kept.Reverse();
+        return kept;
     }
 
     /// <summary>The operation batch that performs a direct item upgrade call.</summary>

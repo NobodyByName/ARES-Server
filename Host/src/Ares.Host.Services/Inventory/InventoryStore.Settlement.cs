@@ -1,3 +1,4 @@
+using System.Text.Json.Nodes;
 using Ares.Common.Game.Inventory;
 using Ares.Host.Services.Content;
 using Ares.Structs.Backend.Progression;
@@ -199,14 +200,31 @@ public sealed partial class InventoryStore
     private RaidSettlement SettleOnboarding(RaidResult result, DateTimeOffset now)
     {
         long revision = checked(_state.Revision + 1);
-        Save(_state with { Revision = revision, Stash = StashWithExtracted(result, ItemETag(revision), now.ToUnixTimeMilliseconds()), RaidTicketId = null });
+        PlayerStash stash = StashWithExtracted(result, ItemETag(revision), now.ToUnixTimeMilliseconds(), out int lost);
+        PlayerInventory settled = _state with { Revision = revision, Stash = stash, RaidTicketId = null };
+        Save(settled, ProjectSettled(settled, settled.Stash));
+        LogLostLoot(lost);
         return RaidSettlement.Saved;
     }
 
-    // The stash after a raid the equipped loadout stayed home from. Unless the player extracted, it is left untouched.
-    // Guess: on extraction, carried items go to the stash while it has free slots, and the rest is lost.
-    private PlayerStash StashWithExtracted(RaidResult result, string etag, long updatedAt)
+    private void LogLostLoot(int stacks)
     {
+        if (stacks > 0)
+        {
+            _log?.Write(new JsonObject { ["player_data"] = "loot_without_room", ["player"] = _userId, ["stacks_lost"] = stacks });
+        }
+    }
+
+    // The projection of an inventory after a raid, whose stash may hold as many items as the settled one: a result is never refused for them.
+    private InventoryProjection ProjectSettled(PlayerInventory inventory, PlayerStash settled) =>
+        InventoryProjection.Create(Catalog, _userId, inventory, settled.Items.Count);
+
+    // The stash after a raid the equipped loadout stayed home from. Unless the player extracted, it is left untouched.
+    // Guess: on extraction, carried items go to the stash while it has free slots, and the rest is lost. A stash with more items than slots
+    // did not get there by playing, so it keeps them up to as many as the largest stash has slots, where they wait for room unseen.
+    private PlayerStash StashWithExtracted(RaidResult result, string etag, long updatedAt, out int lost)
+    {
+        lost = 0;
         PlayerStash stash = _state.Stash;
         if (result is not { Outcome: RaidOutcomes.Extracted, Items.Count: > 0 })
         {
@@ -214,7 +232,8 @@ public sealed partial class InventoryStore
         }
 
         HashSet<string> stashIds = stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
-        int remaining = Math.Max(0, Catalog.Capacity(_state, InventoryArea.Stash) - stash.Items.Count);
+        int slots = Catalog.Capacity(_state, InventoryArea.Stash);
+        int remaining = Math.Max(0, (stash.Items.Count > slots ? Catalog.LargestStashCapacity : slots) - stash.Items.Count);
         List<OwnedItem> added = [];
         foreach (CarriedItem carried in result.Items)
         {
@@ -225,6 +244,7 @@ public sealed partial class InventoryStore
 
             if (added.Count >= remaining)
             {
+                lost++;
                 continue;
             }
 
@@ -254,7 +274,7 @@ public sealed partial class InventoryStore
         PlayerInventory candidate = _state with
         {
             Revision = revision,
-            Stash = StashWithExtracted(result, etag, updatedAt),
+            Stash = StashWithExtracted(result, etag, updatedAt, out int lost),
             RaidTicketId = null,
             Experience = _state.Experience + Math.Min(result.Experience, LevelTracks.MaximumAmount - _state.Experience),
             RaidsPlayed = Math.Min(_state.KnownRaidsPlayed + 1, LevelTracks.MaximumAmount),
@@ -263,6 +283,7 @@ public sealed partial class InventoryStore
             Quests = Catalog.QuestBook.WithProgress(_state.Quests, result.Quests, etag, updatedAt),
         };
         SaveSettled(WithRaid(_rules.FinishDoneQuests(candidate, etag, updatedAt), result, now), result, now);
+        LogLostLoot(lost);
         return RaidSettlement.Saved;
     }
 
@@ -272,7 +293,7 @@ public sealed partial class InventoryStore
     {
         inventory = Catalog.Feats.Enabled ? _rules.WithFeatProgress(inventory, result.Quests, ItemETag(inventory.Revision), now.ToUnixTimeMilliseconds()) : inventory;
         inventory = Catalog.Projects.Enabled ? _rules.WithProjectProgress(inventory, result.Quests, ItemETag(inventory.Revision), now.ToUnixTimeMilliseconds()) : inventory;
-        InventoryProjection projection = InventoryProjection.Create(Catalog, _userId, inventory);
+        InventoryProjection projection = ProjectSettled(inventory, inventory.Stash);
         PlayerInventory settled = _plugins?.ChangeSettledInventory(inventory, result, changed =>
         {
             PlayerInventory complete = WithLayout(changed with
@@ -281,7 +302,7 @@ public sealed partial class InventoryStore
                 RaidTicketId = null,
                 OperationReceipts = inventory.OperationReceipts,
             }, now);
-            InventoryProjection changedProjection = InventoryProjection.Create(Catalog, _userId, complete);
+            InventoryProjection changedProjection = ProjectSettled(complete, inventory.Stash);
             _ = Serialize(complete);
             projection = changedProjection;
             return complete;

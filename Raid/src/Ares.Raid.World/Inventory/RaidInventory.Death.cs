@@ -27,7 +27,7 @@ public sealed partial class RaidInventory
         int[] containers = keepSafePocket ? [Loadout, Backpack, Belt, Auxiliary] : [Loadout, Backpack, Belt, Auxiliary, SafePouch];
         foreach (int container in containers)
         {
-            foreach (ContainerItem item in Containers[container].Items.OfType<ContainerItem>())
+            foreach (ContainerItem item in Containers[container].Items.OfType<ContainerItem>().Where(item => item.Amount > 0))
             {
                 Add(item);
             }

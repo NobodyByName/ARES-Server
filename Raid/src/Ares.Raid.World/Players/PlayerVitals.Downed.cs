@@ -314,6 +314,10 @@ public sealed partial class PlayerVitals
     /// <returns>False when the character is not downed.</returns>
     public bool Revive() => ReviveAt(PlayerDowning.ReviveHealth(MaxHealth));
 
+    /// <summary>Gets the downed character up now with full health, as if it had never gone down.</summary>
+    /// <returns>False when the character is not downed.</returns>
+    public bool ReviveFully() => ReviveAt(MaxHealth);
+
     // Revives the downed character now with `health` clamped to [0, MaxHealth] and ends its bleed.
     private bool ReviveAt(double health)
     {

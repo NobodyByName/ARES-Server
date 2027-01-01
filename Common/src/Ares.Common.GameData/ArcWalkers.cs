@@ -39,7 +39,7 @@ public sealed class ArcWalkers
         foreach (ArcWalkerBody body in walker.Bodies)
         {
             bool valid = body.PartId >= 0 && body.PartId < model.Parts.Count && model.Parts[body.PartId].Bone == body.Bone
-                && (body.Joint is { } joint ? known.Contains(joint.ParentPartId) : known.Count == 0) && known.Add(body.PartId);
+                && (body.Joint is { } joint ? known.Contains(joint.ParentPartId) : known.Count == 0) && body.Mass is null or > 0 && known.Add(body.PartId);
             if (!valid)
             {
                 throw new GameDataException($"The body {body.Bone} of the ARC walker {walker.ArcClass} is not a part of it or comes before its parent");
