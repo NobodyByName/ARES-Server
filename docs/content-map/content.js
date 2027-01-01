@@ -350,7 +350,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "working",
-              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. They put down Surge Coils, Noisemakers, Deadlines and White Flags and bar doors with Door Blockers, which is not yet shown in a live run. The other traps are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. They put down Surge Coils, Noisemakers, Deadlines, White Flags, Remote Raider Flares, Fireworks Boxes and Gas Grenade Traps and bar doors with Door Blockers, which is not yet shown in a live run. The traps with a smoke, blaze or lure grenade are missing."
             },
             {
               "name": "Gadgets",
@@ -3450,10 +3450,7 @@ globalThis.AresContent = {
               "name": "Gas Grenade Trap",
               "technical": "DA_Item_LaserTrap_StaminaDoT",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down. After a second its laser is on, and whoever walks into it, its owner too, or shoots the trap gets the cloud of a Gas Grenade there. Its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Lure Grenade Trap",
@@ -3488,10 +3485,7 @@ globalThis.AresContent = {
               "name": "Remote Raider Flare",
               "technical": "DA_Item_Deployable_RemoteFlareTrap",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down and set it off from afar with the remote in their hand. The flare of a downed raider then goes up over it for everybody to see. Shots break it, and its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Barricade Kit",
@@ -3515,10 +3509,7 @@ globalThis.AresContent = {
               "name": "Fireworks Box",
               "technical": "DA_Item_RemoteTrap_FireworkBox",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down and set it off from afar with the remote in their hand. It launches twelve rockets, the same for everybody, which ARCs hear from farther than a gun. It explodes when it is shot. In the game some of the rockets explode and do damage too; here none does. Not yet shown in a live run."
             },
             {
               "name": "Emperor Beacon",

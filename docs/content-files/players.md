@@ -239,6 +239,9 @@ What is missing so far:
 - Players don't see on an ARC that it is stunned, only that it sinks or stands still and stops shooting.
 - Only bullets damage a mine or a trap. Explosions, another mine's included, and melee attacks do nothing to it.
 - A Surge Coil doesn't lure ARCs, which it does in the game.
+- In the game, some of the twelve rockets of a Fireworks Box explode and do damage. Which ones isn't in the game files, so here
+  all of them are only for show. The box itself does explode when it is shot.
+- The Smoke, Blaze and Lure Grenade Traps can't be put down until their grenades can be thrown.
 
 These are ARES's guesses:
 
@@ -256,8 +259,11 @@ These are ARES's guesses:
 - Each shock of a Surge Coil goes to the nearest player or ARC in its sight, its owner included. It stuns every kind of ARC as a
   whole and equally long.
 - ARCs hear a Noisemaker from about one and a half times as far as an ordinary gun. The game says how much louder it is; that
-  this works as it does for guns is the guess.
-- Traps stay, and are noticed by ARCs, as mines are. What is left of a broken Surge Coil stays until the raid ends.
+  this works as it does for guns is the guess. Each rocket of a Fireworks Box is as loud as that.
+- A Remote Raider Flare flies like the flare of a downed raider and burns five seconds longer, as the game says; that it exists
+  that much longer too is the guess.
+- Traps stay, and are noticed by ARCs, as mines are. What is left of a Surge Coil, a Remote Raider Flare or a Fireworks Box stays
+  until the raid ends.
 - A Door Blocker fits every door the game says it does, locked doors and doors without power too. Anybody can breach the door,
   which then opens if it would without the blocker. A door that power opens by itself opens and loses its blocker.
 - No mine or trap does anything to a player in the pod of an extraction capsule while `podProtection` in
