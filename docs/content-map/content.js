@@ -11726,13 +11726,13 @@ globalThis.AresContent = {
               "name": "Player stats",
               "technical": "Codex_PlayerStats",
               "status": "present",
-              "note": "Damage, kills, heals, revives, consumables, containers and items crafted at stations and in raids. Guesses: damage to raiders is health and shield together, a container counts once a raid when it is opened, and research points don't count as crafted items. Only the crafted items were checked in a live run."
+              "note": "Damage, kills, heals, revives, consumables, containers and items crafted at stations and in raids. Guesses: damage to raiders is health and shield together, a container counts once a raid when it is opened, crafting counts the items made and not the crafts, and research points don't count as crafted items. Only the crafted items were checked in a live run."
             },
             {
               "name": "Round history",
               "technical": "Codex_RoundHistory",
               "status": "present",
-              "note": "The raids of the last 14 days, at most 200. Guess: a raid that a server error ended is not in it. Not yet shown in a live run."
+              "note": "The raids of the last 14 days, at most 50. Guess: a raid that a server error ended is not in it. Not yet shown in a live run."
             },
             {
               "name": "Rank",

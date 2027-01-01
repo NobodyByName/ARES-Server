@@ -180,7 +180,7 @@ public sealed record PlayerInventory(long Revision, PlayerStash Stash, PlayerLoa
     /// </summary>
     public IReadOnlyList<int> CodexTexts { get; init; } = [];
 
-    /// <summary>What raids counted about the player since ARES counts it, added up.</summary>
+    /// <summary>What raids and the stations counted about the player since ARES counts it, added up.</summary>
     public IReadOnlyList<PlayerStat> Stats { get; init; } = [];
 
     /// <summary>The raids the player finished lately, the oldest first.</summary>

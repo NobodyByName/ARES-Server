@@ -53,8 +53,10 @@ nothing to set.
 - 18 more texts wait for something ARES doesn't have or count yet: the Vaporizer, the ARC Turbine, the Hydra, the Practice
   Range, the Outpost, the Frigate's cargo, the Deforester, a Supply Call Station and an item used against the Emperor.
 - The rank in the player stats stays empty.
-- How the official game counts some of the stats is a guess: damage to raiders is health and shield together, without what hits those who are down, a container counts
-  once a raid when it is opened, research points don't count as crafted items, and a raid that a server error ended isn't listed.
+- How the official game counts some of the stats is a guess: damage to raiders is health and shield together, without what hits
+  those who are down, a container counts once a raid when it is opened, crafting counts the items made and not the crafts (two
+  bandages from one craft are two), research points don't count as crafted items, and a raid that a server error ended isn't
+  listed.
 
 ## Console commands
 

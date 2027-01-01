@@ -73,7 +73,7 @@ public sealed partial class InventoryStore
         }
     }
 
-    /// <summary>What raids counted about the player (<c>POST /v1/pioneer/stats/player-v2</c>), for the account and for its raider, which it has one of.</summary>
+    /// <summary>What raids and the stations counted about the player (<c>POST /v1/pioneer/stats/player-v2</c>), for the account and for its raider, which it has one of.</summary>
     public PlayerStatsResponse PlayerStats()
     {
         IReadOnlyList<PlayerStat> stats = Inventory.Stats;
