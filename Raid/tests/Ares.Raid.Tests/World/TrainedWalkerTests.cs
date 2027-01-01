@@ -22,6 +22,12 @@ public sealed class TrainedWalkerTests
         { nameof(Arcs.Bastion), 75, [195, 240], [0.9, 1.3], [2, 3, 4], [30, 60], 5 },
         { nameof(Arcs.Bastion), -75, [195, 240], [0.9, 1.3], [2, 3, 4], [50, 85], 5 },
         { nameof(Arcs.Bastion), 180, [190, 235], [0.9, 1.4], [2, 3, 4], [50, 85], 9 },
+
+        // A Bombardier has the same legs, but more to carry.
+        { nameof(Arcs.Bombardier), 0, [145, 190], [1.1, 1.6], [2, 3, 4], [12, 45], 5 },
+        { nameof(Arcs.Bombardier), 75, [170, 210], [1.1, 1.7], [2, 3, 4], [15, 50], 5 },
+        { nameof(Arcs.Bombardier), -75, [170, 210], [1.1, 1.7], [2, 3, 4], [15, 50], 5 },
+        { nameof(Arcs.Bombardier), 180, [195, 240], [1.0, 1.7], [2, 3, 4], [30, 75], 6 },
     };
 
     [RealDataTheory]
@@ -42,6 +48,7 @@ public sealed class TrainedWalkerTests
     [RealDataTheory]
     [InlineData(nameof(Arcs.Leaper))]
     [InlineData(nameof(Arcs.Bastion))]
+    [InlineData(nameof(Arcs.Bombardier))]
     public void Wherever_it_stops_it_soon_stands_still(string kind)
     {
         ArcTrainedRig rig = Rig(kind);
@@ -67,6 +74,7 @@ public sealed class TrainedWalkerTests
     [RealDataTheory]
     [InlineData(nameof(Arcs.Leaper))]
     [InlineData(nameof(Arcs.Bastion))]
+    [InlineData(nameof(Arcs.Bombardier))]
     public void Its_wreck_comes_to_rest_and_all_its_parts_lie_on_the_floor(string kind)
     {
         WalkerYard yard = Yard(kind);
@@ -84,6 +92,7 @@ public sealed class TrainedWalkerTests
     [RealDataTheory]
     [InlineData(nameof(Arcs.Leaper))]
     [InlineData(nameof(Arcs.Bastion))]
+    [InlineData(nameof(Arcs.Bombardier))]
     public void Far_from_players_it_sleeps_without_moving_and_wakes_when_one_comes(string kind)
     {
         WalkerYard yard = Yard(kind);
@@ -99,11 +108,13 @@ public sealed class TrainedWalkerTests
         yard.Run(5);
         Assert.Equal(sleeps, yard.Pose.Location);
 
-        yard.Player(5000);
+        // Farther away than a mortar reaches, so that every one of them has to walk.
+        yard.Player(15000);
         yard.Fight();
         yard.Run(0.5);
         Assert.False(yard.Arcs.Sleeps(yard.Arc));
-        yard.Until(() => yard.Distance(5000) < 3500, 20);
+        double away = yard.Distance(15000);
+        yard.Until(() => yard.Distance(15000) < away - 1500, 20);
     }
 
     [RealDataTheory]
@@ -111,6 +122,8 @@ public sealed class TrainedWalkerTests
     [InlineData(nameof(Arcs.Leaper), "LowerLeg_L_01", "LowerLeg_R_02")]
     [InlineData(nameof(Arcs.Bastion), "LowerLeg_01_L_01")]
     [InlineData(nameof(Arcs.Bastion), "LowerLeg_01_L_01", "LowerLeg_01_R_02")]
+    [InlineData(nameof(Arcs.Bombardier), "LowerLeg_01_L_01")]
+    [InlineData(nameof(Arcs.Bombardier), "LowerLeg_01_L_01", "LowerLeg_01_R_02")]
     public void It_still_comes_after_a_player_when_it_lost_legs(string kind, params string[] lost)
     {
         WalkerYard yard = Yard(kind);
@@ -120,9 +133,9 @@ public sealed class TrainedWalkerTests
             Assert.NotNull(yard.Arcs.Break(yard.Arc, bone));
         }
 
-        yard.Player(8000);
+        yard.Player(15000);
         yard.Fight();
-        yard.Until(() => yard.Distance(8000) < 6000, 60);
+        yard.Until(() => yard.Distance(15000) < 13000, 60);
         Assert.False(yard.Arcs.IsWreck(yard.Arc));
     }
 

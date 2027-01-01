@@ -16,7 +16,7 @@ namespace Ares.Raid.Tests.World;
 public sealed class TrainedWalkMapTests
 {
     private const double Step = ArcWalking.StepSeconds;
-    private const int WaysPerSpawner = 3;
+    private const int WaysPerSpawner = 2;
     private const double ShortestWay = 2000;
     private const double LongestWay = 15000;
 
@@ -27,7 +27,7 @@ public sealed class TrainedWalkMapTests
     // to about one in ten.
     private const double LeastArrived = 0.8;
 
-    private static readonly ArcClass[] s_walkers = [Arcs.Leaper, Arcs.Bastion];
+    private static readonly ArcClass[] s_walkers = [Arcs.Leaper, Arcs.Bastion, Arcs.Bombardier];
 
     private static readonly ArcPerception s_calm = new(ArcAiState.Idle, 0, null, false, null, double.NegativeInfinity, null, false);
 

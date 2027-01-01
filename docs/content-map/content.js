@@ -1600,7 +1600,7 @@ globalThis.AresContent = {
               "name": "Bombardier",
               "technical": "DA_EnemyType_ChonkPlatform_Mortar",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it and those it walks into, shakes off players who stand on it, calls two Spotters, staggers with its head hanging when a weak point or a leg breaks, loses legs and falls apart. How fast it walks in a fight, how near it still fires, how it limps, when a player counts as on it and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can be shot down."
+              "note": "Built, but not yet seen in a live run: walks on six legs, stops where it sees players and lobs shells at them, pushes away players near it and those it walks into, shakes off players who stand on it, calls two Spotters, staggers with its head hanging when a weak point or a leg breaks, loses legs and falls apart. With the game's own trained networks, which an operator needs an older copy of the game for, physics moves its body, legs and head, and it walks sideways to face its target. The way it braces itself to fire is missing. How fast it walks in a fight, how near it still fires, how it limps, when a player counts as on it and what its parts hold are estimates. When and where its Spotters come is a guess too. Its shells can be shot down."
             },
             {
               "name": "Queen",
