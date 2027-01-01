@@ -451,6 +451,23 @@ public sealed partial class HostDatabase : IDisposable
         }
     }
 
+    /// <summary>Sends a lightweight <c>ping</c> command to MongoDB, respecting <paramref name="cancellationToken"/>.</summary>
+    /// <returns><see langword="true"/> when MongoDB answers; <see langword="false"/> if unreachable, rejected, or cancelled.</returns>
+    public async Task<bool> PingAsync(CancellationToken cancellationToken = default)
+    {
+        try
+        {
+            _ = await _client.GetDatabase("admin")
+                .RunCommandAsync<BsonDocument>(new BsonDocument("ping", 1), cancellationToken: cancellationToken)
+                .ConfigureAwait(false);
+            return true;
+        }
+        catch (Exception error) when (error is OperationCanceledException or MongoException or TimeoutException)
+        {
+            return false;
+        }
+    }
+
     /// <summary>Releases this Host's MongoDB client connections.</summary>
     public void Dispose() => _client.Dispose();
 
