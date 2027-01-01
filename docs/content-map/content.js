@@ -192,7 +192,7 @@ globalThis.AresContent = {
             {
               "name": "Snowblind",
               "status": "present",
-              "note": "The cold of the storm, the sight and sound of its wind, and snow piles to search. What the snow piles hold is a guess. The Storm Huts are there with their loot but stay closed: nothing opens them yet. The wind's push on raiders and the Queen are missing."
+              "note": "The cold of the storm, the sight and sound of its wind, and snow piles to search. What the snow piles hold is a guess. The nine Storm Huts open with an override code. The ARCs a hut's alarm calls, the wind's push on raiders and the Queen are missing."
             },
             {
               "name": "Lush Blooms",
@@ -4021,8 +4021,8 @@ globalThis.AresContent = {
             {
               "name": "Storm Hut Override Code",
               "technical": "DA_Item_Salvage_BlizzardKeyItem",
-              "status": "missing",
-              "note": "Lies buried in Snowblind raids and opens a Storm Hut. The places where it lies give nothing yet, and no hut opens."
+              "status": "present",
+              "note": "Lies buried in Snowblind raids. It opens one Storm Hut, which uses it up and sets off the hut's alarm. Who extracts with it is left with an expired one. How often it lies in places that give other things too is a guess. The ARCs the alarm calls are missing. Not yet shown in a live run."
             }
           ]
         },
@@ -13272,7 +13272,7 @@ globalThis.AresContent = {
               "name": "Buried loot",
               "technical": "BP_BuriedDetectableItemBase",
               "status": "present",
-              "note": "Ammo boxes, medical bags, weapon cases, suitcases and single items under the ground of every map but Stella Montis. Raiders find them with a metal detector and dig them up; some bring up a Tick or a mine that goes off under who steps off it. What a suitcase holds is a guess, and the places with the key of the Storm Huts give nothing yet. Not yet shown in a live run.",
+              "note": "Ammo boxes, medical bags, weapon cases, suitcases and single items under the ground of every map but Stella Montis. Raiders find them with a metal detector and dig them up; some bring up a Tick or a mine that goes off under who steps off it. What a suitcase holds is a guess. Not yet shown in a live run.",
               "waitingOn": [
                 "gadgets"
               ]

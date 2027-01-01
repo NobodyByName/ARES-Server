@@ -164,7 +164,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-5-41"></a>Dam Control Tower Key | Done |  |
 | <a id="content-root-4-5-42"></a>Dam Staff Room Key | Done |  |
 | <a id="content-root-4-5-43"></a>Dam Surveillance Key | Done |  |
-| <a id="content-root-4-5-44"></a>Storm Hut Override Code | Not implemented | Lies buried in Snowblind raids and opens a Storm Hut. The places where it lies give nothing yet, and no hut opens. |
+| <a id="content-root-4-5-44"></a>Storm Hut Override Code | Present | Lies buried in Snowblind raids. It opens one Storm Hut, which uses it up and sets off the hut's alarm. Who extracts with it is left with an expired one. How often it lies in places that give other things too is a guess. The ARCs the alarm calls are missing. Not yet shown in a live run. |
 
 <a id="content-root-4-6"></a>
 
