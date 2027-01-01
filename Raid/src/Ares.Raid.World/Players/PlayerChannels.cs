@@ -652,6 +652,12 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
             return;
         }
 
+        if ((request.Request & PendulumInput.PressRequest) != 0 && !repeated)
+        {
+            // The client starts the interaction itself at once, also one that is refused here.
+            _frames.ForgetEndedInteraction();
+        }
+
         bool stunned = Stunned(now);
         bool knockedBack = KnockedBack;
         if (stunned || knockedBack || !LifeAllows(request.Target))

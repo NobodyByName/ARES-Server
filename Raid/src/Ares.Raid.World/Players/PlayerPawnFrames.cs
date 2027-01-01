@@ -191,6 +191,18 @@ internal sealed partial class PlayerPawnFrames
     public void FailInteraction() =>
         _interaction = _interaction is { } ended ? ended with { Event = LastInteractionEvent.Failed } : null;
 
+    /// <summary>
+    /// The client starts another interaction: the frames no longer show a server-run one that is over. The client would take it
+    /// for the newest one and play its end again, its character reaching for what it used before.
+    /// </summary>
+    public void ForgetEndedInteraction()
+    {
+        if (_interaction is { Event: LastInteractionEvent.Succeeded or LastInteractionEvent.Failed })
+        {
+            _interaction = null;
+        }
+    }
+
     /// <summary>Numbers a new server-run interaction.</summary>
     /// <returns>Its sequence number.</returns>
     public uint NextInteractionSequence() => ++_interactionCount;
@@ -752,7 +764,7 @@ internal sealed partial class PlayerPawnFrames
     }
 
     /// <summary>
-    /// Pawn frames carry no interaction state, so the client's own one (requested, holding, succeeded) is reset by each
+    /// Pawn frames carry no interaction the client runs itself, so its own one (requested, holding, succeeded) is reset by each
     /// frame; none are sent while this player breaches and just after it succeeds.
     /// </summary>
     /// <param name="player">The player's channels.</param>
