@@ -142,12 +142,13 @@ public sealed class ChannelLayout
     /// <param name="frigateContainers">Number of loot containers aboard the Frigate.</param>
     /// <param name="frigateWeakPoints">Number of weak points aboard the Frigate.</param>
     /// <param name="roofRaiders">Number of raiders on roofs.</param>
+    /// <param name="stormHutLamps">Number of lamps on Storm Huts.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
         int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0, int husks = 0,
         int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0, int ziplineLaunchers = 0, int bridges = 0, int bridgeLevers = 0, int supplyDepots = 0,
         int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int iceBlockers = 0, int powerStations = 0, int signalDevices = 0, int lifts = 0, int cloudHoles = 0,
-        int frigateDevices = 0, int frigateContainers = 0, int frigateWeakPoints = 0, int roofRaiders = 0)
+        int frigateDevices = 0, int frigateContainers = 0, int frigateWeakPoints = 0, int roofRaiders = 0, int stormHutLamps = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -212,6 +213,7 @@ public sealed class ChannelLayout
         RoofRaider = new ChannelRange(FrigateWeakPoints.End, roofRaiders);
         Traps = new ChannelRange(RoofRaider.End, TrapChannels);
         DoorBlockers = new ChannelRange(Traps.End, DoorBlockerChannels);
+        StormHutLamps = new ChannelRange(DoorBlockers.End, stormHutLamps);
     }
 
     private const int GrenadeChannels = 16;
@@ -416,6 +418,9 @@ public sealed class ChannelLayout
 
     /// <summary>The Door Blockers on doors near the player; they share these channels.</summary>
     public ChannelRange DoorBlockers { get; }
+
+    /// <summary>The lamps on the raid's Storm Huts, one channel each; none in a raid without any.</summary>
+    public ChannelRange StormHutLamps { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

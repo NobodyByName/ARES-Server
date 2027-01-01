@@ -92,6 +92,7 @@ public sealed partial class RaidWorld
         SignalCircuits = SignalCircuitStates.Of(map.SignalCircuits, map.Doors, DoorStates, ActiveDataLayers, TakeForSignalDropzone, seed);
         FlashFreezeCatalog = worlds.FlashFreezes;
         FlashFreezes = BringsFlashFreezes(GameData, round) ? new FlashFreezeStates(map.FlashFreezes!, GameData.FlashFreezes.WarningSeconds, map.Doors, DoorStates, seed) : null;
+        (StormHutCatalog, StormHuts) = (worlds.StormHuts, StormHutStates.Of(map.Doors, DoorStates));
         _starts = Spawns.Eligible(map, round, ActiveDataLayers);
         if (_starts.Count == 0)
         {
@@ -285,7 +286,7 @@ public sealed partial class RaidWorld
             Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0, BirdFlocks?.Count ?? 0,
             CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0, Lifts?.Lifts.Length ?? 0,
             Frigate?.CloudHole is null ? 0 : 1, FrigateCatalog?.Count ?? 0, FrigateContainers?.Count ?? 0, FrigateWeakPointCatalog?.Count ?? 0,
-            RoofRaider is null ? 0 : 1);
+            RoofRaider is null ? 0 : 1, StormHuts?.Count ?? 0);
         CloudHoleBunches = Frigate?.CloudHole is { } hole ? new CloudHoleBunches(replication, hole) : null;
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);

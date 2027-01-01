@@ -73,6 +73,7 @@ internal sealed class PlayerFamilies
             new PlayerLandings(),
             new PlayerAreaLootValues(),
             new PlayerFlashFreezes(raid.Channels.FlashFreezes, raid.Channels.FlashFreezeLamps),
+            new PlayerStormHuts(raid.Channels.StormHutLamps),
             new PlayerIceBlockers(raid.Channels.IceBlockers),
             new PlayerLightning(),
             new PlayerFrigate(),

@@ -653,7 +653,8 @@ public sealed partial class DoorStates
 
     /// <summary>
     /// Unlocks a locked door with unlock items; its open/close buttons then work (unless it is barricaded or without power). One
-    /// that opens for good (<see cref="DoorPlacement.OpensForGood"/>) opens at the next <see cref="Advance"/> instead.
+    /// that opens for good (<see cref="DoorPlacement.OpensForGood"/>) opens at the next <see cref="Advance"/> instead, and a Storm
+    /// Hut's opens then too.
     /// </summary>
     /// <param name="index">Door index.</param>
     /// <returns>Whether the door was unlocked.</returns>
@@ -754,7 +755,7 @@ public sealed partial class DoorStates
         }
 
         _states[index] = (state with { Lock = DoorLockState.Unlocked }, revision + 1, until);
-        if (_placements[index].OpensForGood)
+        if (_placements[index] is { OpensForGood: true } or { Hut: not null })
         {
             _opening.Enqueue(index);
         }
