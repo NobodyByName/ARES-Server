@@ -1,4 +1,7 @@
+using Ares.Common.Game.Inventory;
+using Ares.Common.Game.Quests;
 using Ares.Common.Testing;
+using Ares.Raid.Tests.Quests;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
@@ -177,6 +180,20 @@ public sealed class SeekerGrenadeTests
         Assert.False(session.Member.Vitals.IsFullHealth);
     }
 
+    /// <summary>"Sparks Fly": destroy a Hornet with any grenade.</summary>
+    [RealDataFact]
+    public void A_hornet_it_destroys_counts_for_a_quest_that_asks_for_a_grenade()
+    {
+        ScriptedPlayer session = Ready(out double at, WeaponTests.WithWeapons() with { Quests = [new AcceptedQuest(370879218, [])] });
+        WorldArc hornet = Arc(session, Arcs.Hornet, 3000, 900);
+        _ = Throw(session, at, 500);
+        ThrownMissile missile = UntilMissile(ref at, session);
+        Until(() => missile.EndedAt is not null, ref at, 4, session);
+
+        Assert.Equal(ArcLife.Dead, session.Raid.Arcs.Health(hornet)!.Life);
+        Assert.Equal(1, session.Member.Quests.Amount(142010260).Total);
+    }
+
     [RealDataFact]
     public void The_dome_of_an_arc_that_stops_what_raiders_throw_takes_its_missile()
     {
@@ -197,10 +214,10 @@ public sealed class SeekerGrenadeTests
         Assert.Contains("shield dome", Assert.Single(session.Raid.ThrownMissiles.Events), StringComparison.Ordinal);
     }
 
-    private static ScriptedPlayer Ready(out double at)
+    private static ScriptedPlayer Ready(out double at, PlayerLoadout? loadout = null)
     {
         Assert.SkipWhen(Seeker is null, "The game data was extracted before it held how the missile flies.");
-        return RaiderFireTests.OnFloor(null, out at);
+        return RaiderFireTests.OnFloor(null, out at, loadout);
     }
 
     private static WorldArc Arc(ScriptedPlayer session, ArcClass kind, double beside, double above)

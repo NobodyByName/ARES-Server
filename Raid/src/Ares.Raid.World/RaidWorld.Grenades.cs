@@ -169,7 +169,7 @@ public sealed partial class RaidWorld
         if (grenade.Definition.Blast is { Damage: { } damage } blast)
         {
             Hurt(grenade.Owner, grenade.Item, grenade.Location, blast.Area, damage, blast.HurtsOwner,
-                grenade.Definition.PlayerDamageFactor ?? 1);
+                grenade.Definition.PlayerDamageFactor ?? 1, thrown: grenade.Index);
         }
 
         if (grenade.Definition.Blast is { Effects.Count: > 0 } shock)

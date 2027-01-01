@@ -42,7 +42,6 @@ public sealed class ShippedQuestTests
         141256458, // Damage ARC Turbines
         162092216, // Search Raider Caches
         280984905, // Loot ARC enemies
-        316800189, // Damage ARC using Wolfpack
         319235079, // Search Raider Caches
         334497027, // Disarm mines during Locked Gate
         350916637, // Loot ARC enemies
@@ -52,7 +51,6 @@ public sealed class ShippedQuestTests
         503439121, // Search Supply Drops
         504630503, // Search Supply Drops
         524287842, // Search Supply Drops
-        572760761, // Destroy multiple ARC enemies with a Wolfpack
         637091121, // Damage ARC enemies using Pop Triggers
         648405770, // Search Supply Drops
         667934268, // Damage ARC enemies using Fireball Burners
@@ -229,7 +227,7 @@ public sealed class ShippedQuestTests
             data.Items.FirearmsByClass.ContainsKey(item.ItemClass) || data.Items.JumpMinesByTechnicalName.ContainsKey(item.TechnicalName) || item.TechnicalName == GameNames.Items.RaiderTool
             || (data.Items.DeployableTrapsByTechnicalName.TryGetValue(item.TechnicalName, out DeployableTrapDefinition? trap) && trap.Blast?.Damage is not null)
             || (data.Items.ThrowablesByTechnicalName.TryGetValue(item.TechnicalName, out ThrowableDefinition? thrown) && WorldGrenades.IsSupported(thrown)
-                && (thrown.Blast?.Damage is not null || (thrown.Leaves is { } left && data.Items.GroundFiresByClass.ContainsKey(left))));
+                && ((thrown.Blast ?? thrown.Missiles?.Blast)?.Damage is not null || (thrown.Leaves is { } left && data.Items.GroundFiresByClass.ContainsKey(left))));
 
         private bool Has(long item) => data.Items.All.Any(known => data.QuestTargets.IsItem(item, known));
     }

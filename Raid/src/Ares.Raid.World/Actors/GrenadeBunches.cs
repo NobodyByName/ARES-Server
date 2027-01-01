@@ -182,7 +182,7 @@ public sealed class GrenadeBunches
     {
         ArgumentNullException.ThrowIfNull(grenade);
         return ThrownItems.Of(grenade.Definition.TechnicalName) is not { } own ? ExplodeBunch(channel, grenade.DetonateOnImpact)
-            : own.EndCall is { } call ? CallBunch(channel, own.ActorClass, call)
+            : own.EndCall is { } call ? CallBunch(channel, own.ActorClass, call, own.EndReason)
             : null;
     }
 
@@ -206,9 +206,12 @@ public sealed class GrenadeBunches
             new Dictionary<string, object?> { [PropertyNames.DestructionTriggerType] = impact ? ArcGrenades.Impact : ArcGrenades.Exploded },
             RpcDirection.Multicast));
 
-    // A call without parameters.
-    private ChannelBunch CallBunch(int channel, string actorClass, string call) =>
-        Bunches.Actor(channel, _replication.Calls().Call(actorClass, call, new Dictionary<string, object?>(), RpcDirection.Multicast));
+    // A call without parameters, or with only why the throwable is gone.
+    private ChannelBunch CallBunch(int channel, string actorClass, string call, ulong? reason = null)
+    {
+        Dictionary<string, object?> parameters = reason is { } why ? new() { [PropertyNames.DestructionTriggerType] = why } : [];
+        return Bunches.Actor(channel, _replication.Calls().Call(actorClass, call, parameters, RpcDirection.Multicast));
+    }
 
     // A lure stays solid where it sticks, so that shots hit it.
     private static ulong Collision(RaidGrenade grenade) => grenade.StuckAt is null || grenade.IsLure ? ArcGrenades.CollisionEnabled : NoCollision;

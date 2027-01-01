@@ -225,7 +225,8 @@ public sealed class WorldGrenades(
     /// (<see cref="ThrownItem.SecondsFromTouch"/>) and the Seeker Grenade.
     /// </returns>
     public static bool IsSupported(ThrowableDefinition definition) =>
-        IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition) || IsLure(definition) || IsSeeker(definition) || (SecondsFromTouch(definition) is not null && definition.MaxLaunchVelocity > 0);
+        IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition) || IsLure(definition) || IsSeeker(definition) || IsWolfpack(definition)
+        || (SecondsFromTouch(definition) is not null && definition.MaxLaunchVelocity > 0);
 
     // How long after its first touch one goes off; null for one with a fuse from the throw.
     private static double? SecondsFromTouch(ThrowableDefinition definition) => IsImpact(definition) ? 0 : ThrownItems.Of(definition.TechnicalName)?.SecondsFromTouch;
@@ -364,6 +365,10 @@ public sealed class WorldGrenades(
     // The Seeker Grenade, which sends a missile at an ARC it finds.
     private static bool IsSeeker(ThrowableDefinition definition) =>
         definition is { RemoteTrigger: false, MaxLaunchVelocity: > 0, Missiles: { Flight: not null, Seeking: not null } };
+
+    // The Wolfpack, which bursts into missiles that it shares out among the ARCs around it.
+    private static bool IsWolfpack(ThrowableDefinition definition) =>
+        definition is { RemoteTrigger: false, FuseSeconds: > 0, MaxLaunchVelocity: > 0, Missiles: { Flight: not null, Sharing: not null } };
 
     private static Vector3D Cross(Vector3D a, Vector3D b) => new((a.Y * b.Z) - (a.Z * b.Y), (a.Z * b.X) - (a.X * b.Z), (a.X * b.Y) - (a.Y * b.X));
 

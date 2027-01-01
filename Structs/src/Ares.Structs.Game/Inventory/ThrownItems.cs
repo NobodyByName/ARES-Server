@@ -20,6 +20,9 @@ public sealed record ThrownItem(string TechnicalName, string ActorClass, string?
     /// <summary>The call that tells clients that it found none and gives up; null for one that looks for none.</summary>
     public string? GaveUpCall { get; init; }
 
+    /// <summary>What its <see cref="EndCall"/> names as the reason (<c>EWorldItemTriggerTypes</c>); null for a call that names none.</summary>
+    public ulong? EndReason { get; init; }
+
     /// <summary>The noise its class makes as it goes off, by the tag ARCs hear it with; null for one that its <see cref="ThrowableDefinition"/> tells.</summary>
     public string? Noise { get; init; }
 }
@@ -66,7 +69,10 @@ public static class ThrownItems
         GaveUpCall = FunctionNames.MulticastPlayTimeOutEffect,
     };
 
-    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel, Lure, Seeker];
+    /// <summary>The Wolfpack, which bursts into missiles for the ARCs around it. Its fuse starts with the throw (<c>Start</c>), and clients show the burst for that.</summary>
+    public static ThrownItem Wolfpack { get; } = new("DA_Item_ScatterMissileGrenade", ClassPaths.WorldItem, FunctionNames.MulticastDestroyReason) { EndReason = 0 };
+
+    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel, Lure, Seeker, Wolfpack];
 
     /// <summary>The class and the end of a throwable.</summary>
     /// <param name="technicalName">Its item, by technical name.</param>

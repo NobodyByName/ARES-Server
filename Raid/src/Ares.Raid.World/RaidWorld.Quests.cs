@@ -200,7 +200,7 @@ public sealed partial class RaidWorld
         }
 
         Quests.Destroyed(killer, arc);
-        Quests.DestroyedAtOnce(killer, arc, damage.At);
+        Quests.DestroyedAtOnce(killer, arc, damage.At, damage.Thrown);
     }
 
     // The ARC a player stands on: their client says it is something that moves, and an ARC is right below them. The closest one counts.

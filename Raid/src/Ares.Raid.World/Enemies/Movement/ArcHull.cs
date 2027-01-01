@@ -66,6 +66,9 @@ internal sealed class ArcHull
     /// <summary>How far any part is from the middle of the ARC at most, whatever it does, in centimetres.</summary>
     public double Reach { get; }
 
+    /// <summary>The parts that are still on it, by id.</summary>
+    public IReadOnlyList<int> Parts => [.. _parts.Where(posed => _attached(posed.Body.BodyPartId)).SelectMany(posed => posed.Body.Shapes).Select(shape => shape.PartId).Distinct().Where(_attached)];
+
     /// <summary>The first part a ball meets on a straight way.</summary>
     /// <param name="from">Where its middle starts, in world centimetres.</param>
     /// <param name="to">Where its middle gets to.</param>

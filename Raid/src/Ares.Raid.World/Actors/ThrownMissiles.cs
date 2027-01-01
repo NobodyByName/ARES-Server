@@ -81,6 +81,9 @@ public sealed class ThrownMissile
     /// <summary>Its velocity, in centimetres per second; none once it ended.</summary>
     public Vector3D Velocity => Ending == ThrownMissileEnding.Flying ? _steering.Velocity.ToVector3D() : default;
 
+    /// <summary>The velocity it has, or had when it ended.</summary>
+    public Vector3D Flew => _steering.Velocity.ToVector3D();
+
     /// <summary>The way it points, which is the way it flies.</summary>
     public Rotator Rotation => _steering.Velocity is var flies && flies == default ? _facing : new Rotator(
         double.RadiansToDegrees(Math.Atan2(flies.Z, double.Hypot(flies.X, flies.Y))), double.RadiansToDegrees(Math.Atan2(flies.Y, flies.X)), 0);
@@ -123,9 +126,9 @@ public sealed class ThrownMissile
             return;
         }
 
-        if (arcs.Middle(target.Arc, target.Part) is not { } place)
+        if (arcs.Middle(target.Arc, target.Part) is not { } place || (!Armed && arcs.Body(target.Arc) is null))
         {
-            // A part that broke off meanwhile is no target any more.
+            // A part that broke off meanwhile is no target any more, and an ARC that was destroyed before it got it never is.
             (_target, _steering.HasTarget) = (null, false);
             return;
         }
