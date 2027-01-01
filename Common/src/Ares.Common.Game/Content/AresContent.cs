@@ -248,7 +248,7 @@ public sealed class AresContent
         Feats = new FeatContent(Read<FeatsDocument>(FeatsFile), QuestTexts, Quests, problem => Invalid(FeatsFile, problem));
         RewardPasses = new RewardPassContent(Read<RewardPassesDocument>(RewardPassesFile), problem => Invalid(RewardPassesFile, problem));
         Store = new StoreContent(Read<StoreDocument>(StoreFile), problem => Invalid(StoreFile, problem));
-        StoreTexts = new StoreTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<long, string>>>(StoreTextsFile), Store, problem => Invalid(StoreTextsFile, problem));
+        StoreTexts = new StoreTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<long, string>?>>(StoreTextsFile), Store, problem => Invalid(StoreTextsFile, problem));
         ProjectTexts = new ProjectTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, ProjectText?>?>>(ProjectTextsFile), problem => Invalid(ProjectTextsFile, problem));
         Projects = new ProjectContent(Read<ProjectsDocument>(ProjectsFile), QuestTexts, [.. Quests, .. Feats.All], problem => Invalid(ProjectsFile, problem));
         ProjectTexts.Check(Projects.All, problem => Invalid(ProjectTextsFile, problem));
