@@ -221,7 +221,7 @@ public sealed partial class InventoryStore
 
     // The stash after a raid the equipped loadout stayed home from. Unless the player extracted, it is left untouched.
     // Guess: on extraction, carried items go to the stash while it has free slots, and the rest is lost. A stash with more items than slots
-    // did not get there by playing, so there everything is kept and waits for room like the other items without a slot.
+    // did not get there by playing, so it keeps them up to as many as the largest stash has slots, where they wait for room unseen.
     private PlayerStash StashWithExtracted(RaidResult result, string etag, long updatedAt, out int lost)
     {
         lost = 0;
@@ -232,8 +232,8 @@ public sealed partial class InventoryStore
         }
 
         HashSet<string> stashIds = stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
-        int free = Catalog.Capacity(_state, InventoryArea.Stash) - stash.Items.Count;
-        int remaining = free < 0 ? result.Items.Count : free;
+        int slots = Catalog.Capacity(_state, InventoryArea.Stash);
+        int remaining = Math.Max(0, (stash.Items.Count > slots ? Catalog.LargestStashCapacity : slots) - stash.Items.Count);
         List<OwnedItem> added = [];
         foreach (CarriedItem carried in result.Items)
         {

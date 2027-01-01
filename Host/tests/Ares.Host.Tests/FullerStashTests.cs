@@ -99,6 +99,37 @@ public sealed class FullerStashTests : IDisposable
         Assert.Contains("\"player_data\":\"unknown_stash_container\"", _log.ToString(), StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void Loot_is_kept_only_up_to_the_slots_of_the_largest_stash()
+    {
+        int largest = TestCatalog.Real.StashCapacity(new PlayerStash(TestCatalog.Content.Stash.Tiers[^1].GameAssetId, [])
+        {
+            BonusContainerAssetId = TestCatalog.Content.Stash.BonusTiers[^1].GameAssetId,
+        });
+        _ = Overfill();
+        InventoryStore store = Open();
+        for (int raid = 0; store.Inventory.Stash.Items.Count < largest; raid++)
+        {
+            Assert.True(raid < largest);
+            Extract(store, $"raid-{raid}", 10);
+        }
+
+        Extract(store, "last", 3);
+
+        Assert.Equal(largest, store.Inventory.Stash.Items.Count);
+        Assert.Contains("\"stacks_lost\":3", _log.ToString(), StringComparison.Ordinal);
+
+        static void Extract(InventoryStore store, string id, int stacks)
+        {
+            string ticket = Guid.NewGuid().ToString("D");
+            PlayerLoadout reserved = store.Reserve(ticket, PlayerInventory.Empty.Loadout);
+            CarriedItem[] loot = [.. Enumerable.Range(0, stacks).Select(slot => new CarriedItem(CarriedPlaces.Backpack, slot,
+                new InventoryItem($"{id}-{slot}", TestCatalog.Asset(ItemTechnicalNames.RubberDuck), 1, [], OwnedItem.FullDurability, OwnedItem.FullDurability, "", "", 0)))];
+            Assert.Equal(RaidSettlement.Saved,
+                store.Settle(new RaidResult(ticket, TestDatabase.UserId, reserved.Revision, RaidOutcomes.Extracted, loot), DateTimeOffset.UnixEpoch));
+        }
+    }
+
     // Saves more items than the first size of the stash has slots, as a bigger one held them.
     private IReadOnlyList<OwnedItem> Overfill()
     {
