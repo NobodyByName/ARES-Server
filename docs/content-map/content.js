@@ -10723,8 +10723,8 @@ globalThis.AresContent = {
                 {
                   "name": "POI The Dam Old Battleground",
                   "technical": "DA_QuestArea_POI_TheDam_OldBattleground",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "A visit here unlocks a text of the Codex; not yet shown in a live run."
                 },
                 {
                   "name": "POI The Dam Pattern House",
@@ -10890,8 +10890,8 @@ globalThis.AresContent = {
                 {
                   "name": "Buried City Market Correction",
                   "technical": "DA_QuestArea_BuriedCity_MarketCorrection",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "A visit here unlocks a text of the Codex; not yet shown in a live run."
                 },
                 {
                   "name": "Buried City Old Town",
@@ -11027,8 +11027,8 @@ globalThis.AresContent = {
                 {
                   "name": "POI Spaceport Launch Towers",
                   "technical": "DA_QuestArea_POI_Spaceport_LaunchTowers",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "A visit here unlocks a text of the Codex; not yet shown in a live run."
                 },
                 {
                   "name": "POI Spaceport Medical Bay",
@@ -11111,8 +11111,8 @@ globalThis.AresContent = {
                 {
                   "name": "Spaceport Hidden Bunker Sphere",
                   "technical": "DA_QuestArea_Spaceport_HiddenBunker_Sphere",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Spaceport Trench Towers",
@@ -11134,8 +11134,8 @@ globalThis.AresContent = {
                 {
                   "name": "Blue Gate",
                   "technical": "DA_QuestArea_BlueGate",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "A visit here unlocks a text of the Codex; not yet shown in a live run."
                 },
                 {
                   "name": "Blue Gate The Clean Dream",
@@ -11176,8 +11176,8 @@ globalThis.AresContent = {
                 {
                   "name": "POI BG Mantikor Site Entrance",
                   "technical": "DA_QuestArea_POI_BG_MantikorSiteEntrance",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "A visit here unlocks a text of the Codex; not yet shown in a live run."
                 },
                 {
                   "name": "POI BG Modified Wreck",
@@ -11381,14 +11381,14 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Industrial East Bank Gas Station",
                   "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank_GasStation",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Industrial East Bank Sub Station",
                   "technical": "DA_QuestArea_FrozenTrails_IndustrialEastBank_SubStation",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Main POI",
@@ -11405,8 +11405,8 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Northen Tracks Researcher Lodgings",
                   "technical": "DA_QuestArea_FrozenTrails_NorthenTracks_ResearcherLodgings",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Observatory",
@@ -11417,8 +11417,8 @@ globalThis.AresContent = {
                 {
                   "name": "Frozen Trails Radio Tower",
                   "technical": "DA_QuestArea_FrozenTrails_RadioTower",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "Raids count the goals of quests here; not yet shown in a live run."
                 },
                 {
                   "name": "Frozen Trails Railyard",
@@ -11526,8 +11526,8 @@ globalThis.AresContent = {
                 {
                   "name": "Harvester",
                   "technical": "DA_QuestArea_Harvester",
-                  "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "status": "present",
+                  "note": "A visit here unlocks a text of the Codex; not yet shown in a live run."
                 },
                 {
                   "name": "Highlighted Loot Area",
@@ -11551,7 +11551,7 @@ globalThis.AresContent = {
                   "name": "POI Practice Range",
                   "technical": "DA_QuestArea_POI_PracticeRange",
                   "status": "missing",
-                  "note": "No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet."
+                  "note": "A visit here unlocks a text of the Codex, but the Practice Range can't be entered yet."
                 },
                 {
                   "name": "Raider Memorial Husk",

@@ -187,7 +187,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-0-3"></a>POI The Dam Flood Access Tunnel Water | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-4"></a>POI The Dam Generator Complex | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-5"></a>POI The Dam Hydroponic Dome Complex | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-0-6"></a>POI The Dam Old Battleground | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-0-6"></a>POI The Dam Old Battleground | Present | A visit here unlocks a text of the Codex; not yet shown in a live run. |
 | <a id="content-root-10-6-0-7"></a>POI The Dam Pattern House | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-8"></a>POI The Dam Red Lakes | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-0-9"></a>POI The Dam Research Lab | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -221,7 +221,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-1-8"></a>Buried City Hospital | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-1-9"></a>Buried City Library | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-1-10"></a>Buried City Marked For Death | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-1-11"></a>Buried City Market Correction | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-1-11"></a>Buried City Market Correction | Present | A visit here unlocks a text of the Codex; not yet shown in a live run. |
 | <a id="content-root-10-6-1-12"></a>Buried City Old Town | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-1-13"></a>Buried City Piazza Arbusto Pharmacy | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-1-14"></a>Buried City Piazza Roma | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -250,7 +250,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-2-8"></a>POI Spaceport Control Tower Top | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-9"></a>POI Spaceport Electrical Substation | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-10"></a>POI Spaceport Inside Walls | Present | Raids count the goals of Trials here; not yet shown in a live run. |
-| <a id="content-root-10-6-2-11"></a>POI Spaceport Launch Towers | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-2-11"></a>POI Spaceport Launch Towers | Present | A visit here unlocks a text of the Codex; not yet shown in a live run. |
 | <a id="content-root-10-6-2-12"></a>POI Spaceport Medical Bay | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-13"></a>POI Spaceport Tunnels | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-14"></a>POI Spaceport Water Towers | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -264,7 +264,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-2-22"></a>Spaceport Hidden Bunker Monitoring Room | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-23"></a>Spaceport Hidden Bunker Power Room | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-24"></a>Spaceport Hidden Bunker Server Hall | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-2-25"></a>Spaceport Hidden Bunker Sphere | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-2-25"></a>Spaceport Hidden Bunker Sphere | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-2-26"></a>Spaceport Trench Towers | Present | Raids count the goals of quests here; not yet shown in a live run. |
 
 <a id="content-root-10-6-3"></a>
@@ -274,14 +274,14 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-10-6-3-0"></a>BG Olive Grove | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-3-1"></a>Blue Gate | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-3-1"></a>Blue Gate | Present | A visit here unlocks a text of the Codex; not yet shown in a live run. |
 | <a id="content-root-10-6-3-2"></a>Blue Gate The Clean Dream | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-3-3"></a>POI BG Abandoned Housing Project | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-3-4"></a>POI BG ARCDeforestation Zone | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-3-5"></a>POI BG Broken Earth | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-3-6"></a>POI BG Broken Earth Deforester | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-3-7"></a>POI BG Checkpoint | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-3-8"></a>POI BG Mantikor Site Entrance | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-3-8"></a>POI BG Mantikor Site Entrance | Present | A visit here unlocks a text of the Codex; not yet shown in a live run. |
 | <a id="content-root-10-6-3-9"></a>POI BG Modified Wreck | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-3-10"></a>POI BG Research Center | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-3-11"></a>POI BG Traffic Tunnel | Present | Raids count the goals of quests here; not yet shown in a live run. |
@@ -326,13 +326,13 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-5-5"></a>Frozen Trails Fallen ARCWreckage | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-6"></a>Frozen Trails Train Tracks South01 | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-7"></a>Frozen Trails Fallen Collector | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-5-8"></a>Frozen Trails Industrial East Bank Gas Station | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
-| <a id="content-root-10-6-5-9"></a>Frozen Trails Industrial East Bank Sub Station | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-5-8"></a>Frozen Trails Industrial East Bank Gas Station | Present | Raids count the goals of quests here; not yet shown in a live run. |
+| <a id="content-root-10-6-5-9"></a>Frozen Trails Industrial East Bank Sub Station | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-10"></a>Frozen Trails Main POI | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-11"></a>Frozen Trails Northen Tracks | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-5-12"></a>Frozen Trails Northen Tracks Researcher Lodgings | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-5-12"></a>Frozen Trails Northen Tracks Researcher Lodgings | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-13"></a>Frozen Trails Observatory | Present | Raids count the goals of Trials here; not yet shown in a live run. |
-| <a id="content-root-10-6-5-14"></a>Frozen Trails Radio Tower | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-5-14"></a>Frozen Trails Radio Tower | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-15"></a>Frozen Trails Railyard | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-16"></a>Frozen Trails Railyard Sewers | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-5-17"></a>Frozen Trails Village Central Station | Present | Raids count the goals of Trials here; not yet shown in a live run. |
@@ -362,11 +362,11 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-10-6-7-1"></a>Bilguns Raider Camp | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-7-2"></a>Broken Monument Hallowed Grounds | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-7-3"></a>Formicia Outpost | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-7-4"></a>Harvester | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-7-4"></a>Harvester | Present | A visit here unlocks a text of the Codex; not yet shown in a live run. |
 | <a id="content-root-10-6-7-5"></a>Highlighted Loot Area | Working | Raids count the goals of quests here. Shown in a live run on Blue Gate, not yet on the other maps. |
 | <a id="content-root-10-6-7-6"></a>Offer Refuse Caches | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-7-7"></a>POI Alcantara | Present | Raids count the goals of quests here; not yet shown in a live run. |
-| <a id="content-root-10-6-7-8"></a>POI Practice Range | Not implemented | No trader quest is about this area. The codex entries, masteries or other quests that use it don't exist yet. |
+| <a id="content-root-10-6-7-8"></a>POI Practice Range | Not implemented | A visit here unlocks a text of the Codex, but the Practice Range can't be entered yet. |
 | <a id="content-root-10-6-7-9"></a>Raider Memorial Husk | Present | Raids count the goals of quests here; not yet shown in a live run. |
 | <a id="content-root-10-6-7-10"></a>Locked Gate Tunnel Interior | Present | Raids count the goals of Trials here; not yet shown in a live run. |
 | <a id="content-root-10-6-7-11"></a>Enelica Buildings | Present | Raids count the goals of quests here; not yet shown in a live run. |
