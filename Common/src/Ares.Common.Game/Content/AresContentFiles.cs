@@ -1,3 +1,5 @@
+using System.Collections;
+using System.Reflection;
 using System.Text.Encodings.Web;
 using System.Text.Json;
 using System.Text.Json.Serialization;
@@ -179,7 +181,9 @@ internal static class AresContentReader
         try
         {
             using Stream stream = File.OpenRead(path);
-            return JsonSerializer.Deserialize<T>(stream, s_options) ?? throw new AresContentException($"{path} is empty (null).");
+            T value = JsonSerializer.Deserialize<T>(stream, s_options) ?? throw new AresContentException($"{path} is empty (null).");
+            CheckNullEntries(value, null, string.Empty, path, new NullabilityInfoContext(), new HashSet<object>(ReferenceEqualityComparer.Instance));
+            return value;
         }
         catch (JsonException error)
         {
@@ -193,4 +197,101 @@ internal static class AresContentReader
 
     /// <summary>The error for a file whose content contradicts itself.</summary>
     public static AresContentException Invalid(string directory, string file, string problem) => new($"{Path.Combine(directory, file)}: {problem}");
+
+    // System.Text.Json's RespectNullableAnnotations does not check elements of lists or values of dictionaries.
+    private static void CheckNullEntries(object value, NullabilityInfo? nullability, string location, string path, NullabilityInfoContext context, HashSet<object> visited)
+    {
+        if (value is string)
+        {
+            return;
+        }
+
+        Type type = value.GetType();
+        if (type.IsPrimitive || type.IsEnum || type == typeof(decimal) || type == typeof(DateTime) || type == typeof(DateTimeOffset)
+            || type == typeof(TimeSpan) || type == typeof(Guid) || type == typeof(Uri) || type == typeof(JsonElement))
+        {
+            return;
+        }
+
+        if (!type.IsValueType && !visited.Add(value))
+        {
+            return;
+        }
+
+        if (value is IDictionary dictionary)
+        {
+            NullabilityInfo? valueNullability = nullability is { GenericTypeArguments.Length: 2 } ? nullability.GenericTypeArguments[1] : null;
+            bool allowNull = valueNullability?.ReadState == NullabilityState.Nullable;
+            foreach (DictionaryEntry entry in dictionary)
+            {
+                string key = entry.Key?.ToString() ?? string.Empty;
+                string entryLocation = string.IsNullOrEmpty(location) ? key : $"{location}.{key}";
+                if (entry.Value is null)
+                {
+                    if (!allowNull)
+                    {
+                        throw new AresContentException($"{path}: {entryLocation} must not be null");
+                    }
+
+                    continue;
+                }
+
+                CheckNullEntries(entry.Value, valueNullability, entryLocation, path, context, visited);
+            }
+
+            return;
+        }
+
+        if (value is IList list)
+        {
+            NullabilityInfo? elementNullability = nullability switch
+            {
+                { ElementType: { } element } => element,
+                { GenericTypeArguments.Length: 1 } => nullability.GenericTypeArguments[0],
+                _ => null,
+            };
+            bool allowNull = elementNullability?.ReadState == NullabilityState.Nullable;
+            for (int index = 0; index < list.Count; index++)
+            {
+                string itemLocation = $"{location}[{index}]";
+                object? item = list[index];
+                if (item is null)
+                {
+                    if (!allowNull)
+                    {
+                        throw new AresContentException($"{path}: {itemLocation} must not be null");
+                    }
+
+                    continue;
+                }
+
+                CheckNullEntries(item, elementNullability, itemLocation, path, context, visited);
+            }
+
+            return;
+        }
+
+        foreach (PropertyInfo property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public))
+        {
+            if (property.GetIndexParameters().Length > 0 || !property.CanRead)
+            {
+                continue;
+            }
+
+            if (property.GetCustomAttribute<JsonIgnoreAttribute>() is { Condition: JsonIgnoreCondition.Always })
+            {
+                continue;
+            }
+
+            object? propertyValue = property.GetValue(value);
+            if (propertyValue is null)
+            {
+                continue;
+            }
+
+            string name = property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? property.Name;
+            string propertyLocation = string.IsNullOrEmpty(location) ? name : $"{location}.{name}";
+            CheckNullEntries(propertyValue, context.Create(property), propertyLocation, path, context, visited);
+        }
+    }
 }
