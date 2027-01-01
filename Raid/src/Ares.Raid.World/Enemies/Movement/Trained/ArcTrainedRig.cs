@@ -32,10 +32,10 @@ internal sealed class ArcTrainedRig : IArcJumper
     // How far from it something it only faces counts as being, in centimetres.
     private const double FocusDistance = 2000;
 
-    // It always moves a little where it stands, as long as it may be seen. Otherwise it stops once it stood for so long, in
-    // seconds, without getting faster than this (centimetres and radians per second).
+    // It always sways a little where it stands, as long as it may be seen. Otherwise it stops once it stood for so long, in
+    // seconds, without getting farther than this from where it was (centimetres) or turning faster (radians per second).
     private const double StillSeconds = 1;
-    private const double StillSpeed = 30;
+    private const double StillDistance = 20;
     private const double StillSpin = 0.5;
 
     // Something holds it up when it gets less far than this in so long, in centimetres and seconds.
@@ -82,6 +82,7 @@ internal sealed class ArcTrainedRig : IArcJumper
     private double _floor;
     private bool _turning;
     private double _quiet;
+    private Double3 _quietAt;
     private Double3 _heldAt;
     private double _heldFor;
     private double _falling;
@@ -233,9 +234,16 @@ internal sealed class ArcTrainedRig : IArcJumper
 
         // Lost legs slow it down by themselves, until it has too few to get anywhere.
         ArcWalkGoal goal = order.Place is { } place && SpeedLeft > 0 ? Go(place, order.Speed, order.Face) : Stand(order.Face);
-        Double3 from = _body.Place;
         _walker.Tick(goal, seconds);
-        _quiet = rests && !_turning && IsCalm(from, StillSpeed * seconds, StillSpin) ? _quiet + seconds : 0;
+        if (rests && !_turning && IsCalm(_quietAt, StillDistance, StillSpin))
+        {
+            _quiet += seconds;
+        }
+        else
+        {
+            (_quiet, _quietAt) = (0, _body.Place);
+        }
+
         if (Still)
         {
             _body.Stop();
