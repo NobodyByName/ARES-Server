@@ -2,7 +2,7 @@ using System.Reflection;
 
 namespace Ares.Common;
 
-/// <summary>The ARES release version: <c>YYYYMMDDNN</c>, set as <c>AresVersion</c> in <c>Directory.Build.props</c>.</summary>
+/// <summary>The ARES release version: <c>YYYYMMDDNN</c> (see <c>Directory.Build.props</c>), or <c>dev</c> for a build that is no release.</summary>
 public static class AresVersion
 {
     private const string Unknown = "unknown";

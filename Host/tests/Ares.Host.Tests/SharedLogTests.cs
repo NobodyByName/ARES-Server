@@ -172,6 +172,7 @@ public sealed partial class SharedLogTests : IDisposable
     [InlineData("admin_command", "0a1b god Kaltorak on", "[hidden] god player-1 on")]
     [InlineData("result", "Kaltor", "[hidden]")]
     [InlineData("version", "1.19.2.1-58105819", "1.19.2.1-58105819")]
+    [InlineData("version", "dev", "dev")]
     [InlineData("commit", "9e6c9f4f5 of 2027-01-01", "9e6c9f4f5 of 2027-01-01")]
     [InlineData("commit", "unknown", "unknown")]
     [InlineData("commit", "9e6c9f4f5 of Kaltorak", "[hidden]")]

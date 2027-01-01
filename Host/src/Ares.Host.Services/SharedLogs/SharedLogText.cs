@@ -147,7 +147,8 @@ internal sealed partial class SharedLogText(SharedLogPseudonyms pseudonyms, Shar
     private static partial Regex PlacesPattern();
 
     // 2026010203 and 1.2.3.4-12345678: four numbers on their own would be an address. And the commit 9e6c9f4f5 of 2026-01-02, or none.
-    [GeneratedRegex(@"^(?:\d{10}|\d{1,3}(?:\.\d{1,3}){1,2}|\d{1,3}(?:\.\d{1,3}){3}-\d{6,10}|[0-9a-f]{7,40} of \d{4}-\d{2}-\d{2}|unknown)\z")]
+    // A build that is no release has the version dev.
+    [GeneratedRegex(@"^(?:dev|\d{10}|\d{1,3}(?:\.\d{1,3}){1,2}|\d{1,3}(?:\.\d{1,3}){3}-\d{6,10}|[0-9a-f]{7,40} of \d{4}-\d{2}-\d{2}|unknown)\z")]
     private static partial Regex VersionPattern();
 
     // Only code of ARES and of what it is built on: a message may hold anything.
