@@ -509,7 +509,7 @@ globalThis.AresContent = {
               "name": "Quests",
               "id": "quests",
               "status": "working",
-              "note": "The 123 quests of the traders show in the menu in all 14 languages of the game, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. Mastery quests are missing."
+              "note": "The 123 quests of the traders show in the menu in all 14 languages of the game, can be accepted and handed in, and give their rewards. Raids count goals for using objects, visiting places, damaging and destroying ARCs and breaking parts off them, pinging, healing, owning items and taking photos, and give raiders on a quest the prompts of its objects. The goals raids can't count yet, such as kills with something thrown, count as done. Used objects don't change yet: recordings stay silent. Shown live from accepting to handing in is one quest, Picking Up The Pieces, and goals of a second one were counted in raids. A full stash takes the items of a reward over its slots, where the game shows them with a warning until there is room; that the official servers do the same is a guess from how the game handles such items, and it is not yet shown in a live run. Mastery quests are missing."
             },
             {
               "name": "Feats",
@@ -538,7 +538,7 @@ globalThis.AresContent = {
               "name": "Projects",
               "id": "projects",
               "status": "working",
-              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are open while the event is on. The console finishes a project."
+              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are open while the event is on. A full stash takes rewards over its slots, like those of quests. The console finishes a project."
             },
             {
               "name": "Trials",

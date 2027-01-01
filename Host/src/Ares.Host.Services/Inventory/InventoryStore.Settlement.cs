@@ -221,7 +221,7 @@ public sealed partial class InventoryStore
 
     // The stash after a raid the equipped loadout stayed home from. Unless the player extracted, it is left untouched.
     // Guess: on extraction, carried items go to the stash while it has free slots, and the rest is lost. A stash with more items than slots
-    // did not get there by playing, so it keeps them up to as many as the largest stash has slots, where they wait for room unseen.
+    // got there by a reward or a smaller size, and keeps them up to as many as the largest stash has slots.
     private PlayerStash StashWithExtracted(RaidResult result, string etag, long updatedAt, out int lost)
     {
         lost = 0;

@@ -37,6 +37,12 @@ internal sealed class InventoryProjection
             BuildNode(catalog.BonusStashSlotAssetId, "bonus-stash", new InventoryPosition(InventoryArea.Stash, catalog.MainStashCapacity(inventory.Stash)));
         }
 
+        // An item past the slots is in none, which the menu shows with the stash and a warning until the player makes room.
+        foreach (OwnedItem overflowing in stashItems.Skip(catalog.StashCapacity(inventory.Stash)))
+        {
+            AddOwned(overflowing);
+        }
+
         // The stock menu looks up the next frame and migrates items locally before committing
         // operations. The tree keeps every supported frame present, with independent permanent slot IDs.
         long selectedFrame = catalog.FrameAssetId(inventory.Loadout);
@@ -275,7 +281,7 @@ internal sealed class InventoryProjection
 
     /// <summary>
     /// The projection of an inventory that is stored or about to be. Its stash may hold more items than it has slots, up to the
-    /// <paramref name="storedStashItems"/> it holds already: what a player owns stays when the stash gets smaller. Those without a slot are not shown.
+    /// <paramref name="storedStashItems"/> it holds already: what a player owns stays when the stash gets smaller. Those past the slots are in none.
     /// </summary>
     /// <exception cref="InvalidDataException">The inventory cannot be stored.</exception>
     internal static InventoryProjection Create(InventoryCatalog catalog, long userId, PlayerInventory inventory, int storedStashItems = 0) =>

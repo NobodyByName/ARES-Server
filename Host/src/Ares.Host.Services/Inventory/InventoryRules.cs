@@ -410,9 +410,10 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog, HostPlugi
 
     /// <summary>
     /// Adds a reward package <paramref name="times"/> over to the stash, filling stacks of the same item before
-    /// starting new ones; currencies join the wallet. Returns null when the stash or the wallet's stack has no room.
+    /// starting new ones; currencies join the wallet. Returns null when the wallet's stack has no room, or the stash unless
+    /// <paramref name="overflow"/> lets it hold more items than it has slots.
     /// </summary>
-    private PlayerInventory? Give(PlayerInventory inventory, OfferRewardPackage package, long times, string etag, long updatedAt)
+    private PlayerInventory? Give(PlayerInventory inventory, OfferRewardPackage package, long times, string etag, long updatedAt, bool overflow = false)
     {
         foreach (IGrouping<long, OfferRewardedItem> reward in package.RewardedItems.GroupBy(item => item.GameAssetId))
         {
@@ -447,7 +448,7 @@ internal sealed partial class InventoryRules(InventoryCatalog catalog, HostPlugi
 
             while (remaining > 0)
             {
-                if (stash.Count >= catalog.StashCapacity(inventory.Stash))
+                if (!overflow && stash.Count >= catalog.StashCapacity(inventory.Stash))
                 {
                     return null;
                 }

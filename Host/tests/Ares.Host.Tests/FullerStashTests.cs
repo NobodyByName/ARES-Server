@@ -19,7 +19,7 @@ public sealed class FullerStashTests : IDisposable
     private static int Capacity => TestCatalog.StashSlotCount;
 
     [Fact]
-    public void The_player_loads_with_every_item_and_sees_as_many_as_there_are_slots()
+    public void The_player_loads_with_every_item_and_sees_those_past_the_slots_in_none()
     {
         IReadOnlyList<OwnedItem> items = Overfill();
         string saved = _database.InventoryJson;
@@ -27,13 +27,13 @@ public sealed class FullerStashTests : IDisposable
         InventoryStore store = Open();
 
         Assert.Equal(items, store.Inventory.Stash.Items);
-        Assert.Equal(Capacity, Shown(store));
+        Assert.Equal((Capacity, Extra), Shown(store));
         Assert.Equal(saved, _database.InventoryJson);
         Assert.Contains($"\"stash_items\":{Capacity + Extra},\"stash_slots\":{Capacity}", _log.ToString(), StringComparison.Ordinal);
     }
 
     [Fact]
-    public void Nothing_goes_in_until_enough_is_out_and_the_hidden_items_take_the_free_slots()
+    public void Nothing_goes_in_until_enough_is_out_and_the_others_take_the_free_slots()
     {
         _ = Overfill();
         InventoryStore store = Open();
@@ -41,12 +41,29 @@ public sealed class FullerStashTests : IDisposable
         Assert.Equal(Capacity + Extra, store.Inventory.Stash.Items.Count);
 
         Sell(store, 1);
-        Assert.Equal((Capacity + Extra - 1, Capacity), (store.Inventory.Stash.Items.Count, Shown(store)));
+        Assert.Equal((Capacity, Extra - 1), Shown(store));
 
         Sell(store, Extra);
-        Assert.Equal((Capacity - 1, Capacity - 1), (store.Inventory.Stash.Items.Count, Shown(store)));
+        Assert.Equal((Capacity - 1, 0), Shown(store));
         store.AddItem(ItemTechnicalNames.RubberDuck, DateTimeOffset.UnixEpoch);
         Assert.Equal(Capacity, store.Inventory.Stash.Items.Count);
+    }
+
+    [Fact]
+    public void An_item_without_a_slot_can_be_equipped_and_sold()
+    {
+        _ = Overfill();
+        InventoryStore store = Open();
+        HashSet<string> placed = [.. store.Snapshot.Items.SelectMany(item => item.Slots)];
+        OwnedItem[] over = [.. store.Inventory.Stash.Items.Where(item => !placed.Contains(item.InstanceId))];
+        string slot = store.Snapshot.Items.Single(item => item.GameAssetId == TestCatalog.BackpackContainer).Slots[0];
+
+        ServiceReply equipped = store.Commit(new InventoryOperationsRequest([new SetItemParents(over[0].InstanceId, [slot])], ""), DateTimeOffset.UnixEpoch);
+        ServiceReply sold = store.Commit(new InventoryOperationsRequest([new ScrapItem(over[1].InstanceId, over[1].Quantity)], ""), DateTimeOffset.UnixEpoch);
+
+        Assert.Equal((200, 200), (equipped.StatusCode, sold.StatusCode));
+        Assert.Equal(over[0].InstanceId, Assert.Single(store.Inventory.Loadout.Backpack.Items).InstanceId);
+        Assert.Equal((Capacity, Extra - 2), Shown(store));
     }
 
     [Fact]
@@ -97,7 +114,7 @@ public sealed class FullerStashTests : IDisposable
 
         Assert.Equal(TestCatalog.Content.Stash.Tiers[^1].GameAssetId, store.Inventory.Stash.ContainerAssetId);
         Assert.Equal(items, store.Inventory.Stash.Items);
-        Assert.Equal(items.Count, Shown(store));
+        Assert.Equal((items.Count, 0), Shown(store));
         Assert.Contains("\"player_data\":\"unknown_stash_container\"", _log.ToString(), StringComparison.Ordinal);
     }
 
@@ -215,19 +232,19 @@ public sealed class FullerStashTests : IDisposable
         return store;
     }
 
-    // How many stash items the game is shown.
-    private static int Shown(InventoryStore store)
+    // How many stash items the game is shown in a slot, and how many in none.
+    private static (int Placed, int Over) Shown(InventoryStore store)
     {
+        HashSet<string> placed = [.. store.Snapshot.Items.SelectMany(item => item.Slots)];
         HashSet<string> owned = [.. store.Inventory.Stash.Items.Select(item => item.InstanceId)];
-        return store.Snapshot.Items.Count(item => owned.Contains(item.InstanceId));
+        ILookup<bool, string> shown = store.Snapshot.Items.Select(item => item.InstanceId).Where(owned.Contains).ToLookup(placed.Contains);
+        return (shown[true].Count(), shown[false].Count());
     }
 
     private static void Sell(InventoryStore store, int count)
     {
-        HashSet<string> shown = [.. store.Snapshot.Items.Select(item => item.InstanceId)];
         ServiceReply reply = store.Commit(new InventoryOperationsRequest(
-            [.. store.Inventory.Stash.Items.Where(item => shown.Contains(item.InstanceId)).Take(count).Select(item => new ScrapItem(item.InstanceId, item.Quantity))], ""),
-            DateTimeOffset.UnixEpoch);
+            [.. store.Inventory.Stash.Items.Take(count).Select(item => new ScrapItem(item.InstanceId, item.Quantity))], ""), DateTimeOffset.UnixEpoch);
         Assert.Equal(200, reply.StatusCode);
     }
 

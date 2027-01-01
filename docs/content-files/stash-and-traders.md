@@ -20,9 +20,9 @@ These files use the game backend's own format, so items appear as numeric asset 
 - **You can't change how many slots a container has**, neither here nor in `loadout.json`. The game knows the number of each
   container and shows it empty with any other, although the items are still there. Host refuses such a change in
   `my-changes/`, and also adding or removing a container. It can't check edits in `content/` itself.
-- A player with more items than slots keeps them all. The game shows as many as fit. They can swap items, but put nothing more
-  in until there is room. Only what they extract with from a free loadout still goes in, up to the slots of the largest
-  stash. Host's log then has a line with `"player_data":"fuller_than_stash"`.
+- A player with more items than slots keeps them all. The game is told that the rest have no slot, and they take the next
+  ones that get free. The player can swap items, but put nothing more in until there is room. Only the rewards of quests and
+  projects still go in, and what they extract with from a free loadout, up to the slots of the largest stash. Host's log then has a line with `"player_data":"fuller_than_stash"`.
 - A carried item whose slot is gone, for example after the backpack got its real size back, moves to the stash, and so does an item on
   furniture of the Outpost that is gone or no longer takes it. Host logs `"player_data":"carried_without_slot"`.
 - A player who bought a size that is no longer in the file gets the largest one that is. Host logs
