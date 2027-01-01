@@ -70,7 +70,7 @@ public static class LeaperArc
             new PendulumVariable(7, 46, 1, 33, []),
             new PendulumVariable(8, 47, 1, ArcCombatRecord.DescriptorId, []),
         ]),
-        ArcAttributeSets.OnePartSet,
+        ArcAttributeSets.TwoPartSets,
         60000,
         new Dictionary<string, TurretStates>(StringComparer.Ordinal))
     {
