@@ -173,6 +173,28 @@ public sealed class PartyTests : IAsyncLifetime
     }
 
     [Fact]
+    public async Task A_game_that_keeps_running_while_Host_restarts_gets_the_next_invitation()
+    {
+        (Account member, string memberBearer, string partyId) = await InvitedMember();
+        await _host.Post("/v1/shared/social/party/v2/join", new { party_id = partyId }, memberBearer);
+        string cursor = (await Poll("0")).GetProperty("nextFromNotificationId").GetString()!;
+        await _host.RestartAsync();
+
+        string newParty = (await _host.GetJson("/v1/shared/social/party/get")).GetProperty("party").GetProperty("party_id").GetString()!;
+        _ = await _host.Connect(memberBearer, member.UserId);
+        HttpResponseMessage invited = await _host.Post("/v1/shared/social/party/invite", new { target_tenancy_user_id = member.UserId });
+        JsonElement polled = await Poll(cursor);
+
+        Assert.Equal(HttpStatusCode.OK, invited.StatusCode);
+        JsonElement invitation = Assert.Single(SocialHarness.Named(polled.GetRawText(), "socialPartyInvitationNotification"));
+        Assert.Equal(newParty, invitation.GetProperty("partyId").GetString());
+        return;
+
+        async Task<JsonElement> Poll(string from) =>
+            await HostHarness.Json(await _host.Post("/v1/shared/notifications", new { fromNotificationId = from }, memberBearer));
+    }
+
+    [Fact]
     public async Task Joining_needs_an_invite_unless_the_party_is_open()
     {
         (Account other, string otherBearer) = await _host.CreateAccount("other");

@@ -156,6 +156,6 @@ public sealed class MatchmakingFlowTests : IAsyncLifetime
         JsonElement ready = reply.GetProperty("notifications")[2].GetProperty("payload");
         Assert.Equal(TestDatabase.UserId, ready.GetProperty("tenancyUserId").GetInt64());
         Assert.True(ready.GetProperty("isReadyForMatchmaking").GetBoolean());
-        Assert.Equal("3", reply.GetProperty("nextFromNotificationId").GetString());
+        Assert.Equal(reply.GetProperty("notifications")[2].GetProperty("id").GetString(), reply.GetProperty("nextFromNotificationId").GetString());
     }
 }
