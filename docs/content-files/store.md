@@ -79,5 +79,4 @@ The file has the official titles in English and Brazilian Portuguese. Other lang
 
 - The packs of Raider Tokens and the sets that come with some aren't sold. With `packsForCoins` they cost coins: 10,000 for each dollar of
   the official price, which is a choice of ARES.
-- Raids play only the eight emotes every raider has. Emotes from the store are owned, but can't be played yet.
 - How the official server answers a purchase isn't known. ARES answers with what changed, like the other calls of the store.

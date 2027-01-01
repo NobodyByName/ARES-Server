@@ -75,7 +75,7 @@ time, in order, and starts over after the last one.
 
 - Leave `startDate` and `endDate` at their "no date" value (`-62135596800`): the rotation sets the dates.
 - An offer with `refreshInterval` 0 has its full stock again when its week comes back around.
-- Cosmetic rewards go to the player's customization, not the stash.
+- Cosmetic rewards go to the player's customization and [emotes](players.md#emotes) to the emotes, not the stash.
 
 ## Unlock items
 

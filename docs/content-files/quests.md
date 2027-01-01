@@ -26,8 +26,8 @@ something the player does in a raid, such as going to a place, see [below](#hidd
 | `mapIds`, `imageId`, `voiceOver`, `onOpenVideoTag`, `onClaimVideoTag` | What the menu shows and plays with it. |
 | `hidden`, `autoAccept`, `autoComplete` | All `true` for a [hidden quest](#hidden-quests), else left out. `autoComplete` alone makes a quest [complete itself](#quests-that-complete-themselves). |
 
-Rewards are items, coins, Raider Tokens, experience (item `1672558715`), cosmetics and unlock items. A cosmetic or unlock the player has
-already isn't given again. Without room in the stash for the reward, the quest stays as it is until there is.
+Rewards are items, coins, Raider Tokens, experience (item `1672558715`), cosmetics, [emotes](players.md#emotes) and unlock items. What is owned
+once and the player has already isn't given again. Without room in the stash for the reward, the quest stays as it is until there is.
 
 ### Goals
 
@@ -154,8 +154,6 @@ To change one line, name only that line in [my-changes](my-changes.md):
   Ventured" officially also waits until the player has damaged a Queen or a Matriarch.
 - A visit that opens a quest shows its effect after the raid: the trader offers the quest when the player is back in the menu.
   That the official game doesn't say so earlier is a guess.
-- "Bombing Run" and "The Right Tool" don't give their emotes: in ARES every player has the same eight and can't own others
-  yet.
 
 If a quest can't be finished for any other reason, `quest <account> complete <quest>` completes it by hand.
 
