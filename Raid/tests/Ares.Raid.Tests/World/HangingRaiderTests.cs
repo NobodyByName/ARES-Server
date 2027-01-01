@@ -16,9 +16,10 @@ public sealed class HangingRaiderTests
     private const int Delay = 1;
 
     [Theory]
-    [InlineData(0)]
-    [InlineData(-90)]
-    public void Others_see_a_rider_hang_on_the_zipline_until_they_let_go(double pitch)
+    [InlineData(0, false)]
+    [InlineData(-90, false)]
+    [InlineData(-90, true)]
+    public void Others_see_a_rider_hang_on_the_zipline_until_they_let_go(double pitch, bool jumps)
     {
         ScriptedPlayer watcher = new();
         ScriptedPlayer rider = new(watcher, 43);
@@ -35,25 +36,37 @@ public sealed class HangingRaiderTests
         Vector3D along = line.Rotation.Rotate(new Vector3D(1, 0, 0));
         for (int step = 0; step < 60; step++)
         {
-            position = new Vector3D(position.X + (25 * along.X), position.Y + (25 * along.Y), position.Z + (25 * along.Z));
-            Move();
+            Ride();
             // Others see a tick once the next one is known.
             Assert.Equal(step >= Delay, Hanging());
         }
 
-        // They let go and stand right where they were, with their hands still at the line.
-        for (int step = 0; step <= Delay; step++)
+        // They let go, with their hands still at the line: they stand where they were, or jump off and fall beside it.
+        for (int step = 0; step < 5; step++)
         {
-            Move();
+            if (jumps)
+            {
+                Ride(step == 0 ? MovementButtons.Jump : MovementButtons.None);
+            }
+            else
+            {
+                Move();
+            }
         }
 
         Assert.NotNull(rider.Channels.SimulatedCharacter!.Value.Zipline);
         Assert.False(Hanging());
         return;
 
-        void Move()
+        void Ride(MovementButtons buttons = MovementButtons.None)
         {
-            rider.Input(frame, frame + 1, position: position);
+            position = new Vector3D(position.X + (25 * along.X), position.Y + (25 * along.Y), position.Z + (25 * along.Z));
+            Move(buttons);
+        }
+
+        void Move(MovementButtons buttons = MovementButtons.None)
+        {
+            rider.Input(frame, frame + 1, position: position, buttons: buttons);
             frame++;
             rider.Service(at += 0.05);
             seen = WatchedFrame(watcher, channel, at, seen) ?? seen;

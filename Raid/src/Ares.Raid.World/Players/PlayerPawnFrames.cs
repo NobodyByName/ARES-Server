@@ -26,9 +26,6 @@ internal sealed partial class PlayerPawnFrames
     // Least seconds between two frames that only show the character's temperature moving.
     private const double ColdFrameInterval = 2;
 
-    // Ticks a zipline takes to catch a character and get it going; it may hang still on the line until then.
-    private const int RideStartTicks = 30;
-
     private ReliableKey[] _blackboardKeys = [];
     private IReadOnlyDictionary<int, PendulumSlot> _blackboardState = new Dictionary<int, PendulumSlot>();
     private ulong _blackboardFocus;
@@ -697,7 +694,7 @@ internal sealed partial class PlayerPawnFrames
     /// they rode, or whose client did not take the line, is off it.
     /// </summary>
     private static bool OnZipline(CharacterState character, Vector3D before, Vector3D after) =>
-        character.Zipline is { } ride && (ride.Ticks < RideStartTicks || ride.Hanging || after != before);
+        character.Zipline is { } ride && (ride.Ticks < ZiplineRide.StartTicks || !ride.LetGo || after != before);
 
     /// <summary>
     /// Queues the used item's use state when it differs from what the client has, with a frame or on its own while frames

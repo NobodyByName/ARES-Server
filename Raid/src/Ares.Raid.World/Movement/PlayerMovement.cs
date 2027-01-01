@@ -238,7 +238,7 @@ public sealed partial class PlayerMovement
         & (_data.Names.GraphTags.AbilityBlockEquipItemPendulumMove.Mask | _data.Names.GraphTags.AbilityBlockEquipItemPendulumMelee.Mask)) != 0;
 
     /// <summary>
-    /// Whether the latest simulated frame holds the movement's reload block (heavy landing, roll, vault, ladder), which the
+    /// Whether the latest simulated frame holds the movement's reload block (heavy landing, roll, vault, ladder, zipline), which the
     /// next frame's weapon update reads: it interrupts a running reload and ignores a reload press.
     /// </summary>
     public bool ReloadBlocked => (Latest.GraphFlags(_data) & _data.Names.GraphTags.AbilityBlockReloadPendulumMove.Mask) != 0;
@@ -819,7 +819,7 @@ public sealed partial class PlayerMovement
 
         if (state.Zipline is not null && input.Position(frame + 1) is { } riding)
         {
-            _simulation.FollowZipline(input.Position(frame), riding);
+            _simulation.FollowZipline(input.Position(frame), riding, _movement.JumpPressed);
         }
 
         // A dead character's stamina is assumed to stay as it was.
