@@ -172,6 +172,9 @@ public sealed partial class SharedLogTests : IDisposable
     [InlineData("admin_command", "0a1b god Kaltorak on", "[hidden] god player-1 on")]
     [InlineData("result", "Kaltor", "[hidden]")]
     [InlineData("version", "1.19.2.1-58105819", "1.19.2.1-58105819")]
+    [InlineData("commit", "9e6c9f4f5 of 2027-01-01", "9e6c9f4f5 of 2027-01-01")]
+    [InlineData("commit", "unknown", "unknown")]
+    [InlineData("commit", "9e6c9f4f5 of Kaltorak", "[hidden]")]
     [InlineData("raid_player_life", "player 1234567890123456789 downed Damage world 10.5 utc 2026-01-02T10:11:12.123Z", "player player-1 downed Damage world 10.5 utc 2026-01-02T10:11:12.123Z")]
     [InlineData("raid_loot_open", "open #4 BP_SocketContainer_Desk id X_UAID_0123456789ABCDEF0123456789ABCDEF_1234567890123456789/Mesh", "open #4 BP_SocketContainer_Desk id X_UAID_0123456789ABCDEF0123456789ABCDEF_1234567890123456789/Mesh")]
     public void Only_what_says_nothing_about_a_person_is_left_of_a_text(string field, string text, string shown)

@@ -26,7 +26,7 @@ internal enum SharedLogField
     /// <summary>Why a raid refused a packet, which ends with places in ARES's code.</summary>
     Refusal,
 
-    /// <summary>A version, of ARES or as a client sent it.</summary>
+    /// <summary>A version, of ARES or as a client sent it, or the commit of one.</summary>
     Version,
 
     /// <summary>An exception with its stack trace.</summary>
@@ -106,7 +106,7 @@ internal static class SharedLogFields
         (SharedLogField.Address, "admin_api advertised allocation_api bind endpoint game_port host ice listening media public_origin remote sign_in_address signalling"),
         (SharedLogField.Folder, "configuration_file content directory shared_log"),
         (SharedLogField.Refusal, "detail"),
-        (SharedLogField.Version, "version"),
+        (SharedLogField.Version, "commit version"),
         (SharedLogField.Trace, "exception"),
         (SharedLogField.Members, "not_sent placeholder_classes raid_traffic sections_ms unhandled_calls unreliable_not_sent"),
         (SharedLogField.SentMembers, "body_types nested_keys string_lengths"),

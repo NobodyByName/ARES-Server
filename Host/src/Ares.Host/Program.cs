@@ -42,7 +42,7 @@ catch (HelpRequestedException)
 }
 catch (VersionRequestedException)
 {
-    Console.WriteLine($"ARES-Host {AresVersion.Current} (Steam build {GameBuild.SteamBuildId})");
+    Console.WriteLine($"ARES-Host {AresVersion.Current} (commit {AresVersion.Commit}, Steam build {GameBuild.SteamBuildId})");
     return 0;
 }
 catch (CommandLineException error)
@@ -120,6 +120,7 @@ log.Write(new JsonObject
 {
     ["service"] = "ARES-Host",
     ["version"] = AresVersion.Current,
+    ["commit"] = AresVersion.Commit,
     ["configuration_file"] = configuration.ConfigurationFile,
     ["listening"] = $"{configuration.Bind}:{configuration.Port}",
     ["admin_api"] = adminApi is null ? null : $"127.0.0.1:{configuration.AdminPort}",

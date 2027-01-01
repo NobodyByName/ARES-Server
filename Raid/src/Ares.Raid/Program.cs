@@ -36,7 +36,7 @@ catch (HelpRequestedException)
 }
 catch (VersionRequestedException)
 {
-    Console.WriteLine($"ARES-Raid {AresVersion.Current} (Steam build {GameBuild.SteamBuildId})");
+    Console.WriteLine($"ARES-Raid {AresVersion.Current} (commit {AresVersion.Commit}, Steam build {GameBuild.SteamBuildId})");
     return 0;
 }
 catch (CommandLineException error)
@@ -182,6 +182,7 @@ log.Write(new JsonObject
 {
     ["service"] = "ARES-Raid",
     ["version"] = AresVersion.Current,
+    ["commit"] = AresVersion.Commit,
     ["listening"] = $"{configuration.Bind}:{port}",
     ["advertised"] = $"{configuration.AdvertiseHost}:{port}",
     ["allocation_api"] = $"127.0.0.1:{configuration.ControlPort}",
