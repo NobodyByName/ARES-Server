@@ -337,6 +337,7 @@ by itself:
 | `maxDistance` | It starts when its target is this close. |
 | `sensedSeconds` | Only for a target it sensed at most this long ago. |
 | `againSeconds` | It waits this long after one before the next. No wait when left out. The Queen's is a guess. |
+| `windUpExtraSeconds`, `windDownExtraSeconds` | Added to its wind-up and wind-down. Nothing when left out. |
 
 `jump` sets when it jumps:
 
@@ -349,6 +350,7 @@ by itself:
 | `combatSeconds` | It fights this long before its first jump. |
 | `afterShockwaveSeconds` | It doesn't jump at a target this soon after a shockwave. |
 | `maxTilt` | It doesn't jump while its body is tilted more than this. |
+| `windUpExtraSeconds`, `windDownExtraSeconds` | Added to a jump's wind-up and wind-down. Nothing when left out. |
 | `stuck.distance`, `stuck.seconds` | It is stuck when it wants to go somewhere and stays within this distance for this long. It then jumps to some place around it, rather to one it can walk on from. With legs lost the distance is shorter, and without any it is never stuck. |
 | `stuck.jumps` | After this many such jumps without getting free, it blows itself up. A guess. |
 | `stuck.freeSeconds` | Once it hasn't been stuck for this long, it counts from none again. A guess. |

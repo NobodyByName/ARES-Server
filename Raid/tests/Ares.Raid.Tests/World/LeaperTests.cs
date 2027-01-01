@@ -147,7 +147,7 @@ public class LeaperTests
         yard.Run(1);
         Assert.InRange(ArcRoutes.Distance(default, yard.Pose.Velocity), 0, 60);
         yard.Until(() => yard.Blasts.Count > 0, 4);
-        Assert.InRange(yard.Now - wound, 2.4, 2.7);
+        Assert.InRange(yard.Now - wound, 2.75, 2.95);
         Assert.Contains(yard.Arcs.DamageEvents, entry => entry.Name == ArcShockwavesAndJumps.ShockwaveEventName);
         Assert.False(yard.Arcs.IsWreck(yard.Arc));
 

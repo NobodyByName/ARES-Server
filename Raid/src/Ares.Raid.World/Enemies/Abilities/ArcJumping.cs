@@ -63,7 +63,7 @@ internal sealed class ArcJumping
 
         (ArcJump, ArcAbilityRun)? Of(bool frees) =>
             jumps.FirstOrDefault(one => one.Frees == frees) is { } jump && abilities.FirstOrDefault(one => one.CapabilityId == jump.CapabilityId) is { } ability
-                ? (jump, new ArcAbilityRun(ability, jump.WindUpSeconds, jump.WindDownSeconds, sequence, log, jump.ReadySeconds))
+                ? (jump, new ArcAbilityRun(ability, jump.WindUpSeconds + profile.WindUpExtraSeconds, jump.WindDownSeconds + profile.WindDownExtraSeconds, sequence, log, jump.ReadySeconds))
                 : null;
     }
 

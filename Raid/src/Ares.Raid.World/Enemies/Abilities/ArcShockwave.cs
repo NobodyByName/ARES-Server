@@ -16,7 +16,8 @@ namespace Ares.Raid.World.Enemies.Abilities;
 /// <param name="log">The ARC's log.</param>
 internal sealed class ArcShockwave(ArcExplosion wave, ArcAbility ability, ArcShockwaveProfile? profile, ArcCapabilitySequence sequence, ArcFireLog log)
 {
-    private readonly ArcAbilityRun _run = new(ability, wave.WindUpSeconds, wave.WindDownSeconds, sequence, log, wave.ReadySeconds);
+    private readonly ArcAbilityRun _run = new(ability, wave.WindUpSeconds + (profile?.WindUpExtraSeconds ?? 0), wave.WindDownSeconds + (profile?.WindDownExtraSeconds ?? 0),
+        sequence, log, wave.ReadySeconds);
     private bool _ordered;
 
     /// <summary>What it does.</summary>

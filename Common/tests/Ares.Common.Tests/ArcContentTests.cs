@@ -212,6 +212,8 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("\"maxDistance\": 400", "\"maxDistance\": 0", "leaper shockwaves")]
     [InlineData("\"minDistance\": 600", "\"minDistance\": 3400", "leaper jump")]
     [InlineData("\"gapDetour\": 1.3", "\"gapDetour\": 0.9", "leaper jump")]
+    [InlineData("\"windUpExtraSeconds\": 0.3", "\"windUpExtraSeconds\": -0.3", "leaper shockwaves")]
+    [InlineData("\"windDownExtraSeconds\": 0.68", "\"windDownExtraSeconds\": -0.68", "leaper jump")]
     [InlineData("\"stuck\": {", "\"trapped\": {", "trapped")]
     [InlineData("\"walking\": {", "\"strolling\": {", "strolling")]
     public void A_walker_out_of_range_or_misspelled_is_refused(string shipped, string replacement, string named)
