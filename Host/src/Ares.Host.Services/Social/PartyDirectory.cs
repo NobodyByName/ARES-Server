@@ -312,9 +312,10 @@ public sealed class PartyDirectory(int maxPartySize, JsonEventLog log)
                 return ServiceReply.Error(409, "local_party_full");
             }
 
-            if (_partyOf.GetValueOrDefault(self.UserId) is { } previous)
+            LeaveSharedLocked(self.UserId, "joined_another", outbox);
+            if (_partyOf.GetValueOrDefault(self.UserId) is { } own)
             {
-                RemoveLocked(previous, self.UserId, outbox);
+                RemoveLocked(own, self.UserId, outbox);
             }
 
             PartyMemberState member = new(self)

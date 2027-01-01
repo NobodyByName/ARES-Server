@@ -123,6 +123,21 @@ public sealed class PartyTests : IAsyncLifetime
         Assert.Contains($"\"left\":{TestDatabase.UserId},\"reason\":\"asked\"", _host.Log, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public async Task The_log_tells_that_a_member_left_for_another_party()
+    {
+        (Account member, string memberBearer, string partyId) = await InvitedMember();
+        await _host.Post("/v1/shared/social/party/v2/join", new { party_id = partyId }, memberBearer);
+        (_, string otherBearer) = await _host.CreateAccount("other");
+        string otherParty = await CreateParty(otherBearer);
+        await _host.Post("/v1/shared/social/party/invite", new { target_tenancy_user_id = member.UserId }, otherBearer);
+
+        HttpResponseMessage joined = await _host.Post("/v1/shared/social/party/v2/join", new { party_id = otherParty }, memberBearer);
+
+        Assert.Equal(HttpStatusCode.OK, joined.StatusCode);
+        Assert.Contains($"\"local_party\":\"{partyId}\",\"left\":{member.UserId},\"reason\":\"joined_another\"", _host.Log, StringComparison.Ordinal);
+    }
+
     [Theory]
     [InlineData(true, true)]
     [InlineData(true, false)]
