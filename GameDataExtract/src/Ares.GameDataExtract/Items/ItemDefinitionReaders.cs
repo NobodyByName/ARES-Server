@@ -19,6 +19,7 @@ internal static class ItemDefinitionReaders
     private const string ModSlotMember = "ModSlotAsset";
     private const string AugmentScriptClass = "UAugmentItemDataAsset";
     private const string AttachedSkillsMember = "AttachedSkills";
+    private const string IntegratedItemsMember = "IntegratedItems";
     private const string ArmorZonesMember = "ArmorZones";
     private const string ChargeUpMember = "EquipChargeUpConfig";
     private const string ArmorZonePrefix = "EArmorZone::";
@@ -59,6 +60,7 @@ internal static class ItemDefinitionReaders
     {
         Dictionary<string, RegistryAsset> skillAssets = sources.AssetsOf(CharacterSkillAssets.DataAssetClass)
             .ToDictionary(asset => asset.PackageName, StringComparer.Ordinal);
+        Dictionary<string, long> itemIds = items.ToDictionary(item => item.Asset.PackageName, item => item.Row.AssetId, StringComparer.Ordinal);
         return [.. items.Where(item => item.Asset.ClassPath == ItemAssetSchemas.AugmentItemDataAssetClass).Select(item => new AugmentDefinition(
             item.Row.TechnicalName,
             item.Row.AssetId,
@@ -66,7 +68,27 @@ internal static class ItemDefinitionReaders
             sources.Number(item.Values, AugmentScriptClass, "MaxWeight", ItemDataRules.DefaultAugmentMaxWeight))
         {
             AttachedSkillAssetIds = AttachedSkills(sources, skillAssets, item),
+            IntegratedItemAssetIds = IntegratedItems(itemIds, item),
         })];
+    }
+
+    private static long[] IntegratedItems(Dictionary<string, long> itemIds, ItemAsset item)
+    {
+        if (!item.Values.Contains(IntegratedItemsMember))
+        {
+            return [];
+        }
+
+        List<long> ids = [];
+        foreach (PropertyBag integrated in item.Values.Get<object[]>(IntegratedItemsMember).Cast<PropertyBag>())
+        {
+            string packageName = ItemSources.ImportedPackage(item.Package, integrated.Get<ObjectReference>("ItemDataAsset"));
+            ids.Add(itemIds.TryGetValue(packageName, out long id)
+                ? id
+                : throw new InvalidDataException($"{item.Row.TechnicalName} has {packageName} built in, which is not an item of the catalogue"));
+        }
+
+        return [.. ids];
     }
 
     private static long[] AttachedSkills(ItemSources sources, Dictionary<string, RegistryAsset> skillAssets, ItemAsset item)
