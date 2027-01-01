@@ -13,6 +13,11 @@ namespace Ares.Raid.World.Players;
 /// </summary>
 internal sealed class PlayerEmotes
 {
+    // Emotes a client may start at once, and how many more per second over time: more than anybody picks and starts by hand.
+    private const int MostAtOnce = 10;
+    private const double PerSecond = 5;
+
+    private RequestAllowance _allowance = new(MostAtOnce, 0);
     private List<EmoteCall> _calls = [];
     private List<PredictionKey> _confirmations = [];
     private EmoteDefinition? _selected;
@@ -27,7 +32,10 @@ internal sealed class PlayerEmotes
         End,
     }
 
-    /// <summary>Calls taken that pointed outside the emotes of their list, or activated the ability with no emote picked.</summary>
+    /// <summary>
+    /// Calls taken that pointed outside the emotes of their list, or activated the ability with no emote picked or too soon
+    /// after many others. The client gets no answer to the last.
+    /// </summary>
     public int Rejected { get; private set; }
 
     /// <summary>A copy for speculative packet processing.</summary>
@@ -66,7 +74,7 @@ internal sealed class PlayerEmotes
 
     /// <summary>
     /// The prediction keys of the emote activations committed since the last call, which the client is to be told
-    /// succeeded; every activation succeeds, also one that plays no emote.
+    /// succeeded; every activation that was not one too many succeeds, also one that plays no emote.
     /// </summary>
     /// <returns>The keys, oldest first.</returns>
     public PredictionKey[] TakeConfirmations()
@@ -77,7 +85,8 @@ internal sealed class PlayerEmotes
     }
 
     /// <summary>
-    /// Applies the calls taken since the last commit in order, then ends an emote whose duration ran out. An activation
+    /// Applies the calls taken since the last commit in order, then ends an emote whose duration ran out. Activations that
+    /// come too fast after one another are left out: what all of them send would fill the connection. Any other activation
     /// plays the picked emote and flips the animation data's dirty flag; an emote without a duration ends as it starts
     /// (its animation plays on), any other one plays until it ends.
     /// </summary>
@@ -92,6 +101,12 @@ internal sealed class PlayerEmotes
             PlayerEmote? current = member.Emote;
             if (call.Kind == EmoteCallKind.Activate)
             {
+                if (!_allowance.Take(MostAtOnce, PerSecond, now, out _allowance))
+                {
+                    Rejected++;
+                    continue;
+                }
+
                 _confirmations.Add(call.Key);
             }
 

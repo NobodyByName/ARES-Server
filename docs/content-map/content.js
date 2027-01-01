@@ -573,7 +573,7 @@ globalThis.AresContent = {
               "name": "Emotes",
               "id": "emotes",
               "status": "working",
-              "note": "Players play emotes with their sound, and other players see and hear them. A client that sends very many emotes at once is dropped from the raid."
+              "note": "Players play emotes with their sound, and other players see and hear them. Emotes that come too fast after one another are left out: a client may start ten at once and five more per second."
             },
             {
               "name": "Pings and map markers",

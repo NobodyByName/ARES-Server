@@ -43,7 +43,7 @@ public sealed class WorldPings
     private readonly HashSet<GameText> _texts;
     private readonly HashSet<string> _icons;
     private readonly List<RaidPing> _active = [];
-    private readonly Dictionary<long, (double Left, double At)> _allowances = [];
+    private readonly Dictionary<long, RequestAllowance> _allowances = [];
     private int _lastId;
     private double _checkedAt;
 
@@ -154,10 +154,8 @@ public sealed class WorldPings
     // A player's allowance of requests, which fills up again over time.
     private bool Allowed(long player, double now)
     {
-        (double left, double at) = _allowances.GetValueOrDefault(player, (MostAtOnce, now));
-        left = Math.Min(MostAtOnce, left + (Math.Max(0, now - at) * PerSecond));
-        bool allowed = left >= 1;
-        _allowances[player] = (allowed ? left - 1 : left, now);
+        bool allowed = _allowances.GetValueOrDefault(player, new RequestAllowance(MostAtOnce, now)).Take(MostAtOnce, PerSecond, now, out RequestAllowance left);
+        _allowances[player] = left;
         return allowed;
     }
 

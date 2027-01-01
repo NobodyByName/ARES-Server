@@ -28,7 +28,7 @@ public sealed partial class PlayerChannels
     /// <summary>Emotes the character played.</summary>
     public long EmoteActivations => _member.Emote?.Activation ?? 0;
 
-    /// <summary>Emote calls that pointed outside the character's emote list, or activated the emote ability with no emote picked.</summary>
+    /// <summary>Emote calls that pointed outside the emotes of their list, or activated the emote ability with no emote picked or too soon after many others.</summary>
     public int RejectedEmoteCalls => _emotes.Rejected;
 
     /// <inheritdoc />

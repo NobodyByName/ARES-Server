@@ -203,6 +203,41 @@ public sealed class EmoteTests
     }
 
     [Fact]
+    public void Emotes_by_the_hundreds_leave_the_player_in_the_raid_and_the_next_one_plays()
+    {
+        (ScriptedPlayer first, ScriptedPlayer second, double at) = Pair();
+        Pick(first, 1);
+
+        // What the raid answers waits for a client that acknowledges nothing for three seconds.
+        first.HoldAcknowledgements = true;
+        for (int step = 0; step < 90; step++)
+        {
+            for (short key = 1; key <= 300; key++)
+            {
+                Activate(first, RaidEmotes.AbilityHandle, key);
+            }
+
+            first.Service(at += 1.0 / 30);
+            second.Service(at);
+        }
+
+        first.HoldAcknowledgements = false;
+        first.AcknowledgeSent();
+        Assert.InRange(first.Channels.EmoteActivations, 1, 40);
+        long flood = first.Channels.EmoteActivations;
+        AbilityCall(first, FunctionNames.ServerEndAbility, RaidEmotes.AbilityHandle, PredictionKey.None);
+        at = Run(first, second, at);
+
+        Pick(first, 2);
+        Activate(first, RaidEmotes.AbilityHandle, 400);
+        _ = Run(first, second, at);
+
+        PlayerEmote played = first.Member.Emote!;
+        Assert.Equal((first.Raid.GameData.Emotes.List[2], flood + 1, true), (played.Emote, played.Activation, played.Active));
+        Assert.Equal(1, Shown(second, first, played));
+    }
+
+    [Fact]
     public void Picks_outside_the_list_and_other_abilities_play_no_emote()
     {
         (ScriptedPlayer first, ScriptedPlayer second, double at) = Pair();
