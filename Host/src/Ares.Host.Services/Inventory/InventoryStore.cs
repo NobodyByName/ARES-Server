@@ -1,4 +1,5 @@
 using System.Text.Json;
+using System.Text.Json.Nodes;
 using System.Text.Json.Serialization;
 using Ares.Common.Game.Identity;
 using Ares.Common.Game.Inventory;
@@ -56,12 +57,17 @@ public sealed partial class InventoryStore
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
 
+    // Room for the largest stash full of weapons with every mod and a skin. A raid's result must never be refused because of it; the database takes 16 MiB.
+    private const int MaximumSavedBytes = 4 * 1048576;
+
     private readonly Lock _lock = new();
     private readonly HostDatabase _database;
     private readonly long _userId;
     private readonly InventoryRules _rules;
     private readonly JsonEventLog? _log;
     private readonly HostPlugins? _plugins;
+    private bool _carriedItemsMoved;
+    private bool _containerReplaced;
     private long _version;
     private PlayerInventory _state;
     private InventoryProjection _projection;
@@ -80,7 +86,7 @@ public sealed partial class InventoryStore
         Catalog = catalog;
         _rules = new InventoryRules(catalog);
         (_state, _version) = Read();
-        _projection = InventoryProjection.Create(Catalog, _userId, _state);
+        _projection = Project(_state);
     }
 
     /// <summary>The definitions the inventory is served with.</summary>
@@ -95,14 +101,58 @@ public sealed partial class InventoryStore
     private (PlayerInventory State, long Version) Read()
     {
         (PlayerInventory state, long version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
-        return (WithKnownScrappy(state), version);
+        return (WithFittingCarriedItems(WithKnownContainers(WithKnownScrappy(state))), version);
+    }
+
+    // Puts carried items whose slot is gone into the stash, even a full one. The save itself changes with the player's next inventory change.
+    private PlayerInventory WithFittingCarriedItems(PlayerInventory inventory)
+    {
+        PlayerInventory fitting = Catalog.WithFittingCarriedItems(inventory);
+        int moved = fitting.Stash.Items.Count - inventory.Stash.Items.Count;
+        if (moved == 0 || _carriedItemsMoved)
+        {
+            return fitting;
+        }
+
+        _carriedItemsMoved = true;
+        _log?.Write(new JsonObject { ["player_data"] = "carried_without_slot", ["player"] = _userId, ["count"] = moved });
+        return fitting;
+    }
+
+    // Gives the stash its largest size in place of one the content no longer has, which a player bought before it was taken out.
+    // The save itself changes with the player's next inventory change.
+    private PlayerInventory WithKnownContainers(PlayerInventory inventory)
+    {
+        PlayerStash stash = Catalog.WithKnownContainers(inventory.Stash);
+        if (stash == inventory.Stash)
+        {
+            return inventory;
+        }
+
+        PlayerInventory known = inventory with { Stash = stash };
+        if (_containerReplaced)
+        {
+            return known;
+        }
+
+        _containerReplaced = true;
+        _log?.Write(new JsonObject
+        {
+            ["player_data"] = "unknown_stash_container",
+            ["player"] = _userId,
+            ["containers"] = new JsonArray(inventory.Stash.ContainerAssetId, inventory.Stash.BonusContainerAssetId),
+        });
+        return known;
     }
 
     private void Refresh()
     {
         (_state, _version) = Read();
-        _projection = InventoryProjection.Create(Catalog, _userId, _state);
+        _projection = Project(_state);
     }
+
+    // The projection of what is stored or comes after it, which may fill the stash no further than it is when it has more items than slots.
+    private InventoryProjection Project(PlayerInventory inventory) => InventoryProjection.Create(Catalog, _userId, inventory, _state.Stash.Items.Count);
 
     /// <summary>
     /// Gives a missing stash its first container tier once, a missing Bonus stash its first Bonus container tier, missing
@@ -119,6 +169,12 @@ public sealed partial class InventoryStore
             if (candidate != _state)
             {
                 Save(candidate with { Revision = checked(_state.Revision + 1) });
+            }
+
+            int slots = Catalog.StashCapacity(_state.Stash);
+            if (_state.Stash.Items.Count > slots)
+            {
+                _log?.Write(new JsonObject { ["player_data"] = "fuller_than_stash", ["player"] = _userId, ["stash_items"] = _state.Stash.Items.Count, ["stash_slots"] = slots });
             }
         }
     }
@@ -245,7 +301,7 @@ public sealed partial class InventoryStore
     public void ImportFile(string path, long expectedRevision)
     {
         using FileStream stream = File.OpenRead(path);
-        if (stream.Length > 1048576)
+        if (stream.Length > MaximumSavedBytes)
         {
             throw new InvalidDataException("Inventory import is too large");
         }
@@ -500,7 +556,8 @@ public sealed partial class InventoryStore
                 throw new InvalidDataException("Inventory import cannot create a raid reservation");
             }
 
-            Save(inventory with { Revision = checked(expectedRevision + 1), Skills = Catalog.Skills.Tree.Fit(SkillRanks.Copy(inventory.Skills)) });
+            PlayerInventory imported = inventory with { Revision = checked(expectedRevision + 1), Skills = Catalog.Skills.Tree.Fit(SkillRanks.Copy(inventory.Skills)) };
+            Save(imported, InventoryProjection.Create(Catalog, _userId, imported));
         }
     }
 
@@ -586,12 +643,12 @@ public sealed partial class InventoryStore
     }
 
     private void Save(PlayerInventory candidate, InventoryReservation? reservation = null) =>
-        Save(candidate, InventoryProjection.Create(Catalog, _userId, candidate), reservation);
+        Save(candidate, Project(candidate), reservation);
 
     private static byte[] Serialize(PlayerInventory inventory)
     {
         byte[] serialized = JsonSerializer.SerializeToUtf8Bytes(inventory, SerializationOptions);
-        return serialized.Length <= 1048576 ? serialized : throw new InvalidDataException("Inventory save is too large");
+        return serialized.Length <= MaximumSavedBytes ? serialized : throw new InvalidDataException("Inventory save is too large");
     }
 
     private void Save(PlayerInventory candidate, InventoryProjection projection, InventoryReservation? reservation = null)

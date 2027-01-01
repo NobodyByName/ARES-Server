@@ -57,7 +57,7 @@ public sealed class ArcWalkersTests
         Assert.Throws<GameDataException>(() => new ArcWalkers([walker with { Shapes = [shape with { Points = [] }] }], Damage()));
     }
 
-    private static ArcWalker Walker()
+    internal static ArcWalker Walker()
     {
         ArcJointFrame frame = new(default, new Vector3D(1, 0, 0), new Vector3D(0, 1, 0));
         return new ArcWalker(Arc,
@@ -67,7 +67,7 @@ public sealed class ArcWalkersTests
         ]);
     }
 
-    private static Dictionary<string, ArcDamageModel> Damage() =>
+    internal static Dictionary<string, ArcDamageModel> Damage() =>
         new(StringComparer.Ordinal) { [Arc] = new ArcDamageModel(Arc, 0, [Part(0, "Body", -1), Part(1, "Leg", 0)], [new ArcHealthGroup([0], -1, 1)], [], CanFly: false) };
 
     private static ArcDamagePart Part(int id, string bone, int parent) => new(id, bone, [], ArcResistanceGroup.Normal, parent, 100, false, false, false, false);

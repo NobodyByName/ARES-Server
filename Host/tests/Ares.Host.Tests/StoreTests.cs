@@ -72,6 +72,29 @@ public sealed class StoreTests : IDisposable
     }
 
     [Fact]
+    public void A_stash_with_more_items_than_slots_takes_nothing_from_the_store_or_a_pass()
+    {
+        InventoryStore store = Create(tokens: 1000);
+        store.AddItem(SyntheticHost.PassCurrencies[2], s_now, 100);
+        OwnedItem[] over = [.. Enumerable.Range(0, store.Catalog.StashCapacity(store.Inventory.Stash) + 2).Select(_ => Item(ItemTechnicalNames.MetalParts, 1000))];
+        _database.ReplaceInventory(JsonSerializer.Serialize(store.Inventory with { Stash = store.Inventory.Stash with { Items = over } }, InventoryStore.SerializationOptions));
+        store = Reload(store.Catalog);
+
+        Refused("stash_full", store, Wires);
+        Assert.Equal(1000, Tokens(store));
+
+        // What needs no slot is sold, and the oil of the pass waits.
+        Assert.Equal(200, Buy(store, Emote).StatusCode);
+        Assert.Equal(200, Buy(store, Premium).StatusCode);
+        Assert.Equal(over.Select(item => item.InstanceId), Reload(store.Catalog).Inventory.Stash.Items.Select(item => item.InstanceId));
+
+        store.Import(store.Inventory with { Stash = store.Inventory.Stash with { Items = [] } }, store.Inventory.Revision);
+        _ = store.ClaimRewardPass(s_now);
+        _ = store.ClaimRewardPass(s_now);
+        Assert.Equal(1, Stash(store, ItemTechnicalNames.Oil));
+    }
+
+    [Fact]
     public void A_bundle_gives_all_its_products_and_costs_less_by_what_is_owned_of_them()
     {
         InventoryStore store = Create(tokens: 1000);

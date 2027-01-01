@@ -1,5 +1,6 @@
 {
   "walking": {
+    "trained": true,
     "bodyRadius": 150,
     "mass": 1000,
     "height": 145,

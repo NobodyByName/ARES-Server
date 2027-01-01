@@ -27,6 +27,14 @@ public sealed record ArcWalker(string ArcClass, IReadOnlyList<ArcWalkerBody> Bod
     /// <summary>What it does to players it runs into; null for one that does nothing, and in game data extracted before there was any.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public ArcBodyHit? BodyHit { get; init; }
+
+    /// <summary>How it walks by the forces on its body; null for one that a trained model moves, and in game data extracted before there was any.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcGait? Gait { get; init; }
+
+    /// <summary>Where it goes by itself; null for one that does not choose that this way, and in game data extracted before there was any.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ArcMoves? Moves { get; init; }
 }
 
 /// <summary>A part that sits on a moving body of a walking ARC.</summary>
@@ -50,7 +58,12 @@ public sealed record ArcWalkerPart(int PartId, int BodyPartId, Vector3D Location
 /// <param name="Joint">The joint it hangs from; null for the first body.</param>
 /// <param name="Rotation">How it is turned against its parent in the reference pose.</param>
 /// <param name="Foot">Where the foot at its end is; null for a body without a foot.</param>
-public sealed record ArcWalkerBody(int PartId, string Bone, ArcWalkerJoint? Joint, Quaternion Rotation, Vector3D? Foot);
+public sealed record ArcWalkerBody(int PartId, string Bone, ArcWalkerJoint? Joint, Quaternion Rotation, Vector3D? Foot)
+{
+    /// <summary>What it weighs, in kilograms; null for one whose weight comes from its shapes, and in game data extracted before there was any.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public double? Mass { get; init; }
+}
 
 /// <summary>
 /// The joint between a body and its parent. Both ends have a frame, given by where it is and its first two axes: the joint

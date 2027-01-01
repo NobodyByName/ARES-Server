@@ -46,6 +46,9 @@ internal sealed record GlobalExtraction
 
     public required TimeSpan ReadTime { get; init; }
 
+    /// <summary>The ARCs that walk on legs; none when the gameplay assets were not read.</summary>
+    public IReadOnlyList<ArcWalker> ArcWalkers => Assets?.ArcWalkers ?? [];
+
     /// <summary>Reads the tables.</summary>
     /// <param name="archive">The game's archives.</param>
     /// <param name="registry">The asset registry.</param>
@@ -270,6 +273,7 @@ internal sealed record GlobalExtraction
         writer.WriteTable(GameTables.Barricades, items.Barricades, json.BarricadeDefinition);
         writer.WriteTable(GameTables.DeployableZiplines, items.DeployableZiplines, json.DeployableZiplineDefinition);
         writer.WriteTable(GameTables.DeployableTraps, items.DeployableTraps, json.DeployableTrapDefinition);
+        writer.WriteTable(GameTables.DoorBlockers, items.DoorBlockers, json.DoorBlockerDefinition);
         writer.WriteTable(GameTables.Throwables, items.Throwables, json.ThrowableDefinition);
         writer.WriteTable(GameTables.GroundFires, items.GroundFires, json.GroundFireDefinition);
         writer.WriteTable(GameTables.HealthSprays, items.HealthSprays, json.HealthSprayDefinition);

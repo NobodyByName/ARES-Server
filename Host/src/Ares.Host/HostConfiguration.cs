@@ -50,7 +50,7 @@ public sealed record HostConfiguration
     /// Absolute path of the game data folder (<c>game-data-dir</c>), or null when it is not set. Host loads it at
     /// startup and refuses to start without it; it also passes it to every Raid it starts.
     /// </summary>
-    public string? GameDataDirectory { get; private init; }
+    public string? GameDataDirectory { get; init; }
 
     /// <summary>The ARES content Host serves, from the content folder (<c>content-dir</c>) with the plugins' and the operator's changes (<c>my-changes-dir</c>) on top.</summary>
     public required AresContent Content { get; init; }
@@ -120,6 +120,8 @@ public sealed record HostConfiguration
         string motd = file.GetString(HostOptions.Motd)!;
         string gameBuild = EmptyToNull(file.GetString(HostOptions.GameBuildId)) ?? HostOptions.GameBuildId.Default!;
         int raidCapacity = file.GetInt32(HostOptions.RaidCapacity);
+        string onboardingText = file.GetString(HostOptions.Onboarding)!;
+        int onboardingRaids = file.GetInt32(HostOptions.OnboardingRaids);
         string? raidExecutable = file.GetPath(HostOptions.RaidExecutable);
         string? controlTokenFile = file.GetPath(HostOptions.SessionControlTokenFile);
         int raidPlayers = file.GetInt32(HostOptions.RaidPlayers);
@@ -245,9 +247,9 @@ public sealed record HostConfiguration
             throw new CommandLineException("--port must be 1-65535");
         }
 
-        if (adminPort is < 0 or > 65535 || adminPort == port || adminPort >= raidControlPort && adminPort < (long)raidControlPort + Math.Max(raidCapacity, 1))
+        if (adminPort is < 0 or > 65535 || adminPort == port || adminPort >= raidControlPort && adminPort < (long)raidControlPort + raidCapacity + onboardingRaids)
         {
-            throw new CommandLineException("--admin-port must be 0-65535, not --port and not in the --raid-control-port range");
+            throw new CommandLineException("--admin-port must be 0-65535, not --port and not in the --raid-control-port range, which has one port for each raid of --raid-capacity and --onboarding-raids");
         }
 
         if (serverName.Length > 64 || motd.Length > 200 || gameBuild.Length == 0 || !gameBuild.All(char.IsAsciiDigit))
@@ -260,6 +262,17 @@ public sealed record HostConfiguration
             throw new CommandLineException("Invalid --raid-capacity");
         }
 
+        if (onboardingRaids is < 1 or > 1000)
+        {
+            throw new CommandLineException("--onboarding-raids must be 1-1000");
+        }
+
+        bool onboarding = onboardingText switch
+        {
+            "on" => true,
+            "off" => false,
+            _ => throw new CommandLineException("--onboarding must be on or off"),
+        };
         if (raidStartAttempts is < 1 or > 100)
         {
             throw new CommandLineException("--raid-start-attempts must be 1-100");
@@ -292,8 +305,13 @@ public sealed record HostConfiguration
         AresContent content = layers.Load();
         RaidSettings raidSettings = ReadRaidSettings(lootCullDistance, extractionSeconds, extractionReadySeconds, exploitTrapResetSeconds, hatchOpenSeconds,
             overweightSlowdownPercent, shieldSkillSlowdownPercent, gearWearRate, raidStartElapsedSeconds);
-        RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
+        RaidLaunch? raids = ReadRaidLaunch(raidExecutable, controlTokenFile, raidCapacity + onboardingRaids, raidPlayers, raidFillSeconds, raidPort, raidControlPort, raidLighting,
             raidSettings, gameDataDirectory, content.Directory, bind, originUri.Host, port);
+        if (raids is not null && voicePort >= raidPort && voicePort < raidPort + raidCapacity + onboardingRaids)
+        {
+            throw new CommandLineException("--voice-port must not be in the --raid-port range, which has one port for each raid of --raid-capacity and --onboarding-raids");
+        }
+
         if (plugins.On.Any(plugin => plugin.Manifest.HasSource))
         {
             plugins = PluginCompiler.Compile(plugins, Path.GetDirectoryName(raids?.Executable));
@@ -319,6 +337,8 @@ public sealed record HostConfiguration
                 Motd = motd,
                 GameBuild = gameBuild,
                 RaidCapacity = raidCapacity,
+                Onboarding = onboarding,
+                OnboardingRaids = onboardingRaids,
                 RaidStartAttempts = raidStartAttempts,
                 PublicOrigin = origin.TrimEnd('/'),
                 IdentityKey = identityKey,
@@ -530,15 +550,15 @@ public sealed record HostConfiguration
             throw new CommandLineException($"--raid-fill-seconds must be from 0 to {RaidSettings.MaxStartElapsedSeconds}");
         }
 
-        int last = Math.Max(capacity, 1) - 1;
+        int last = capacity - 1;
         if (gamePort < 1 || (long)gamePort + last > 65535 || controlPort < 1 || (long)controlPort + last > 65535)
         {
-            throw new CommandLineException("--raid-port and --raid-control-port must leave one port from 1 to 65535 for each raid of --raid-capacity");
+            throw new CommandLineException("--raid-port and --raid-control-port must leave one port from 1 to 65535 for each raid of --raid-capacity and --onboarding-raids");
         }
 
         if (hostPort >= controlPort && hostPort <= (long)controlPort + last)
         {
-            throw new CommandLineException("--raid-control-port range must not include the Host --port");
+            throw new CommandLineException("--raid-control-port range must not include the Host --port; it has one port for each raid of --raid-capacity and --onboarding-raids");
         }
 
         if (executable is null && tokenFile is null)

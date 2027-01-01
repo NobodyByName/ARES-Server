@@ -71,6 +71,9 @@ public sealed partial class RaidWorld
         (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay };
         Ambush = OnboardingAmbush.Of(map, DoorStates);
+        RoofRaider = map.Onboarding is { Raider: { } onRoof } ? new RoofRaider(onRoof, GameData.Onboarding.RaiderShotSeconds, seed) : null;
+        RoofRaiderCatalog = worlds.RoofRaider;
+        OnboardingArcs = map.Onboarding is { } first ? new OnboardingArcs(first) : null;
         Bunker = HiddenBunkerStates.Of(map.HiddenBunker, map.Doors, DoorStates, ActiveDataLayers, seed);
         BunkerCatalog = worlds.HiddenBunker;
         Downloads = BunkerDownloadStates.Of(map.HiddenBunker, ActiveDataLayers, Attended);
@@ -236,6 +239,7 @@ public sealed partial class RaidWorld
         SightLines sight = new(Collision, SightBlockers);
         Population = new ArcPopulation(GameData.ArcPopulation.WithBudget(round.ArcBudgetFactor), round.ContentQuery, seed, Arcs, Collision,
             (place, player) => sight.Clearness(player with { Z = player.Z + EyeHeight }, place, 0) > 0);
+        PrepareOnboardingArcs();
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports, GameData.Data.ArcShrapnel);
         FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
@@ -246,11 +250,16 @@ public sealed partial class RaidWorld
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, lootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
             GameData.Items.PickupBodies);
         LooseLoot.Place(Pickups);
+        MapPickups = worlds.MapPickups;
+        PlaceMapPickups();
         Carryables = new WorldCarryables(GameData.Data.Carryables, GameData.Carrying, Collision) { Carrier = CarrierOf };
         PlaceCarryables(map, round, seed);
         CarryableBunches = new CarryableBunches(replication, State, Carryables);
         Mines = new WorldMines(Collision, GameData.Mines, MineVisitors, AreFriends, (from, to) => sight.Clearness(from, to, 0) > 0, Burst);
         MineBunches = new MineBunches(replication, State, GameData.Data.Items.JumpMines);
+        TrapBunches = new TrapBunches(replication, State, GameData.Data.Items.DeployableTraps);
+        DoorBlockers = new WorldDoorBlockers(DoorStates);
+        DoorBlockerBunches = new DoorBlockerBunches(replication, State, Doors, GameData.Data.Items.DoorBlockers);
         PlacedZiplines = new WorldPlacedZiplines(ChannelLayout.MostPlacedZiplines);
         PlacedZiplineBunches = new PlacedZiplineBunches(replication, PlacedZiplines, GameData.Data.Items.DeployableZiplines);
         Barricades = new WorldBarricades(Collision, ChannelLayout.BarricadeChannels, AreFriends);
@@ -269,7 +278,8 @@ public sealed partial class RaidWorld
             FlashFreezes is null ? 0 : 1, FlashFreezes?.Lamps ?? 0, QuestObjects.Count, Launchers?.Count ?? 0,
             Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0, BirdFlocks?.Count ?? 0,
             CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0, Lifts?.Lifts.Length ?? 0,
-            Frigate?.CloudHole is null ? 0 : 1, FrigateCatalog?.Count ?? 0, FrigateContainers?.Count ?? 0, FrigateWeakPointCatalog?.Count ?? 0);
+            Frigate?.CloudHole is null ? 0 : 1, FrigateCatalog?.Count ?? 0, FrigateContainers?.Count ?? 0, FrigateWeakPointCatalog?.Count ?? 0,
+            RoofRaider is null ? 0 : 1);
         CloudHoleBunches = Frigate?.CloudHole is { } hole ? new CloudHoleBunches(replication, hole) : null;
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
@@ -536,6 +546,9 @@ public sealed partial class RaidWorld
     /// <summary>The loose items the raid placed on the map's sockets at its start (the first pickups).</summary>
     public LooseLoot LooseLoot { get; }
 
+    /// <summary>The pickups that are part of the map's levels, by the names clients find them under.</summary>
+    internal MapPickupCatalog MapPickups { get; }
+
     /// <summary>The item stacks lying in this raid.</summary>
     public WorldPickups Pickups { get; }
 
@@ -734,9 +747,7 @@ public sealed partial class RaidWorld
         double world = WorldSeconds(now);
         Arcs.Advance(now);
         Rounds.Advance(now);
-        Mines.Advance(world);
-        AdvanceBarricades(world);
-        PlacedZiplines.Advance(world);
+        AdvancePutDown(world);
         Grenades.Tick(world);
         Gas.Advance(world);
         AdvancePlayers(now);
@@ -745,7 +756,10 @@ public sealed partial class RaidWorld
         LootStates.Advance(world);
         AdvanceCarrying(world);
         DoorStates.Advance(now);
+        DoorBlockers.Advance();
         Ambush?.Advance(now);
+        AdvanceRoofRaider(now);
+        AdvanceOnboardingArcs(now);
         DropFromGone(now);
         ExploitAreas.Advance(now, PlayerLocations());
         HatchStates.Advance(world);
@@ -863,6 +877,7 @@ public sealed partial class RaidWorld
                     break;
                 case { Left: false, Departed: false }:
                     player.Vitals.Advance(world);
+                    player.Checkpoints?.Advance(player.Motion?.Motion.Position, world);
                     ExploitAreaFire.Advance(player, world);
                     CoreFire?.Advance(player, world);
                     player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));

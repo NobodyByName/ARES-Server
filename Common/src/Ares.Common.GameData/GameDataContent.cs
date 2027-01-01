@@ -76,6 +76,9 @@ public sealed record GameDataContent
     /// <summary><see cref="GameTables.DeployableTraps"/>, empty when the table is missing: no extracted deployable trap definitions are loaded then.</summary>
     public ImmutableArray<DeployableTrapDefinition> DeployableTraps { get; init; } = [];
 
+    /// <summary><see cref="GameTables.DoorBlockers"/>, empty when the table is missing: no door can be barred then.</summary>
+    public ImmutableArray<DoorBlockerDefinition> DoorBlockers { get; init; } = [];
+
     /// <summary><see cref="GameTables.Throwables"/>, empty when the table is missing: no extracted throwable definitions are loaded then.</summary>
     public ImmutableArray<ThrowableDefinition> Throwables { get; init; } = [];
 
@@ -240,6 +243,9 @@ public sealed record GameDataContent
 
     /// <summary><see cref="GameTables.ArcWalkers"/>; empty for a folder extracted before there were any.</summary>
     public ImmutableArray<ArcWalker> ArcWalkers { get; init; } = [];
+
+    /// <summary><see cref="GameTables.ArcTrainedWalks"/>; empty for a folder extracted before there were any.</summary>
+    public ImmutableArray<ArcTrainedWalk> ArcTrainedWalks { get; init; } = [];
 
     /// <summary><see cref="GameTables.EnemyTables"/>.</summary>
     public ImmutableArray<EnemyTable> EnemyTables { get; init; } = [];

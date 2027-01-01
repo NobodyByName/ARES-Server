@@ -327,7 +327,8 @@ public sealed class ArcAwareness
     public void HearWorld(ArcWorldNoise noise, Vector3D source, ArcPose pose, double now, double hearingScale = 1)
     {
         double distance = DistanceBetween(pose.Location, source);
-        if (!(distance <= Profile.Hearing.WorldNoises.Of(noise) * hearingScale))
+        double range = noise == ArcWorldNoise.Noisemaker ? Profile.Hearing.GunshotRange * GunshotLoudness.Noisemaker : Profile.Hearing.WorldNoises.Of(noise);
+        if (!(distance <= range * hearingScale))
         {
             return;
         }
