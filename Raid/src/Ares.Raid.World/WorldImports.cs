@@ -117,12 +117,7 @@ public sealed class WorldImports
             _itemEffects[effect] = Add(outer, effectName, AssetChecksum);
         }
 
-        foreach (string animation in gameData.Emotes.Animations)
-        {
-            (string animationPackage, string animationName) = Split(animation);
-            ulong outer = _records.FirstOrDefault(record => record.OuterGuid == 0 && record.Path == animationPackage)?.Guid ?? Add(0, animationPackage, package);
-            _animations[animation] = Add(outer, animationName, AssetChecksum);
-        }
+        AddAnimations(gameData.Emotes.Animations);
 
         foreach (string sound in map.Rounds.Select(round => round.ExtractionShutdownSound).Append(condition?.ExtractionShutdownSound).OfType<string>()
             .Distinct(StringComparer.Ordinal))
@@ -164,8 +159,19 @@ public sealed class WorldImports
             }
         }
 
+        AddAnimations(gameData.Emotes.OtherAnimations);
         Exports = new ObjectExports(_records);
         return;
+
+        void AddAnimations(IEnumerable<string> animations)
+        {
+            foreach (string animation in animations)
+            {
+                (string animationPackage, string animationName) = Split(animation);
+                ulong outer = _records.FirstOrDefault(record => record.OuterGuid == 0 && record.Path == animationPackage)?.Guid ?? Add(0, animationPackage, package);
+                _animations[animation] = Add(outer, animationName, AssetChecksum);
+            }
+        }
 
         ulong Level(string levelPackage, string? worldName = null)
         {
@@ -350,7 +356,7 @@ public sealed class WorldImports
     /// <summary>Exports of the effect data assets healing items play when a use completes, by object path.</summary>
     public IReadOnlyDictionary<string, ulong> ItemEffects => _itemEffects;
 
-    /// <summary>Exports of the animation sequences of the raid's emotes (<see cref="RaidEmotes.Animations"/>), by object path.</summary>
+    /// <summary>Exports of the animation sequences of every emote (<see cref="RaidEmotes.Animations"/> and <see cref="RaidEmotes.OtherAnimations"/>), by object path.</summary>
     public IReadOnlyDictionary<string, ulong> Animations => _animations;
 
     /// <summary>Exports of the sounds of the rounds' shutdown warnings, by object path.</summary>

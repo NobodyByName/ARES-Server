@@ -5,22 +5,27 @@ using Ares.Structs.Game.Characters;
 namespace Ares.Raid.World.Players;
 
 /// <summary>
-/// The emotes a raid plays: the character's emote list, which the server sends each client at join and the index a
-/// client picks an emote by points into (the game's default wheel; without one, the character's fallback list without
-/// sprays, as clients that are sent no list have it); the selfie emotes; the animation sequences of both; and the spec
-/// handle of the emote ability among the abilities a character is granted.
+/// The emotes a raid plays: each character's emote list, which the server sends the character's client and the index the
+/// client picks an emote by points into (the emotes of the player's wheel, or the game's default wheel; without one, the
+/// character's fallback list without sprays, as clients that are sent no list have it); the selfie emotes; the animation
+/// sequences of the default list and the selfie emotes; and the spec handle of the emote ability among the abilities a
+/// character is granted.
 /// </summary>
 public sealed class RaidEmotes
 {
-    /// <summary>Builds the list from the game's emotes.</summary>
+    private readonly EmoteCatalog _emotes;
+
+    /// <summary>Builds the lists from the game's emotes.</summary>
     /// <param name="emotes">The game's emotes and default lists.</param>
     public RaidEmotes(EmoteCatalog emotes)
     {
         ArgumentNullException.ThrowIfNull(emotes);
+        _emotes = emotes;
         EmoteDefinition[] wheel = [.. emotes.DefaultWheel.OfType<EmoteDefinition>()];
         List = wheel.Length != 0 ? [.. wheel] : [.. emotes.DefaultEmotes.Where(emote => emote.EmoteType != EmoteProtocol.SprayType)];
         Selfies = [.. emotes.DefaultSelfieEmotes.Where(emote => emote.EmoteType == EmoteProtocol.SelfieType)];
         Animations = [.. List.Concat(Selfies).SelectMany(Sequences).Distinct(StringComparer.Ordinal)];
+        OtherAnimations = [.. emotes.All.SelectMany(Sequences).Except(Animations, StringComparer.Ordinal)];
     }
 
     /// <summary>
@@ -29,7 +34,7 @@ public sealed class RaidEmotes
     /// </summary>
     public static int AbilityHandle { get; } = DefaultAbilityIndex() + 1;
 
-    /// <summary>The emotes a client picks by index, in list order.</summary>
+    /// <summary>The emotes the client of a player without a wheel of their own picks by index, in list order.</summary>
     public ImmutableArray<EmoteDefinition> List { get; }
 
     /// <summary>
@@ -38,8 +43,16 @@ public sealed class RaidEmotes
     /// </summary>
     public ImmutableArray<EmoteDefinition> Selfies { get; }
 
-    /// <summary>Object paths of the animation sequences of <see cref="List"/> and <see cref="Selfies"/>, each once.</summary>
+    /// <summary>Object paths of the animation sequences of <see cref="List"/> and <see cref="Selfies"/>, each once: what every client is named once.</summary>
     public ImmutableArray<string> Animations { get; }
+
+    /// <summary>Object paths of the animation sequences only other emotes play, each once: a client is named those of the emotes it may show.</summary>
+    public ImmutableArray<string> OtherAnimations { get; }
+
+    /// <summary>The emote list of a player's wheel.</summary>
+    /// <param name="wheel">Asset ids of the wheel's emotes in slot order; null for the default list.</param>
+    /// <returns>The emotes the game data knows, in the same order; a client leaves the others out of its list as well.</returns>
+    public IReadOnlyList<EmoteDefinition> ListOf(IReadOnlyList<long>? wheel) => wheel is null ? List : [.. wheel.Select(_emotes.Find).OfType<EmoteDefinition>()];
 
     /// <summary>The animation sequences an emote names, in member order (enter, loop, single sequence).</summary>
     /// <param name="emote">The emote.</param>

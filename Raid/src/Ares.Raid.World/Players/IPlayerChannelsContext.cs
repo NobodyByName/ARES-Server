@@ -1,3 +1,4 @@
+using Ares.Common.GameData;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Movement;
@@ -222,10 +223,19 @@ internal interface IPlayerChannelsContext
     void ReleaseLoot();
 
     /// <summary>
-    /// Names the emotes' animation sequences to the client the first time it is asked (<see cref="WorldImports.Animations"/>);
-    /// emote animation data may be sent once these bunches are delivered.
+    /// Names the animation sequences every client is named (<see cref="RaidEmotes.Animations"/>) the first time it is asked;
+    /// the animation data of those emotes may be sent once these bunches are delivered.
     /// </summary>
     /// <param name="sender">The connection's reliable sender.</param>
     /// <returns>The bunches naming them.</returns>
     ReliableKey[] ExportEmoteAnimations(ReliableSender sender);
+
+    /// <summary>
+    /// Names the other animation sequences of emotes to the client (<see cref="RaidEmotes.OtherAnimations"/>), each once; asked
+    /// again until the client has them all.
+    /// </summary>
+    /// <param name="sender">The connection's reliable sender.</param>
+    /// <param name="emotes">The emotes.</param>
+    /// <returns>Whether the client has all of them, so that the emotes' animation data may be sent.</returns>
+    bool NameEmotes(ReliableSender sender, IEnumerable<EmoteDefinition> emotes);
 }

@@ -177,6 +177,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         copy._frames = _frames.Copy();
         copy._departure = _departure.Copy();
         copy._emotes = _emotes.Copy();
+        copy._namedAnimations = new Dictionary<string, ReliableKey>(_namedAnimations, StringComparer.Ordinal);
         copy._fieldWork = _fieldWork.Copy();
         copy._healingEffects = new Dictionary<int, int>(_healingEffects);
         copy._burnsShown = new Dictionary<string, (double StartedAt, int Id)>(_burnsShown, StringComparer.Ordinal);
@@ -190,6 +191,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         ArgumentNullException.ThrowIfNull(io);
         io.Sender.Acknowledge(header);
         _frames.Acknowledged(io.Sender);
+        AcknowledgeEmotes(io.Sender);
         while (Advance(io.Sender))
         {
         }
@@ -340,7 +342,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         double now = _raid.Clock();
         ReadDueInput(now);
-        _emotes.Commit(_member, _raid.GameData.Emotes, now, _raid.WorldSeconds(now));
+        _emotes.Commit(_member, _clientEmotes, _raid.GameData.Emotes.Selfies, now, _raid.WorldSeconds(now));
         _raid.Pickups.Expire(now);
         if (_departure.Departed)
         {

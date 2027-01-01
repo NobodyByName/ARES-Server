@@ -6,6 +6,7 @@
 - [Experience](#experience)
 - [Skill tree](#skill-tree)
 - [Starting cosmetics](#starting-cosmetics)
+- [Emotes](#emotes)
 - [Downed flare](#downed-flare)
 - [Carried objects](#carried-objects)
 - [Mines and traps](#mines-and-traps)
@@ -164,6 +165,23 @@ Each group:
 - Every item in `look` must also be in `owned`, and fit that slot.
 - A slot missing from `look` starts with the game's default, which must be in `owned` too.
 - To give an item that goes on a skin, such as a colour, list the skin in `owned` as well.
+
+## Emotes
+
+Every player owns the eight emotes of the game's default wheel. The others come from the [store](store.md), the
+[Reward Passes](reward-passes.md), [quests](quests.md), [Trials](trials.md), [projects](projects.md) and the
+[Nomadic Envoys](stash-and-traders.md#nomadic-envoys), which name them by asset id like any other reward. The player puts the
+owned ones on the emote wheel in the menu, also while waiting for a raid, and everybody near sees and hears them there. An
+emote is in one slot at a time: the one it takes the place of stays owned. The three emotes for the turned camera belong to
+everybody and are on no wheel.
+
+`inventory <account> emotes <name>` gives a player an emote, without putting it on the wheel. Press Tab to go through the
+names, or write `all` for every one.
+
+What is not like the official game, or not known:
+
+- The game data has a second wheel, which the menu of the game never fills. ARES shows it empty and takes nothing for it.
+- What happens to an emote that gives up its slot isn't known for certain; that it goes back to the other owned ones is a guess.
 
 ## Downed flare
 

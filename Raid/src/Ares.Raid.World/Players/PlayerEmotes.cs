@@ -91,10 +91,11 @@ internal sealed class PlayerEmotes
     /// (its animation plays on), any other one plays until it ends.
     /// </summary>
     /// <param name="member">The player, whose character's emote changes.</param>
-    /// <param name="emotes">The raid's emotes.</param>
+    /// <param name="emotes">The character's list as its client has it; empty before the client was sent one.</param>
+    /// <param name="selfies">The selfie emotes.</param>
     /// <param name="now">Raid clock.</param>
     /// <param name="worldSeconds">Raid world time at <paramref name="now"/>, in seconds.</param>
-    public void Commit(RaidPlayer member, RaidEmotes emotes, double now, double worldSeconds)
+    public void Commit(RaidPlayer member, IReadOnlyList<EmoteDefinition> emotes, IReadOnlyList<EmoteDefinition> selfies, double now, double worldSeconds)
     {
         foreach (EmoteCall call in _calls)
         {
@@ -113,7 +114,7 @@ internal sealed class PlayerEmotes
             switch (call.Kind)
             {
                 case EmoteCallKind.Select or EmoteCallKind.SelectSelfie:
-                    _selected = (call.Kind == EmoteCallKind.Select ? emotes.List : emotes.Selfies).ElementAtOrDefault(call.Index);
+                    _selected = (call.Kind == EmoteCallKind.Select ? emotes : selfies).ElementAtOrDefault(call.Index);
                     Rejected += _selected is null ? 1 : 0;
                     break;
                 case EmoteCallKind.QuickReply:
