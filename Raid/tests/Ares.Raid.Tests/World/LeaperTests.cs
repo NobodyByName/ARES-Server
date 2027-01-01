@@ -63,6 +63,29 @@ public class LeaperTests
     }
 
     [Fact]
+    public void It_shows_its_alarm_each_time_it_becomes_alert_or_loses_its_target_and_that_it_calms_down()
+    {
+        WalkerYard yard = Yard();
+        yard.Run(1);
+        Assert.Equal([Played(0), Played(0)], Shown(yard));
+
+        // Each time from their start, never backward.
+        foreach ((int alertness, int alerted, int calmed) in (ReadOnlySpan<(int, int, int)>)
+            [(ArcAiState.Alert, 1, 0), (ArcAiState.Combat, 1, 0), (ArcAiState.Alert, 2, 0), (ArcAiState.Idle, 2, 1), (ArcAiState.Combat, 3, 1), (ArcAiState.Alert, 4, 1), (ArcAiState.Idle, 4, 2)])
+        {
+            Assert.True(yard.Arcs.ForceAlertness(yard.Arc, new ArcForcedAlertness(alertness, 0)));
+            yard.Run(0.1);
+            Assert.Equal([Played(alerted), Played(calmed)], Shown(yard));
+        }
+
+        return;
+
+        static ArcAnimation Played(int times) => new(times == 0 ? ArcAnimationPlayMode.Stopped : ArcAnimationPlayMode.Forward, (byte)times);
+
+        static IReadOnlyList<ArcAnimation> Shown(WalkerYard yard) => ArcAnimations.Read(yard.Arcs.State(yard.Arc)[LeaperArc.AnimationsSlot].Value).Animations;
+    }
+
+    [Fact]
     public void A_player_who_runs_from_under_its_jump_is_not_hurt()
     {
         WalkerYard yard = Yard();
