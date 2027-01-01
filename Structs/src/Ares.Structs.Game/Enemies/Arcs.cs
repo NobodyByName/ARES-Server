@@ -248,4 +248,13 @@ public static class Arcs
     /// <param name="name">The name.</param>
     /// <returns>The ARC, or null.</returns>
     public static ArcClass? Find(string name) => All.FirstOrDefault(arc => arc.Name.Equals(name, StringComparison.OrdinalIgnoreCase));
+
+    /// <summary>
+    /// The ARC the server spawns for an enemy type: the one with that <see cref="ArcClass.EnemyType"/>, and the Snitch for the one of a new
+    /// player's first raid (<see cref="OnboardingClasses.SnitchType"/>).
+    /// </summary>
+    /// <param name="enemyType">The enemy type.</param>
+    /// <returns>The ARC, or null.</returns>
+    public static ArcClass? OfType(string enemyType) =>
+        enemyType == OnboardingClasses.SnitchType ? Snitch : All.FirstOrDefault(arc => arc.EnemyType == enemyType);
 }

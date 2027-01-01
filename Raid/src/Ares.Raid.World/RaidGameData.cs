@@ -65,6 +65,7 @@ public sealed class RaidGameData
             .Where(pair => pair.Key != FrigateCannonArc.Class || data.ArcDamage.ByClass.ContainsKey(pair.Key.Class.Class));
         Dictionary<ArcClass, ArcProfile> arcs = known.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
+        OnboardingArcs.Adapt(map.Onboarding, data.EnemyTables, arcs);
         ArcBuilds = arcs.ToDictionary(pair => pair.Key, pair => ArcBuild.From(data, pair.Key, pair.Value));
         MissingWalkers = [.. arcs.Where(pair => pair.Value.Movement is null && content.ArcProfiles[pair.Key].Movement is not null
             && ArcSpawners.Any(spawner => spawner.EnemyTypes.Contains(pair.Key.EnemyType))).Select(pair => pair.Key)];

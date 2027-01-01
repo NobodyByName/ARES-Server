@@ -228,6 +228,12 @@ public static class OnboardingClasses
     /// <summary>Root component of <see cref="Spawner"/>.</summary>
     public const string SpawnerRoot = "DefaultSceneRoot";
 
+    /// <summary>
+    /// Enemy type of the Snitch the elevator brings. It is one of its own only for its health, its loot and the table it calls others in
+    /// from.
+    /// </summary>
+    public const string SnitchType = "DA_EnemyType_SnitchDrone_Onboarding";
+
     /// <summary>The component of a spawner and of the elevator that brings the ARCs.</summary>
     public const string SpawnComponent = "SpawnEnemySequenceComponent";
 

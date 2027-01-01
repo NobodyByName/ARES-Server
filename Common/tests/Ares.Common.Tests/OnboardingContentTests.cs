@@ -26,10 +26,18 @@ public sealed class OnboardingContentTests : IDisposable
     [Fact]
     public void An_operator_changes_how_fast_the_raider_shoots() => Assert.Equal(2.5, With("\"raiderShotSeconds\": 1", "\"raiderShotSeconds\": 2.5").Onboarding.RaiderShotSeconds);
 
+    [Fact]
+    public void An_operator_keeps_the_arcs_out_of_the_first_raid()
+    {
+        Assert.True(ShippedContent.Value.Onboarding.Waves.Enabled);
+        Assert.False(With("\"enabled\": true", "\"enabled\": false").Onboarding.Waves.Enabled);
+    }
+
     [Theory]
     [InlineData("\"raiderShotSeconds\": 1", "\"raiderShotSeconds\": 0", "raiderShotSeconds")]
     [InlineData("\"raiderShotSeconds\": 1", "\"raiderShotSeconds\": 61", "raiderShotSeconds")]
     [InlineData("\"raiderShotSeconds\": 1", "\"raiderShotSeconds\": 1, \"extra\": 1", "")]
+    [InlineData("\"awareness\": 204", "\"awareness\": 256", "waves.awareness")]
     public void Values_out_of_range_are_refused(string find, string replacement, string message)
     {
         AresContentException error = Assert.Throws<AresContentException>(() => With(find, replacement));

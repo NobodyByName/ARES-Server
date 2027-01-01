@@ -5,7 +5,8 @@ namespace Ares.Common.Game.Content;
 
 /// <summary><c>onboarding.json</c> (see <see cref="OnboardingRules"/>).</summary>
 internal sealed record OnboardingDocument(
-    [property: JsonPropertyName("raiderShotSeconds")] double RaiderShotSeconds);
+    [property: JsonPropertyName("raiderShotSeconds")] double RaiderShotSeconds,
+    [property: JsonPropertyName("waves")] ArcWavesDocument Waves);
 
 /// <summary>Turns <c>onboarding.json</c> into the raid's rules, refusing values out of range.</summary>
 internal static class OnboardingContent
@@ -20,6 +21,6 @@ internal static class OnboardingContent
     /// <returns>The rules.</returns>
     public static OnboardingRules Rules(OnboardingDocument document, Func<string, AresContentException> invalid) =>
         document.RaiderShotSeconds is >= ShortestShot and <= LongestShot
-            ? new OnboardingRules(document.RaiderShotSeconds)
+            ? new OnboardingRules(document.RaiderShotSeconds, ArcWaveContent.Rules(document.Waves, invalid))
             : throw invalid(FormattableString.Invariant($"raiderShotSeconds must be from {ShortestShot} to {LongestShot}"));
 }

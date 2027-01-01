@@ -5,7 +5,6 @@ using Ares.Raid.World.Onboarding;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Sight;
 using Ares.Structs.Core.Geometry;
-using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
 
@@ -33,13 +32,13 @@ public sealed partial class RaidWorld
             return;
         }
 
-        if (raider.WokenAt is null && Players.FirstOrDefault(player => Shown(player) is { } at && raider.Design.Triggers.Any(box => box.Touches(at, PlayerStartCapsule.Group))) is { } passing)
+        if (raider.WokenAt is null && Players.FirstOrDefault(player => StandsAt(player) is { } at && raider.Design.Triggers.Any(box => box.Touches(at, PlayerStartCapsule.Group))) is { } passing)
         {
             raider.Wake(passing.Id, now);
         }
 
         raider.Advance(now);
-        if (!raider.Ready(now) || Player(raider.Target) is not { } target || Shown(target) is not { } feet)
+        if (!raider.Ready(now) || Player(raider.Target) is not { } target || StandsAt(target) is not { } feet)
         {
             return;
         }
@@ -49,12 +48,6 @@ public sealed partial class RaidWorld
         {
             LandRoofRaiderShot(raider, target, chest);
         }
-
-        return;
-
-        // Where a player stands whom the raider can see or shoot at.
-        static Vector3D? Shown(RaidPlayer player) =>
-            player is { Left: false, Departed: false, Vanished: false, Vitals.Status: PlayerStateStatus.Alive, Motion.Motion.Position: var feet } ? feet : null;
     }
 
     // Lands a shot of the raider on the body of their target.

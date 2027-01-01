@@ -73,6 +73,7 @@ public sealed partial class RaidWorld
         Ambush = OnboardingAmbush.Of(map, DoorStates);
         RoofRaider = map.Onboarding is { Raider: { } onRoof } ? new RoofRaider(onRoof, GameData.Onboarding.RaiderShotSeconds, seed) : null;
         RoofRaiderCatalog = worlds.RoofRaider;
+        OnboardingArcs = map.Onboarding is { } first ? new OnboardingArcs(first) : null;
         Bunker = HiddenBunkerStates.Of(map.HiddenBunker, map.Doors, DoorStates, ActiveDataLayers, seed);
         BunkerCatalog = worlds.HiddenBunker;
         Downloads = BunkerDownloadStates.Of(map.HiddenBunker, ActiveDataLayers, Attended);
@@ -238,6 +239,7 @@ public sealed partial class RaidWorld
         SightLines sight = new(Collision, SightBlockers);
         Population = new ArcPopulation(GameData.ArcPopulation.WithBudget(round.ArcBudgetFactor), round.ContentQuery, seed, Arcs, Collision,
             (place, player) => sight.Clearness(player with { Z = player.Z + EyeHeight }, place, 0) > 0);
+        PrepareOnboardingArcs();
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports, GameData.Data.ArcShrapnel);
         FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
@@ -755,6 +757,7 @@ public sealed partial class RaidWorld
         DoorStates.Advance(now);
         Ambush?.Advance(now);
         AdvanceRoofRaider(now);
+        AdvanceOnboardingArcs(now);
         DropFromGone(now);
         ExploitAreas.Advance(now, PlayerLocations());
         HatchStates.Advance(world);
