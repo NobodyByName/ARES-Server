@@ -536,7 +536,7 @@ public sealed partial class MatchmakingService(BackendGate gate, PartyService pa
                 if (_rejectedTicketId != result.TicketId)
                 {
                     _rejectedTicketId = result.TicketId;
-                    log.Write(new JsonObject { ["inventory_reservation"] = "rejected_raid_result", ["player"] = userId, ["outcome"] = result.Outcome, ["reason"] = error.Message });
+                    log.Write(new JsonObject { ["inventory_reservation"] = "rejected_raid_result", ["player"] = userId, ["outcome"] = result.Outcome, ["problem"] = error.Message });
                 }
 
                 continue;

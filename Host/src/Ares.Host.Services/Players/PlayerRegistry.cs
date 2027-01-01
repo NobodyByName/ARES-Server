@@ -160,7 +160,7 @@ public sealed class PlayerRegistry(HostDatabase database, AccountDirectory accou
     public void ReportUnreadable(long? userId, InvalidDataException error)
     {
         ArgumentNullException.ThrowIfNull(error);
-        log.Write(new JsonObject { ["player_data"] = "unreadable", ["player"] = userId, ["reason"] = error.Message });
+        log.Write(new JsonObject { ["player_data"] = "unreadable", ["player"] = userId, ["problem"] = error.Message });
     }
 
     /// <summary>Applies an account change made on this Host to a loaded player.</summary>
