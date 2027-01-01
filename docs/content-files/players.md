@@ -225,7 +225,7 @@ sets the rest:
 
 | Field | Meaning |
 | --- | --- |
-| `most` | Most mines in a raid at once, and most traps, at least 1. One more takes the oldest away, but never one that was set off. |
+| `most` | Most mines in a raid at once, and most traps, at least 1. One more takes the oldest away, but never one that was set off. What is left of a broken trap counts as one and goes first. |
 | `cullDistance` | How far away players see a mine or a trap, in centimetres. |
 | `jumpSlowing` | Share of its speed a mine that jumped loses each second, besides what gravity does. 0: only gravity slows it. |
 | `pushesThroughWalls` | Whether a Pulse Mine, or the blast of a trap, also pushes players and ARCs behind a wall. |
@@ -255,8 +255,9 @@ These are ARES's guesses:
 - A wall between a mine and an ARC keeps the mine from noticing it, whatever the ARC's size.
 - Each shock of a Surge Coil goes to the nearest player or ARC in its sight, its owner included. It stuns every kind of ARC as a
   whole and equally long.
-- ARCs hear a Noisemaker as far as a breached door.
-- Traps stay, and are noticed by ARCs, as mines are.
+- ARCs hear a Noisemaker from about one and a half times as far as an ordinary gun. The game says how much louder it is; that
+  this works as it does for guns is the guess.
+- Traps stay, and are noticed by ARCs, as mines are. What is left of a broken Surge Coil stays until the raid ends.
 - No mine or trap does anything to a player in the pod of an extraction capsule while `podProtection` in
   [`extraction-capsules.json`](extraction-capsules.md) is on.
 

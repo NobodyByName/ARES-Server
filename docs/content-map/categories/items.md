@@ -72,7 +72,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-2-6"></a>Gas Grenade Trap | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-2-7"></a>Lure Grenade Trap | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-2-8"></a>Trigger 'Nade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
-| <a id="content-root-4-2-9"></a>Deadline | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
+| <a id="content-root-4-2-9"></a>Deadline | Present | Raiders put it down; it goes off by itself 7.7 seconds later, hurts raiders and ARCs within 15 metres, less further away, and throws raiders over. Nothing stops it. Not yet shown in a live run. |
 
 <a id="content-root-4-3"></a>
 
@@ -83,10 +83,10 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-3-0"></a>Remote Raider Flare | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-3-1"></a>Barricade Kit | Working | Raiders put it up, and one next to another lines up with it. Raiders can vault over it. It stands in the way of ARCs, their sight and their shots until bullets or explosions break it, which is not yet shown in a live run. ARCs don't plan a way around it. That blows, flames and lasers leave it alone and that a raid has 32 at most are guesses. Any raider can dismantle it, which leaves the kit to pick up; that foes can do it too is a guess. |
 | <a id="content-root-4-3-2"></a>Door Blocker | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
-| <a id="content-root-4-3-3"></a>Surge Coil | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
+| <a id="content-root-4-3-3"></a>Surge Coil | Present | Raiders put it down; after 3 seconds it gives the nearest raider or ARC within 10 metres, its owner included, a shock twice a second, until it is worn out, shot or disarmed. That the nearest one gets it, and how long it stuns an ARC, are guesses. It doesn't lure ARCs yet. Not yet shown in a live run. |
 | <a id="content-root-4-3-4"></a>Fireworks Box | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
 | <a id="content-root-4-3-5"></a>Emperor Beacon | Present | Raiders set it down under open sky in a Redirection raid. Its drop lands 22 seconds later, hurts and pushes who is below, and can be breached and searched. What is inside is a guess, and that it can't be set down in other raids is a choice of ARES. Debris hits around it before that, with an effect where each piece lands, and its large pieces can be searched. From where it falls, what is in it and that an empty piece goes away are guesses. Not yet shown in a live run. |
-| <a id="content-root-4-3-6"></a>White Flag | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
+| <a id="content-root-4-3-6"></a>White Flag | Present | Raiders put it up, everybody sees it in the same place, and its owner can take it back. Not yet shown in a live run. |
 | <a id="content-root-4-3-7"></a>Zipline | Working | Raiders put it up between a place in front of them and one up to 60 metres away, and everyone can ride it for the rest of the raid, unless what an anchor stands on moves or breaks. The free loadouts hand it out, but raids have none to find. |
 
 <a id="content-root-4-4"></a>
@@ -99,7 +99,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-4-4-1"></a>Basic Camera | Working | Takes photos, zooms and turns around for selfies. Photos count for quests, which is not yet shown in a live run. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-2"></a>Advanced Camera | Working | Works like the Basic Camera, with focus and aperture set by hand. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-3"></a>Binoculars | Present | You walk while looking through them, and the second zoom step uses up gadget power while you hold it. Not tried in a raid yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
-| <a id="content-root-4-4-4"></a>Noisemaker | Present | Can be carried, but not put down yet. Waiting on: [Deployables and traps](core-mechanics.md#content-root-0-3-9). |
+| <a id="content-root-4-4-4"></a>Noisemaker | Present | Raiders put it down; it rings while a raider of another squad is in sight within 8 metres, and 4 seconds longer. ARCs hear it from farther than a gun. Shots break it, and its owner can take it back. Not yet shown in a live run. |
 | <a id="content-root-4-4-5"></a>Acoustic Guitar | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-6"></a>Banjo | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-4-4-7"></a>Recorder | Present | Can be carried, but not used yet. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |

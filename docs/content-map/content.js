@@ -350,7 +350,7 @@ globalThis.AresContent = {
               "name": "Deployables and traps",
               "id": "deployables",
               "status": "working",
-              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. Traps are missing."
+              "note": "Raiders put down the Explosive, Jolt, Pulse and Gas Mines, which go off when they are shot, or when a foe or an ARC comes near, which is not yet shown in a live run. Their owner, or others with a skill, can disarm them, which others see and which leaves the mine's item to pick up; this is not yet shown in a live run. Raiders put up barricades and ziplines. They put down Surge Coils, Noisemakers, Deadlines and White Flags, which is not yet shown in a live run. The other traps are missing."
             },
             {
               "name": "Gadgets",
@@ -3477,10 +3477,7 @@ globalThis.AresContent = {
               "name": "Deadline",
               "technical": "DA_Item_TimedMine_Explosive",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down; it goes off by itself 7.7 seconds later, hurts raiders and ARCs within 15 metres, less further away, and throws raiders over. Nothing stops it. Not yet shown in a live run."
             }
           ]
         },
@@ -3515,10 +3512,7 @@ globalThis.AresContent = {
               "name": "Surge Coil",
               "technical": "DA_Item_EmitterTrap_TeslaCoil",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down; after 3 seconds it gives the nearest raider or ARC within 10 metres, its owner included, a shock twice a second, until it is worn out, shot or disarmed. That the nearest one gets it, and how long it stuns an ARC, are guesses. It doesn't lure ARCs yet. Not yet shown in a live run."
             },
             {
               "name": "Fireworks Box",
@@ -3539,10 +3533,7 @@ globalThis.AresContent = {
               "name": "White Flag",
               "technical": "DA_Item_WhiteFlag",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it up, everybody sees it in the same place, and its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Zipline",
@@ -3595,10 +3586,7 @@ globalThis.AresContent = {
               "name": "Noisemaker",
               "technical": "DA_Item_Deployable_SoundTrap",
               "status": "present",
-              "note": "Can be carried, but not put down yet.",
-              "waitingOn": [
-                "deployables"
-              ]
+              "note": "Raiders put it down; it rings while a raider of another squad is in sight within 8 metres, and 4 seconds longer. ARCs hear it from farther than a gun. Shots break it, and its owner can take it back. Not yet shown in a live run."
             },
             {
               "name": "Acoustic Guitar",
