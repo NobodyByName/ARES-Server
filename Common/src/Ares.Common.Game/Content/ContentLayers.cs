@@ -197,20 +197,22 @@ public sealed class ContentLayers(string? contentDirectory, IReadOnlyList<Conten
         return content;
     }
 
-    // The game has the number of slots of every container itself, and shows one that arrives with another number empty.
+    // The game has the number of slots of every container itself, and shows one that arrives with another number empty. A player may own each
+    // container, so none can go. Names everything that is wrong at once.
     private static void KeepContainerSlots(Dictionary<string, JsonNode> shipped, Dictionary<string, JsonNode> merged, Func<string, AresContentException> invalid)
     {
-        foreach ((string place, JsonNode slots) in merged)
+        string[] problems =
+        [
+            .. shipped.Where(own => merged.TryGetValue(own.Key, out JsonNode? slots) && !JsonNode.DeepEquals(own.Value, slots))
+                .Select(own => $"{own.Key}.slotConfig.numberOfSlots: must stay {own.Value.ToJsonString()}, because the game shows the container empty with any other number"),
+            .. merged.Keys.Except(shipped.Keys)
+                .Select(place => $"{place}: remove this container and the upgrade that leads to it, because the game does not say how many slots it has"),
+            .. shipped.Keys.Except(merged.Keys)
+                .Select(place => $"{place}: must stay, because players may own this container. To make it unavailable, change the upgrade that leads to it"),
+        ];
+        if (problems.Length > 0)
         {
-            if (!shipped.TryGetValue(place, out JsonNode? own))
-            {
-                throw invalid($"{place}: only the containers of the content below can be used, because the game has the number of slots of each");
-            }
-
-            if (!JsonNode.DeepEquals(own, slots))
-            {
-                throw invalid($"{place}.slotConfig.numberOfSlots: must stay {own.ToJsonString()}. The game has this number itself and shows the container empty with any other");
-            }
+            throw invalid(string.Join("; ", problems));
         }
     }
 

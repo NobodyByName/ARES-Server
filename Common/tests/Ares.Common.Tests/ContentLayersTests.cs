@@ -220,6 +220,26 @@ public sealed partial class ContentLayersTests : IDisposable
     }
 
     [Fact]
+    public void Every_problem_with_containers_is_named_at_once()
+    {
+        IReadOnlyList<ItemDescription> sizes = ShippedContent.Value.Stash.Tiers;
+        Write(Mine, AresContent.StashFile, $$"""
+            {"definitions": [
+                {"gameAssetId": {{sizes[1].GameAssetId}}, "slotConfig": {"numberOfSlots": 1} },
+                {"gameAssetId": {{sizes[2].GameAssetId}}, "slotConfig": {"numberOfSlots": 2} },
+                {"gameAssetId": {{sizes[3].GameAssetId}}, "$remove": true}
+            ]}
+            """);
+
+        string message = Assert.Throws<AresContentException>(() => Layers().Load()).Message;
+
+        foreach (ItemDescription size in sizes.Skip(1).Take(3))
+        {
+            Assert.Contains($"definitions[gameAssetId {size.GameAssetId}]", message, StringComparison.Ordinal);
+        }
+    }
+
+    [Fact]
     public void The_price_of_a_stash_size_can_change()
     {
         long first = ShippedContent.Value.Stash.FirstContainerAssetId;
