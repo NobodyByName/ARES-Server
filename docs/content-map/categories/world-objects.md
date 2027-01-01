@@ -110,7 +110,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-95"></a>Arc Payload 01 | Not implemented |  |
 | <a id="content-root-14-0-96"></a>Destroyed Robot 01 Torso Lid A | Not implemented |  |
 | <a id="content-root-14-0-97"></a>Wasabi Panel | Working | Drop rates are provisional. |
-| <a id="content-root-14-0-98"></a>Raider Weapon Case 01 Lid A | Working | The better weapon cases can be searched on every map; ordinary ones are left out by default. Drop rates are provisional. |
+| <a id="content-root-14-0-98"></a>Raider Weapon Case 01 Lid A | Working | The better weapon cases can be searched on every map; ordinary ones are left out by default. They hold weapons with their ammunition, mods and gun parts; the weapons are not yet shown in a live run, and what is in a case is a guess. |
 | <a id="content-root-14-0-99"></a>Rsr Cabinet M 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-100"></a>Rsr Cabinet S 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-101"></a>Rsr Cabinet S 02 | Working | Drop rates are provisional. |
@@ -192,7 +192,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-177"></a>Landed ARC Probes | Present | Come down during most raids on every map but Stella Montis and Pendola Pass, and take off again when nobody breaches them. Raiders breach the hatch, then anyone can search the three sides. A breach is loud and may call ARCs. What they hold is a guess. One that lands hurts nobody yet. Not yet shown in a live run. |
 | <a id="content-root-14-0-178"></a>ARC Frigate containers | Present | The 65 containers aboard the Frigate can be searched once it has come down. What they hold is a guess. Not yet shown in a live run. |
 | <a id="content-root-14-0-179"></a>Buried loot | Present | Ammo boxes, medical bags, weapon cases, suitcases and single items under the ground of every map but Stella Montis. Raiders find them with a metal detector and dig them up; some bring up a Tick or a mine that goes off under who steps off it. What a suitcase holds is a guess, and the places with the key of the Storm Huts give nothing yet. Not yet shown in a live run. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
-| <a id="content-root-14-0-180"></a>Weapon racks | Present | Stand on every map, and only raiders with the skill that opens security lockers can search them. Not yet shown in a live run. |
+| <a id="content-root-14-0-180"></a>Weapon racks | Present | Stand on every map, and only raiders with the skill that opens security lockers can search them. They hold weapons with their ammunition, gun parts and grenades, which is a guess. Not yet shown in a live run. |
 | <a id="content-root-14-0-181"></a>Raider medical bags | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
 | <a id="content-root-14-0-182"></a>Raider grenade crates | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
 | <a id="content-root-14-0-183"></a>Raider backpacks | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |

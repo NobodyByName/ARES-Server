@@ -145,7 +145,24 @@ number is our guess, the game files don't say it.
 
 An entry of `typePools`, `extraStack` or a loose item pool has a `dropTag` or an `item`, an `amount`, and optionally a
 `weight` and `excludedDropTags`. An `item` is the technical name of one item, which the entry gives even when it has no drop
-tag.
+tag. In `typePools` and `extraStack` an entry can also set the `durability` of its items in percent (`min` and `max`, 100
+without it), and `ammo`: how many rounds of its own ammunition a weapon brings as a stack of its own.
+
+### Weapon cases and security lockers
+
+Weapon cases hold weapons, weapon mods, gun parts and ammunition. Security lockers, the weapon racks that need the Security
+Breach skill, hold grenades instead of mods, and now and then an epic weapon. A container holds at most one weapon, and its
+ammunition comes with it. Legendary weapons are in neither.
+
+| Pool of `typePools` | Containers | Weapons | Durability |
+| --- | --- | --- | --- |
+| `RaiderWeapons` | Ordinary weapon cases, which ARES doesn't place by default | Not the high tier, nothing epic | 20 to 60 % |
+| `RaiderWeaponsHigh` | The better weapon cases, and the buried ones | Not the low tier, nothing epic | 60 to 100 % |
+| `SecurityLockers` | Security lockers | Every tier; about one locker in 25 has an epic one | 60 to 100 % |
+
+The game files give every weapon a tier and a rarity for drawing loot, but don't say which container gives what. So all of this
+is a guess: what is in them, how often, how much ammunition and how worn. Only the 20 to 60 % have a source: it is what the game
+files set for the common weapons that lie buried.
 
 ### Code printers
 

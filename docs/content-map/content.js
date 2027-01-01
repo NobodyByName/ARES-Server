@@ -12955,7 +12955,7 @@ globalThis.AresContent = {
               "name": "Raider Weapon Case 01 Lid A",
               "technical": "DA_LootContainer_Raider_WeaponCase_01_Lid_A",
               "status": "working",
-              "note": "The better weapon cases can be searched on every map; ordinary ones are left out by default. Drop rates are provisional."
+              "note": "The better weapon cases can be searched on every map; ordinary ones are left out by default. They hold weapons with their ammunition, mods and gun parts; the weapons are not yet shown in a live run, and what is in a case is a guess."
             },
             {
               "name": "Rsr Cabinet M 01",
@@ -13442,7 +13442,7 @@ globalThis.AresContent = {
               "name": "Weapon racks",
               "technical": "BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic",
               "status": "present",
-              "note": "Stand on every map, and only raiders with the skill that opens security lockers can search them. Not yet shown in a live run."
+              "note": "Stand on every map, and only raiders with the skill that opens security lockers can search them. They hold weapons with their ammunition, gun parts and grenades, which is a guess. Not yet shown in a live run."
             },
             {
               "name": "Raider medical bags",

@@ -51,7 +51,8 @@ public sealed class RaidGameData
         FieldWork = new FieldWorkRules(Items, data, content);
         LootSpawn = content.LootSpawn(data);
         LootContentSettings contents = content.LootContents(data);
-        LootRolls = new LootContentRolls(Items.Definitions, data.Loot, contents);
+        LootRolls = new LootContentRolls(Items.Definitions, data.Loot, contents,
+            weapon => Items.Traits.Of(weapon.UsableIndex).Ammunition is { } rounds ? Items.Carried.GetValueOrDefault(checked((ushort)rounds)) : null);
         LooseRolls = new LooseItemRolls(Items.Definitions.LootItems.Where(item => Items.Carried.ContainsKey(checked((ushort)item.UsableIndex))), data.Loot, contents);
         LootRules = content.LootRules(data, Items.Definitions);
         ArcLoot = content.ArcLoot(data, Items.Definitions);
