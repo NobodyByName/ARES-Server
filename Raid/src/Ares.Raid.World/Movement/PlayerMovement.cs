@@ -819,7 +819,7 @@ public sealed partial class PlayerMovement
 
         if (state.Zipline is not null && input.Position(frame + 1) is { } riding)
         {
-            _simulation.FollowZipline(riding);
+            _simulation.FollowZipline(input.Position(frame), riding);
         }
 
         // A dead character's stamina is assumed to stay as it was.

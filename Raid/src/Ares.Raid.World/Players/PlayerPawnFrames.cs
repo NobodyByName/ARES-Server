@@ -697,7 +697,7 @@ internal sealed partial class PlayerPawnFrames
     /// they rode, or whose client did not take the line, is off it.
     /// </summary>
     private static bool OnZipline(CharacterState character, Vector3D before, Vector3D after) =>
-        character.Zipline is { } ride && (ride.Ticks < RideStartTicks || after != before);
+        character.Zipline is { } ride && (ride.Ticks < RideStartTicks || ride.Hanging || after != before);
 
     /// <summary>
     /// Queues the used item's use state when it differs from what the client has, with a frame or on its own while frames
