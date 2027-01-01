@@ -259,7 +259,7 @@ public sealed class AresContent
         ProjectTexts = new ProjectTexts(Read<IReadOnlyDictionary<string, IReadOnlyDictionary<int, ProjectText?>?>>(ProjectTextsFile), problem => Invalid(ProjectTextsFile, problem));
         Projects = new ProjectContent(Read<ProjectsDocument>(ProjectsFile), QuestTexts, [.. Quests, .. Feats.All], problem => Invalid(ProjectsFile, problem));
         Trials = new TrialContent(Read<TrialsDocument>(TrialsFile), problem => Invalid(TrialsFile, problem));
-        TrialTexts = new TrialTexts(Read<IReadOnlyDictionary<string, TrialLanguage>>(TrialTextsFile), Trials, problem => Invalid(TrialTextsFile, problem));
+        TrialTexts = new TrialTexts(Read<IReadOnlyDictionary<string, TrialLanguage?>>(TrialTextsFile), Trials, problem => Invalid(TrialTextsFile, problem));
         if (Quests.Concat(Feats.All).Concat(Projects.Quests).SelectMany(quest => quest.Goals.Keys.Append(quest.Id)).FirstOrDefault(id => Trials.Find(id) is not null) is var taken and not 0)
         {
             throw Invalid(TrialsFile, $"defines Trial {taken}, which is a quest or goal already");
