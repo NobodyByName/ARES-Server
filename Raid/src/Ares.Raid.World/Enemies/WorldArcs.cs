@@ -292,12 +292,13 @@ public sealed partial class WorldArcs
         ArcCaller? caller = CallerOf(arc.Class, log, ~seed);
         ArcThrowingOff? throwingOff = ThrowingOffOf(arc.Class, ground, gun, sequence, log);
         ArcLasers? lasers = LasersOf(arc.Class, ground, gun, sequence, log, ~seed);
-        ArcShield? shield = ShieldOf(arc.Class, sequence, log);
+        ArcDeadEye? deadEye = DeadEyeOf(arc.Class, ground, sequence, log);
+        IArcShield? shield = ShieldOf(arc.Class, deadEye, sequence, log);
         IArcAbility?[] abilities =
         [
             gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
             StompingOf(arc.Class, ground, sequence, log), ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, TramplingOf(arc.Class, ground), backup, caller, BodyHitsOf(arc.Class, ground),
-            throwingOff, lasers, shield, BarrageOf(arc.Class, ground, sequence, log, ~seed),
+            throwingOff, deadEye, lasers, shield, BarrageOf(arc.Class, ground, sequence, log, ~seed),
         ];
         if (shield is not null)
         {
@@ -321,6 +322,7 @@ public sealed partial class WorldArcs
             Backup = backup,
             ThrowingOff = throwingOff,
             Lasers = lasers,
+            DeadEye = deadEye,
             Scanner = ScannerOf(arc.Class, profile),
             Animator = arc.Class.Animations is { } animations ? new ArcAnimator(animations) : null,
             Pieces = arc.Class.Pieces.Count == 0 ? null : new ArcPieces(arc.Class.Pieces, collision, seed),
@@ -347,9 +349,15 @@ public sealed partial class WorldArcs
     public void Advance(double now)
     {
         using LoopProfile.Timer advance = _sections.Advance.Time();
+        bool moves = now > _now;
         _now = now;
         using (_sections.Move.Time())
         {
+            if (moves)
+            {
+                RememberDomes();
+            }
+
             Doze(now);
             LookOut();
             for (int index = 0; index < _arcs.Count; index++)
@@ -415,6 +423,11 @@ public sealed partial class WorldArcs
         {
             MoveGround(arc, motion, ground, perception, now);
             return;
+        }
+
+        if (!IsWreck(arc))
+        {
+            motion.Animator?.Update(now, perception.Alertness);
         }
 
         if (motion.Leader is { } leader)
@@ -684,7 +697,7 @@ public sealed partial class WorldArcs
             ArcStunCalls.Export(arc),
             .. arc.Class.Crawler is null ? (StableSubobjectExport[])[] : [ArcHoldBunches.Export(arc)],
             .. arc.Class.Jumps.Count == 0 ? (StableSubobjectExport[])[] : [ArcJumpCalls.Export(arc)],
-            .. arc.Class.Shield is null ? (StableSubobjectExport[])[] : [ArcDomeBunches.Export(arc)],
+            .. !arc.Class.HasDome ? (StableSubobjectExport[])[] : [ArcDomeBunches.Export(arc)],
         ];
         return Bunches.Exports(new ObjectExports([new DynamicActorExport(arc.Guid), .. components]), [.. components.Select(static component => component.Guid)]);
     }
@@ -825,7 +838,7 @@ public sealed partial class WorldArcs
         public IArcAbility[] Abilities { get; init; } = [];
 
         // Its dome; null for an ARC without one.
-        public ArcShield? Shield { get; init; }
+        public IArcShield? Shield { get; init; }
 
         // The self-destruct among them, and whether it blew itself up; none for an ARC that does not.
         public ArcSelfDestruct? SelfDestruct { get; init; }
@@ -834,6 +847,9 @@ public sealed partial class WorldArcs
 
         // Its lasers; none for an ARC without any.
         public ArcLasers? Lasers { get; init; }
+
+        // Its laser for several targets; none for an ARC without one.
+        public ArcDeadEye? DeadEye { get; init; }
 
         // Its jumps, climbs and grabs; none for an ARC that does not crawl.
         public ArcPounce? Pounce { get; init; }

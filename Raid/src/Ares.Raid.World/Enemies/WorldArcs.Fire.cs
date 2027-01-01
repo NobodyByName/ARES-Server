@@ -184,7 +184,7 @@ public sealed partial class WorldArcs
             return SelfDestructAim(arc, selfDestruct);
         }
 
-        if (_motions[arc.Index].Lasers?.Aim is { } laser)
+        if ((_motions[arc.Index].Lasers?.Aim ?? _motions[arc.Index].DeadEye?.Aim) is { } laser)
         {
             return LaserAim(arc, laser);
         }

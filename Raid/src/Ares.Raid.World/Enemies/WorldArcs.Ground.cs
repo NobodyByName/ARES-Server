@@ -269,7 +269,7 @@ public sealed partial class WorldArcs
         ArcMotion motion = _motions[arc.Index];
         if (motion.Ground is not { } ground)
         {
-            return null;
+            return motion.Animator is { } flying ? new Dictionary<int, IReadOnlyList<PendulumValue>> { [flying.Slot] = flying.Values() } : null;
         }
 
         Dictionary<int, IReadOnlyList<PendulumValue>> own = [];

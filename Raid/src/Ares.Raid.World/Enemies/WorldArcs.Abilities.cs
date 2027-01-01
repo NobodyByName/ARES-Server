@@ -117,7 +117,7 @@ public sealed partial class WorldArcs : IArcSurroundings
     // The lasers of a new ARC it has a capability, game data and a profile for; none for one without any.
     private ArcLasers? LasersOf(ArcClass arc, ArcGround? ground, ArcGun? gun, ArcCapabilitySequence sequence, ArcFireLog log, int seed)
     {
-        if (ground is null || _builds[arc] is not { Lasers: { Count: > 0 } lasers, Profile: { Lasers: { } profile, Shooting: { } shooting } })
+        if (_builds[arc] is not { Lasers: { Count: > 0 } lasers, Profile: { Lasers: { } profile, Shooting: { } shooting } })
         {
             return null;
         }
@@ -130,12 +130,24 @@ public sealed partial class WorldArcs : IArcSurroundings
                join choice in profile.Choices on laser.CapabilityId equals choice.CapabilityId
                select new ArcLaserOption(laser, ability, choice, body, sequence, log),
         ];
-        return options.Length == 0 ? null : new ArcLasers(options, profile, body, gun, ground, log, seed);
+        return options.Length == 0 ? null : new ArcLasers(options, profile, body, gun, new ArcLaserMount(ground, shooting, profile.AimDegrees), log, seed);
     }
 
+    // The laser of a new ARC for several targets; none for one without.
+    private ArcDeadEye? DeadEyeOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log) =>
+        arc.DeadEye is { } ability && _builds[arc] is { Lasers: var lasers, Profile: { Lasers: { DeadEye: { } choice } profile, Shooting: { } shooting } }
+            && lasers.FirstOrDefault(laser => laser.CapabilityId == ability.CapabilityId) is { Volley: { } volley } several
+                ? new ArcDeadEye(several, volley, ability, profile, choice, new ArcTargetBody(shooting.AimHeight, shooting.TargetRadius, shooting.TargetHalfHeight),
+                    new ArcLaserMount(ground, shooting, profile.AimDegrees), sequence, log)
+                : null;
+
     // The dome of a new ARC; none for one without.
-    private ArcShield? ShieldOf(ArcClass arc, ArcCapabilitySequence sequence, ArcFireLog log) =>
-        arc.Shield is { } ability && _builds[arc].Profile.Shield is { } profile ? new ArcShield(ability, profile, sequence, log) : null;
+    private IArcShield? ShieldOf(ArcClass arc, ArcDeadEye? deadEye, ArcCapabilitySequence sequence, ArcFireLog log) => _builds[arc].Profile switch
+    {
+        { Shield: { } profile } when arc.Shield is { } ability => new ArcShield(ability, profile, sequence, log),
+        { ReactiveShield: { } reactive } when arc.ShieldsByItself => new ArcReactiveShield(reactive, deadEye),
+        _ => null,
+    };
 
     // The feet of a new ARC that hurt; none for one whose feet do not.
     private ArcTrampling? TramplingOf(ArcClass arc, ArcGround? ground) =>
@@ -164,7 +176,7 @@ public sealed partial class WorldArcs : IArcSurroundings
     {
         foreach (ArcAbilityKind kind in kinds)
         {
-            _abilityPlayers = null;
+            (_abilityPlayers, _abilityThrown) = (null, null);
             _exploding.Clear();
             _burning.Clear();
             for (int index = 0; index < _arcs.Count; index++)
@@ -201,7 +213,7 @@ public sealed partial class WorldArcs : IArcSurroundings
             }
         }
 
-        _abilityPlayers = null;
+        (_abilityPlayers, _abilityThrown) = (null, null);
     }
 
     // Whether another ability of an ARC is in the way of one: for an ARC with one attack at a time, any attack that has not
@@ -256,6 +268,14 @@ public sealed partial class WorldArcs : IArcSurroundings
     double IArcSurroundings.Tilt(WorldArc arc) => _motions[arc.Index].Hit?.Tilt ?? 0;
 
     void IArcSurroundings.Kick(WorldArc arc, int muzzle) => _motions[arc.Index].Animator?.Kick(muzzle);
+
+    void IArcSurroundings.Recoil(WorldArc arc, Double3 muzzle, Double3 place, double speed)
+    {
+        if (_motions[arc.Index] is { Ground: null, Hit: { } body, Profile: { } profile } && speed > 0)
+        {
+            _ = body.Hit(muzzle.ToVector3D(), (muzzle - place).ToVector3D(), speed * profile.Physics.Mass);
+        }
+    }
 
     void IArcSurroundings.BurnLast(ArcFlameHit hit) => _burning.Add(hit);
 

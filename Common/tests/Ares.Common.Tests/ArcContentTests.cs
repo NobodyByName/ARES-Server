@@ -31,11 +31,11 @@ public sealed class ArcContentTests : IDisposable
         Assert.All(Arcs.All, arc => Assert.Contains(AresContent.ArcFile(arc), AresContent.FileNames));
         Assert.Equal("arcs/wasp.json", AresContent.ArcFile(Arcs.Wasp));
         // Each either flies and shoots, burns or calls others in, rolls and rams, blows itself up or burns, stands and shoots
-        // or shells the ground, or crawls and pounces, or hovers and throws shrapnel or shoots. The Leaper walks, jumps and lets out shockwaves, and the
+        // or shells the ground, or crawls and pounces, or hovers and throws shrapnel or shoots. The Vaporizer flies and has lasers only. The Leaper walks, jumps and lets out shockwaves, and the
         // Bastion, the Bombardier, the Bully, the Queen and the Matriarch walk and shoot.
         Assert.Equal(Arcs.All, content.ArcProfiles.Keys);
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter], With(arc => arc.Flight));
-        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch],
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Firefly, Arcs.Rocketeer, Arcs.Snitch, Arcs.Spotter, Arcs.Vaporizer], With(arc => arc.Flight));
+        Assert.Equal([Arcs.Wasp, Arcs.Hornet, Arcs.Rocketeer, Arcs.Turret, Arcs.Sentinel, Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch, Arcs.Vaporizer],
             With(arc => arc.Shooting));
         Assert.Equal([Arcs.Firefly, Arcs.Fireball], With(arc => arc.Flame));
         Assert.Equal([Arcs.Snitch, Arcs.Spotter], With(arc => arc.Reinforcement));
@@ -49,8 +49,10 @@ public sealed class ArcContentTests : IDisposable
         Assert.Equal([Arcs.Bully], With(arc => arc.Shotgun));
         Assert.Equal([Arcs.Queen, Arcs.Matriarch], With(arc => arc.Stomp));
         Assert.Equal([Arcs.Skulker, Arcs.Bastion, Arcs.Bombardier, Arcs.Bully], With(arc => arc.ThrowOff));
-        Assert.Equal([Arcs.Queen], With(arc => arc.Lasers));
+        Assert.Equal([Arcs.Queen, Arcs.Vaporizer], With(arc => arc.Lasers));
+        Assert.Equal([Arcs.Vaporizer], With(arc => arc.Lasers?.DeadEye));
         Assert.Equal([Arcs.Matriarch], With(arc => arc.Shield));
+        Assert.Equal([Arcs.Vaporizer], With(arc => arc.ReactiveShield));
 
         Assert.Equal([Arcs.Bastion, Arcs.Bombardier, Arcs.Queen, Arcs.Bully, Arcs.Matriarch], With(arc => arc.Staggers.Count > 0 ? arc : null));
 
@@ -426,6 +428,28 @@ public sealed class ArcContentTests : IDisposable
     }
 
     [Theory]
+    [InlineData("\"recoilSpeed\": 30", "\"recoilSpeed\": -1", "lasers")]
+    [InlineData("\"startSeconds\": 1.9", "\"startSeconds\": -1", "lasers")]
+    [InlineData("\"againSeconds\": 1,\n      \"scores\"", "\"againSeconds\": -1,\n      \"scores\"", "lasers")]
+    [InlineData("\"distance\": 1000, \"score\": 0.5", "\"distance\": 1000, \"score\": 1.5", "lasers")]
+    [InlineData("\"leastScore\": 0.4 }", "\"leastScore\": 0 }", "lasers")]
+    [InlineData("\"leastScore\": 0.4\n", "\"leastScore\": 2\n", "lasers")]
+    [InlineData("\"leastHits\": 10", "\"leastHits\": 21", "reactiveShield")]
+    [InlineData("\"refillSeconds\": 2", "\"refillSeconds\": 0", "reactiveShield")]
+    [InlineData("\"mostSeconds\": 10.5", "\"mostSeconds\": 6", "reactiveShield")]
+    [InlineData("\"damageShare\": 0.08", "\"damageShare\": 1.1", "reactiveShield")]
+    [InlineData("\"objectSpeed\": 100", "\"objectSpeed\": -1", "reactiveShield")]
+    public void Lasers_and_a_shield_out_of_range_are_refused(string shipped, string replacement, string block)
+    {
+        ShippedContent.CopyTo(_directory);
+        string path = Path.Combine(_directory, AresContent.ArcFile(Arcs.Vaporizer));
+        string text = File.ReadAllText(path);
+        Assert.Contains(shipped, text, StringComparison.Ordinal);
+        File.WriteAllText(path, text.Replace(shipped, replacement, StringComparison.Ordinal));
+        Assert.Contains($"vaporizer {block}", Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message, StringComparison.Ordinal);
+    }
+
+    [Theory]
     [InlineData("\"partTags\": [\"Part.Decorator.ID.Joint\"], \"seconds\": 6", "\"partTags\": [], \"seconds\": 6", "staggers")]
     [InlineData("\"partTags\": [\"Part.Decorator.ID.Joint\"], \"seconds\": 6", "\"partTags\": [\" \"], \"seconds\": 6", "staggers")]
     [InlineData("\"partTags\": [\"Part.Decorator.ID.Joint\"], \"seconds\": 6", "\"partTags\": [\"Part.Decorator.ID.Joint\"], \"seconds\": 0", "staggers")]
@@ -458,7 +482,8 @@ public sealed class ArcContentTests : IDisposable
     [InlineData("tick", null, "queen", "staggers", "has staggers, which need walking")]
     [InlineData("tick", null, "matriarch", "stomp", "has stomp, which needs walking")]
     [InlineData("tick", null, "pop", "selfDestruct", "goes with no weapon but pounce")]
-    [InlineData("tick", null, "queen", "lasers", "has lasers, which need walking with a head, and shooting")]
+    [InlineData("tick", null, "queen", "lasers", "has lasers, which need shooting, and movement or walking with a head")]
+    [InlineData("rocketeer", null, "vaporizer", "reactiveShield", "has reactiveShield, but is no ARC with one")]
     [InlineData("queen", null, "matriarch", "shield", "has shield, but is no ARC with one")]
     [InlineData("shredder", null, "skulker", "shooting", "needs a skirmish")]
     [InlineData("skulker", "shooting", "tick", "pounce", "a skirmish, which needs shooting")]

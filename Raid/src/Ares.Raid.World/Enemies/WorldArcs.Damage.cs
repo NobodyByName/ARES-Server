@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Common.Game.Enemies;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
 using Ares.Structs.Core.Geometry;
@@ -321,6 +322,7 @@ public sealed partial class WorldArcs
 
         double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);
         motion.ThrowingOff?.Hurt(instigator, frameDamage);
+        (motion.Shield as ArcReactiveShield)?.Hurt(now, frameDamage / model.Parts[model.FramePartId].MaxHealth);
         if (motion.Ground is ArcWalking { Choice: { } choice })
         {
             choice.Hurt(now, -outcome.Changes.Where(static change => change.Reason != ArcDamageReason.GroupDestroyed).Sum(static change => change.Change));

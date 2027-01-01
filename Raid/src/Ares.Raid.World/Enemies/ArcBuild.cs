@@ -35,12 +35,15 @@ public sealed record ArcBuild
     /// </summary>
     public ArcWeapon? UnknownWeapon { get; private init; }
 
+    // Whether it has a gun at all, and not only lasers it aims like one.
+    private bool HasGun { get; init; }
+
     /// <summary>
     /// Whether its profile tells how it shoots or when it stomps, lets out a shockwave, fires a laser or shells the ground, but the game
     /// data has no such weapon, stomp, shockwave, laser or barrage: it was extracted by an older version, and the ARC does not use that attack.
     /// It cannot stomp either without how it moves for that (<see cref="ArcGait.Stomp"/>).
     /// </summary>
-    public bool LacksAttacks => (Profile.Shooting is not null && Weapon is null && UnknownWeapon is null) || (Profile.Stomp is not null && (Stomp is null || Walker?.Gait?.Stomp is null))
+    public bool LacksAttacks => (HasGun && Profile.Shooting is not null && Weapon is null && UnknownWeapon is null) || (Profile.Stomp is not null && (Stomp is null || Walker?.Gait?.Stomp is null))
         || (Profile.Barrage is not null && Barrage is null)
         || Profile.Shockwaves.Any(tuned => Explosions.All(wave => wave.CapabilityId != tuned.CapabilityId))
         || Profile.Lasers?.Choices.Any(choice => Lasers.All(laser => laser.CapabilityId != choice.CapabilityId)) == true;
@@ -107,6 +110,7 @@ public sealed record ArcBuild
         return new ArcBuild(data.GameplayTags)
         {
             Profile = profile,
+            HasGun = arc.TurretStates.Count > 0,
             DamageModel = data.ArcDamage.ByClass.GetValueOrDefault(path)
                 ?? throw new GameDataException($"The game data has no damage model for {path}. Run the ARES-GameDataExtract of this ARES version again."),
             Shotgun = arc.Shotgun is { } shotgun

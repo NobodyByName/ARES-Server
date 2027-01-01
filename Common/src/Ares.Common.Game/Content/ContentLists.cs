@@ -294,6 +294,7 @@ internal sealed class ContentLists
             $.lasers.grenades                                   whole
             $.lasers.choices                                    capability
             $.lasers.choices[].scores                           whole
+            $.lasers.deadEye.scores                             whole
             $.reinforcement.arrival.groups                      whole
             $.backup.calls.*.groups                             whole
             $.backup.calls.*.farGroups                          whole

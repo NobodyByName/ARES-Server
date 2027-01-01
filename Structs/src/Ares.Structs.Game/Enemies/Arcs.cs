@@ -34,8 +34,17 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>The lasers it fires from its head, of which it uses one at a time.</summary>
     public IReadOnlyList<ArcAbility> Lasers { get; init; } = [];
 
-    /// <summary>The dome it shields itself with (<see cref="ArcDome"/>), or null for an ARC without one.</summary>
+    /// <summary>The laser with which it fires once at each of several targets, apart from <see cref="Lasers"/>, or null for an ARC without one.</summary>
+    public ArcAbility? DeadEye { get; init; }
+
+    /// <summary>The capability that puts up the dome it shields itself with (<see cref="ArcDome"/>), or null for an ARC without one.</summary>
     public ArcAbility? Shield { get; init; }
+
+    /// <summary>Whether it has a dome (<see cref="ArcDome"/>) that goes up by itself when it is attacked, without a capability.</summary>
+    public bool ShieldsByItself { get; init; }
+
+    /// <summary>Whether it shields itself with a dome at all (<see cref="ArcDome"/>).</summary>
+    public bool HasDome => Shield is not null || ShieldsByItself;
 
     /// <summary>Its stomp with one foot, or null for an ARC that does not stomp.</summary>
     public ArcAbility? Stomp { get; init; }
@@ -210,11 +219,14 @@ public static class Arcs
     /// <summary>The cannon under the Frigate, which shells the ground around the ship.</summary>
     public static ArcClass FrigateCannon => FrigateCannonArc.Class;
 
+    /// <summary>The Vaporizer, a heavy flying drone that burns players with lasers and shields itself.</summary>
+    public static ArcClass Vaporizer => VaporizerArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
     [
         Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully, Matriarch,
-        FrigateCannon,
+        FrigateCannon, Vaporizer,
     ];
 
     /// <summary>

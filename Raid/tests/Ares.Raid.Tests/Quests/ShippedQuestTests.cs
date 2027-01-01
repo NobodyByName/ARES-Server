@@ -23,14 +23,11 @@ public sealed class ShippedQuestTests
         302356188, // High-Voltage Exposure: destroy ARC Turbines
         302501732, // To The Skies: scan a crashed ARC Probe
         429335775, // Disrupting the Frigate: loot its cargo
-        514323988, // Beam Resonance Tech: damage Vaporizers
         514589778, // Boarding the Frigate: damage a Hydra
-        557838337, // Disrupting the Frigate: destroy Vaporizers
         562853337, // A Prime Specimen: use a Deforester
         630628537, // To The Skies: scan an ARC Courier
         679863162, // A Prime Specimen: loot a Deforester
         706797699, // Disrupting the Frigate: destroy its Power Cores
-        726475207, // Boarding the Frigate: damage a Vaporizer
         734565768, // Disrupting the Frigate: destroy Hydras
         864787274, // Disrupting the Frigate: open its cargo
         912001812, // A Better Use: loot a Supply Drop
@@ -52,11 +49,9 @@ public sealed class ShippedQuestTests
         417947867, // Search Raider Caches
         466323163, // Damage ARC using a single Trailblazer
         489945682, // Deal damage using a Bully Fragmenter
-        496462694, // Damage Vaporizers
         503439121, // Search Supply Drops
         504630503, // Search Supply Drops
         524287842, // Search Supply Drops
-        550430102, // Damage Vaporizers
         572760761, // Destroy multiple ARC enemies with a Wolfpack
         637091121, // Damage ARC enemies using Pop Triggers
         648405770, // Search Supply Drops
@@ -66,7 +61,6 @@ public sealed class ShippedQuestTests
         694603068, // Search Supply Drops
         737927377, // Search frozen Raider Caches
         752501754, // Damage ARC Turbines
-        766623908, // Destroy Vaporizers
         782488689, // Search destroyed ARC
         850262204, // Deal damage using single Bully Fragmenter
         865965529, // Search Raider Caches

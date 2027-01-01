@@ -76,6 +76,10 @@ public sealed partial class RaidWorld
             ? body.Points.Max(point => ArcRoutes.Distance(point, body.CenterOfMass))
             : 0;
 
+    // What raiders launched or threw that still flies, which ARCs shield themselves against.
+    private (Vector3D Place, double Speed)[] ThrownNow() =>
+        [.. Rounds.InFlight, .. Grenades.All.Where(static grenade => grenade.Ball is not null).Select(static grenade => (grenade.Location, ArcRoutes.Distance(grenade.Velocity, default)))];
+
     // Returns the earliest entry point along [from, to] where a throwable first touches a raider (other than its thrower, or than their squad) or an ARC.
     private ThrownHit? HitBody(Vector3D from, Vector3D to, double radius, RoundShooter owner, bool foesOnly = false) => MeetBody(from, to, radius, owner, foesOnly);
 

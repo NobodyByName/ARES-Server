@@ -115,6 +115,20 @@ internal interface IArcSurroundings
     /// <param name="muzzle">Which of its weapon's muzzles.</param>
     void Kick(WorldArc arc, int muzzle);
 
+    /// <summary>A shot pushes an ARC back that flies; one on the ground stands firm.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="muzzle">Where the shot leaves it, in world centimetres.</param>
+    /// <param name="place">Where the shot goes, in world centimetres.</param>
+    /// <param name="speed">How fast that makes it, in centimetres per second; 0 for not at all.</param>
+    void Recoil(WorldArc arc, Double3 muzzle, Double3 place, double speed);
+
+    /// <summary>Whether something a player threw or launched flies near an ARC.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="distance">How near to its frame, in centimetres.</param>
+    /// <param name="speed">How fast it has to be at least, in centimetres per second.</param>
+    /// <returns>True for one or more.</returns>
+    bool ThrownNear(WorldArc arc, double distance, double speed);
+
     /// <summary>A missile of an ARC that finds its target by itself flies off, which clients see as an actor.</summary>
     /// <param name="arc">The ARC.</param>
     /// <param name="weapon">What fired it.</param>
