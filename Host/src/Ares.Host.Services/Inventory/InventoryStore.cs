@@ -57,6 +57,9 @@ public sealed partial class InventoryStore
         UnmappedMemberHandling = JsonUnmappedMemberHandling.Disallow,
     };
 
+    // Room for the largest stash full of weapons with every mod and a skin. A raid's result must never be refused because of it; the database takes 16 MiB.
+    private const int MaximumSavedBytes = 4 * 1048576;
+
     private readonly Lock _lock = new();
     private readonly HostDatabase _database;
     private readonly long _userId;
@@ -280,7 +283,7 @@ public sealed partial class InventoryStore
     public void ImportFile(string path, long expectedRevision)
     {
         using FileStream stream = File.OpenRead(path);
-        if (stream.Length > 1048576)
+        if (stream.Length > MaximumSavedBytes)
         {
             throw new InvalidDataException("Inventory import is too large");
         }
@@ -627,7 +630,7 @@ public sealed partial class InventoryStore
     private static byte[] Serialize(PlayerInventory inventory)
     {
         byte[] serialized = JsonSerializer.SerializeToUtf8Bytes(inventory, SerializationOptions);
-        return serialized.Length <= 1048576 ? serialized : throw new InvalidDataException("Inventory save is too large");
+        return serialized.Length <= MaximumSavedBytes ? serialized : throw new InvalidDataException("Inventory save is too large");
     }
 
     private void Save(PlayerInventory candidate, InventoryProjection projection, InventoryReservation? reservation = null)

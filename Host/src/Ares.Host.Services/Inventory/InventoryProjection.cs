@@ -295,7 +295,8 @@ internal sealed class InventoryProjection
             || inventory.OperationReceipts.Any(receipt => receipt is not { RequestId.Length: > 0 and <= 128, Sha256.Length: 64 }
                 || receipt.RequestId.Any(character => char.IsControl(character) || char.IsWhiteSpace(character))
                 || receipt.Sha256.Any(character => !char.IsAsciiHexDigitLower(character))
-                || receipt.DeletedItemIds is not { Count: <= InventorySnapshots.MaximumItems }
+                // One request can remove everything the player has, and that is never more than a snapshot holds.
+                || receipt.DeletedItemIds is not { Count: <= InventorySnapshots.MaximumSnapshotItems }
                 || receipt.DeletedItemIds.Any(deletedId => deletedId is not { Length: > 0 and <= 128 } || deletedId.Any(char.IsControl))
                 || receipt.DeletedItemIds.Distinct(StringComparer.Ordinal).Count() != receipt.DeletedItemIds.Count)
             || inventory.OperationReceipts.Select(receipt => receipt.RequestId).Distinct(StringComparer.Ordinal).Count() != inventory.OperationReceipts.Count)
