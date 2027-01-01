@@ -154,6 +154,8 @@ public sealed class RemoteTrapTests
         Assert.DoesNotContain(inventory.CarriedHome(RaidOutcomes.Extracted), home => home.Item.GameAssetId == TestGameData.Data.Items.All[item.AssetIndex].AssetId);
         Assert.DoesNotContain(inventory.DeathDrops(TestGameData.Data.PlayerDowned, TestGameData.Data.Items, keepSafePocket: false), drop => drop.AssetIndex == item.AssetIndex);
 
+        Assert.False(inventory.Salvage(item.Id, _ => []));
+
         inventory.DropEmptyStacks(_ => true);
         Assert.True(inventory.HasEmptyStacks);
         inventory.DropEmptyStacks(_ => false);
@@ -213,7 +215,7 @@ public sealed class RemoteTrapTests
         Play(raid, 10, _ => Up);
         trap = Assert.Single(raid.First.Raid.Traps.All);
         Assert.Equal((kind, Self), (trap.Kind, trap.Owner.Id));
-        Assert.True(ArcRoutes.Distance(trap.Location, spawn) < definition.Placement!.Range);
+        Assert.True(ArcRoutes.Distance(trap.Location, spawn) < definition.Placement.Range);
         Assert.Equal(0, InBelt(raid.First)?.Amount);
 
         // The other one gets it too.

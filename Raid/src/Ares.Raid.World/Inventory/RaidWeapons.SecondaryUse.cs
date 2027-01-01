@@ -177,10 +177,11 @@ public sealed partial class RaidWeapons
         if (latest.Item.Remote)
         {
             Set(layout.RemoteUseTimeField, NodeTime(latest.Start));
-            if (latest.Running(frame))
-            {
-                Set(layout.LastEndUseReasonField, (ulong)ItemEndUseReason.Finished);
-            }
+        }
+
+        if (latest.Item.Remote && latest.Running(frame))
+        {
+            Set(layout.LastEndUseReasonField, (ulong)ItemEndUseReason.Finished);
         }
 
         return values;
