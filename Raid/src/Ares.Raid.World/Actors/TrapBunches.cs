@@ -15,7 +15,7 @@ public sealed class TrapBunches : IPutDownBunches<RaidTrap>
 
     // Dynamic ids, clear of every other family's. Each trap takes its actor id and those of its components after it.
     private const ulong FirstGuid = 0x3A000000;
-    private const ulong EndGuid = 0x3A800000;
+    private const ulong GuidRoom = 0x800000;
     private const ulong GuidStride = 8;
     private const ulong InteractionOffset = 4;
 
@@ -57,7 +57,7 @@ public sealed class TrapBunches : IPutDownBunches<RaidTrap>
     /// <param name="interaction">Whether the id is to be that of its interaction instead of its actor.</param>
     /// <returns>Index the trap has if there is one; null for another object.</returns>
     public static int? IndexOf(ulong guid, bool interaction) =>
-        guid is >= FirstGuid and < EndGuid && !NetGuid.IsStatic(guid) && (guid - FirstGuid) % GuidStride == (interaction ? InteractionOffset : 0)
+        guid is >= FirstGuid and < FirstGuid + GuidRoom && !NetGuid.IsStatic(guid) && (guid - FirstGuid) % GuidStride == (interaction ? InteractionOffset : 0)
             ? (int)((guid - FirstGuid) / GuidStride)
             : null;
 

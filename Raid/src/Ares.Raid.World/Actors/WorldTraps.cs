@@ -94,6 +94,9 @@ public sealed record RaidTrap(int Index, TrapKind Kind, DeployableTrapDefinition
     /// <summary>Raid world time a Noisemaker that rings is heard by ARCs again.</summary>
     internal double HeardAt { get; init; }
 
+    /// <summary>Whether somebody was near the laser of a grenade trap when it was measured last.</summary>
+    internal bool Crowded { get; init; }
+
     /// <summary>How many rockets a box still launches.</summary>
     internal int Rockets { get; init; }
 
@@ -457,11 +460,15 @@ public sealed class WorldTraps(int most, ITrapSurroundings raid, Random random)
     // The laser of a grenade trap goes on, then any change of its length sets the trap off. Nobody near means nobody in it.
     private void Watch(RaidTrap trap, double world)
     {
-        if (trap.Laser is not null && raid.Near(trap.Location, GrenadeTraps.Reach + GrenadeTraps.LaserHeight, arcs: true).Count == 0)
+        bool crowded = raid.Near(trap.Location, GrenadeTraps.Reach + GrenadeTraps.LaserHeight, arcs: true).Count > 0;
+        if (trap is { Laser: not null, Crowded: false } && !crowded)
         {
             return;
         }
 
+        // Once more after the last one left, who may have stood in it.
+        trap = trap with { Crowded = crowded };
+        _traps[trap.Index] = trap;
         Vector3D up = trap.Rotation.Rotate(new Vector3D(0, 0, 1));
         double length = raid.LaserLength(Above(trap, GrenadeTraps.LaserHeight), up, GrenadeTraps.Reach);
         if (trap.Laser is not { } before)

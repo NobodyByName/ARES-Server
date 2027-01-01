@@ -147,6 +147,19 @@ public sealed class WorldTrapsTests
     }
 
     [Fact]
+    public void Whoever_stood_in_the_laser_as_it_went_on_sets_a_grenade_trap_off_by_vanishing()
+    {
+        WorldTraps traps = Raid();
+        _ = Place(traps, TrapKind.Grenade);
+        _raid.Visitors.Add(Beside(Mate));
+        Run(traps, 0, GrenadeTraps.ArmDelay + 0.5);
+        _raid.Visitors.Clear();
+        _raid.Laser += 100;
+        Run(traps, GrenadeTraps.ArmDelay + 0.5, GrenadeTraps.ArmDelay + 1);
+        Assert.Equal([TrapEffect.Burst], _raid.Effects);
+    }
+
+    [Fact]
     public void Nobody_is_looked_for_while_no_trap_has_anything_to_do()
     {
         WorldTraps traps = Raid();
