@@ -94,6 +94,48 @@ public sealed class ConfigurationFileTests : IDisposable
     }
 
     [Fact]
+    public void An_unpacked_download_starts_raids_with_nothing_but_the_shipped_file_from_any_folder()
+    {
+        string host = Directory.CreateDirectory(Path.Combine(_directory, "ARES-Host")).FullName;
+        string raid = Path.Combine(Directory.CreateDirectory(Path.Combine(_directory, "ARES-Raid")).FullName, OperatingSystem.IsWindows() ? "ARES-Raid.exe" : "ARES-Raid");
+        File.WriteAllText(raid, "");
+        File.Copy(Path.Combine(_directory, "archive-keys.txt"), Path.Combine(host, "archive-keys.txt"));
+        Directory.Move(Path.Combine(_directory, "content"), Path.Combine(host, "content"));
+        File.Copy(Path.Combine(AppContext.BaseDirectory, "ares-host.conf.dist"), Path.Combine(host, HostConfigurationFile.DefaultName));
+
+        HostConfiguration configuration = HostConfiguration.Parse([], ArchiveKeysTests.DummySha256, _directory, host);
+        Assert.Equal(Path.Combine(host, HostConfigurationFile.DefaultName), configuration.ConfigurationFile);
+        Assert.Equal(Path.Combine(host, "gamedata"), configuration.GameDataDirectory);
+        Assert.Equal(raid, configuration.Raids?.Executable);
+        Assert.Equal(Path.Combine(host, "operator-token"), configuration.Raids?.TokenFile);
+        Assert.Equal(configuration.Raids?.OperatorToken, HostConfiguration.Parse([], ArchiveKeysTests.DummySha256, _directory, host).Raids?.OperatorToken);
+
+        string own = Path.Combine(_directory, "own-token");
+        File.WriteAllText(own, new string('b', 64));
+        Assert.Equal(new string('b', 64),
+            HostConfiguration.Parse(["--session-control-token-file", own], ArchiveKeysTests.DummySha256, _directory, host).Raids?.OperatorToken);
+    }
+
+    [Fact]
+    public void A_set_raid_executable_needs_no_token_file()
+    {
+        File.WriteAllText(Path.Combine(_directory, "my-raid"), "");
+        Write("raid-executable = my-raid");
+        HostConfiguration configuration = Parse();
+        Assert.Equal(Path.Combine(_directory, "my-raid"), configuration.Raids?.Executable);
+        Assert.Equal(Path.Combine(_directory, "operator-token"), configuration.Raids?.TokenFile);
+    }
+
+    [Fact]
+    public void The_file_in_the_working_directory_comes_before_the_one_next_to_Host()
+    {
+        string host = Directory.CreateDirectory(Path.Combine(_directory, "ARES-Host")).FullName;
+        File.WriteAllText(Path.Combine(host, HostConfigurationFile.DefaultName), "motd = next to Host" + MongoConfiguration);
+        Write("motd = working directory");
+        Assert.Equal("working directory", HostConfiguration.Parse([], ArchiveKeysTests.DummySha256, _directory, host).Settings.Motd);
+    }
+
+    [Fact]
     public void File_configures_all_settings_and_resolves_paths_from_its_own_directory()
     {
         File.WriteAllText(Path.Combine(_directory, "operator-token"), new string('a', 64));
@@ -209,7 +251,7 @@ public sealed class ConfigurationFileTests : IDisposable
     [InlineData("raid-capacity = -1", "Invalid --raid-capacity")]
     [InlineData("game-build = abc", "Invalid --server-name/--motd/--game-build")]
     [InlineData("console = invalid", "must be auto")]
-    [InlineData("session-control-token-file = operator-token", "requires both")]
+    [InlineData("session-control-token-file = operator-token", "raid-executable is not set")]
     [InlineData("raid-players = 0", "--raid-players must be at least 1")]
     [InlineData("raid-fill-seconds = 1801", "--raid-fill-seconds must be from 0 to 1800")]
     [InlineData("onboarding = true", "--onboarding must be on or off")]
