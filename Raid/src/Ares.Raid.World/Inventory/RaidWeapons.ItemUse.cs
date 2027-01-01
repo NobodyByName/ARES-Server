@@ -39,6 +39,9 @@ public readonly record struct ItemUseState(Guid Item, bool BeingUsed, ItemEndUse
     /// <summary>Whether the item puts something down (<c>UDeployableItem</c>), whose object has members of its own.</summary>
     public bool PutsDown { get; init; }
 
+    /// <summary>Whether the item is a Door Blocker (<c>UDoorBlockerItem</c>), whose object shares since when it is being put up.</summary>
+    public bool BarsDoor { get; init; }
+
     /// <summary>What is being put down while the use runs; null for other items.</summary>
     public MineBeingPlaced? Placing { get; init; }
 }
@@ -59,6 +62,7 @@ public sealed partial class RaidWeapons
     private readonly List<CompletedUse> _completedUses = [];
     private readonly List<PlacedMine> _placedMines = [];
     private readonly List<PlacedTrap> _placedTraps = [];
+    private readonly List<PlacedDoorBlocker> _placedDoorBlockers = [];
     private readonly List<PlacedBeacon> _placedBeacons = [];
     private readonly List<PlacedBarricade> _placedBarricades = [];
     private readonly List<PutUpZipline> _putUpZiplines = [];
@@ -81,11 +85,11 @@ public sealed partial class RaidWeapons
         /// <summary>Where the zipline goes that is put up; null for other items, or where it cannot go.</summary>
         internal ZiplinePlace? Zipline { get; init; }
 
-        /// <summary>Network id of the character a secondary use is on; 0 for none.</summary>
+        /// <summary>Network id of the character a secondary use is on, or of the door a Door Blocker goes on; 0 for none.</summary>
         internal ulong Target { get; init; }
 
         /// <summary>Whether the item puts something down or up that cannot go where the raider aims at.</summary>
-        internal bool Misplaced => (Item.PutsDown && Placing is null) || (Item.Zipline is not null && Zipline is null);
+        internal bool Misplaced => (Item.NeedsPlace && Placing is null) || (Item.Zipline is not null && Zipline is null);
 
         /// <summary>The frame the use ended on, which its item object shows.</summary>
         internal uint? End { get; private set; }
@@ -131,6 +135,7 @@ public sealed partial class RaidWeapons
         ? new ItemUseState(latest.Item, latest.Use.End is null, latest.Use.End is null ? null : latest.Use.Reason)
         {
             PutsDown = latest.Use.Item.PutsDown,
+            BarsDoor = latest.Use.Item.DoorBlocker is not null,
             Placing = latest.Use.End is null ? latest.Use.Placing : null,
         }
         : null;
@@ -158,7 +163,7 @@ public sealed partial class RaidWeapons
     /// <summary>Whether the item in hand is one the raider can put down or up, so that <see cref="Apply"/> needs to know where.</summary>
     /// <param name="frame">Input frame.</param>
     /// <returns>True when it is.</returns>
-    public bool PutsDownInHand(uint frame) => UseInHand(State(frame)) is { PutsDown: true } or { Zipline: not null };
+    public bool PutsDownInHand(uint frame) => UseInHand(State(frame)) is { NeedsPlace: true } or { Zipline: not null };
 
     /// <summary>The healing item uses that completed since the last call, oldest first.</summary>
     /// <returns>The completed uses.</returns>
@@ -184,6 +189,15 @@ public sealed partial class RaidWeapons
     {
         PlacedTrap[] placed = [.. _placedTraps];
         _placedTraps.Clear();
+        return placed;
+    }
+
+    /// <summary>The Door Blockers put up since the last call, oldest first.</summary>
+    /// <returns>The Door Blockers.</returns>
+    public IReadOnlyList<PlacedDoorBlocker> TakePlacedDoorBlockers()
+    {
+        PlacedDoorBlocker[] placed = [.. _placedDoorBlockers];
+        _placedDoorBlockers.Clear();
         return placed;
     }
 
@@ -254,7 +268,8 @@ public sealed partial class RaidWeapons
 
         if (_using is not null || !_buffer.Buffered || hand.Current.Node is not { } held || UseOf(held) is not { } item
             || (item.OnOthers && _usingSecondary is not null) || !ItemUpdates(frame, hand) || input is not { AllowPrimary: true, FireBlocked: false }
-            || Belt(held.Item) is not { Amount: > 0 } || !MayUse(item, held.Item, frame))
+            || Belt(held.Item) is not { Amount: > 0 } || !MayUse(item, held.Item, frame)
+            || (item.DoorBlocker is { } bar && placing?.Begin(bar, input.ItemUseTarget) is null))
         {
             return;
         }
@@ -273,9 +288,11 @@ public sealed partial class RaidWeapons
             { Trap: { } trap } => placing?.Begin(trap.Placement, Height(held)),
             { Beacon: { } beacon } => placing?.Begin(beacon, Height(held)),
             { Barricade: { } barricade } => placing?.Begin(barricade),
+            { DoorBlocker: { } blocker } => placing?.Begin(blocker, input.ItemUseTarget),
             _ => null,
         })
         {
+            Target = item.DoorBlocker is null ? 0 : input.ItemUseTarget,
             Zipline = item.Zipline is { } zipline ? placing?.Find(zipline) : null,
         };
         held.Uses.Add(started);
@@ -316,7 +333,8 @@ public sealed partial class RaidWeapons
         ({ Trap.Placement: { } rules }, { Place: var place }, { } now) => now.StillAllowed(rules, Height(node), place),
         ({ Beacon: { } beacon }, { Place: var place }, { } now) => now.StillAllowed(beacon, Height(node), place),
         ({ Barricade: { } barricade }, { Place: var place }, { } now) => now.StillAllowed(barricade, place),
-        _ => !use.Item.PutsDown,
+        ({ DoorBlocker: not null }, not null, { } now) => now.StillAllowed(use.Target),
+        _ => !use.Item.NeedsPlace,
     };
 
     // How much room an item needs above the place it is put down at.
@@ -361,6 +379,11 @@ public sealed partial class RaidWeapons
         if (item.Barricade is { } barricade && use.Placing is { Place: var spot })
         {
             _placedBarricades.Add(new PlacedBarricade(barricade, spot, frame));
+        }
+
+        if (item.DoorBlocker is { } blocker && use.Placing is { Place: var hung })
+        {
+            _placedDoorBlockers.Add(new PlacedDoorBlocker(blocker, use.Target, hung, frame));
         }
 
         if (item.Zipline is { } zipline && use.Zipline is { } span)

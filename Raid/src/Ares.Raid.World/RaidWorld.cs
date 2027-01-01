@@ -258,6 +258,8 @@ public sealed partial class RaidWorld
         Mines = new WorldMines(Collision, GameData.Mines, MineVisitors, AreFriends, (from, to) => sight.Clearness(from, to, 0) > 0, Burst);
         MineBunches = new MineBunches(replication, State, GameData.Data.Items.JumpMines);
         TrapBunches = new TrapBunches(replication, State, GameData.Data.Items.DeployableTraps);
+        DoorBlockers = new WorldDoorBlockers(DoorStates);
+        DoorBlockerBunches = new DoorBlockerBunches(replication, State, Doors, GameData.Data.Items.DoorBlockers);
         PlacedZiplines = new WorldPlacedZiplines(ChannelLayout.MostPlacedZiplines);
         PlacedZiplineBunches = new PlacedZiplineBunches(replication, PlacedZiplines, GameData.Data.Items.DeployableZiplines);
         Barricades = new WorldBarricades(Collision, ChannelLayout.BarricadeChannels, AreFriends);
@@ -754,6 +756,7 @@ public sealed partial class RaidWorld
         LootStates.Advance(world);
         AdvanceCarrying(world);
         DoorStates.Advance(now);
+        DoorBlockers.Advance();
         Ambush?.Advance(now);
         AdvanceRoofRaider(now);
         AdvanceOnboardingArcs(now);

@@ -83,6 +83,9 @@ public sealed class ChannelLayout
     // Channels the traps, flags and boxes raiders put down share, as mines do theirs.
     private const int TrapChannels = 48;
 
+    // Channels the Door Blockers on doors share; few hang near each other.
+    private const int DoorBlockerChannels = 16;
+
     // Channels the mines from buried loot share; few come up near each other.
     private const int BuriedMineChannels = 16;
 
@@ -208,6 +211,7 @@ public sealed class ChannelLayout
         FrigateWeakPoints = new ChannelRange(FrigateContainers.End, frigateWeakPoints);
         RoofRaider = new ChannelRange(FrigateWeakPoints.End, roofRaiders);
         Traps = new ChannelRange(RoofRaider.End, TrapChannels);
+        DoorBlockers = new ChannelRange(Traps.End, DoorBlockerChannels);
     }
 
     private const int GrenadeChannels = 16;
@@ -409,6 +413,9 @@ public sealed class ChannelLayout
 
     /// <summary>The traps, flags and boxes raiders put down that are near the player; they share these channels.</summary>
     public ChannelRange Traps { get; }
+
+    /// <summary>The Door Blockers on doors near the player; they share these channels.</summary>
+    public ChannelRange DoorBlockers { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

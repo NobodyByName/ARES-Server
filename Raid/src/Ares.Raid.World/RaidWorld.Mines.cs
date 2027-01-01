@@ -30,7 +30,7 @@ public sealed partial class RaidWorld
     /// <summary>What clients are sent about the mines.</summary>
     public MineBunches MineBunches { get; }
 
-    // Where a raider who looks somewhere can put a mine, a barricade, a zipline or a beacon down; null while the client says no view, or in
+    // Where a raider who looks somewhere can put a mine, a barricade, a zipline, a Door Blocker or a beacon; null while the client says no view, or in
     // a raid without collision. A beacon goes nowhere in a raid that opens none of its panels, or that has as many as clients can be shown,
     // a zipline nowhere while the client does not say where the raider stands. No anchor of one stands on the Frigate.
     internal MinePlacing? PlacingFor(CameraView? view, double now, Vector3D? feet = null) => view is { } looks && Collision is not null
@@ -40,6 +40,7 @@ public sealed partial class RaidWorld
             Barricades = [.. Barricades.Live],
             Arcs = ArcIn,
             Feet = feet,
+            Doors = BlockerPlacesOn,
             ArcBetween = ArcBetween,
             NoAnchorOn = Frigate?.Arrival.Package,
         }
