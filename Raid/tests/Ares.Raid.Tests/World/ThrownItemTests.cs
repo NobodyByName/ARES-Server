@@ -4,6 +4,7 @@ using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Sight;
@@ -112,6 +113,33 @@ public sealed class ThrownItemTests
         return;
 
         static Vector3D Eye(Vector3D feet) => new(feet.X - 1500, feet.Y, feet.Z + 400);
+    }
+
+    [RealDataFact]
+    public void A_blaze_grenade_sets_fire_to_where_it_hits_which_burns_raiders_and_arcs_for_its_thrower()
+    {
+        ScriptedPlayer session = Ready(out double at);
+        ScriptedPlayer other = new(session, Other);
+        other.Possess();
+        WorldArcs arcs = session.Raid.Arcs;
+        Vector3D there = session.Member.Spawn.Location with { X = session.Member.Spawn.Location.X + 3000 };
+        (_, at) = other.Settle(30, at, there);
+        at += SpawnInEffect.Seconds;
+        WorldArc tick = arcs.Spawn(Arcs.Tick, there with { Y = there.Y + 60, Z = there.Z + 10 }, default)!;
+        Run(session, other, ref at, 0.5);
+        double whole = arcs.Health(tick)!.Health.Sum();
+        RaidGrenade thrown = ThrowDown(session, ThrownItems.Blaze, at, beside: 3100);
+
+        Run(session, other, ref at, 1);
+
+        Assert.True(thrown.Detonated);
+        WorldFirePatch fire = Assert.Single(arcs.Fires.OfType<WorldFirePatch>());
+        Assert.Equal((thrown.Definition.Leaves, ThrownItems.Blaze.TechnicalName, Self), (fire.Definition.FireClass, fire.Raider!.Item, fire.Raider.By.Id));
+        Assert.Single(other.Sent, bunch => bunch.Opened && session.Raid.Channels.FirePatches.Contains(bunch.Channel));
+        Run(session, other, ref at, 2);
+        Assert.True(arcs.Health(tick)!.Health.Sum() < whole);
+        BurnSource source = Assert.Single(other.Member.Burning.Burns).Source;
+        Assert.Equal((ThrownItems.Blaze.TechnicalName, Self), (source.Shown.Item, source.Attacker));
     }
 
     [RealDataTheory]

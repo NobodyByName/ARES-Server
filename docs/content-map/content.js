@@ -344,7 +344,7 @@ globalThis.AresContent = {
               "name": "Throwables",
               "id": "throwables",
               "status": "working",
-              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade and both Smoke Grenades turn into their clouds where they hit, and the Snap Blast Grenade sticks there and goes off later. The Shrapnel Grenade goes off after its time. These are not yet shown in a live run, and neither is that ARCs hear throwables go off. Every other throwable can be carried, but not thrown."
+              "note": "The Heavy Fuze Grenade can be thrown, bounces, rolls on after it lands and goes off after its time. The Light Impact Grenade, the Crude Explosives, the Snowball and the Volcanic Rock go off at what they hit first. The Showstopper stuns raiders and ARCs. Not yet shown in a live run: the Showstopper, the ones that go off at once, that a throw can be cancelled, and that they hurt players and ARCs, push them away and count for quests. The Gas Grenade and both Smoke Grenades turn into their clouds where they hit, the Blaze Grenade sets fire there, and the Snap Blast Grenade sticks there and goes off later. The Shrapnel Grenade goes off after its time. These are not yet shown in a live run, and neither is that ARCs hear throwables go off. Every other throwable can be carried, but not thrown."
             },
             {
               "name": "Deployables and traps",
@@ -3228,10 +3228,7 @@ globalThis.AresContent = {
               "name": "Blaze Grenade",
               "technical": "DA_Item_DoTGrenade",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown and sets fire to where it hits first, as the Flame Spray does. The fire burns raiders, who threw it too, and ARCs for ten seconds, and what it does counts for who threw it. The fire does not harm objects such as barricades. Not yet shown in a live run."
             },
             {
               "name": "Firecracker",
@@ -10106,7 +10103,7 @@ globalThis.AresContent = {
               "name": "Sparks Fly",
               "technical": "Quest_SnapBlastHornet",
               "status": "present",
-              "note": "Its optional goal, a kill with a sticky grenade, can't be done yet."
+              "note": "Its optional goal, a kill with a sticky grenade, counts since the Snap Blast Grenade can be thrown; not yet shown in a live run."
             },
             {
               "name": "Test Case",

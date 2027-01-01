@@ -149,7 +149,7 @@ public sealed partial class RaidWorld
 
         double radius = Radius(grenade);
         Vector3D above = trap.Rotation.Rotate(new Vector3D(0, 0, radius + 1));
-        _ = Grenades.Drop(trap.Owner, grenade, Sum(place, above), trap.Rotation, radius, WorldSeconds(Clock()));
+        _ = Grenades.Drop(trap.Owner, grenade, trap.Trap.TechnicalName, Sum(place, above), trap.Rotation, radius, WorldSeconds(Clock()));
     }
 
     // The item of something that was taken back lies in its place for anybody to take.

@@ -141,13 +141,11 @@ To change one line, name only that line in [my-changes](my-changes.md):
   - The Frigate's guards, power cores and cargo: "Boarding the Frigate" and "Disrupting the Frigate".
   - Scans of crashed ARCs, Supply Drops, armored patrol cars and Deforesters: "To The Skies", "A Better Use", "Armored
     Transports" and "A Prime Specimen".
-  - ARC Turbines, Vaporizers and Blaze Grenades: the researches "High-Voltage Exposure", "Beam Resonance Tech" and "Compact
-    Combustion Charges".
+  - ARC Turbines and Vaporizers: the researches "High-Voltage Exposure" and "Beam Resonance Tech".
 - Damage to raiders counts by the health and the shield it takes, as in the Codex. That the shield counts is a guess.
 - Photos count, but not yet shown in a live run. How much of its target a photo has to show may differ a little from the
   official game. Raid logs each photo as a `raid_photo` event, with how well it shows the targets of open goals.
-- The optional goals of "The Trifecta" (a Firefly's fuel tank) and "Sparks Fly" (a sticky grenade) can't be done yet, so
-  nobody gets the reward for them.
+- The optional goal of "The Trifecta" (a Firefly's fuel tank) can't be done yet, so nobody gets the reward for it.
 - Objects of quests don't change when a player uses them: recordings, for example, stay silent.
 - The quests of the Outpost are missing. The daily and weekly ones are [feats](feats.md), and [Trials](trials.md) and [projects](projects.md) have files of
   their own.

@@ -147,7 +147,7 @@ public sealed partial class RaidWorld
         CreditHit(grenade);
         if (grenade.Definition.Blast is { Damage: { } damage } blast)
         {
-            Hurt(grenade.Owner, grenade.Definition.TechnicalName, grenade.Location, blast.Area, damage, blast.HurtsOwner,
+            Hurt(grenade.Owner, grenade.Item, grenade.Location, blast.Area, damage, blast.HurtsOwner,
                 grenade.Definition.PlayerDamageFactor ?? 1);
         }
 
@@ -161,10 +161,14 @@ public sealed partial class RaidWorld
             Shove(grenade.Owner.Id, grenade.Location, push, throughWalls: grenade.Definition.Blast is { Area.Occluded: false });
         }
 
-        // A grenade of gas or smoke turns into its cloud itself.
+        // A grenade of gas or smoke turns into its cloud itself. Others leave something where they were, such as fire.
         if (GasClouds.Of(grenade.Definition.ThrowActorClass) is { } cloud)
         {
-            Leave(cloud.CloudClass, grenade.Location with { Z = grenade.Location.Z + cloud.Above }, grenade.Owner, grenade.Definition.TechnicalName, WorldSeconds(Clock()));
+            Leave(cloud.CloudClass, grenade.Location with { Z = grenade.Location.Z + cloud.Above }, grenade.Owner, grenade.Item, WorldSeconds(Clock()));
+        }
+        else if (grenade.Definition.Leaves is { } left)
+        {
+            Leave(left, grenade.Location, grenade.Owner, grenade.Item, WorldSeconds(Clock()));
         }
     }
 }

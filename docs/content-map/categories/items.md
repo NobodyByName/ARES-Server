@@ -34,7 +34,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-4-1-0"></a>Snap Blast Grenade | Present | Can be thrown, sticks to what it hits first, an ARC or a raider of another squad too, goes along with them and goes off three seconds later. An ARC it sticks to turns on who threw it. ARCs near hear it go off. Not yet shown in a live run. |
 | <a id="content-root-4-1-1"></a>Crash Mat | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
-| <a id="content-root-4-1-2"></a>Blaze Grenade | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
+| <a id="content-root-4-1-2"></a>Blaze Grenade | Present | Can be thrown and sets fire to where it hits first, as the Flame Spray does. The fire burns raiders, who threw it too, and ARCs for ten seconds, and what it does counts for who threw it. The fire does not harm objects such as barricades. Not yet shown in a live run. |
 | <a id="content-root-4-1-3"></a>Firecracker | Present | Can be carried, but not thrown yet. Waiting on: [Throwables](core-mechanics.md#content-root-0-3-8). |
 | <a id="content-root-4-1-4"></a>Cloud of Renewal | Present | Part of the augment Tactical Mk. 3 (Healing): the cloud of its skill. Not yet shown in a live run. |
 | <a id="content-root-4-1-5"></a>Heavy Fuze Grenade | Working | Thrown, bounces and goes off after its time. It rolls on after it lands. A right click cancels the throw, and it pushes away who is near; neither is shown in a live run yet. |
