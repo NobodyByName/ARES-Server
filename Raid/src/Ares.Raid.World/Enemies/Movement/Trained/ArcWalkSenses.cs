@@ -293,6 +293,11 @@ internal sealed class ArcWalkSenses
                 case ArcTurnStuckSense stuck:
                     to.Add(Math.Min(_turnStuck / stuck.Seconds, 1));
                     break;
+                case ArcTurnPaceSense pace:
+                    Double3 way = goal.Focus - _body.Place;
+                    double off = Math.IEEERemainder((Math.Atan2(way.Y, way.X) * Degrees) - Yaw(_body.Turn), 360);
+                    to.Add(Math.Abs(off) < pace.Facing ? 0 : Math.Sign(off) * goal.TurnSpeed / pace.MostSpeed);
+                    break;
                 case ArcGoalSense goals:
                     WriteGoals(goals, goal, walk.BodyLength, ref to);
                     break;

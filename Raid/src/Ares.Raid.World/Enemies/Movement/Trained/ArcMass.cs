@@ -81,6 +81,16 @@ internal readonly record struct ArcMass(double Mass, Double3 Middle, SymmetricMa
     // A shape this flat against its size has no volume.
     private const double Flat = 1e-7;
 
+    /// <summary>A ball around the body's own place.</summary>
+    /// <param name="mass">What it weighs, in kilograms.</param>
+    /// <param name="radius">Its radius, in centimetres.</param>
+    /// <returns>The body.</returns>
+    public static ArcMass Ball(double mass, double radius)
+    {
+        double inertia = 0.4 * mass * radius * radius;
+        return new ArcMass(mass, default, new SymmetricMatrix(inertia, inertia, inertia, 0, 0, 0));
+    }
+
     /// <summary>A body made of convex shapes that are equally dense everywhere.</summary>
     /// <param name="mass">What the body weighs, in kilograms.</param>
     /// <param name="shapes">The corners of each shape, in the body's space.</param>

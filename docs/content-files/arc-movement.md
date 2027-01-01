@@ -412,13 +412,15 @@ use which attack all comes from the game data, so most of `walking` does nothing
 warns when it starts, and the two walk as the other fields say, come near their target, never stomp, and stand where they are
 while they notice nobody. Extract the game data again to get the real thing.
 
-**The Leaper can also walk as it learned to** (`trained`): physics moves its body and legs, and a small neural network of the
-game decides where its joints turn. It then stumbles, slips and catches itself,
-stands up high on its legs where it stops, and drops while it is stunned or staggers. The game
+**The Leaper and the Bastion can also walk as they learned to** (`trained`): physics moves the body and legs, and a small
+neural network of the game decides where the joints turn. Such an ARC stumbles, slips and catches itself,
+stands up high on its legs where it stops, and drops while it is stunned or staggers. A Bastion also walks sideways and
+backward, so that its body faces the player it noticed, and its head sways on its neck. The game
 data has to hold these networks, which needs [an older copy of the game](../game-data.md). Of the fields below,
-it then uses only its speeds, `stopDistance`, `replanSeconds`, `height` and `bodyRadius`; lost legs slow it down by
+only the speeds, `turnRate`, `stopDistance`, `replanSeconds`, `height`, `bodyRadius`, `head` and `maneuvers` count then, and
+the networks decide themselves how near they get to the speeds; lost legs slow an ARC down by
 themselves, and it stays where it is once the `speed` of `limps` is 0. Without the networks,
-or with `trained` set to `false`, it walks by the numbers below.
+or with `trained` set to `false`, both walk by the numbers below.
 
 How the Leaper steps, stands and sways at a walk is measured on the original game's. Its steps at a run, how high it lifts
 its feet, slopes over 30 degrees and how it limps are guesses. The size of the Bastion's legs comes from the game. Its speed,

@@ -301,13 +301,18 @@ public sealed class ArcTrainedTests
         ArcTrainedWalk walk = TrainedShape.Walk(ArcTrainedGait.Walk);
         ArcTrainedStep[] steps = [.. new[] { ArcTrainedGait.Walk, ArcTrainedGait.Sprint, ArcTrainedGait.Stand }.Select(gait => Step(walk with { Gait = gait }))];
 
-        Assert.NotNull(ArcTrainedGaits.Of(TrainedShape.Walker, steps));
-        Assert.Null(ArcTrainedGaits.Of(TrainedShape.Walker, steps.Skip(1)));
-        Assert.Null(ArcTrainedGaits.Of(TrainedShape.Walker, [Step(walk with { Features = walk.Features + 1 }), .. steps.Skip(1)]));
+        Assert.NotNull(Of(steps));
+        Assert.Null(Of(steps.Skip(1)));
+        Assert.Null(Of([Step(walk with { Features = walk.Features + 1 }), .. steps.Skip(1)]));
+
+        // One that learned to decide the friction of its feet has an action more for each.
+        Assert.Null(Of([Step(walk with { Drives = walk.Drives with { Grip = new ArcWalkGrip(0, 10) } }), .. steps.Skip(1)]));
 
         // Game data of before it held what the parts weigh.
-        Assert.Null(ArcTrainedGaits.Of(WalkerShape.Walker, steps));
+        Assert.Null(ArcTrainedGaits.Of(WalkerShape.Walker, steps, 0));
         return;
+
+        static ArcTrainedGaits? Of(IEnumerable<ArcTrainedStep> steps) => ArcTrainedGaits.Of(TrainedShape.Walker, steps, 0);
 
         static ArcTrainedStep Step(ArcTrainedWalk walk) => new(walk, new ArcWalkNetwork(walk, new float[walk.WeightCount()]));
     }

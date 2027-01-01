@@ -166,7 +166,7 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
             ? new ArcTrainedRig(profile, trained.Gaits, trained.Scratch, collision, paths, seed)
             : RigOf(profile, walker, collision, paths);
         _carried = walker.Carried;
-        _head = profile.Head is { } head ? new ArcHead(head, walker, yaw * 180 / Math.PI) : null;
+        _head = profile.Head is { } head ? new ArcHead(head, walker, yaw * 180 / Math.PI, (Stride as ArcTrainedRig)?.Neck) : null;
         _maneuvers = profile.Maneuvers is { } maneuvers
             ? new ArcManeuvers(maneuvers, profile.StopDistance, new ArcStandingPlaces(new SightLines(collision, null), paths, new Random(seed)))
             : null;
@@ -953,7 +953,8 @@ internal sealed class ArcWalking : ArcGround, IArcCharger
         left = Math.Max(left, Level(_way.End - Stride.Ground));
         return heavy
             ? new ArcStrideOrder(place, speed, left, null) { Bend = _way.Bend(Stride.Ground, Math.Clamp(pace, LookAhead, BendAhead)) }
-            : new ArcStrideOrder(place, trained is null ? _way.Pace(Stride.Ground, _profile.TurnRate, _profile.Acceleration, speed) : speed, left - stop, null);
+            : new ArcStrideOrder(place, trained is null ? _way.Pace(Stride.Ground, _profile.TurnRate, _profile.Acceleration, speed) : speed, left - stop,
+                trained is { Sidesteps: true } && _noticed is { } noticed ? Double3.From(noticed) : null);
     }
 
     private bool Strayed() => _way.Exists && _way.Follow(Stride.Ground, 0).Off > OffDistance;

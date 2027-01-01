@@ -107,27 +107,30 @@ internal sealed class ArcTrainedWalker
 
     private static ArcJointDrives DrivesOf(ArcTrainedWalk walk) => new(walk.Drives.Stiffness, walk.Drives.Damping, walk.Drives.MostForce);
 
-    // The actions are the knee of each leg, then three angles of each hip, then the two axes the body is to twist toward.
+    // The actions are the friction of each leg for a walk that decides that, the knee of each leg, then three angles of each hip,
+    // then the two axes the body is to twist toward.
     private void Steer(ArcWalkDrives drives, double seconds)
     {
         int limbs = Body.Limbs.Length;
+        int grips = drives.Grip is null ? 0 : limbs;
         for (int index = 0; index < limbs; index++)
         {
             ArcLimb limb = Body.Limbs[index];
             ArcLimbFrame frame = limb.Frame;
-            double side = drives.Mirrored && frame.Left ? -1 : 1;
+            double side = drives.Mirrored && frame.Mirrored ? -1 : 1;
             int hip = limbs + ((ArcLimb.Speeds - 1) * index);
+            limb.Grip = drives.Grip is { } grip ? grip.Least + ((grip.Most - grip.Least) * (_actions[index] + 1) / 2) : null;
             limb.KneeTarget = -Turned(index, frame.Fold);
             double swing2 = Turned(hip, frame.Swing2);
-            double swing1 = Turned(hip + 1, frame.Swing1) * side;
+            double swing1 = Turned(hip + 1, drives.Swing1 / Degrees ?? frame.Swing1) * side;
             double twist = Turned(hip + 2, frame.Twist) * side;
             limb.HipTarget = ArcHoverMath.FromRotator(new Rotator(swing2 * Degrees, swing1 * Degrees, twist * Degrees));
         }
 
-        Body.Twist = Limp || drives.Twist == 0 ? default : Twisted(_actions.AsSpan(limbs * ArcLimb.Speeds, TwistActions)) * drives.Twist;
+        Body.Twist = Limp || drives.Twist == 0 ? default : Twisted(_actions.AsSpan(grips + (limbs * ArcLimb.Speeds), TwistActions)) * drives.Twist;
         return;
 
-        double Turned(int action, double most) => _joints[action].Toward(_actions[action] * drives.Range * most, seconds, drives.Seconds);
+        double Turned(int joint, double most) => _joints[joint].Toward(_actions[grips + joint] * drives.Range * most, seconds, drives.Seconds);
     }
 
     private static Double3 Twisted(ReadOnlySpan<float> actions)

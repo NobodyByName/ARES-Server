@@ -13,13 +13,13 @@ internal sealed partial class ArcJointedBody
     private readonly Joint[] _joints;
     private int _jointCount;
 
-    // Every sweep goes from leg to leg, each from its foot up: the joint that pushes last is off by the least.
+    // Every sweep goes from leg to leg, each from its foot up, and then to the head: the joint that pushes last is off by the least.
     private void AddJoints(double seconds)
     {
         (_jointCount, _pushCount) = (0, 0);
-        for (int index = 0; index < Limbs.Length; index++)
+        for (int index = 0; index < _chains.Length; index++)
         {
-            ArcLimb limb = Limbs[index];
+            ArcLimb limb = _chains[index];
             if (limb.HasLower)
             {
                 AddKnee(limb, index, seconds);
@@ -53,12 +53,13 @@ internal sealed partial class ArcJointedBody
 
         AddTwistLimit(0, upper, ArcHoverMath.Rotate(child, new Double3(1, 0, 0)), twist, frame.Twist, seconds);
 
+        ArcJointDrives drives = frame.Springs?.Hip ?? Drives;
         Quaternion wanted = ArcHoverMath.Multiply(parent, limb.HipTarget);
         Quaternion off = Shorter(ArcHoverMath.Multiply(ArcHoverMath.Inverse(wanted), child));
         for (int axis = 0; axis < 3; axis++)
         {
-            (Double3 way, double by) = Drives.Stiffness > 0 ? (TurnOf(wanted, off, axis), Part(off, axis)) : (Axis(axis), 0);
-            AddDrive(0, upper, way, -by, seconds);
+            (Double3 way, double by) = drives.Stiffness > 0 ? (TurnOf(wanted, off, axis), Part(off, axis)) : (Axis(axis), 0);
+            AddDrive(drives, 0, upper, way, -by, seconds);
         }
 
         Hold(0, upper, parent, PlaceOf(0, frame.Hip), default, seconds);
@@ -76,7 +77,7 @@ internal sealed partial class ArcJointedBody
         int from = _pushCount;
 
         double fold = Math.IEEERemainder(2 * Math.Atan2(turn.X, turn.W), 2 * Math.PI);
-        AddDrive(upper, lower, hinge, 2 * Math.Sin((limb.KneeTarget - fold) / 2), seconds);
+        AddDrive(frame.Springs?.Knee ?? Drives, upper, lower, hinge, 2 * Math.Sin(Math.IEEERemainder(limb.KneeTarget - fold, 2 * Math.PI) / 2), seconds);
         AddTwistLimit(upper, lower, hinge, fold, frame.Fold, seconds);
         Hold(upper, lower, parent, PlaceOf(upper, frame.Knee), turn, seconds);
         _joints[_jointCount++] = new Joint(upper, lower, from, _pushCount - from);
@@ -135,17 +136,17 @@ internal sealed partial class ArcJointedBody
     }
 
     // A drive is a spring that counts with the speeds at the end of the tick, so that a stiff one does not shake.
-    private void AddDrive(int first, int second, Double3 way, double error, double seconds)
+    private void AddDrive(in ArcJointDrives drives, int first, int second, Double3 way, double error, double seconds)
     {
         ref ArcPush push = ref Add(first, second, default, way, way);
-        double brake = seconds * ((seconds * Drives.Stiffness) + Drives.Damping);
+        double brake = seconds * ((seconds * drives.Stiffness) + drives.Damping);
         double give = 1 / (1 + brake);
         double weight = give / EaseOf(push, 0);
-        push.Wanted = push.Settled = (float)(weight * seconds * Drives.Stiffness * error);
+        push.Wanted = push.Settled = (float)(weight * seconds * drives.Stiffness * error);
         push.Brake = (float)(weight * brake);
         push.Kept = (float)(1 - give);
-        push.Least = (float)-Drives.MostForce;
-        push.Most = (float)Drives.MostForce;
+        push.Least = (float)-drives.MostForce;
+        push.Most = (float)drives.MostForce;
     }
 
     private void AddTwistLimit(int first, int second, Double3 axis, double twist, double most, double seconds)

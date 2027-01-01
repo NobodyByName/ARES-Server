@@ -22,6 +22,9 @@ internal sealed partial class ArcJointedBody
     // its surface, so a part that lies flat holds twice as well as one on a corner.
     private const float Friction = 0.8f;
 
+    // The friction of the ground by itself, by a guess that it is the same everywhere: a foot that is given less holds this well.
+    private const double GroundFriction = 0.7;
+
     // Surfaces this much farther away than a part gets in a tick are found too, in centimetres.
     private const double Reach = 8;
     private const double MostReach = 200;
@@ -115,10 +118,12 @@ internal sealed partial class ArcJointedBody
 
             int count = _pushCount - from;
             AddGrips(feeler, normal, _cornerPlaces.AsSpan(place, count), point, _gripsBefore.AsSpan(0, before), seconds);
-            _patches[_patchCount] = new Patch(body, _patchCount, from, count, _pushCount - from - count);
+            _patches[_patchCount] = new Patch(body, _patchCount, from, count, _pushCount - from - count, FrictionOf(body));
             _patchCount++;
         }
     }
+
+    private float FrictionOf(int body) => ArcWalkerFrame.IsLower(body) && _chains[ArcWalkerFrame.LimbOf(body)].Grip is { } grip ? (float)Math.Max(grip, GroundFriction) : Friction;
 
     private static (int Corner, double At) Lowest(Double3[] corners, Double3 down)
     {
@@ -292,7 +297,7 @@ internal sealed partial class ArcJointedBody
 
         if (friction && patch.Grips > 0)
         {
-            float most = Friction * all;
+            float most = patch.Hold * all;
             bool slides = false;
             foreach (ref ArcPush push in _pushes.AsSpan(patch.From + patch.Corners, patch.Grips))
             {
@@ -340,7 +345,7 @@ internal sealed partial class ArcJointedBody
     }
 
     /// <summary>The pushes of a surface on a part: those of its corners, then those of its grips.</summary>
-    private readonly record struct Patch(int Body, int Index, int From, int Corners, int Grips);
+    private readonly record struct Patch(int Body, int Index, int From, int Corners, int Grips, float Hold);
 
     /// <summary>A place where the ground holds a part, in the part's space and in the world.</summary>
     private readonly record struct Anchor(Double3 Own, Double3 Place);

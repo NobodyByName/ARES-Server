@@ -12,7 +12,7 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.Tests.World;
 
-/// <summary>Leapers that walk as they learned to, on the maps.</summary>
+/// <summary>ARCs that walk as they learned to, on the maps.</summary>
 public sealed class TrainedWalkMapTests
 {
     private const double Step = ArcWalking.StepSeconds;
@@ -27,33 +27,51 @@ public sealed class TrainedWalkMapTests
     // to about one in ten.
     private const double LeastArrived = 0.8;
 
+    private static readonly ArcClass[] s_walkers = [Arcs.Leaper, Arcs.Bastion];
+
     private static readonly ArcPerception s_calm = new(ArcAiState.Idle, 0, null, false, null, double.NegativeInfinity, null, false);
 
-    /// <summary>The extracted maps Leapers walk routes on; one empty name, which every test skips, without real game data.</summary>
-    public static TheoryData<string> Maps => RealGameData.IsConfigured
-        ?
-        [
-            .. ShippedContent.Value.ArcSpawners(RealGameData.Data)
-                .Where(map => map.Value.Any(spawner => spawner.Routes.Count > 0 && spawner.EnemyTypes.Contains(Arcs.Leaper.EnemyType)))
-                .Select(map => map.Key)
-                .Order(StringComparer.Ordinal),
-        ]
-        : [""];
+    /// <summary>The ARCs and the extracted maps they walk routes on; empty names, which every test skips, without real game data.</summary>
+    public static TheoryData<string, string> Walks
+    {
+        get
+        {
+            TheoryData<string, string> walks = [];
+            if (!RealGameData.IsConfigured)
+            {
+                walks.Add("", "");
+                return walks;
+            }
+
+            foreach (ArcClass arc in s_walkers)
+            {
+                walks.AddRange([.. ShippedContent.Value.ArcSpawners(RealGameData.Data)
+                    .Where(map => map.Value.Any(spawner => spawner.Routes.Count > 0 && spawner.EnemyTypes.Contains(arc.EnemyType)))
+                    .Select(static map => map.Key)
+                    .Order(StringComparer.Ordinal)
+                    .Select(map => new TheoryDataRow<string, string>(arc.Name, map))]);
+            }
+
+            return walks;
+        }
+    }
 
     [Theory]
-    [MemberData(nameof(Maps))]
-    public void A_Leaper_gets_where_it_goes_and_stands_still_there(string name)
+    [MemberData(nameof(Walks))]
+    public void It_gets_where_it_goes_and_stands_still_there(string kind, string name)
     {
-        ArcTrainedGaits gaits = TrainedLeaper.Gaits;
+        _ = RealGameData.Require();
+        ArcClass arc = Arcs.Find(kind)!;
+        ArcTrainedGaits gaits = TrainedWalks.Of(arc);
         (CollisionWorld world, RaidGameData game) = WalkerMapTests.Map(name);
-        ArcBuild build = game.ArcBuilds[Arcs.Leaper];
+        ArcBuild build = game.ArcBuilds[arc];
         ArcWalkingProfile profile = (ArcWalkingProfile)build.Profile.Movement!;
-        GroundNavigation paths = new(game.GroundMeshes[Arcs.Leaper.GroundAgent!]);
+        GroundNavigation paths = new(game.GroundMeshes[arc.GroundAgent!]);
         Random random = new(1);
         ArcWalkScratch scratch = new();
         List<string> lines = [];
         int arrived = 0;
-        foreach (ArcSpawner spawner in WalkerMapTests.Spawners(game, Arcs.Leaper))
+        foreach (ArcSpawner spawner in WalkerMapTests.Spawners(game, arc))
         {
             Vector3D[] stops = [.. WalkerMapTests.Stops(game, spawner).Select(point => paths.Nearest(point, RouteReach)).OfType<Vector3D>()];
             if (stops.Length == 0)

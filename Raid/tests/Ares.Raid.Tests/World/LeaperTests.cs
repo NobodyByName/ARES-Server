@@ -319,5 +319,5 @@ public class LeaperTests
     // How high above the floor its middle is at most as a wreck.
     private protected virtual double Lies => 120;
 
-    private protected WalkerYard Yard(params (Vector3D At, Vector3 Half)[] walls) => new(Arcs.Leaper, shutIn: false, Change, walls);
+    private WalkerYard Yard(params (Vector3D At, Vector3 Half)[] walls) => new(Arcs.Leaper, shutIn: false, Change, walls);
 }

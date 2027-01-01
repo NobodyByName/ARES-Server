@@ -36,6 +36,7 @@ internal sealed partial class ArcJointedBody
 
     private readonly ArcWalkerFrame _frame;
     private readonly ArcSurroundings _surroundings;
+    private readonly ArcLimb[] _chains;
     private readonly Double3[] _places;
     private readonly Quaternion[] _turns;
 
@@ -66,14 +67,19 @@ internal sealed partial class ArcJointedBody
         _turnEase = new SymmetricMatrix[frame.Bodies];
         _touches = new ArcTouch[frame.Bodies];
         _planes = new (int, Double3, Double3)[frame.Feelers.Length * ArcSurroundings.MostSurfaces];
-        Limbs = [.. frame.Limbs.Select(limb => new ArcLimb(limb))];
-        _joints = new Joint[2 * Limbs.Length];
+        _chains = [.. frame.Chains.Select(chain => new ArcLimb(chain))];
+        Limbs = _chains[..frame.Limbs.Length];
+        Neck = frame.Neck is null ? null : _chains[^1];
+        _joints = new Joint[2 * _chains.Length];
         _pushes = new ArcPush[(_joints.Length * MostJointPushes) + (MostPatches * MostPatchPushes)];
         Reset(default, Quaternion.Identity);
     }
 
     /// <summary>The legs.</summary>
     public ArcLimb[] Limbs { get; }
+
+    /// <summary>The head on its pivot, which moves as a leg does; null for an ARC whose head is part of its body.</summary>
+    public ArcLimb? Neck { get; }
 
     /// <summary>Where the body is.</summary>
     public Double3 Place => _places[0];
@@ -127,7 +133,7 @@ internal sealed partial class ArcJointedBody
     /// <summary>Whether a body has not broken off.</summary>
     /// <param name="body">The body.</param>
     /// <returns>Whether it is there.</returns>
-    public bool Has(int body) => body == 0 || (ArcWalkerFrame.IsLower(body) ? Limbs[ArcWalkerFrame.LimbOf(body)].HasLower : Limbs[ArcWalkerFrame.LimbOf(body)].HasUpper);
+    public bool Has(int body) => body == 0 || (ArcWalkerFrame.IsLower(body) ? _chains[ArcWalkerFrame.LimbOf(body)].HasLower : _chains[ArcWalkerFrame.LimbOf(body)].HasUpper);
 
     /// <summary>How fast a place on a body moves.</summary>
     /// <param name="body">The body.</param>
@@ -147,7 +153,7 @@ internal sealed partial class ArcJointedBody
     {
         (_places[0], _turns[0], _gripCount) = (place, turn, 0);
         Stop();
-        foreach (ArcLimb limb in Limbs)
+        foreach (ArcLimb limb in _chains)
         {
             (limb.HipTarget, limb.KneeTarget) = (limb.Frame.HipAtRest, limb.Frame.KneeAtRest);
         }
@@ -166,7 +172,7 @@ internal sealed partial class ArcJointedBody
         Double3 change = spin - Spin;
         _motions[0].Along += Double3.Cross(change, _middles[0] - Place).ToVector3();
         _motions[0].Around = spin.ToVector3();
-        for (int limb = 0; limb < Limbs.Length; limb++)
+        for (int limb = 0; limb < _chains.Length; limb++)
         {
             (int upper, int lower) = (ArcWalkerFrame.UpperOf(limb), ArcWalkerFrame.LowerOf(limb));
             Vector3 carried = Double3.Cross(change, _places[upper] - Place).ToVector3();
@@ -311,7 +317,7 @@ internal sealed partial class ArcJointedBody
     // Puts a part as it is at rest against the one it hangs on.
     private void Hang(int body)
     {
-        ArcLimbFrame frame = _frame.Limbs[ArcWalkerFrame.LimbOf(body)];
+        ArcLimbFrame frame = _frame.Chains[ArcWalkerFrame.LimbOf(body)];
         Quaternion parent = _turns[ParentOf(body)];
         _places[body] = HingeOf(body);
         _turns[body] = ArcHoverMath.Normalize(ArcWalkerFrame.IsLower(body)
@@ -327,7 +333,7 @@ internal sealed partial class ArcJointedBody
     // Where the part that a part hangs on has its end of the joint.
     private Double3 HingeOf(int body)
     {
-        ArcLimbFrame frame = _frame.Limbs[ArcWalkerFrame.LimbOf(body)];
+        ArcLimbFrame frame = _frame.Chains[ArcWalkerFrame.LimbOf(body)];
         return PlaceOf(ParentOf(body), ArcWalkerFrame.IsLower(body) ? frame.Knee : frame.Hip);
     }
 }

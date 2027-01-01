@@ -5,20 +5,20 @@ using Ares.Structs.Game.Enemies;
 
 namespace Ares.Raid.Tests.World;
 
-/// <summary>The ways of walking the Leaper learned, from the game data the real-data tests read.</summary>
-internal static class TrainedLeaper
+/// <summary>The ways of walking ARCs learned, from the game data the real-data tests read.</summary>
+internal static class TrainedWalks
 {
-    private static readonly Lazy<ArcTrainedGaits?> s_gaits =
-        new(() => new RaidGameData(RealGameData.Data, RealGameData.Dam, ShippedContent.Value, weights: RealGameData.Weights).ArcBuilds[Arcs.Leaper].Gaits, LazyThreadSafetyMode.ExecutionAndPublication);
+    private static readonly Lazy<RaidGameData> s_game =
+        new(() => new RaidGameData(RealGameData.Data, RealGameData.Dam, ShippedContent.Value, weights: RealGameData.Weights), LazyThreadSafetyMode.ExecutionAndPublication);
 
-    /// <summary>The ways of walking; skips the calling test when the game data does not hold them.</summary>
-    public static ArcTrainedGaits Gaits
+    /// <summary>The ways of walking of an ARC; skips the calling test when the game data does not hold them.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <returns>Its ways of walking.</returns>
+    public static ArcTrainedGaits Of(ArcClass arc)
     {
-        get
-        {
-            _ = RealGameData.Require();
-            Assert.SkipWhen(s_gaits.Value is null, "The game data was extracted without an older copy of the game, which holds how ARCs learned to walk");
-            return s_gaits.Value!;
-        }
+        _ = RealGameData.Require();
+        ArcTrainedGaits? gaits = s_game.Value.ArcBuilds[arc].Gaits;
+        Assert.SkipWhen(gaits is null, $"The game data was extracted without an older copy of the game, which holds how the {arc.Name} learned to walk");
+        return gaits;
     }
 }

@@ -24,6 +24,9 @@ internal sealed class ArcLimb(ArcLimbFrame frame)
     /// <summary>How far the drive of the knee wants it folded, in radians.</summary>
     public double KneeTarget { get; set; } = frame.KneeAtRest;
 
+    /// <summary>The friction its lower part is given; null where that is what it is made of.</summary>
+    public double? Grip { get; set; }
+
     /// <summary>How a joint is turned: its twist about the first axis of its frame, then its swings about the third and the second, in radians.</summary>
     /// <param name="turn">How the joint's frame at the second part is turned against the one at the first.</param>
     /// <returns>The angles.</returns>
