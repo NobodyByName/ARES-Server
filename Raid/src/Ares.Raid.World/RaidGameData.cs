@@ -94,6 +94,7 @@ public sealed class RaidGameData
         EmperorBeacons = content.EmperorBeacons;
         FlashFreezes = content.FlashFreezes;
         Bridges = content.Bridges;
+        Onboarding = content.Onboarding;
         PlayerHitZones = new PlayerHitZones(PlayerDamage, data.PlayerHealth);
         Emotes = new RaidEmotes(data.Emotes);
         Experience = new ExperienceData(data.Experience, content.Experience);
@@ -319,6 +320,9 @@ public sealed class RaidGameData
 
     /// <summary>The rules of the bridges that raiders move with levers (operator content).</summary>
     public BridgeRules Bridges { get; }
+
+    /// <summary>The rules of a new player's first raid (operator content).</summary>
+    public OnboardingRules Onboarding { get; }
 
     /// <summary>How a hit on a player's capsule lands: its zone and the zone's damage multiplier.</summary>
     public PlayerHitZones PlayerHitZones { get; }

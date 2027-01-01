@@ -3,6 +3,8 @@ namespace Ares.Structs.Game.Replication;
 /// <summary>Paths of the classes in <see cref="GameReplication.Catalog"/>.</summary>
 public static class ClassPaths
 {
+    public const string BpOnboardingRooftopRaiderC = "/Game/Pioneer/Characters/Avatar/Animations/Cinematics/BackgroundCharacters/Characters/BP_Onboarding_RooftopRaider.BP_Onboarding_RooftopRaider_C";
+    public const string BpWorldNpcC = "/Game/Pioneer/Characters/Avatar/Animations/Cinematics/BackgroundCharacters/Characters/BP_WorldNPC.BP_WorldNPC_C";
     public const string BpPioneerCharacterC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerCharacter.BP_PioneerCharacter_C";
     public const string BpPioneerCharacterOnboardingC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerCharacter_Onboarding.BP_PioneerCharacter_Onboarding_C";
     public const string BpPioneerPlayerControllerC = "/Game/Pioneer/Core/Blueprints/Player/BP_PioneerPlayerController.BP_PioneerPlayerController_C";
@@ -230,6 +232,7 @@ public static class ClassPaths
     public const string WorldItem = "/Script/Angelscript.WorldItem";
     public const string WorldItemBase = "/Script/Angelscript.WorldItemBase";
     public const string WorldItemInterface = "/Script/Angelscript.WorldItemInterface";
+    public const string WorldNpc = "/Script/Angelscript.WorldNPC";
     public const string ZiplineAnchorActor = "/Script/Angelscript.ZiplineAnchorActor";
     public const string ZiplineAnchorBase = "/Script/Angelscript.ZiplineAnchorBase";
     public const string AngelscriptAbilitySystemComponent = "/Script/AngelscriptGAS.AngelscriptAbilitySystemComponent";
@@ -253,6 +256,7 @@ public static class ClassPaths
     public const string EmbarkFastReplicatorTransformInterpolator = "/Script/EmbarkGameplay.EmbarkFastReplicatorTransformInterpolator";
     public const string EmbarkGameMode = "/Script/EmbarkGameplay.EmbarkGameMode";
     public const string EmbarkGameStateBase = "/Script/EmbarkGameplay.EmbarkGameStateBase";
+    public const string EmbarkPawn = "/Script/EmbarkGameplay.EmbarkPawn";
     public const string EmbarkPlatformIdComponent = "/Script/EmbarkGameplay.EmbarkPlatformIdComponent";
     public const string EmbarkPlayerController = "/Script/EmbarkGameplay.EmbarkPlayerController";
     public const string EmbarkPlayerStateBase = "/Script/EmbarkGameplay.EmbarkPlayerStateBase";

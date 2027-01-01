@@ -9,6 +9,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Navigation;
+using Ares.Raid.World.Onboarding;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Plugins;
 using Ares.Raid.World.Replication;
@@ -127,6 +128,7 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
         FrigateDevices = FrigateDeviceCatalog.Of(Replication, paths, gameData.Map, round);
         FrigateWeakPoints = FrigateWeakPointCatalog.Of(Replication, paths, gameData.Map, round);
         MapPickups = new MapPickupCatalog(paths, gameData.Map);
+        RoofRaider = RoofRaiderCatalog.Of(Replication, paths, gameData.Map);
     }
 
     /// <summary>Where the game loop's section times go.</summary>
@@ -216,6 +218,9 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
 
     /// <summary>The pickups that are part of the map's levels.</summary>
     internal MapPickupCatalog MapPickups { get; }
+
+    /// <summary>How clients get the raider on the roof, or null on a map without one.</summary>
+    internal RoofRaiderCatalog? RoofRaider { get; }
 
     /// <summary>How clients get the objects the map places for quests.</summary>
     internal QuestObjectCatalog QuestObjects { get; }

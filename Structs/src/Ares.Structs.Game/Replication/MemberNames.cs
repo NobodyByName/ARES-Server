@@ -700,6 +700,7 @@ public static class PropertyNames
     public const string NormalizedMagnitude = "NormalizedMagnitude";
     public const string NormalizedStartingAngle = "NormalizedStartingAngle";
     public const string NumExpectedPlayersToJoin = "NumExpectedPlayersToJoin";
+    public const string NumberOfShotsFired = "NumberOfShotsFired";
     public const string Object = "Object";
     public const string ObjectPathName = "ObjectPathName";
     public const string ObjectTag = "ObjectTag";

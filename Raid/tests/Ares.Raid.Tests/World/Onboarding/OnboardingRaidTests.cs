@@ -608,7 +608,7 @@ public sealed partial class OnboardingRaidTests
         [Item("DA_Item_Pistol_01", 1, 0.99), Item("DA_Item_LightAmmo", 87, 1), Item("DA_Item_HealingHoT_Small", 2, 1)],
         new OnboardingLook([], [], []), 3.5, [], new AmbushDoor(s_dynamic.Package, AmbushedDoor,
             new BunkerInteraction(StandardInteractionType.Hold, 5, DoorClasses.BreachAlignmentSeconds, AmbushAnimation), false, 14, "Blocker_1", default, default, 800), [],
-        new RooftopRaider("", "", RooftopRaiderClasses.Blueprint, default, default, [], 100, "", 15, 0.5, 3, 3.2, 12, 3.3, 66),
+        new RooftopRaider(s_dynamic.Package, OnRoof, RooftopRaiderClasses.Blueprint, default, default, [], 100, "", 15, 0.5, 3, 3.2, 12, 3.3, 66),
         [new PlacedPickup(pickupCell, PlacedDuck, s_start, default, TestGameData.RubberDuck.DataAsset, 1)]);
 
     private static StartingItem Item(string name, int amount, double durability) => new(TestGameData.Data.Items.ByTechnicalName[name].DataAsset, amount, durability, 0);

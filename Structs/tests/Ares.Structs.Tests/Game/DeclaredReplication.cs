@@ -271,6 +271,7 @@ internal static class DeclaredReplication
         ["/Script/Angelscript.WorldItemAttachmentData"] = ["AttachToComponent object", "AttachSocket name"],
         ["/Script/Angelscript.WorldItemBase"] = ["LatestImpactHitCompVal struct:FComponentOrStyle", "MyRepDontCollideWithObjectType enum:ECollisionChannel", "MyRepCollisionEnabled enum:ECollisionEnabled", "MyRepCollisionProfile name", "bMyRepSimulatePhysics bool", "ItemDataAsset object", "ClientAttachTo struct:FWorldItemAttachmentData", "MulticastDestroyFromImpactWithHitResult(struct:FHitResult)", "MulticastDestroyReason(enum:EWorldItemTriggerTypes)", "MulticastDestroyReasonWithLocation(enum:EWorldItemTriggerTypes, struct:FVector)"],
         ["/Script/Angelscript.WorldItemInterface"] = [],
+        ["/Script/Angelscript.WorldNPC"] = ["NumberOfShotsFired uint8"],
         ["/Script/Angelscript.XPBasedReward"] = ["Reason enum:EXPBasedRewardSource", "XPMultiplier double", "ItemAssetId int64", "ItemAmountGrantedByServer int64", "SoftCapAmount int64"],
         ["/Script/Angelscript.XPBasedRewards"] = ["Rewards array<struct:FXPBasedReward>"],
         ["/Script/Angelscript.XPEventLog"] = ["Entries array<struct:FXPEventLogEntry>"],
