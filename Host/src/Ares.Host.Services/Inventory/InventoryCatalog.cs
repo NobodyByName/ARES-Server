@@ -757,6 +757,29 @@ public sealed class InventoryCatalog
         };
     }
 
+    /// <summary>
+    /// The inventory with the carried items in the stash whose slot their container does not have, as after the content gave the backpack fewer
+    /// slots. The same inventory when every item has its slot.
+    /// </summary>
+    internal PlayerInventory WithFittingCarriedItems(PlayerInventory inventory)
+    {
+        PlayerInventory fitting = inventory;
+        foreach (InventoryArea area in Enum.GetValues<InventoryArea>().Where(InventoryAreas.UsesSlots))
+        {
+            int capacity = LoadoutCapacity(inventory.Loadout, area);
+            ILookup<bool, OwnedItem> items = InventoryAreas.Items(inventory, area).ToLookup(item => item.Slot >= capacity);
+            if (!items[true].Any())
+            {
+                continue;
+            }
+
+            fitting = InventoryAreas.WithItems(fitting, area, [.. items[false]]);
+            fitting = InventoryAreas.WithItems(fitting, InventoryArea.Stash, [.. fitting.Stash.Items, .. items[true].Select(item => item with { Slot = null })]);
+        }
+
+        return fitting;
+    }
+
     // Slots of the container tier a stash slot holds, or zero when it holds none.
     private int ContainerSlots(long slotAssetId, long containerAssetId) => containerAssetId == 0 ? 0
         : checked((int)(Container(slotAssetId, containerAssetId) ?? throw new InvalidDataException("Unsupported stash container")).NumberOfSlots);

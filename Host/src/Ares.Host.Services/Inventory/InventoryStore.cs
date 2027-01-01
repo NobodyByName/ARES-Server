@@ -66,6 +66,7 @@ public sealed partial class InventoryStore
     private readonly InventoryRules _rules;
     private readonly JsonEventLog? _log;
     private readonly HostPlugins? _plugins;
+    private bool _carriedItemsMoved;
     private bool _containerReplaced;
     private long _version;
     private PlayerInventory _state;
@@ -100,7 +101,22 @@ public sealed partial class InventoryStore
     private (PlayerInventory State, long Version) Read()
     {
         (PlayerInventory state, long version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
-        return (WithKnownContainers(WithKnownScrappy(state)), version);
+        return (WithFittingCarriedItems(WithKnownContainers(WithKnownScrappy(state))), version);
+    }
+
+    // Puts carried items whose slot is gone into the stash, even a full one. The save itself changes with the player's next inventory change.
+    private PlayerInventory WithFittingCarriedItems(PlayerInventory inventory)
+    {
+        PlayerInventory fitting = Catalog.WithFittingCarriedItems(inventory);
+        int moved = fitting.Stash.Items.Count - inventory.Stash.Items.Count;
+        if (moved == 0 || _carriedItemsMoved)
+        {
+            return fitting;
+        }
+
+        _carriedItemsMoved = true;
+        _log?.Write(new JsonObject { ["player_data"] = "carried_without_slot", ["player"] = _userId, ["count"] = moved });
+        return fitting;
     }
 
     // Gives the stash its largest size in place of one the content no longer has, which a player bought before it was taken out.
@@ -113,18 +129,20 @@ public sealed partial class InventoryStore
             return inventory;
         }
 
-        if (!_containerReplaced)
+        PlayerInventory known = inventory with { Stash = stash };
+        if (_containerReplaced)
         {
-            _containerReplaced = true;
-            _log?.Write(new JsonObject
-            {
-                ["player_data"] = "unknown_stash_container",
-                ["player"] = _userId,
-                ["containers"] = new JsonArray(inventory.Stash.ContainerAssetId, inventory.Stash.BonusContainerAssetId),
-            });
+            return known;
         }
 
-        return inventory with { Stash = stash };
+        _containerReplaced = true;
+        _log?.Write(new JsonObject
+        {
+            ["player_data"] = "unknown_stash_container",
+            ["player"] = _userId,
+            ["containers"] = new JsonArray(inventory.Stash.ContainerAssetId, inventory.Stash.BonusContainerAssetId),
+        });
+        return known;
     }
 
     private void Refresh()

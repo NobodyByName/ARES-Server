@@ -23,6 +23,8 @@ These files use the game backend's own format, so items appear as numeric asset 
 - A player with more items than slots keeps them all. The game shows as many as fit. They can swap items, but put nothing more
   in until there is room. Only what they extract with from a free loadout still goes in, up to the slots of the largest
   stash. Host's log then has a line with `"player_data":"fuller_than_stash"`.
+- A carried item whose slot is gone, for example after the backpack got its real size back, moves to the stash. Host logs
+  `"player_data":"carried_without_slot"`.
 - A player who bought a size that is no longer in the file gets the largest one that is. Host logs
   `"player_data":"unknown_stash_container"`.
 - What a player extracts with from a free loadout is lost when it doesn't fit into a full stash. Host logs

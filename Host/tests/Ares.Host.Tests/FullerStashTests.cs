@@ -3,6 +3,8 @@ using Ares.Common.Logging;
 using Ares.Host.Services;
 using Ares.Host.Services.Inventory;
 using Ares.Structs.Backend.Progression;
+using MongoDB.Bson;
+using MongoDB.Driver;
 
 namespace Ares.Host.Tests;
 
@@ -118,6 +120,7 @@ public sealed class FullerStashTests : IDisposable
 
         Assert.Equal(largest, store.Inventory.Stash.Items.Count);
         Assert.Contains("\"stacks_lost\":3", _log.ToString(), StringComparison.Ordinal);
+        return;
 
         static void Extract(InventoryStore store, string id, int stacks)
         {
@@ -148,8 +151,46 @@ public sealed class FullerStashTests : IDisposable
         Assert.Equal(before, after.Stash.Items.Count);
         Assert.Equal(shown[1], Assert.Single(after.Loadout.Backpack.Items).InstanceId);
         Assert.Contains(after.Stash.Items, item => item.InstanceId == shown[0]);
+        return;
 
         int Move(params SetItemParents[] moves) => store.Commit(new InventoryOperationsRequest(moves, ""), DateTimeOffset.UnixEpoch).StatusCode;
+    }
+
+    // As after the backpack had more slots, got an item into one of them and then lost it, also while a raid is on.
+    [Theory]
+    [InlineData(false)]
+    [InlineData(true)]
+    public void A_carried_item_whose_slot_is_gone_goes_to_the_stash(bool reserved)
+    {
+        InventoryStore store = Open();
+        store.Import(TestStash.Full(store.Inventory), store.Inventory.Revision);
+        OwnedItem[] carried = [.. Enumerable.Range(0, 2).Select(slot =>
+            new OwnedItem($"carried-{slot}", ItemTechnicalNames.RubberDuck, 1, OwnedItem.FullDurability, OwnedItem.FullDurability, "test", 0) { Slot = slot })];
+        store.Import(store.Inventory with { Loadout = store.Inventory.Loadout with { Backpack = new PlayerItemContainer(carried) } }, store.Inventory.Revision);
+        string ticket = Guid.NewGuid().ToString("D");
+        if (reserved)
+        {
+            _ = store.Reserve(ticket);
+            Assert.Equal(1, _database.Native.GetCollection<BsonDocument>("raidReservations")
+                .UpdateOne(FilterDefinition<BsonDocument>.Empty, Builders<BsonDocument>.Update.Set("loadout.backpack.items.1.slot", 200),
+                    cancellationToken: TestContext.Current.CancellationToken).ModifiedCount);
+        }
+
+        Assert.Equal(1, _database.Accounts.UpdateOne(FilterDefinition<BsonDocument>.Empty,
+            Builders<BsonDocument>.Update.Set("inventory.loadout.backpack.items.1.slot", 200), cancellationToken: TestContext.Current.CancellationToken).ModifiedCount);
+
+        store = Open();
+        if (reserved)
+        {
+            Assert.DoesNotContain(store.Reserve(ticket).Items, item => item.InstanceId == carried[1].InstanceId);
+            store.Release(ticket);
+        }
+
+        PlayerInventory after = Open().Inventory;
+        Assert.Equal([carried[0]], after.Loadout.Backpack.Items);
+        Assert.Equal(Capacity + 1, after.Stash.Items.Count);
+        Assert.Equal(carried[1] with { Slot = null }, after.Stash.Items[^1]);
+        Assert.Contains("\"player_data\":\"carried_without_slot\"", _log.ToString(), StringComparison.Ordinal);
     }
 
     // Saves more items than the first size of the stash has slots, as a bigger one held them.
