@@ -67,6 +67,7 @@ public sealed class RaidPlayer
         LootReveal = SkilledCharacter.Searches(Skills);
         Vitals = new PlayerVitals(gameData.PlayerVitals, gameData.PlayerDamage, Inventory, gameData.Data.PlayerDowned, gameData.PlayerDowned, worldTime,
             SkilledCharacter.Downed(Skills));
+        Checkpoints = gameData.Map.Onboarding is { } raid ? new PlayerCheckpoints(raid, spawn, Vitals) : null;
         HurtLately = new DamageCooldown(Vitals, SecondsHurtLately);
         Electrification = new PlayerElectrification(Vitals);
         Burning = new PlayerBurning(Vitals);
@@ -152,6 +153,9 @@ public sealed class RaidPlayer
 
     /// <summary>The character's health and shield.</summary>
     public PlayerVitals Vitals { get; }
+
+    /// <summary>Where the player comes back when they go down, in a new player's first raid; null in every other one. Advanced on the game loop only.</summary>
+    public PlayerCheckpoints? Checkpoints { get; }
 
     /// <summary>The hits with damage the character took, for the clients to show.</summary>
     public PlayerHitLog Hits { get; } = new();

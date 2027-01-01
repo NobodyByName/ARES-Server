@@ -582,7 +582,7 @@ public sealed partial class OnboardingRaidTests
     }
 
     // The Dam with a level script, a start and an area like the onboarding's, and without what lights it.
-    private static RaidGameData Game(RaidSettings settings, string? pickupCell = null) => new(TestGameData.Data, TestGameData.Dam.With(content => content with
+    private static RaidGameData Game(RaidSettings settings, string? pickupCell = null, Func<OnboardingRaid, OnboardingRaid>? change = null) => new(TestGameData.Data, TestGameData.Dam.With(content => content with
     {
         World = content.World with { WorldDataLayersActorName = null },
         LevelCopies = [s_static, s_dynamic],
@@ -601,13 +601,15 @@ public sealed partial class OnboardingRaidTests
         SignalCircuits = [],
         HiddenBunker = null,
         PlacedLoot = [],
-        Onboarding = new OnboardingRaid(
-            [Item("DA_Item_Pistol_01", 1, 0.99), Item("DA_Item_LightAmmo", 87, 1), Item("DA_Item_HealingHoT_Small", 2, 1)],
-            new OnboardingLook([], [], []), 3.5, [], new AmbushDoor(s_dynamic.Package, AmbushedDoor,
-                new BunkerInteraction(StandardInteractionType.Hold, 5, DoorClasses.BreachAlignmentSeconds, AmbushAnimation), false, 14, "Blocker_1", default, default, 800), [],
-            new RooftopRaider("", "", RooftopRaiderClasses.Blueprint, default, default, [], 100, "", 15, 0.5, 3, 3.2, 12, 3.3, 66),
-            [new PlacedPickup(pickupCell ?? s_dynamic.Package, PlacedDuck, s_start, default, TestGameData.RubberDuck.DataAsset, 1)]),
+        Onboarding = (change ?? (raid => raid))(Raid(pickupCell ?? s_dynamic.Package)),
     }), ShippedContent.Value, settings);
+
+    private static OnboardingRaid Raid(string pickupCell) => new(
+        [Item("DA_Item_Pistol_01", 1, 0.99), Item("DA_Item_LightAmmo", 87, 1), Item("DA_Item_HealingHoT_Small", 2, 1)],
+        new OnboardingLook([], [], []), 3.5, [], new AmbushDoor(s_dynamic.Package, AmbushedDoor,
+            new BunkerInteraction(StandardInteractionType.Hold, 5, DoorClasses.BreachAlignmentSeconds, AmbushAnimation), false, 14, "Blocker_1", default, default, 800), [],
+        new RooftopRaider("", "", RooftopRaiderClasses.Blueprint, default, default, [], 100, "", 15, 0.5, 3, 3.2, 12, 3.3, 66),
+        [new PlacedPickup(pickupCell, PlacedDuck, s_start, default, TestGameData.RubberDuck.DataAsset, 1)]);
 
     private static StartingItem Item(string name, int amount, double durability) => new(TestGameData.Data.Items.ByTechnicalName[name].DataAsset, amount, durability, 0);
 

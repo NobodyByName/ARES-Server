@@ -152,8 +152,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     /// <inheritdoc />
     bool IPlayerChannelsContext.InteractorExported => _frames.InteractorExported;
 
-    // Where the player is for relevance: an operator teleport's destination, else the latest reported position, else
-    // the spawn.
+    // Where the player is for relevance: a teleport's destination, else the latest reported position, else the spawn.
     private Vector3D RelevancePosition => _teleport is { } teleport ? teleport.Position
         : InputFrame is { } latest && _input.Position(latest) is { } position ? position : _member.Spawn.Location;
 
@@ -256,6 +255,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
         }
 
         ServiceInputAcknowledgement(io.Sender);
+        ServiceCheckpoint(io.Sender);
         if (!ServiceTeleport(io.Sender, now))
         {
             using LoopProfile.Timer frames = _raid.FramesSection.Time();

@@ -868,6 +868,7 @@ public sealed partial class RaidWorld
                     break;
                 case { Left: false, Departed: false }:
                     player.Vitals.Advance(world);
+                    player.Checkpoints?.Advance(player.Motion?.Motion.Position, world);
                     ExploitAreaFire.Advance(player, world);
                     CoreFire?.Advance(player, world);
                     player.Burning.Advance(world, (hit, source) => Burn(player, hit, source));
