@@ -58,7 +58,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-8-1-35"></a>Silent Scavenger | Present | Makes searches quieter for every player near; not yet shown in a live run. |
 | <a id="content-root-8-1-36"></a>Loaded Arms | Present | Halves the weight of the equipped weapons; not yet shown in a live run. |
 | <a id="content-root-8-1-37"></a>Sprinting On Fumes | Present | A sprint goes on with almost no stamina left, and recharging then starts later; not yet shown in a live run. |
-| <a id="content-root-8-1-38"></a>Sure-Footed Scrambler | Not implemented | Can be unlocked, but scrambling up steep slopes is not simulated yet. |
+| <a id="content-root-8-1-38"></a>Sure-Footed Scrambler | Present | A sprint up ground steeper than 45 degrees lasts up to two seconds longer before the raider slips; not yet shown in a live run. |
 | <a id="content-root-8-1-39"></a>Slip and Slide | Present | Lengthens slides downhill, as in the game; not yet shown in a live run. |
 | <a id="content-root-8-1-40"></a>Swift Start | Present | Lengthens the burst of speed at the start of a sprint; not yet shown in a live run. |
 | <a id="content-root-8-1-41"></a>Vaults on Vaults on Vaults | Present | Vaults cost no stamina; not yet shown in a live run. |

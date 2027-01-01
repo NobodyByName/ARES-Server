@@ -503,7 +503,7 @@ globalThis.AresContent = {
               "name": "Skill tree",
               "id": "skill-tree",
               "status": "working",
-              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. The effects in raids are not yet shown in a live run. In raids 46 of the tree's 48 skills have an effect; Sure-Footed Scrambler can be unlocked but does nothing yet, and the game itself no longer applies Ready To Roll."
+              "note": "Points can be spent in the menu and taken back for coins, and skills go into raids. The effects in raids are not yet shown in a live run. In raids 47 of the tree's 48 skills have an effect; the game itself no longer applies the last one, Ready To Roll."
             },
             {
               "name": "Quests",
@@ -9864,8 +9864,8 @@ globalThis.AresContent = {
             {
               "name": "Sure-Footed Scrambler",
               "technical": "DA_CharacterSkill_ScrambleStateDuration",
-              "status": "missing",
-              "note": "Can be unlocked, but scrambling up steep slopes is not simulated yet."
+              "status": "present",
+              "note": "A sprint up ground steeper than 45 degrees lasts up to two seconds longer before the raider slips; not yet shown in a live run."
             },
             {
               "name": "Slip and Slide",
