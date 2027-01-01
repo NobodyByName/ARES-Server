@@ -297,8 +297,10 @@ public sealed class ItemReaderTests
             ["SlowRampVelocityThreshold"] = -60.0,
             ["SlowRampMultiplier"] = 0.2,
             ["SidewaysVelocityIncrement"] = 100.0,
+            ["BulletHitMinPowerDrain"] = 5.0,
+            ["BulletHitMaxPowerDrain"] = 25.0,
         });
-        Assert.Equal(new PoweredDescender(1400, 1900, 200, -60, 0.2, 100, 0.005),
+        Assert.Equal(new PoweredDescender(1400, 1900, 200, -60, 0.2, 100, 0.005, 5, 25),
             GadgetItemReader.Descender(Sources(), values, UntypedBag.Of(new Dictionary<string, object> { ["DurabilityConsumedPerSecondWhileUsed"] = 0.005 })));
     }
 

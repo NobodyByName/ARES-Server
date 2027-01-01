@@ -41,6 +41,9 @@ internal sealed partial class PlayerPawnFrames
     private uint _knockbackShown;
     private bool _knockbackUnanswered;
 
+    // How many of the shots that took power from the descender (RaidWeapons.DescenderHits) the client was sent a frame after.
+    private int _descenderHitsShown;
+
     // Whether the newest frame showed the character exhausted.
     private bool _exhaustedShown;
 
@@ -416,6 +419,11 @@ internal sealed partial class PlayerPawnFrames
                 return false;
             }
 
+            // The client knows nothing of shots at its descender: it would glide on without power, or use it again with too much.
+            // So once the use is over, one frame goes out in the air. It carries the fall's speed but not its fall node, so
+            // the client is expected to start falling anew from there.
+            bool shotDown = member.Weapons is { DescenderInUse: false } && member.Weapons.DescenderHits != _descenderHitsShown;
+
             // A frame lacks the client's ladder and zipline nodes too, so the exhausted state, the ARCs that hold on and the
             // cold wait until the character is off them. While the client has ARCs on its character it uses nothing else.
             bool stateChanged = Movement?.State(frame) is { OnLadder: false, Zipline: null } free && (free.Exhausted != _exhaustedShown || grabbed != _grabbedShown || sheltered != _shelteredShown || ColdDue(cold, now));
@@ -423,7 +431,7 @@ internal sealed partial class PlayerPawnFrames
                 || frame < _inventoryFrame || input.Position(latest) is not { } position || input.Position(frame) is not { } before || input.Yaw(frame) is not { } yaw
                 || Movement?.State(frame) is not { } character || character.Stance == CharacterStance.Slide || character.SlideExitTicks > 0
                 || character.Roll is not null || character.Ram is not null || character.Vaulting || character is { Downed: null, Knockback: not { Running: true }, Nodes: not { VaultJump: null, WallRun: null } }
-                || character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } || character.SnapHook.Busy
+                || (character is { Unsettled: true, Landing: not { Fatal: true }, Knockback: not { Running: true } } && !(shotDown && character is { Landing: null, Body.Airborne: true })) || character.SnapHook.Busy
                 || (character.GrapplingHook.Busy && !fatalLanding) || (OnZipline(character, before, position) && !fatalLanding) || character.OnLadder)
             {
                 // A frame lacks the state of the client's own slide, roll, ram, vault, wall run, landing, zipline, ladder, Snap Hook and
@@ -470,6 +478,7 @@ internal sealed partial class PlayerPawnFrames
         (_knockbackShown, _knockbackUnanswered) = (knockbackShown, knockbackShown != _knockbackShown);
         _coldShown = (cold ?? ColdLevels.Warm, now);
         _shelteredShown = sheltered;
+        _descenderHitsShown = member.Weapons.DescenderHits;
         (Frame, _blackboardState, _blackboardFocus, _blackboardKnockout) = (frame, sent, focus, knockout);
         if (!initializingContainers && _inventoryVersion != member.Inventory.Version)
         {

@@ -23,7 +23,8 @@ public sealed partial class RaidWorld
     /// (<see cref="PlayerHitZones.ShotHit"/>), through the victim's shield and the player damage rules
     /// (<see cref="PlayerDamage"/>). Squadmates hurt each other like anyone else. A victim who left the raid, left it with an
     /// elevator or vanished takes nothing, and neither does anyone from a shooter without a firearm or a gun that deals no
-    /// damage.
+    /// damage. A shot that hits the item in its victim's hands hurts nobody, and takes power from a Powered Descender in use
+    /// (<see cref="RaidWeapons.HitDescender"/>).
     /// </summary>
     /// <param name="hit">The accepted bullet hit on a player.</param>
     /// <returns>What the hit did; null when it landed on no one or its gun deals no damage.</returns>
@@ -39,6 +40,17 @@ public sealed partial class RaidWorld
         Vector3D origin = who.Location ?? hit.TraceStart;
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
         double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance);
+        if (IsItem(hit.Hit.BoneName.Text))
+        {
+            // On the shooter's screen the item may still be in use for a moment after it is not.
+            if (victim is { Sheltered: false, Invulnerable: false } && CanHurt(hit.Shooter, victim))
+            {
+                victim.Weapons.HitDescender(damage.Damage.Physical * falloff);
+            }
+
+            return null;
+        }
+
         PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
         PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag) { Item = shot.Firearm };
         Ignite(victim, hit.Shooter, shot, shown);
@@ -46,6 +58,9 @@ public sealed partial class RaidWorld
         return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
+
+    // Whether a hit on a player's character is one on the item they use.
+    private static bool IsItem(string bone) => bone.Equals(PoweredDescender.ItemBone, StringComparison.OrdinalIgnoreCase);
 
     // Lands a bullet that hit neither an ARC nor a player on what else can take damage: a mine, a trap, a barricade, a lure, a weak point, a
     // missile, a wall of ice, a shield or the raider on the roof.
@@ -194,7 +209,7 @@ public sealed partial class RaidWorld
             landed[target.Actor] = before + target.Pellets;
             string? bone = target.Part is not { } part ? null
                 : arc is not null ? Arcs.Health(arc)?.Model.Parts.ElementAtOrDefault(part)?.Bone
-                : GameData.PlayerHitZones.BoneName(part);
+                : part == PelletHits.ItemPart ? PoweredDescender.ItemBone : GameData.PlayerHitZones.BoneName(part);
             Double3 from = Double3.From(strike.Aim.From);
             Double3 direction = Double3.From(strike.Aim.Direction);
             Vector3D at = (from + (direction * (target.Distance * strike.Range))).ToVector3D();
