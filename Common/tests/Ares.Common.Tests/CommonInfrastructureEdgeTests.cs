@@ -41,12 +41,12 @@ public sealed class CommonInfrastructureEdgeTests
     [Fact]
     public void ArchiveKeys_Parse_accepts_prefixes_comments_and_toc_key_without_changing_fingerprint()
     {
-        string withoutToc = $"""
+        const string withoutToc = $"""
             # comment
             pak-key = 0x{ValidPakHex}
             container-key = [0x1, 0x2, 0x3, 0x4, 0x5, 0x6, 0x7, 0x8]
             """;
-        string withToc = withoutToc + $"\ntoc-key = {ValidPakHex}";
+        const string withToc = withoutToc + $"\ntoc-key = {ValidPakHex}";
 
         ArchiveKeys first = ArchiveKeys.Parse(withoutToc);
         ArchiveKeys second = ArchiveKeys.Parse(withToc);
