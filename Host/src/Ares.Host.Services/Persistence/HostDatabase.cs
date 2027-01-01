@@ -261,7 +261,7 @@ public sealed partial class HostDatabase : IDisposable
 
         PlayerLoadoutState loadout = Decode<PlayerLoadoutState>(record["loadout"], InventoryStore.SerializationOptions);
         // What lost its slot since is in the player's stash and no longer part of the loadout.
-        PlayerInventory inventory = catalog.WithFittingCarriedItems(new PlayerInventory(record["inventoryRevision"].AsInt64, new PlayerStash(0, []), loadout));
+        PlayerInventory inventory = catalog.WithFittingItems(new PlayerInventory(record["inventoryRevision"].AsInt64, new PlayerStash(0, []), loadout));
         // A player without skills, recipe unlocks, accepted quests or locked Codex texts has none in the record either.
         IReadOnlyList<SkillRank> skills = record.TryGetValue("skills", out BsonValue? ranks) ? Decode<ReservedSkills>(ranks, InventoryStore.SerializationOptions).Ranks : [];
         IReadOnlyList<long> unlocks = record.TryGetValue("recipeUnlocks", out BsonValue? recipes) ? [.. recipes.AsBsonArray.Select(recipe => recipe.AsInt64)] : [];

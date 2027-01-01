@@ -9,7 +9,7 @@ using Ares.Structs.Backend.Progression;
 namespace Ares.Host.Tests;
 
 /// <summary>The Outpost: moving in, furniture and stations in their slots, and more rooms.</summary>
-public sealed class OutpostTests : IDisposable
+public sealed partial class OutpostTests : IDisposable
 {
     private const long Ticket = 4_200_001;
     private const long BuildAttic = 4_200_010;
@@ -297,7 +297,8 @@ public sealed class OutpostTests : IDisposable
         long wires = SyntheticHost.Asset(ItemTechnicalNames.Wires);
         File.WriteAllText(Path.Combine(directory, AresContent.RecipeUnlocksFile), JsonSerializer.Serialize(new[] { new ItemDescription(Ticket, "OnlineItem", 1, Stackable: false, Unique: true, [], []) }));
         string recycling = Path.Combine(directory, AresContent.RecyclingFile);
-        File.WriteAllText(recycling, JsonSerializer.Serialize(JsonSerializer.Deserialize<List<object>>(File.ReadAllText(recycling))!.Append(new { gameAssetId = TestOutpost.Table, outputs = new[] { new ItemAssetAmount(wires, 2) } })));
+        File.WriteAllText(recycling, JsonSerializer.Serialize(JsonSerializer.Deserialize<List<object>>(File.ReadAllText(recycling))!
+            .Concat(new[] { TestOutpost.Table, TestOutpost.Shelf }.Select(piece => new { gameAssetId = piece, outputs = new[] { new ItemAssetAmount(wires, 2) } }))));
         TestOutpost.Write(directory, [.. plain.Workshop.Stations.Keys, .. plain.Scrappy.Levels],
             levels: [new OutpostLevel(1, [Ticket]), new OutpostLevel(2, [])], offers:
             [
@@ -307,7 +308,7 @@ public sealed class OutpostTests : IDisposable
                     rewards = new[] { new ItemAssetAmount(TestOutpost.Attic, 1), new ItemAssetAmount(TestOutpost.Rooms, 1) }, requiredItems = new[] { new ItemAssetAmount(Ticket, 1) },
                 },
                 new { offerId = MakeChair, title = "Chair", orderIndex = 1, cost = new[] { new ItemAssetAmount(wires, 5) }, rewards = new[] { new ItemAssetAmount(TestOutpost.Chair, 1) } },
-            ]);
+            ], displayed: [wires, SyntheticHost.Asset(ItemTechnicalNames.MetalParts)]);
         InventoryStore store = Reload(SyntheticHost.CatalogOf(AresContent.Load(directory)));
         store.Import(store.Inventory with
         {

@@ -66,7 +66,7 @@ public sealed partial class InventoryStore
     private readonly InventoryRules _rules;
     private readonly JsonEventLog? _log;
     private readonly HostPlugins? _plugins;
-    private bool _carriedItemsMoved;
+    private bool _itemsMoved;
     private bool _containerReplaced;
     private long _version;
     private PlayerInventory _state;
@@ -101,20 +101,21 @@ public sealed partial class InventoryStore
     private (PlayerInventory State, long Version) Read()
     {
         (PlayerInventory state, long version) = _database.Read<PlayerInventory>(_userId, "inventory", SerializationOptions);
-        return (WithFittingCarriedItems(WithKnownContainers(WithKnownScrappy(state))), version);
+        return (WithFittingItems(WithKnownContainers(WithKnownScrappy(state))), version);
     }
 
-    // Puts carried items whose slot is gone into the stash, even a full one. The save itself changes with the player's next inventory change.
-    private PlayerInventory WithFittingCarriedItems(PlayerInventory inventory)
+    // Puts items whose slot is gone, carried or in the Outpost, into the stash, even a full one. The save itself changes with the player's next
+    // inventory change.
+    private PlayerInventory WithFittingItems(PlayerInventory inventory)
     {
-        PlayerInventory fitting = Catalog.WithFittingCarriedItems(inventory);
+        PlayerInventory fitting = Catalog.WithFittingItems(inventory);
         int moved = fitting.Stash.Items.Count - inventory.Stash.Items.Count;
-        if (moved == 0 || _carriedItemsMoved)
+        if (moved == 0 || _itemsMoved)
         {
             return fitting;
         }
 
-        _carriedItemsMoved = true;
+        _itemsMoved = true;
         _log?.Write(new JsonObject { ["player_data"] = "carried_without_slot", ["player"] = _userId, ["count"] = moved });
         return fitting;
     }

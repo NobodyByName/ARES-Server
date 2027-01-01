@@ -115,6 +115,17 @@ internal sealed class InventoryProjection
         items.AddRange(Workshop.Items);
         Outpost = new OutpostBranch(catalog.Outpost, userId, inventory.Outpost, Structure);
         items.AddRange(Outpost.Items);
+        foreach ((string id, string holder, int index, long asset) in Outpost.StandingSlots())
+        {
+            _positions.Add(id, new InventoryPosition(InventoryArea.Outpost, index, HolderId: holder));
+            _allowed.Add(id, catalog.Outpost.Allowed(asset));
+        }
+
+        foreach (OwnedItem displayed in InventoryAreas.Items(inventory, InventoryArea.Outpost))
+        {
+            AddOwned(displayed);
+        }
+
         // Everybody has who sells the move into the Outpost, moved in or not.
         long seller = catalog.Outpost.MoveIn.OwnerGameAssetId;
         items.Add(new InventoryItem(UnlockInstanceId(userId, seller), seller, 1, [], OwnedItem.FullDurability, OwnedItem.FullDurability, "", UnlockETag, 0));
@@ -164,8 +175,22 @@ internal sealed class InventoryProjection
             }
         }
 
-        // The node of a stash weapon's mod slot or skin slot, with what sits in it.
-        string StashItemSlot(OwnedItem weapon, long slotAsset, int index, InventoryItem? held)
+        // The node of an item in the stash or the Outpost. The menu shows a weapon's mod slots only from its child nodes; an installed mod rides in its slot.
+        void AddOwned(OwnedItem owned)
+        {
+            long asset = catalog.AssetId(owned.Type);
+            IReadOnlyList<long> modSlots = catalog.Items.ModSlots(asset);
+            List<string> slots = [.. modSlots.Select((slot, index) => OwnedItemSlot(owned, slot, index, InstalledMod(owned, index)))];
+            if (catalog.Items.SkinSlot(asset) is { } skinSlot)
+            {
+                slots.Add(OwnedItemSlot(owned, skinSlot, modSlots.Count, WornSkin(catalog, owned)));
+            }
+
+            items.Add(Item(catalog, owned) with { Slots = slots.AsReadOnly() });
+        }
+
+        // The node of such a weapon's mod slot or skin slot, with what sits in it.
+        string OwnedItemSlot(OwnedItem weapon, long slotAsset, int index, InventoryItem? held)
         {
             if (held is not null)
             {
@@ -209,21 +234,12 @@ internal sealed class InventoryProjection
                             .OrderBy(item => item.Type, StringComparer.Ordinal).ThenBy(item => item.InstanceId, StringComparer.Ordinal).ElementAtOrDefault(position.Index);
                     if (owned is not null)
                     {
-                        long itemAsset = catalog.AssetId(owned.Type);
-                        if (!single.AllowedSlotAssetIds.Contains(itemAsset))
+                        if (!single.AllowedSlotAssetIds.Contains(catalog.AssetId(owned.Type)))
                         {
                             throw new InvalidDataException("Item is incompatible with its equipment slot");
                         }
 
-                        // The menu shows a weapon's mod slots only from these child nodes; an installed mod rides in its slot.
-                        IReadOnlyList<long> modSlots = catalog.Items.ModSlots(itemAsset);
-                        List<string> itemSlots = [.. modSlots.Select((slot, index) => StashItemSlot(owned, slot, index, InstalledMod(owned, index)))];
-                        if (catalog.Items.SkinSlot(itemAsset) is { } skinSlot)
-                        {
-                            itemSlots.Add(StashItemSlot(owned, skinSlot, modSlots.Count, WornSkin(catalog, owned)));
-                        }
-
-                        items.Add(Item(catalog, owned) with { Slots = itemSlots.AsReadOnly() });
+                        AddOwned(owned);
                         children.Add(owned.InstanceId);
                     }
 
@@ -252,7 +268,7 @@ internal sealed class InventoryProjection
     /// <summary>The workshop branch, which holds no owned item stacks.</summary>
     internal WorkshopBranch Workshop { get; }
 
-    /// <summary>The Outpost, which holds no owned item stacks.</summary>
+    /// <summary>The Outpost, without the nodes of the items on its furniture.</summary>
     internal OutpostBranch Outpost { get; }
 
     internal InventorySnapshot Snapshot { get; }
@@ -272,6 +288,9 @@ internal sealed class InventoryProjection
 
     /// <summary>The position of a slot; null for a slot this inventory does not have.</summary>
     internal InventoryPosition? FindPosition(string slotId) => _positions.GetValueOrDefault(slotId);
+
+    /// <summary>A slot of the stash: whatever moves to any of them goes to the stash. Null before the stash is initialized.</summary>
+    internal string? StashSlotId => _positions.FirstOrDefault(slot => slot.Value is { Area: InventoryArea.Stash, WeaponId: null }).Key;
 
     internal bool Allows(string slotId, string itemType) => _allowed.TryGetValue(slotId, out IReadOnlyList<long>? assets)
         && assets.Contains(_catalog.AssetId(itemType));
@@ -329,7 +348,8 @@ internal sealed class InventoryProjection
 
         if (inventory.Outpost is { } outpost && (outpost.Rooms < 1 || outpost.Pieces.DistinctBy(piece => piece.InstanceId).Count() != outpost.Pieces.Count
             || outpost.Places.DistinctBy(place => place.InstanceId).Count() != outpost.Places.Count || outpost.Places.DistinctBy(place => (place.HolderId, place.Slot)).Count() != outpost.Places.Count
-            || outpost.Places.Any(place => outpost.Piece(place.HolderId) is null)))
+            || outpost.Places.Any(place => outpost.Piece(place.HolderId) is null)
+            || !allowOverflow && outpost.Items.Any(item => !OutpostBranch.Displays(catalog.Outpost, outpost, item.InstanceId, catalog.AssetId(item.Type)))))
         {
             throw new InvalidDataException("Invalid Outpost");
         }

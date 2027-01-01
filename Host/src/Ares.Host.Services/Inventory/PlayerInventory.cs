@@ -208,6 +208,9 @@ internal enum InventoryArea
     SafePockets,
     Auxiliary,
     Wallet,
+
+    /// <summary>What stands on the furniture of the Outpost. The last area, so that nothing is paid from there while the player has it elsewhere.</summary>
+    Outpost,
 }
 
 /// <summary>Where a slot of the client's inventory tree keeps its item.</summary>
@@ -215,4 +218,5 @@ internal enum InventoryArea
 /// <param name="Index">Index of the slot in the area, or of the mod slot in its weapon.</param>
 /// <param name="FrameAssetId">The loadout frame holding the slot; null for a slot that belongs to no frame.</param>
 /// <param name="WeaponId">Instance id of the weapon whose mod slot this is; null for any other slot.</param>
-internal sealed record InventoryPosition(InventoryArea Area, int Index, long? FrameAssetId = null, string? WeaponId = null);
+/// <param name="HolderId">Instance id of the piece of the Outpost whose slot this is; null for any other slot.</param>
+internal sealed record InventoryPosition(InventoryArea Area, int Index, long? FrameAssetId = null, string? WeaponId = null, string? HolderId = null);

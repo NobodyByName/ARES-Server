@@ -53,20 +53,22 @@ public sealed partial class InventoryStore
             SetItemParents[] parentMoves = [.. operations.OfType<SetItemParents>()];
             HashSet<string> movedIds = [.. parentMoves.Select(operation => operation.ItemInstanceId)];
             HashSet<string> predictedParents = [.. parentMoves.SelectMany(operation => operation.ParentInstanceIds)];
-            // Moves into or out of the workshop or the Outpost place stations and furniture, those of the customization branches equip cosmetics; the others
-            // place owned item stacks.
+            // Moves of stations, furniture and Scrappy arrange the workshop or the Outpost, those of the customization branches equip cosmetics; the others
+            // place owned item stacks, on furniture too.
             CosmeticBranches cosmetics = _projection.Cosmetics;
             WorkshopBranch workshop = _projection.Workshop;
             OutpostBranch outpost = _projection.Outpost;
             string scrappy = InventoryProjection.ScrappyInstanceId(_userId);
-            ILookup<bool, SetItemParents> stationMoves = parentMoves.ToLookup(move => AtHome(move.ItemInstanceId) || move.ParentInstanceIds is [var parent] && AtHome(parent));
-            // Only what stands at home can be put away.
-            if (stationMoves[_state.Outpost is null].Concat(stationMoves[false]).Any(move => move.ParentInstanceIds.Count == 0))
+            ILookup<bool, SetItemParents> stationMoves = parentMoves.ToLookup(move => AtHome(move.ItemInstanceId));
+            // Only what stands in the Outpost can be put away. An item on furniture goes back to the stash.
+            HashSet<string> displayed = [.. InventoryAreas.Items(_state, InventoryArea.Outpost).Select(item => item.InstanceId)];
+            SetItemParents[] otherMoves = [.. stationMoves[false].Select(move => move.ParentInstanceIds.Count == 0 && displayed.Contains(move.ItemInstanceId) ? ToStash(move.ItemInstanceId) : move)];
+            if ((_state.Outpost is null ? stationMoves[true] : []).Concat(otherMoves).Any(move => move.ParentInstanceIds.Count == 0))
             {
                 return ServiceReply.Error(400, "invalid_inventory_move");
             }
 
-            ILookup<bool, SetItemParents> cosmeticMoves = stationMoves[false].ToLookup(move => cosmetics.Contains(move.ItemInstanceId) || cosmetics.Contains(move.ParentInstanceIds[0]));
+            ILookup<bool, SetItemParents> cosmeticMoves = otherMoves.ToLookup(move => cosmetics.Contains(move.ItemInstanceId) || cosmetics.Contains(move.ParentInstanceIds[0]));
             SetItemParents[] equips = [.. cosmeticMoves[true]];
             // A raid reservation freezes the carried loadout; the look is not part of it, so a batch of equips alone stays allowed.
             if (_state.RaidTicketId is not null && equips.Length != operations.Count)
@@ -125,7 +127,12 @@ public sealed partial class InventoryStore
                 }
 
                 string augmentSlot = _projection.Snapshot.Items.Single(item => item.GameAssetId == Catalog.AugmentContentSlotAssetId).InstanceId;
-                if (ParentMoveLayout.Apply(Catalog, _userId, applied, cosmeticMoves[false], augmentSlot, etag, updatedAt, out bool moved) is not { } placed)
+                // What stood on a piece goes to the stash when the piece is put away or taken apart. With no room for it there, nothing of the batch happens.
+                // Guess for a piece put away: the game's menu announces it only for one that is taken apart.
+                IEnumerable<SetItemParents> returned = applied.Inventory.Outpost is not { } standing ? []
+                    : standing.Items.Where(item => !movedIds.Contains(item.InstanceId) && !applied.Created.Contains(item.InstanceId)
+                        && !OutpostBranch.Displays(Catalog.Outpost, standing, item.InstanceId, Catalog.AssetId(item.Type))).Select(item => ToStash(item.InstanceId));
+                if (ParentMoveLayout.Apply(Catalog, _userId, applied, cosmeticMoves[false].Concat(returned), augmentSlot, etag, updatedAt, out bool moved) is not { } placed)
                 {
                     return ServiceReply.Error(400, "invalid_inventory_move");
                 }
@@ -181,6 +188,8 @@ public sealed partial class InventoryStore
             }));
 
             bool AtHome(string id) => workshop.Contains(id) || outpost.Contains(id) || _state.Outpost is not null && id == scrappy;
+
+            SetItemParents ToStash(string id) => new(id, [_projection.StashSlotId ?? throw new InvalidDataException("The player has no stash")]);
 
             Dictionary<string, long> Stations(PlayerInventory inventory) =>
                 (inventory.Workshop?.Stations ?? []).ToDictionary(station => WorkshopBranch.StationInstanceId(Catalog.Workshop, _userId, station.AssetId), station => station.AssetId);

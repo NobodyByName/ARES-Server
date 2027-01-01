@@ -532,7 +532,7 @@ globalThis.AresContent = {
               "name": "Outpost",
               "id": "outpost",
               "status": "working",
-              "note": "Sheltered Retreat opens it: the player moves in with the stations of the workshop, places furniture, stations and Scrappy, makes furniture and takes it apart, and builds three more rooms, each with its level. 24 of the 103 furniture designs can't be found yet, items can't be put on furniture, and nobody can visit another player's Outpost. A live run showed moving in, the Research Station built and opened, and the first room built; making and moving furniture is not yet shown in one."
+              "note": "Sheltered Retreat opens it: the player moves in with the stations of the workshop, places furniture, stations and Scrappy, puts items on furniture, makes furniture and takes it apart, stores up to six pieces, and builds three more rooms, each with its level. 24 of the 103 furniture designs can't be found yet, and nobody can visit another player's Outpost. A live run showed moving in, the Research Station built and opened, and the first room built; making and moving furniture, and items on it, are not yet shown in one."
             },
             {
               "name": "Projects",

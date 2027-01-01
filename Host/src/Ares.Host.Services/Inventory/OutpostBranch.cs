@@ -6,7 +6,7 @@ namespace Ares.Host.Services.Inventory;
 
 /// <summary>
 /// The Outpost of a projected inventory: its rooms and furniture, each with its slots, and what stands in them. What stands nowhere is an
-/// item no slot holds, which the client shows as stored.
+/// item no slot holds, which the client shows as stored. The nodes of the player's items on the furniture come from <see cref="InventoryProjection"/>.
 /// </summary>
 internal sealed class OutpostBranch
 {
@@ -15,7 +15,7 @@ internal sealed class OutpostBranch
 
     private readonly OutpostContent _content;
     private readonly PlayerOutpost? _outpost;
-    private readonly Dictionary<string, (string Holder, int Index)> _slots = new(StringComparer.Ordinal);
+    private readonly Dictionary<string, (string Holder, int Index, long AssetId)> _slots = new(StringComparer.Ordinal);
 
     /// <summary>Builds the branch of <paramref name="outpost"/>; none when it is null.</summary>
     /// <param name="content">The Outpost's content.</param>
@@ -44,7 +44,7 @@ internal sealed class OutpostBranch
                     held.GetValueOrDefault((piece.InstanceId, index)) is { } standing ? [standing] : []);
                 items.Add(slot);
                 slots.Add(slot.InstanceId);
-                _slots.Add(slot.InstanceId, (piece.InstanceId, index));
+                _slots.Add(slot.InstanceId, (piece.InstanceId, index, asset));
             }
 
             items.Add(structure(piece.AssetId, "outpost/" + piece.InstanceId, slots.AsReadOnly()) with { InstanceId = piece.InstanceId });
@@ -59,6 +59,49 @@ internal sealed class OutpostBranch
 
     /// <summary>Whether <paramref name="instanceId"/> is a piece or a slot of the Outpost.</summary>
     internal bool Contains(string instanceId) => _slots.ContainsKey(instanceId) || _outpost?.Piece(instanceId) is not null;
+
+    /// <summary>The slots of everything that stands in a room: the id of each, the piece it belongs to, its index there and its definition.</summary>
+    internal IEnumerable<(string Id, string Holder, int Index, long AssetId)> StandingSlots()
+    {
+        if (_outpost is not { } outpost)
+        {
+            return [];
+        }
+
+        HashSet<string> standing = [.. outpost.Pieces.Select(piece => piece.InstanceId).Where(piece => InRoom(_content, outpost, piece))];
+        return _slots.Where(slot => standing.Contains(slot.Value.Holder)).Select(slot => (slot.Key, slot.Value.Holder, slot.Value.Index, slot.Value.AssetId));
+    }
+
+    /// <summary>Whether the item <paramref name="id"/> has a place in the Outpost: a slot that takes it, of something that stands in a room.</summary>
+    /// <param name="content">The Outpost's content.</param>
+    /// <param name="outpost">The Outpost.</param>
+    /// <param name="id">The item.</param>
+    /// <param name="asset">What it is.</param>
+    internal static bool Displays(OutpostContent content, PlayerOutpost outpost, string id, long asset) =>
+        outpost.PlaceOf(id) is { } place && outpost.Piece(place.HolderId) is { } holder && content.Allows(holder.AssetId, place.Slot, asset) && InRoom(content, outpost, place.HolderId);
+
+    // Whether a piece is a room or stands in one, on other furniture or not.
+    private static bool InRoom(OutpostContent content, PlayerOutpost outpost, string id)
+    {
+        string? above = id;
+        // Nothing stands on more pieces than there are, whatever a changed save says.
+        for (int step = 0; step < outpost.Pieces.Count && above is not null; step++)
+        {
+            if (outpost.Piece(above) is not { } piece || !content.IsPiece(piece.AssetId))
+            {
+                return false;
+            }
+
+            if (content.IsRoom(piece.AssetId))
+            {
+                return true;
+            }
+
+            above = outpost.PlaceOf(above)?.HolderId;
+        }
+
+        return false;
+    }
 
     /// <summary>How many pieces of furniture and stations are stored. What stands on a stored piece is stored with it and not counted, and Scrappy takes no place either.</summary>
     /// <param name="content">The Outpost's content.</param>
@@ -88,12 +131,12 @@ internal sealed class OutpostBranch
             (string Holder, int Index)? target = null;
             if (move.ParentInstanceIds is [var parent])
             {
-                if (!_slots.TryGetValue(parent, out (string, int) slot))
+                if (!_slots.TryGetValue(parent, out (string Holder, int Index, long AssetId) slot))
                 {
                     return null;
                 }
 
-                target = slot;
+                target = (slot.Holder, slot.Index);
             }
 
             targets[move.ItemInstanceId] = target;

@@ -89,14 +89,17 @@ internal static class ParentMoveLayout
             }
 
             IReadOnlyList<OwnedItem> destination = InventoryAreas.Items(candidate, target.Area);
-            if (target.Area == InventoryArea.Stash ? destination.Count >= stashLimit
+            OutpostPlace? place = target.HolderId is { } holder ? new OutpostPlace(item.InstanceId, holder, target.Index) : null;
+            if (place is not null ? candidate.Outpost!.Places.Any(occupied => occupied.HolderId == place.HolderId && occupied.Slot == place.Slot)
+                : target.Area == InventoryArea.Stash ? destination.Count >= stashLimit
                 : InventoryAreas.UsesSlots(target.Area) ? destination.Any(occupied => occupied.Slot == target.Index) : destination.Count > 0)
             {
                 return null;
             }
 
             // A mod's slot is its weapon's mod slot, so taking it out of the weapon always changes its position.
-            bool changed = weapon is not null || source != target.Area || InventoryAreas.UsesSlots(source) && item.Slot != target.Index;
+            bool changed = weapon is not null || source != target.Area || InventoryAreas.UsesSlots(source) && item.Slot != target.Index
+                || place is not null && applied.Inventory.Outpost!.PlaceOf(item.InstanceId) != place;
             OwnedItem remaining = WithoutMovingMods(item);
             OwnedItem placed = changed ? remaining with
             {
@@ -105,6 +108,11 @@ internal static class ParentMoveLayout
                 UpdatedAt = updatedAt,
             } : remaining;
             candidate = InventoryAreas.WithItems(candidate, target.Area, [.. destination, placed]);
+            if (place is not null)
+            {
+                candidate = candidate with { Outpost = candidate.Outpost! with { Places = [.. candidate.Outpost.Places, place] } };
+            }
+
             moved |= changed;
         }
 

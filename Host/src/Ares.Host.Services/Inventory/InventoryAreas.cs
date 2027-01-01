@@ -17,6 +17,7 @@ internal static class InventoryAreas
         InventoryArea.MainWeapon => Single(inventory.Loadout.MainWeapon),
         InventoryArea.SecondaryWeapon => Single(inventory.Loadout.SecondaryWeapon),
         InventoryArea.Wallet => inventory.Wallet,
+        InventoryArea.Outpost => inventory.Outpost?.Items ?? [],
         _ => throw new ArgumentOutOfRangeException(nameof(area)),
     };
 
@@ -35,8 +36,21 @@ internal static class InventoryAreas
             InventoryArea.MainWeapon => inventory with { Loadout = loadout with { MainWeapon = items.SingleOrDefault() } },
             InventoryArea.SecondaryWeapon => inventory with { Loadout = loadout with { SecondaryWeapon = items.SingleOrDefault() } },
             InventoryArea.Wallet => inventory with { Wallet = items },
+            InventoryArea.Outpost => WithDisplayed(inventory, items),
             _ => throw new ArgumentOutOfRangeException(nameof(area)),
         };
+    }
+
+    // An item that leaves the Outpost leaves its place too. One that comes gets its place from who puts it there.
+    private static PlayerInventory WithDisplayed(PlayerInventory inventory, IReadOnlyList<OwnedItem> items)
+    {
+        if (inventory.Outpost is not { } outpost)
+        {
+            return items.Count == 0 ? inventory : throw new InvalidDataException("The player has no Outpost");
+        }
+
+        HashSet<string> gone = [.. outpost.Items.Select(item => item.InstanceId).Except(items.Select(item => item.InstanceId))];
+        return inventory with { Outpost = outpost with { Items = items, Places = [.. outpost.Places.Where(place => !gone.Contains(place.InstanceId))] } };
     }
 
     private static IReadOnlyList<OwnedItem> Single(OwnedItem? item) => item is null ? [] : [item];

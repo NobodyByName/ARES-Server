@@ -626,6 +626,8 @@ public sealed class InventoryCatalog
     {
         InventoryArea.Stash => StashCapacity(inventory.Stash),
         InventoryArea.Wallet => _walletCapacity,
+        // Its items are counted by the slots they stand in.
+        InventoryArea.Outpost => int.MaxValue,
         _ => LoadoutCapacity(inventory.Loadout, area),
     };
 
@@ -829,11 +831,21 @@ public sealed class InventoryCatalog
 
     /// <summary>
     /// The inventory with the carried items in the stash whose slot their container does not have, as after the content gave the backpack fewer
-    /// slots. The same inventory when every item has its slot.
+    /// slots, and the items in the Outpost whose furniture is gone or no longer takes them. The same inventory when every item has its slot.
     /// </summary>
-    internal PlayerInventory WithFittingCarriedItems(PlayerInventory inventory)
+    internal PlayerInventory WithFittingItems(PlayerInventory inventory)
     {
         PlayerInventory fitting = inventory;
+        if (inventory.Outpost is { } outpost)
+        {
+            ILookup<bool, OwnedItem> displayed = outpost.Items.ToLookup(item => OutpostBranch.Displays(Outpost, outpost, item.InstanceId, AssetId(item.Type)));
+            if (displayed[false].Any())
+            {
+                fitting = InventoryAreas.WithItems(fitting, InventoryArea.Outpost, [.. displayed[true]]);
+                fitting = InventoryAreas.WithItems(fitting, InventoryArea.Stash, [.. fitting.Stash.Items, .. displayed[false]]);
+            }
+        }
+
         foreach (InventoryArea area in Enum.GetValues<InventoryArea>().Where(InventoryAreas.UsesSlots))
         {
             int capacity = LoadoutCapacity(inventory.Loadout, area);

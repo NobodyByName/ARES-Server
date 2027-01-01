@@ -71,7 +71,7 @@ public sealed partial class InventoryStore
 
             HashSet<string> stashIds = _state.Stash.Items.Select(item => item.InstanceId).ToHashSet(StringComparer.Ordinal);
             Dictionary<string, (InventoryArea Area, OwnedItem Item)> brought = Enum.GetValues<InventoryArea>()
-                .Where(area => area is not (InventoryArea.Stash or InventoryArea.Wallet))
+                .Where(area => area is not (InventoryArea.Stash or InventoryArea.Wallet or InventoryArea.Outpost))
                 .SelectMany(area => InventoryAreas.Items(_state, area).Select(item => (Area: area, Item: item)))
                 .ToDictionary(entry => entry.Item.InstanceId, StringComparer.Ordinal);
             bool lost = result.Outcome == RaidOutcomes.Returned && HoldsMore(result.Items, brought.Values.Select(entry => entry.Item));
