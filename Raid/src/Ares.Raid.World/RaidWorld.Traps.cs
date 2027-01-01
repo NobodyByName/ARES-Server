@@ -87,6 +87,9 @@ public sealed partial class RaidWorld
                 case TrapEffect.Noise:
                     raid.Arcs.HearWorldNoise(ArcWorldNoise.Noisemaker, place, raid.Clock());
                     break;
+                case TrapEffect.Flare:
+                    _ = raid.Flares.Launch(place, raid.Clock(), RemoteFlares.TotalTime);
+                    break;
                 case TrapEffect.Shock or TrapEffect.Burst:
                     raid.Burst(trap, place);
                     break;

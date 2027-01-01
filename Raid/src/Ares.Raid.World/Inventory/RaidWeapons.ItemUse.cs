@@ -349,7 +349,7 @@ public sealed partial class RaidWeapons
     private void Complete(ItemNode node, NodeUse use, uint frame, MinePlacing? placing)
     {
         HandItemUse item = use.Item;
-        if (!MayUse(item, node.Item, frame) || !StillAllowed(node, use, placing) || (item.Consumes && !inventory.TakeFrom(node.Item, 1)))
+        if (!MayUse(item, node.Item, frame) || !StillAllowed(node, use, placing) || (item.Consumes && !inventory.TakeFrom(node.Item, 1, keepsEmpty: item.Remote)))
         {
             End(node, use, frame, ItemEndUseReason.Cancelled, timed: true);
             return;
@@ -541,18 +541,19 @@ public sealed partial class RaidWeapons
             values.Add(new PendulumIntegerValue(countField, Signed((Belt(node.Item)?.Amount ?? 0) + taken)));
         }
 
-        ulong invalid = node.InvalidFrom <= frame ? 1UL << QuickItemNodes.InvalidBit : 0;
+        ulong always = (node.InvalidFrom <= frame ? 1UL << QuickItemNodes.InvalidBit : 0)
+            | (UseOf(node)?.Trap is { RemoteTrigger: true } ? 1UL << QuickItemNodes.RemoteTriggeredBit : 0);
         if (node.Uses.LastOrDefault(use => use.Start <= frame) is { } latest)
         {
-            Add(layout.UseStartTimeField, Time(latest.Start));
+            Add(layout.UseStartTimeField, NodeTime(latest.Start));
             Add(layout.LastUseStateField, (ulong)LastItemUseState.PrimaryUse);
-            Add(layout.UseBitsField, invalid | (latest.Running(frame)
+            Add(layout.UseBitsField, always | (latest.Running(frame)
                 ? (1UL << QuickItemNodes.ItemBeingUsedBit) | (latest.CostPaidAt <= frame ? 1UL << QuickItemNodes.SwitchOnCostPaidBit : 0)
                 : 0));
         }
-        else if (invalid != 0)
+        else if (always != 0)
         {
-            Add(layout.UseBitsField, invalid);
+            Add(layout.UseBitsField, always);
         }
 
         if (node.Uses.LastOrDefault(use => use.NodeEnd <= frame) is { } last)
@@ -569,7 +570,8 @@ public sealed partial class RaidWeapons
                 values.Add(new PendulumIntegerValue(index, value));
             }
         }
-
-        static ulong Time(uint at) => PawnSlideState.TimeBias + (ulong)SnapHookUse.Time(at);
     }
+
+    // A frame's simulation time as an item node holds it.
+    private static ulong NodeTime(uint at) => PawnSlideState.TimeBias + (ulong)SnapHookUse.Time(at);
 }

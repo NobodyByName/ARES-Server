@@ -123,6 +123,9 @@ public static class RemoteFlares
 
     /// <summary>How far above it the launcher shows, in centimetres.</summary>
     public const double LauncherHeight = 100;
+
+    /// <summary>The flare's <c>TotalTime</c> in seconds, a little longer than a downed raider's.</summary>
+    public const double TotalTime = 40;
 }
 
 /// <summary>How a Surge Coil gives shocks (<c>ATeslaCoilWorldItem</c> and its Blueprint).</summary>

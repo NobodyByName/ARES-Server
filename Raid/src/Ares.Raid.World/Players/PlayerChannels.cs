@@ -471,6 +471,16 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 _raid.PutDown(_member, placed, now);
             }
 
+            foreach (string item in _member.Weapons.TakeUsedRemotes())
+            {
+                _ = _raid.Traps.Trigger(_member.Id, item, _raid.WorldSeconds(now));
+            }
+
+            if (_member.Inventory.HasEmptyStacks)
+            {
+                _member.Inventory.DropEmptyStacks(item => _raid.Traps.Waits(_member.Id, _raid.GameData.Data.Items.All[item].TechnicalName));
+            }
+
             foreach (PlacedDoorBlocker placed in _member.Weapons.TakePlacedDoorBlockers())
             {
                 _raid.PutDown(_member, placed);

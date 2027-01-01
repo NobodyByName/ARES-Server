@@ -75,7 +75,13 @@ internal sealed record HandItemUse(double HoldDuration, bool Consumes, bool Walk
     public bool OnOthers => Healing is { Kind: HealingEffectKind.Health or HealingEffectKind.Stamina };
 
     /// <summary>Whether it has a secondary use, which runs for as long as the secondary control is held or until it completes.</summary>
-    public bool HasSecondary => Spray is not null || OnOthers;
+    public bool HasSecondary => Spray is not null || OnOthers || Remote;
+
+    /// <summary>
+    /// Whether its secondary use is a remote, which sets off everything of its kind the raider put down the moment it starts. Its stack
+    /// stays in the belt, empty, while something waits for the remote.
+    /// </summary>
+    public bool Remote => Trap is { RemoteTrigger: true, UsableWhenPutDown: true };
 
     /// <summary>Whether the raider can only walk during its secondary use.</summary>
     public bool WalkOnSecondaryUse => Spray is { WalkOnSecondaryUse: true };
