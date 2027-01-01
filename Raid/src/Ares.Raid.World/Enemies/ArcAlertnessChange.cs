@@ -92,6 +92,7 @@ public readonly record struct ArcSensing(ArcSense Sense, ulong Player, double? D
             ArcWorldNoise.ElevatorCall => "world-elevator-call",
             ArcWorldNoise.ElevatorDeparture => "world-elevator-departure",
             ArcWorldNoise.Noisemaker => "world-noisemaker",
+            ArcWorldNoise.Throwable => "world-throwable",
             _ => "world-door-breach",
         },
         ArcSense.Called => "called",

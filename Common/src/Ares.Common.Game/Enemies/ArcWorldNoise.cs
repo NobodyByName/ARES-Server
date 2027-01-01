@@ -14,6 +14,9 @@ public enum ArcWorldNoise
 
     /// <summary>A Noisemaker rings. An ARC hears it as it would a gun that loud (<see cref="GunshotLoudness.Noisemaker"/>).</summary>
     Noisemaker,
+
+    /// <summary>A throwable goes off or calls. An ARC hears it as it would a gun that loud (<see cref="GunshotLoudness.Reach"/>).</summary>
+    Throwable,
 }
 
 /// <summary>How far each loud thing the world does carries to an ARC, in centimetres; 0 for never heard.</summary>

@@ -324,10 +324,16 @@ public sealed class ArcAwareness
     /// <param name="pose">Where the ARC is and where it faces.</param>
     /// <param name="now">Raid clock, in seconds.</param>
     /// <param name="hearingScale">Share of its normal hearing range it keeps now (1 for calm weather).</param>
-    public void HearWorld(ArcWorldNoise noise, Vector3D source, ArcPose pose, double now, double hearingScale = 1)
+    /// <param name="reach">How far a throwable carries, against a gun of ordinary loudness (<see cref="GunshotLoudness"/>).</param>
+    public void HearWorld(ArcWorldNoise noise, Vector3D source, ArcPose pose, double now, double hearingScale = 1, double reach = 0)
     {
         double distance = DistanceBetween(pose.Location, source);
-        double range = noise == ArcWorldNoise.Noisemaker ? Profile.Hearing.GunshotRange * GunshotLoudness.Noisemaker : Profile.Hearing.WorldNoises.Of(noise);
+        double range = noise switch
+        {
+            ArcWorldNoise.Noisemaker => Profile.Hearing.GunshotRange * GunshotLoudness.Noisemaker,
+            ArcWorldNoise.Throwable => Profile.Hearing.GunshotRange * reach,
+            _ => Profile.Hearing.WorldNoises.Of(noise),
+        };
         if (!(distance <= range * hearingScale))
         {
             return;

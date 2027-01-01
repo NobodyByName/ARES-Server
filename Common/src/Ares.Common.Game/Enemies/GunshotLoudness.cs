@@ -5,7 +5,7 @@ namespace Ares.Common.Game.Enemies;
 
 /// <summary>
 /// How far ARCs hear a gun, against one of ordinary loudness: each gun is tagged with how loud it is, and mods such as a
-/// silencer change that by some decibels.
+/// silencer change that by some decibels. Throwables are tagged the same way.
 /// </summary>
 public static class GunshotLoudness
 {
@@ -26,12 +26,19 @@ public static class GunshotLoudness
         [GameNames.GunshotTags.Light] = 20000,
         [GameNames.GunshotTags.Medium] = OrdinaryRange,
         [GameNames.GunshotTags.Heavy] = 31500,
+        [GameNames.DetonationTags.Lure] = 6300,
+        [GameNames.DetonationTags.Air] = 8000,
+        [GameNames.DetonationTags.Emp] = 11600,
+        [GameNames.DetonationTags.Small] = 23200,
+        [GameNames.DetonationTags.Medium] = 31600,
+        [GameNames.DetonationTags.Toy] = 36800,
+        [GameNames.DetonationTags.Large] = 43000,
     }.ToFrozenDictionary(StringComparer.Ordinal);
 
-    /// <summary>How far a gun carries against one of ordinary loudness.</summary>
-    /// <param name="tag">The gun's loudness tag; an unknown one counts as ordinary.</param>
-    /// <param name="decibels">What its mods add to its loudness, negative for a silencer.</param>
+    /// <summary>How far a gun or a throwable carries against a gun of ordinary loudness.</summary>
+    /// <param name="tag">Its loudness tag; an unknown one counts as ordinary.</param>
+    /// <param name="decibels">What a gun's mods add to its loudness, negative for a silencer.</param>
     /// <returns>The factor on an ARC's hearing range for shots.</returns>
-    public static double Reach(string tag, double decibels) =>
+    public static double Reach(string tag, double decibels = 0) =>
         s_ranges.GetValueOrDefault(tag, OrdinaryRange) / OrdinaryRange * Math.Pow(10, decibels / DecibelsPerDecade);
 }

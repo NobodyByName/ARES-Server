@@ -1,3 +1,4 @@
+using Ares.Common.Game.Enemies;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Testing;
 using Ares.Raid.World;
@@ -6,6 +7,8 @@ using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
+using Ares.Structs.Game;
+using Ares.Structs.Game.Characters;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.World;
@@ -48,6 +51,26 @@ public sealed class ThrownItemTests
             Assert.Contains(client.Sent, bunch => bunch.Channel == flying.Channel && bunch.CloseReason is not null);
             Assert.Single(client.Sent, bunch => bunch.Opened && session.Raid.Channels.GasClouds.Contains(bunch.Channel));
         }
+    }
+
+    [RealDataTheory]
+    [InlineData(0.9, true)]
+    [InlineData(1.1, false)]
+    public void Arcs_hear_a_grenade_open_from_a_third_as_far_as_a_gun(double share, bool heard)
+    {
+        ScriptedPlayer session = Ready(out double at);
+        WorldArcs arcs = session.Raid.Arcs;
+        Vector3D spawn = session.Member.Spawn.Location;
+        double reach = ArcAiStates.Wasp.Hearing.GunshotRange * GunshotLoudness.Reach(GameNames.DetonationTags.Air);
+        WorldArc wasp = arcs.Spawn(Arcs.Wasp, new Vector3D(spawn.X + (reach * share), spawn.Y, spawn.Z + 300), default)!;
+        RaidGrenade thrown = ThrowDown(session, ThrownItems.GasGrenade, at, beside: 0);
+        while (!thrown.Detonated)
+        {
+            session.Service(at += Step);
+        }
+
+        session.Service(at + Step);
+        Assert.Equal(heard, arcs.AlertnessEvents.Any(entry => entry.Arc == wasp.Index && entry.Change.Cause.Sense == ArcSense.WorldNoise));
     }
 
     [Fact]

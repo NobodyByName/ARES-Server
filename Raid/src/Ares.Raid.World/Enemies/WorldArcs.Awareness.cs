@@ -254,7 +254,8 @@ public sealed partial class WorldArcs
     /// <param name="noise">What it is.</param>
     /// <param name="source">Where it is, in world centimetres.</param>
     /// <param name="now">Raid clock, in seconds.</param>
-    public void HearWorldNoise(ArcWorldNoise noise, Vector3D source, double now)
+    /// <param name="reach">How far a throwable carries, against a gun of ordinary loudness (<see cref="GunshotLoudness"/>).</param>
+    public void HearWorldNoise(ArcWorldNoise noise, Vector3D source, double now, double reach = 0)
     {
         ForgetStates();
         double hearingScale = HearingScale?.Invoke(now) ?? 1;
@@ -263,7 +264,7 @@ public sealed partial class WorldArcs
             WorldArc arc = _arcs[index];
             if (!arc.Destroyed && !IsWreck(arc) && _motions[index].Senses is { } senses)
             {
-                senses.HearWorld(noise, source, Pose(arc), now, hearingScale);
+                senses.HearWorld(noise, source, Pose(arc), now, hearingScale, reach);
             }
         }
     }

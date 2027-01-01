@@ -1,3 +1,4 @@
+using Ares.Common.Game.Enemies;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Abilities;
@@ -136,6 +137,12 @@ public sealed partial class RaidWorld
             }
         }
     }
+
+        // Heard first: an ARC that it hits looks for who threw it instead.
+        if ((grenade.Definition.Noise ?? ThrownItems.Of(grenade.Definition.TechnicalName)?.Noise) is { } noise)
+        {
+            Arcs.HearWorldNoise(ArcWorldNoise.Throwable, grenade.Location, Clock(), GunshotLoudness.Reach(noise));
+        }
 
     // Applies blast damage, stuns and radial pushback when a throwable detonates.
     private void Detonate(RaidGrenade grenade)

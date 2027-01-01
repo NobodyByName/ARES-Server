@@ -13,13 +13,20 @@ public sealed record ThrownItem(string TechnicalName, string ActorClass, string?
 
     /// <summary>The call that tells clients that this time started; null for none.</summary>
     public string? TouchCall { get; init; }
+
+    /// <summary>The noise its class makes as it goes off, by the tag ARCs hear it with; null for one that its <see cref="ThrowableDefinition"/> tells.</summary>
+    public string? Noise { get; init; }
 }
 
 /// <summary>The throwables whose thrown actors are of classes of their own. The rest is in their <see cref="ThrowableDefinition"/>.</summary>
 public static class ThrownItems
 {
     /// <summary>The Gas Grenade: it turns into a cloud of gas where it hits.</summary>
-    public static ThrownItem GasGrenade { get; } = new("DA_Item_Throwable_StaminaDoTGrenade", ClassPaths.GasEffectGrenadeWorldItem, null) { SecondsFromTouch = 0 };
+    public static ThrownItem GasGrenade { get; } = new("DA_Item_Throwable_StaminaDoTGrenade", ClassPaths.GasEffectGrenadeWorldItem, null)
+    {
+        SecondsFromTouch = 0,
+        Noise = GameNames.DetonationTags.Air,
+    };
 
     /// <summary>
     /// The Snap Blast Grenade: it sticks to what it hits first, an ARC or a raider of another squad too, and goes off three seconds later
