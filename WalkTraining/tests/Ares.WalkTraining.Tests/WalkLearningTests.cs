@@ -218,6 +218,36 @@ public sealed class WalkLearningTests : IDisposable
         Assert.InRange(report[WalkPupilNumber.Swing], 0f, 2 * report[WalkPupilNumber.Pull]);
     }
 
+    [RealDataFact]
+    public void Who_lost_a_leg_is_told_so_and_carries_nothing_on_it()
+    {
+        WalkLesson lesson = s_small with { Missing = -1 };
+        WalkSubject leaper = Leaper();
+        WalkGroundPool pool = new(1, 1);
+        WalkExercise exercise = new() { Seconds = 4, Standing = 1, Maimed = 1, Lowest = 0 };
+        int[] lost =
+        [
+            .. Enumerable.Range(1, 8).Select(seed =>
+            {
+                WalkPupil pupil = new(leaper, lesson.Unlearned(leaper), pool, exercise, seed);
+                WalkPupilReport report = default;
+                for (int step = 0; step < 55; step++)
+                {
+                    _ = pupil.Step(new float[16], ref report);
+                    Assert.All(Enumerable.Range(0, WalkPupilReport.Count), number => Assert.True(float.IsFinite(report[(WalkPupilNumber)number])));
+                }
+
+                // Where each foot is: what belongs to a lost one is missing.
+                int[] gone = [.. Enumerable.Range(0, 4).Where(foot => !pupil.Felt.Slice(9 + (3 * foot), 3).ContainsAnyExcept(-1f))];
+                Assert.All(gone, foot => Assert.Equal(0, report[WalkPupilNumber.FirstFoot + foot]));
+                return gone.Length;
+            }),
+        ];
+
+        Assert.All(lost, static count => Assert.InRange(count, 0, 1));
+        Assert.Contains(1, lost);
+    }
+
     [RealDataTheory]
     [InlineData(0, 0.8f, 1f)]
     [InlineData(1, -1f, 0.8f)]

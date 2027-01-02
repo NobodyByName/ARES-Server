@@ -71,7 +71,8 @@ class Field:
         """Where its feet are from its body while it stands, in centimetres: ahead, to the right and up. Only before anybody decided anything."""
         self.start_step(None)
         self.finish_step()
-        return torch.from_numpy(self.felt[:, feet_at(self.feet)].mean(0).reshape(-1, 3) * FEET_UNIT)
+        # Some may begin without a leg.
+        return torch.from_numpy(np.median(self.felt[:, feet_at(self.feet)], 0).reshape(-1, 3) * FEET_UNIT)
 
     def levels(self):
         """The levels of everybody, by the kind of ground each learns on."""
