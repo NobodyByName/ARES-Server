@@ -188,7 +188,8 @@ public sealed partial class RaidWeapons
     /// <summary>
     /// Plans a switch from the settled state at <paramref name="start"/>. A firearm or hand item stays the offhand while a
     /// quick-use item is in hand. Another quick-use item replaces it directly and the offhand stays (another of the same item
-    /// at once); for anything else, putting the quick-use item away draws the offhand back first, then switches on.
+    /// at once, see <see cref="SwapsAtOnce"/>); for anything else, putting the quick-use item away draws the offhand back
+    /// first, then switches on.
     /// </summary>
     private void Plan(HandState now, Guid wanted, uint start)
     {
@@ -214,14 +215,14 @@ public sealed partial class RaidWeapons
         {
             case { } from when now.Offhand is not null && Belt(wanted) is { } quick && QuickUseOf(quick.AssetIndex) is { } times:
             {
-                if (quick.AssetIndex == from.Asset)
+                Held drawn = new(wanted, Allocate(wanted, quick.AssetIndex, start));
+                if (quick.AssetIndex == from.Asset && SwapsAtOnce)
                 {
-                    Swap(now, from, new Held(wanted, Allocate(wanted, quick.AssetIndex, start)), start);
+                    Swap(now, from, drawn, start);
                     return;
                 }
 
                 // The item in hand is put away over its own put-away time, then the next one is drawn over its draw time.
-                Held drawn = new(wanted, Allocate(wanted, quick.AssetIndex, start));
                 legs.Add(new Leg(start, now.Current, drawn, drawn, Units(QuickUse(from.Asset).UnequipSeconds), Units(times.EquipSeconds), now.Offhand,
                     now.Offhand, now.LastWanted));
                 break;
@@ -264,6 +265,12 @@ public sealed partial class RaidWeapons
         reloading?.PutAwayAt = legs[0].DrawStart;
         AddEra(new Era(start, now, legs));
     }
+
+    /// <summary>
+    /// Whether another stack of the item in hand takes its place at once. The client crashes on that when the raider carries no
+    /// gun, for a reason not known yet, so without one the stack in hand is put away and the other one drawn.
+    /// </summary>
+    private bool SwapsAtOnce => Equipped().Any(item => item is not null);
 
     /// <summary>
     /// Swaps the quick-use item in hand for another of the same item, with no put-away or draw: on the request frame the
@@ -370,16 +377,16 @@ public sealed partial class RaidWeapons
     }
 
     /// <summary>
-    /// Replaces a quick-use item in hand that left the belt: another stack of the same item is in hand at once. Without one, the
-    /// firearm or hand item held before is wanted again on this frame, and the switch to it starts with the next one: the item is
-    /// put away over its own put-away time like any other.
+    /// Replaces a quick-use item in hand that left the belt: a switch to another stack of the same item starts on this frame
+    /// (<see cref="Plan"/>). Without one, the firearm or hand item held before is wanted again on this frame, and the switch to
+    /// it starts with the next one: the item is put away over its own put-away time like any other.
     /// </summary>
     private void ReplaceItemInHand(HandState now, ItemNode left, uint frame)
     {
         if (inventory.Containers[inventory.Belt].Items.Concat(inventory.Containers[inventory.Auxiliary].Items)
             .FirstOrDefault(item => item?.AssetIndex == left.Asset) is { } another)
         {
-            Swap(now, left, new Held(another.Id, Allocate(another.Id, left.Asset, frame)), frame);
+            Plan(now, another.Id, frame);
         }
         else
         {
