@@ -218,19 +218,12 @@ public sealed partial class PlayerHealing
     private void Restore(HealingItemDefinition item, uint frame, long by, double startedAt, DateTime startedAtUtc)
     {
         (double Health, double Shield) before = (_vitals.Health, _vitals.Shield.Health);
-        if (item.FinishUseEffect is not null)
-        {
-            _finished.Enqueue(item);
-            if (_finished.Count > TickCapacity)
-            {
-                _finished.Dequeue();
-            }
-        }
 
         switch (item.Kind)
         {
             case HealingEffectKind.Health when item.OverTime:
             {
+                EnqueueFinished(item);
                 HealOverTimeRun run = new(++_healCount, item, HealingRules.StartHealOverTime(item, _vitals.Health), frame, startedAt) { By = by };
                 _heals.Add(run);
                 string? ended = Step(run, frame);
@@ -243,6 +236,7 @@ public sealed partial class PlayerHealing
                 break;
             }
             case HealingEffectKind.Health:
+                EnqueueFinished(item);
                 LogUse(item, by, Heal(item, by, item.Amount), before);
                 break;
             case HealingEffectKind.Shield when item.OverTime:
@@ -254,6 +248,7 @@ public sealed partial class PlayerHealing
                     break;
                 }
 
+                EnqueueFinished(item);
                 ShieldRepair repair = HealingRules.StartShieldRepair(item, shield.Health);
                 ShieldRepair = new ShieldRepairRun(item, repair, frame, equipped.Id,
                     new ShieldRepairShown(repair.TargetValue, startedAtUtc, _items.ByTechnicalName[item.TechnicalName].AssetId, shield.Health, shield.MaxHealth));
@@ -269,11 +264,19 @@ public sealed partial class PlayerHealing
             case HealingEffectKind.Shield:
             {
                 ShieldVitals shield = _vitals.Shield;
+                if (_vitals.ShieldItem is null || !_vitals.HasShield)
+                {
+                    LogUse(item, by, 0, before);
+                    break;
+                }
+
+                EnqueueFinished(item);
                 _vitals.SetShieldHealth(HealingRules.Restore(shield.Health, item.Amount, shield.MaxHealth));
                 LogUse(item, by, _vitals.Shield.Health - shield.Health, before);
                 break;
             }
             case HealingEffectKind.Stamina:
+                EnqueueFinished(item);
                 GiveStamina(item, frame, startedAt);
                 _ = Heal(item, by, item.Health);
                 LogUse(item, by, item.Amount, before);
@@ -310,6 +313,15 @@ public sealed partial class PlayerHealing
             return false;
         }
 
+        EnqueueFinished(item);
+
+        _log.Add(string.Create(CultureInfo.InvariantCulture,
+            $"player {_player} revived player {targetId} with {item.TechnicalName}: health -> {target.Health:0.###}"));
+        return true;
+    }
+
+    private void EnqueueFinished(HealingItemDefinition item)
+    {
         if (item.FinishUseEffect is not null)
         {
             _finished.Enqueue(item);
@@ -318,10 +330,6 @@ public sealed partial class PlayerHealing
                 _finished.Dequeue();
             }
         }
-
-        _log.Add(string.Create(CultureInfo.InvariantCulture,
-            $"player {_player} revived player {targetId} with {item.TechnicalName}: health -> {target.Health:0.###}"));
-        return true;
     }
 
     /// <summary>Applies the heals and repair steps due by an input frame and ends what is finished.</summary>
