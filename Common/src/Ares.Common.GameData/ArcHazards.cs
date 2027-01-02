@@ -1,3 +1,4 @@
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.World;
@@ -6,7 +7,8 @@ namespace Ares.Common.GameData;
 
 /// <summary>
 /// What an ARC that lands uses against the people around it: the mines it lays, the lightning trails it sends, the shock it
-/// lets out while it stands, and its hot hull. Times are in seconds, distances in centimetres and angles in degrees.
+/// lets out while it stands, and its hot hull; and what it does to land and to dock. Times are in seconds, distances in
+/// centimetres and angles in degrees.
 /// </summary>
 /// <param name="ArcClass">The ARC's Blueprint class path.</param>
 public sealed record ArcHazardSet(string ArcClass)
@@ -29,9 +31,18 @@ public sealed record ArcHazardSet(string ArcClass)
     /// <summary>How its hull burns who stands on it, or null.</summary>
     public ArcHotHull? Hull { get; init; }
 
+    /// <summary>What it does while it lands, or null for an ARC without a capability for it.</summary>
+    public ArcTimedCapability? Land { get; init; }
+
+    /// <summary>What it does while it docks at a ship, or null for an ARC that does not.</summary>
+    public ArcTimedCapability? Dock { get; init; }
+
+    /// <summary>How a raider on it sends it to the ship or away from it, or null for an ARC that does not dock.</summary>
+    public ArcBreach? Breach { get; init; }
+
     /// <summary>The capabilities of the set, in no order.</summary>
     public IEnumerable<ArcTimedCapability> Capabilities() =>
-        new[] { Mines?.Capability, Strike?.Capability, Thump?.Capability, Alert?.Capability }.OfType<ArcTimedCapability>().Concat(Takeoffs.Select(takeoff => takeoff.Capability));
+        new[] { Mines?.Capability, Strike?.Capability, Thump?.Capability, Alert?.Capability, Land, Dock }.OfType<ArcTimedCapability>().Concat(Takeoffs.Select(takeoff => takeoff.Capability));
 
     /// <summary>The actors it lays or sends.</summary>
     /// <returns>Their class paths.</returns>
@@ -263,6 +274,12 @@ public sealed record ArcHotHull(
     IReadOnlyList<int> PartIds,
     double Reach,
     double MiddleHeight);
+
+/// <summary>The hold with which a raider breaches an ARC that carries raiders to a ship.</summary>
+/// <param name="Interaction">The hold and its animation.</param>
+/// <param name="Place">Where its prompt is, in the ARC's own axes.</param>
+/// <param name="Seconds">How long the ARC stays breached.</param>
+public sealed record ArcBreach(BunkerInteraction Interaction, Vector3D Place, double Seconds);
 
 /// <summary>The class defaults of the scripts of these attacks, which take their place where an ARC's cooked objects set none.</summary>
 public static class ArcHazardDefaults

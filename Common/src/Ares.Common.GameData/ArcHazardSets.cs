@@ -62,6 +62,12 @@ public sealed class ArcHazardSets
             throw Invalid($"{where}: the call needs a range");
         }
 
+        if (set.Breach is { } breach && !(Positive(breach.Interaction.HoldSeconds) && NonNegative(breach.Interaction.AlignmentSeconds)
+            && breach.Interaction.AnimationContainer is not null && Positive(breach.Seconds)))
+        {
+            throw Invalid($"{where}: the breach needs a hold with an animation and a duration");
+        }
+
         if (set.Hull is { } hull && !(NonNegative(hull.BuildUpSeconds) && NonNegative(hull.ActiveSeconds) && NonNegative(hull.CooldownSeconds) && Positive(hull.TickSeconds)
             && Positive(hull.Reach) && double.IsFinite(hull.MiddleHeight) && AreParts(hull.PartIds, model.Parts.Count)))
         {

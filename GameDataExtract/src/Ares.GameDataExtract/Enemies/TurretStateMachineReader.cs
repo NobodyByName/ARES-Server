@@ -178,10 +178,7 @@ internal sealed class TurretStateMachineReader
         [
             .. graph.Names.Select(name => graph.Get<object>(name)).OfType<PropertyBag>().Where(node => node.Contains(StateMachineStructs.ReferencedTemplateName)),
         ];
-        string[] starting =
-        [
-            .. machines.Where(node => node.Get(StateMachineStructs.IsRootNode, false)).Select(node => node.Get<string>(StateMachineStructs.ReferencedTemplateName)),
-        ];
+        PropertyBag[] starting = [.. machines.Where(node => node.Get(StateMachineStructs.IsRootNode, false))];
         if (machines.Length == 0 && (graph.Names.Contains(WindDownTime) || (orPlain && graph.Declares(WindDownTime))))
         {
             return null;
@@ -192,8 +189,17 @@ internal sealed class TurretStateMachineReader
             throw new UnsupportedCapabilityException($"{machineClass.Path} starts in {starting.Length} referenced state machines, expected one");
         }
 
-        ZenExport template = machineClass.Package.ChildrenOf(machineClass.Export.Index).SingleOrDefault(export => export.Name == starting[0])
-            ?? throw new InvalidDataException($"{machineClass.Path} has no state machine template {starting[0]}");
+        string name = starting[0].Get<string>(StateMachineStructs.ReferencedTemplateName);
+        if (name == CookedPackage.NoneName)
+        {
+            // A reference that changes nothing has no template: it runs with the values of its class.
+            return _sources.Packages.Reference(machineClass.Package, starting[0].Get<ObjectReference>(StateMachineStructs.ReferencedClass).Value) is { } referenced
+                ? ArcBlueprints.ClassDefault(referenced)
+                : throw new InvalidDataException($"{machineClass.Path} starts in a state machine without a template or a class");
+        }
+
+        ZenExport template = machineClass.Package.ChildrenOf(machineClass.Export.Index).SingleOrDefault(export => export.Name == name)
+            ?? throw new InvalidDataException($"{machineClass.Path} has no state machine template {name}");
         return new ExportRef(machineClass.Package, template);
     }
 }

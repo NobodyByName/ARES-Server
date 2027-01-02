@@ -8,7 +8,9 @@ using Ares.GameDataExtract.Properties;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Physics;
+using Ares.Structs.Game.Scripts;
 using Ares.Structs.Game.World;
 
 namespace Ares.GameDataExtract.Enemies;
@@ -20,8 +22,8 @@ internal sealed record ArcHazardData(ImmutableArray<ArcHazardSet> Sets, Immutabl
 
 /// <summary>
 /// Reads what an ARC that lands uses against the people around it: the capabilities whose abilities lay mines in a spiral,
-/// throw a pod of seekers, push everybody away, take off or call for other ARCs, and its hot hull. A class is read when it lays
-/// mines; the other ARCs' calls and take-offs are not. What the projectile, the mine, the pod and the seeker do comes
+/// throw a pod of seekers, push everybody away, take off or call for other ARCs, its hot hull, and how it lands, docks and is
+/// breached. A class is read when it lays mines or docks; the other ARCs' calls and take-offs are not. What the projectile, the mine, the pod and the seeker do comes
 /// from their own Blueprints. Values no object stores take <see cref="ArcHazardDefaults"/>.
 /// </summary>
 internal sealed class ArcHazardReader
@@ -32,6 +34,10 @@ internal sealed class ArcHazardReader
     private const string AlertAbility = "UNetworkAlertAbility";
     private const string TakeoffGroup = "Part.Capability.TakeOff";
     private const string EmergencyGroup = TakeoffGroup + ".Emergency";
+    private const string LandGroup = "Part.Capability.Land";
+    private const string DockGroup = "Part.Capability.Dock";
+    private const string DockingService = "CourierDockingStateService";
+    private const string BreachComponent = ArcDockingClass.BreachComponent;
     private const string SpawnedClass = "WorldItemClass";
     private const string TimeoutDelay = "DelayedNoReturn";
     private const string BurstStep = "OnScatter";
@@ -70,12 +76,13 @@ internal sealed class ArcHazardReader
         {
             ArcDamageModel model = models.GetValueOrDefault(arc.Class) ?? throw new InvalidDataException($"{arc.Class} has no damage model");
             IReadOnlyList<ArcCapability> capabilities = _capabilities.Read(model);
-            if (!capabilities.Any(capability => Is(capability, MineAbility)))
+            ExportRef? docking = _blueprints.Template(_blueprints.Export(arc.Class), Script(DockingService));
+            if (docking is null && !capabilities.Any(capability => Is(capability, MineAbility)))
             {
                 continue;
             }
 
-            ArcHazardSet set = new(arc.Class) { Hull = Hull(model) };
+            ArcHazardSet set = new(arc.Class) { Hull = Hull(model), Breach = docking is null ? null : Breach(arc.Class) };
             foreach (ArcCapability capability in capabilities)
             {
                 try
@@ -104,8 +111,29 @@ internal sealed class ArcHazardReader
         {
             Takeoffs = [.. set.Takeoffs, new ArcTakeoff(Timed(capability), Ability(capability).Path, capability.Groups.Contains(EmergencyGroup, StringComparer.Ordinal))],
         },
+        _ when capability.Groups.Contains(LandGroup, StringComparer.Ordinal) => set with { Land = Timed(capability) },
+        _ when capability.Groups.Contains(DockGroup, StringComparer.Ordinal) => set with { Dock = Timed(capability) },
         _ => set,
     };
+
+    // The hold that breaches an ARC which docks: the effect it leaves on the ARC says for how long.
+    private ArcBreach Breach(string arcClass)
+    {
+        ExportRef arc = _blueprints.Export(arcClass);
+        ExportRef template = Template(arc, BreachComponent);
+        PropertyBag hold = _blueprints.ScriptMembers(template);
+        byte type = _sources.Byte(hold, "UStandardInteractionComponent", ExtractionMembers.InteractionType, (byte)StandardInteractionDefaults.InteractionType);
+        return type == (byte)StandardInteractionType.Hold
+            ? new ArcBreach(
+                new BunkerInteraction(
+                    StandardInteractionType.Hold,
+                    Required(arc, hold, ExtractionMembers.HoldDuration),
+                    Number(hold, ExtractionMembers.AlignmentTime, InteractionMovementParameters.DefaultAlignmentSeconds),
+                    Named(template, ExtractionMembers.AnimationContainer).Package.Name),
+                hold.Get(ScriptTypeSchemas.RelativeLocation, default(Vector3D)),
+                _effects.Read(Named(template, "EnemyCompletedInteractionGameplayEffect")).Duration ?? throw new InvalidDataException($"{arcClass} stays breached forever"))
+            : throw new InvalidDataException($"{template.Path} is no hold but of type {type}");
+    }
 
     private bool Is(ArcCapability capability, string script) => capability.AbilityScript is { } own && _sources.Derives(own, script);
 
