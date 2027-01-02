@@ -20,6 +20,9 @@ public sealed record WalkExercise
     /// <summary>The share of orders to turn on the spot.</summary>
     public double Turning { get; init; }
 
+    /// <summary>The share of orders to go that also name something else to face, in any direction. Only for a lesson that <see cref="WalkLesson.Faces"/>: others can't tell.</summary>
+    public double Sideways { get; init; }
+
     /// <summary>The slowest they are told to go, in centimetres per second.</summary>
     public double Slowest { get; init; } = 200;
 

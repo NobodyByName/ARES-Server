@@ -3,12 +3,13 @@
 [Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTING.md)
 
 Teaches an ARC to walk, measures how it walks and makes videos of it. No server needs this: it is for whoever works on a way
-of walking and wants to know whether it got better. So far it looks at the Leaper's calm walk.
+of walking and wants to know whether it got better. It works for the ARCs on legs: the Leaper on four, the Bastion and the Bombardier
+on six. Most of it was made with the Leaper's calm walk.
 
 It uses the physics, the senses and the networks of the raid itself (`Ares.Raid.World`), so what is learned and measured here is
 what a raid would show.
 
-It needs the [game data](../docs/game-data.md) you extracted from your own copy of the game. The body of the Leaper and the ground
+It needs the [game data](../docs/game-data.md) you extracted from your own copy of the game. The bodies of the ARCs and the ground
 of the maps come from there and are never part of this repository. Don't share files with either in them.
 
 ## Measuring
@@ -21,7 +22,8 @@ dotnet run -c Release --project WalkTraining/src/Ares.WalkTraining.Tool -- speed
 dotnet run -c Release --project WalkTraining/src/Ares.WalkTraining.Tool -- videos --data <folder> --out <folder>
 ```
 
-Without more they look at the walk the raid works out by itself. `--walk <file>` takes a learned one instead.
+Without more they look at the walk the raid works out by itself. `--walk <file>` takes a learned one instead,
+and `--arc <name>` another ARC than the Leaper. A learned walk says by itself which ARC it is for.
 
 - `measure` prints the numbers of the walk. `--save <file>` writes them, and `--targets <file>` scores the walk against such a file.
 - `climb` lets it walk over eleven kinds of made-up ground, each with ten levels from tame to harder than any ARC can cross, and
@@ -171,13 +173,30 @@ A third of its tries on hard ground are on the maps of your game data (`"maps"` 
 send it, but never on the stretches that `survey` picks. Without them it forgot the ground of the maps the longer it learned. They
 take about 3 GB of memory.
 
+### All recipes
+
+| Recipe | What it teaches | How far it is |
+| --- | --- | --- |
+| `leaper-stand` | To keep standing while it gets pushed | Works, 4 minutes. Made to test the setup, not to look good |
+| `leaper-walk` | The calm walk on level ground | Works, 20 minutes. The best one so far |
+| `leaper-walk-hard` | The same over hard ground, from `leaper-walk` on | Open: it gets over some, and loses the calm walk |
+| `bastion-walk` | To walk on six legs, half of the time one way while it faces another | Only tried for 10 minutes: it walks at the speed it is told after 5, without falling, but it hops on two or three of its feet, lifts them up to 1.2 metres high, leans, and doesn't face what it should yet |
+
+Most of these are beginnings. Their numbers were set once by hand and hardly tuned, so there is a lot to gain: how long a step takes,
+when each foot steps, how high the body is, what costs how much.
+
+For another ARC a recipe names it in its `lesson` (`"arc": "Bastion"`), and its drives need to fit what it weighs (`stiffness`,
+`damping`, `mostForce`). With `"faces": true` it is also told what to face, and then `sideways` in an `exercise` says how often that is
+something else than its way. In the `style` there is one entry for each foot, first the left ones from front to back, then the right ones.
+Hard ground is made for an ARC of the Leaper's size so far. The Bully doesn't work yet, because its head is built in another way.
+
 ### Running it
 
 Ctrl+C saves and ends a run, and the same command goes on with it. `--minutes` stops it by itself, `--threads` says how much of the
 processor it may use, and `--pause-for <programs>` makes it stand aside while one of these programs runs, such as a game.
 
 What each name in a recipe means is said where it is read: the rewards and costs in `learning/rewards.py`, the made-up walk and its
-judge in `learning/style.py`, and what the Leapers are told to do in `src/Ares.WalkTraining/Learning/WalkExercise.cs`.
+judge in `learning/style.py`, and what the ARCs are told to do in `src/Ares.WalkTraining/Learning/WalkExercise.cs`.
 
 A run writes into `learning/runs/<recipe>`:
 

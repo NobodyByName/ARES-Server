@@ -12,14 +12,21 @@ import torch
 
 GOES, FELL, DONE, BEGAN = range(4)
 
-# Where the values are in what an ARC feels, as WalkLesson lists its senses for a body with four legs.
+# Where the values are in what an ARC feels, as WalkLesson lists its senses: first its body, then its legs.
 UP = slice(0, 3)
 VELOCITY = slice(3, 6)
 SPIN = slice(6, 9)
-FEET = slice(9, 21)
-TOUCHES = slice(118, 122)
-FOOT_HEIGHTS = slice(126, 130)
-FEET_UNIT, VELOCITY_UNIT, HEIGHT_UNIT = 500.0, 500.0, 100.0
+FEET_UNIT, VELOCITY_UNIT = 500.0, 500.0
+
+
+def feet_at(feet):
+    """Where the places of so many feet are: three values each."""
+    return slice(9, 9 + 3 * feet)
+
+
+def touches_at(feet):
+    """Where it says which feet touch the ground. Before that are 27 values for each leg, and whether the body does."""
+    return slice(10 + 27 * feet, 10 + 28 * feet)
 
 
 class Gone(RuntimeError):
@@ -43,7 +50,7 @@ class Field:
         if not answer.startswith("{"):
             raise RuntimeError(f"ARES-WalkTraining did not start: {answer}{self._process.stdout.read(2000)}")
         layout = self.layout = json.loads(answer)
-        self.count, self.actions, self.features, self.points = (layout[name] for name in ("count", "actions", "features", "points"))
+        self.count, self.actions, self.features, self.points, self.feet = (layout[name] for name in ("count", "actions", "features", "points", "feet"))
         self._file = open(folder / "field", "r+b")
         self._memory = mmap.mmap(self._file.fileno(), layout["bytes"])
         self._actions = self._table(None, self.actions, np.float32)
@@ -64,7 +71,7 @@ class Field:
         """Where its feet are from its body while it stands, in centimetres: ahead, to the right and up. Only before anybody decided anything."""
         self.start_step(None)
         self.finish_step()
-        return torch.from_numpy(self.felt[:, FEET].mean(0).reshape(-1, 3) * FEET_UNIT)
+        return torch.from_numpy(self.felt[:, feet_at(self.feet)].mean(0).reshape(-1, 3) * FEET_UNIT)
 
     def levels(self):
         """The levels of everybody, by the kind of ground each learns on."""

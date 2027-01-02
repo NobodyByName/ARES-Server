@@ -11,26 +11,26 @@ import math
 import torch
 from emote.algorithms.amp import AMPReward, DiscriminatorLoss
 
-from field import FEET, FEET_UNIT, UP, VELOCITY, VELOCITY_UNIT
+from field import FEET_UNIT, UP, VELOCITY, VELOCITY_UNIT, feet_at
 from networks import Judge
-
-# The judge sees how upright the body is, how it moves, and where its feet are from it: nothing that tells which way it goes in the world.
-SEEN = [UP.stop - 1, *range(VELOCITY.start, VELOCITY.stop), *range(FEET.start, FEET.stop)]
-# Which of these are sideways: of the body's velocity, and of where each foot is.
-SIDEWAYS = range(2, len(SEEN), 3)
 
 
 class MadeUpWalk:
-    """Moments of the made-up walk, in the order of SEEN."""
+    """Moments of the made-up walk, in the order of what the judge sees. A share of them (anywhere) goes any way, whatever it faces."""
 
-    def __init__(self, style, speeds, feet, step, device):
-        self.style, self.speeds, self.step, self.device = style, speeds, step, device
+    def __init__(self, style, speeds, feet, step, device, anywhere=0.0):
+        self.style, self.speeds, self.step, self.device, self.anywhere = style, speeds, step, device, anywhere
+        if len(style["feet"]) != len(feet):
+            raise ValueError(f"The style of the recipe says how {len(style['feet'])} feet step, but the ARC has {len(feet)}")
+        # The judge sees how upright the body is, how it moves, and where its feet are from it: nothing that tells which way it goes in the world.
+        at = feet_at(len(feet))
+        self.seen = [UP.stop - 1, *range(VELOCITY.start, VELOCITY.stop), *range(at.start, at.stop)]
         # Where the feet are from the body while it stands, in centimetres, and what the recipe says of each: its feet are in the order of the body's legs.
         self.rest = feet.to(device)
         self.after, self.stands, self.lifts = (torch.tensor([foot[name] for foot in style["feet"]], device=device) for name in ("after", "stands", "lifts"))
         many = self.pair(65536)[0]
         # What the made-up walk never does, such as swaying aside, is not blown up into something the judge looks at alone: 30 centimetres, or that much a second, count as one.
-        least = torch.full((len(SEEN),), 0.06, device=device)
+        least = torch.full((len(self.seen),), 0.06, device=device)
         least[0] = 0.02
         self.mean, self.spread = many.mean(0), torch.maximum(many.std(0), least)
 
@@ -45,6 +45,7 @@ class MadeUpWalk:
             "speed": self.speeds[0] + (self.speeds[1] - self.speeds[0]) * torch.rand(size, 1, device=self.device),
             "cycle": about(style["cycle"], 0.08), "height": about(style["height"], 0.03), "bob": about(style["bob"], 0.3), "lift": about(1.0, 0.2),
             "pitch": style["pitch"] + 2 * (2 * torch.rand(size, 1, device=self.device) - 1), "roll": style["roll"] + 2 * (2 * torch.rand(size, 1, device=self.device) - 1),
+            "way": 2 * math.pi * torch.rand(size, 1, device=self.device) * (torch.rand(size, 1, device=self.device) < self.anywhere),
             "rest": self.rest[None, :, :2] + 15 * (2 * torch.rand(size, len(self.rest), 2, device=self.device) - 1),
         }
         return self.moment(walk, 0.0), self.moment(walk, self.step)
@@ -62,9 +63,12 @@ class MadeUpWalk:
         up = walk["lift"] * self.lifts * torch.sin(math.pi * swung).square()
         # Where the body is ahead of its even speed, the feet are behind it by as much.
         ahead = ahead - (place[:, :1] - walk["speed"] * time)
-        feet = torch.stack([walk["rest"][..., 0] + ahead, walk["rest"][..., 1], up - place[:, 2:]], -1)
+        # All of that is along its way, which needn't be where it faces.
+        along, aside = torch.cos(walk["way"]), torch.sin(walk["way"])
+        feet = torch.stack([walk["rest"][..., 0] + ahead * along, walk["rest"][..., 1] + ahead * aside, up - place[:, 2:]], -1)
         turned = self.turned(walk, phase)
-        velocity = ((place - before) / small).unsqueeze(1)
+        speed = (place - before) / small
+        velocity = torch.cat([speed[:, :1] * along, speed[:, :1] * aside, speed[:, 2:]], 1).unsqueeze(1)
         return torch.cat([turned[:, 2, 2:3], (velocity @ turned).flatten(1) / VELOCITY_UNIT, (feet @ turned).flatten(1) / FEET_UNIT], 1)
 
     def body(self, walk, time):
@@ -103,8 +107,8 @@ class Style:
     def __init__(self, style, walk, device):
         self.walk, self.size = walk, style.get("batch", 2048)
         # The made-up walk never goes aside, but a body with weight always does a little. A judge that sees it knows the learned walk by that
-        # alone, and hardly looks at the feet. With "sideways" off it isn't told.
-        sees = list(range(len(SEEN))) if style.get("sideways", True) else [at for at in range(len(SEEN)) if at not in SIDEWAYS]
+        # alone, and hardly looks at the feet. With "sideways" off it isn't told: neither of the body's velocity that way, nor of where each foot is.
+        sees = [at for at in range(len(walk.seen)) if style.get("sideways", True) or at not in range(2, len(walk.seen), 3)]
         self.judge = Judge(2 * len(sees), style.get("layers", [256, 128])).to(device)
         optimizer = torch.optim.AdamW(self.judge.parameters(), lr=style.get("rate", 1e-4), weight_decay=1e-3, fused=device.type == "cuda")
 
@@ -112,7 +116,7 @@ class Style:
         blur = style.get("blur", 0.2)
 
         def seen(features):
-            return walk.scaled(features[:, SEEN])[:, sees]
+            return walk.scaled(features[:, walk.seen])[:, sees]
 
         def blurred(values):
             return values + blur * torch.randn_like(values)

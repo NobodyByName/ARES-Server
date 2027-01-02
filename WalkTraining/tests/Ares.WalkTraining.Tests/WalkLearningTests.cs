@@ -187,25 +187,58 @@ public sealed class WalkLearningTests : IDisposable
         Assert.DoesNotContain(WalkPupilState.Fell, states[..12]);
     }
 
-    [RealDataFact]
-    public void Who_stands_carries_its_weight_on_its_feet()
+    [RealDataTheory]
+    [InlineData("""{"pointLayers": [8], "layers": [16], "points": 8, "rays": 2}""", 4)]
+    [InlineData("""{"arc": "Bastion", "pointLayers": [8], "layers": [16], "points": 8, "rays": 2, "stiffness": 60000, "damping": 5000, "mostForce": 1.5e7}""", 6)]
+    [InlineData("""{"arc": "Bombardier", "pointLayers": [8], "layers": [16], "points": 8, "rays": 2, "stiffness": 60000, "damping": 5000, "mostForce": 1.5e7}""", 6)]
+    public void Who_stands_carries_its_weight_on_its_feet(string json, int feet)
     {
-        WalkSubject leaper = Leaper();
-        WalkPupil pupil = new(leaper, s_small.Unlearned(leaper), new WalkGroundPool(1, 1), new WalkExercise { Standing = 1 }, 1);
+        WalkLesson lesson = WalkLesson.Parse(json);
+        WalkSubject subject = Subject(Arcs.Find(lesson.Arc)!);
+        WalkPupil pupil = new(subject, lesson.Unlearned(subject), new WalkGroundPool(1, 1), new WalkExercise { Standing = 1 }, 1);
         WalkPupilReport report = default;
         for (int step = 0; step < 75; step++)
         {
-            _ = pupil.Step(new float[16], ref report);
+            _ = pupil.Step(new float[4 * feet], ref report);
         }
 
-        float carried = Enumerable.Range(0, 4).Sum(foot => report[WalkPupilNumber.FirstFoot + foot]);
+        Assert.Equal(feet, subject.Frame.Limbs.Length);
+        float carried = Enumerable.Range(0, feet).Sum(foot => report[WalkPupilNumber.FirstFoot + foot]);
         Assert.InRange(carried, 0.95f, 1.2f);
-        Assert.All(Enumerable.Range(0, 4), foot => Assert.Equal(0, report[WalkPupilNumber.FirstStride + foot]));
+        Assert.All(Enumerable.Range(feet, WalkPupilReport.MostFeet - feet), foot => Assert.Equal(0, report[WalkPupilNumber.FirstFoot + foot]));
+        Assert.All(Enumerable.Range(0, feet), foot => Assert.Equal(0, report[WalkPupilNumber.FirstStride + foot]));
+
+        // Where field.py finds which feet touch the ground.
+        float[] touches = [.. pupil.Felt.Slice(10 + (27 * feet), feet)];
+        Assert.Equal(Enumerable.Range(0, feet).Count(foot => report[WalkPupilNumber.FirstFoot + foot] > 0), touches.Count(static touch => touch > 0));
         Assert.InRange(report[WalkPupilNumber.Pull], 0.01f, 2f);
         Assert.InRange(report[WalkPupilNumber.Work], 0f, 10f);
         Assert.Equal(0, report[WalkPupilNumber.Scrape]);
         Assert.Equal(0, report[WalkPupilNumber.Lift]);
         Assert.InRange(report[WalkPupilNumber.Swing], 0f, 2 * report[WalkPupilNumber.Pull]);
+    }
+
+    [RealDataTheory]
+    [InlineData(0, 0.8f, 1f)]
+    [InlineData(1, -1f, 0.8f)]
+    public void Who_is_told_to_walk_sideways_faces_something_else_than_its_way(double sideways, float least, float most)
+    {
+        WalkLesson lesson = s_small with { Faces = true };
+        WalkSubject leaper = Leaper();
+        WalkGroundPool pool = new(1, 1);
+        float[] facing =
+        [
+            .. Enumerable.Range(1, 12).Select(seed =>
+            {
+                WalkPupil pupil = new(leaper, lesson.Unlearned(leaper), pool, new WalkExercise { Standing = 0, Sideways = sideways }, seed);
+                WalkPupilReport report = default;
+                _ = pupil.Step(new float[16], ref report);
+                _ = pupil.Step(new float[16], ref report);
+                return report[WalkPupilNumber.Facing];
+            }),
+        ];
+
+        Assert.InRange(facing.Average(), least, most);
     }
 
     [Fact]
@@ -251,9 +284,11 @@ public sealed class WalkLearningTests : IDisposable
         return file;
     }
 
-    private static WalkSubject Leaper()
+    private static WalkSubject Leaper() => Subject(Arcs.Leaper);
+
+    private static WalkSubject Subject(ArcClass arc)
     {
         _ = RealGameData.Require();
-        return WalkSubject.Of(Arcs.Leaper, RealGameData.Data, ShippedContent.Value);
+        return WalkSubject.Of(arc, RealGameData.Data, ShippedContent.Value);
     }
 }
