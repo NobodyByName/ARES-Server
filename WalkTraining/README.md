@@ -180,6 +180,9 @@ take about 3 GB of memory.
 | `leaper-turn` | To stand high and calm, and turn on the spot | Works, 16 minutes: it steps until its legs are straight again, both ways, and didn't fall once in 160 turns on level ground. But it stops short: 6 to 15 degrees in big turns, and 20 to 24 in a turn of 45, where some of its feet hardly move. So far that was tried as two runs, the second one with `--from` |
 | `leaper-lost-leg` | To get along with one or two legs broken off, whole or from the knee on | Only tried for 15 minutes, on level ground: with one leg lost it goes on at 2 metres a second and mostly stays up, but it always falls without its left front one |
 | `bastion-walk` | To walk on six legs, half of the time one way while it faces another | Only tried for 10 minutes: it walks at the speed it is told after 5, without falling, but it hops on two or three of its feet, lifts them up to 1.2 metres high, leans, and doesn't face what it should yet |
+| `bombardier-walk` | To walk on six legs, half of the time one way while it faces another | Only tried for 14 minutes, on level ground: it walks at the speed it is told with even steps, and stopped falling after 10. But it stays about 30 degrees off what it is to face. With a `facing` of 15 instead of 5 it does face that, but hops, leans and falls |
+| `bully-walk` | To walk on four heavy legs, as it does while it roams | Only tried for 14 minutes, on level ground: it walks at the speed it is told after 3, with even steps and without falling. It doesn't turn on the spot yet, drifts when it is to stand, and hardly lifts its feet |
+| `bully-run` | To run at 8 metres a second, half as fast as it is to charge in a raid | Only tried for 15 minutes, on level ground, and it runs: strides of 6 metres, two feet at a time, hardly ever falling. It is in the air too much for something that heavy, runs about 12 degrees off its way, and can't turn on the spot |
 
 Most of these are beginnings. Their numbers were set once by hand and hardly tuned, so there is a lot to gain: how long a step takes,
 when each foot steps, how high the body is, what costs how much.
@@ -187,6 +190,7 @@ when each foot steps, how high the body is, what costs how much.
 For another ARC a recipe names it in its `lesson` (`"arc": "Bastion"`), and its drives need to fit what it weighs (`stiffness`,
 `damping`, `mostForce`). With `"faces": true` it is also told what to face, and then `sideways` in an `exercise` says how often that is
 something else than its way. In the `style` there is one entry for each foot, first the left ones from front to back, then the right ones.
+The Bully's are in another order: front left, front right, back left, back right.
 With `maimed` in an `exercise` legs break off in that share of the tries, and `missing` in the `lesson` is what it then feels of them: give
 it a number that is never felt, such as -1.
 

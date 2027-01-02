@@ -1,0 +1,37 @@
+{
+  "about": "A Bully that runs, as it does after somebody it charges at, over level ground.",
+  "use": "run",
+  "seed": 1,
+  "pupils": 2048,
+  "decisions": 25,
+  "saveMinutes": 4,
+  "lesson": {
+    "arc": "Bully", "pointLayers": [32, 64], "layers": [512, 256, 128], "points": 64, "rays": 3,
+    "stiffness": 60000, "damping": 5000, "mostForce": 5e7, "pace": 800, "mostSpeed": 1000
+  },
+  "steps": { "air": 0.25, "apart": 0.6 },
+  "phases": [
+    {
+      "from": 0,
+      "exercise": {
+        "seconds": 20, "orderSeconds": 6, "standing": 0.06, "turning": 0.04, "slowest": 400, "fastest": 900, "bends": 30, "strideSeconds": 0.75,
+        "push": 100, "pushSeconds": 5, "lowest": 0.6, "steepest": 40
+      },
+      "rewards": {
+        "pace": 6, "speed": 2, "alive": 0.7, "steps": 2, "stride": 3, "calm": 6, "fell": 5, "facing": 0.5, "aside": 0.05, "height": 10, "tilt": 2,
+        "work": 0.05, "pull": 0.005, "landing": 0.05, "jerk": 0.1, "scrape": 0.5, "still": 0.3, "lift": 1, "stomp": 0.05, "swing": 0.05
+      }
+    }
+  ],
+  "learning": { "memory": 3, "batch": 4096, "updates": 3, "average": 0.9995, "gamma": 0.97, "tau": 0.01, "rate": 0.0003, "entropy": -0.4, "alpha": 0.01 },
+  "style": {
+    "weight": 4, "cycle": 0.75, "height": 305, "bob": 12, "surge": 25, "pitch": -3, "roll": 0, "rock": 2,
+    "feet": [
+      { "after": 0.0, "stands": 0.42, "lifts": 60 },
+      { "after": 0.5, "stands": 0.42, "lifts": 60 },
+      { "after": 0.5, "stands": 0.42, "lifts": 50 },
+      { "after": 0.0, "stands": 0.42, "lifts": 50 }
+    ],
+    "sideways": false, "gradient": 1, "blur": 0.3, "rate": 5e-05
+  }
+}
