@@ -28,6 +28,7 @@ internal sealed class ArcHull
     private readonly Func<int, bool> _attached;
     private readonly Func<Double3> _lifted;
     private readonly PosedPart[] _parts;
+    private readonly Dictionary<int, (PosedPart Body, Double3[] Points)> _surfaces;
 
     /// <summary>The shapes of an ARC.</summary>
     /// <param name="walker">Its bodies and their shapes.</param>
@@ -61,6 +62,9 @@ internal sealed class ArcHull
                select new PosedPart(part, at.Place, at.Turn, at.Carried),
         ];
         Reach = _parts.Max(part => rest[part.Body.BodyPartId].Reach + part.Body.Middle.Length() + part.Body.Reach);
+        _surfaces = (from surface in walker.SurfacePoints
+                     join part in _parts on surface.BodyPartId equals part.Body.BodyPartId
+                     select (surface.PartId, part, surface.Points)).ToDictionary(surface => surface.PartId, surface => (surface.part, surface.Points.Select(Double3.From).ToArray()));
     }
 
     /// <summary>How far any part is from the middle of the ARC at most, whatever it does, in centimetres.</summary>
@@ -149,6 +153,21 @@ internal sealed class ArcHull
         }
 
         return [.. near.Values];
+    }
+
+    /// <summary>The points on a part that an explosion looks at.</summary>
+    /// <param name="partId">The part.</param>
+    /// <returns>The points, in world centimetres; its middle alone for a part without any, and none for one that is gone.</returns>
+    public IReadOnlyList<Double3> Surface(int partId)
+    {
+        if (!_surfaces.TryGetValue(partId, out (PosedPart Body, Double3[] Points) surface))
+        {
+            return Middle(partId) is { } middle ? [middle] : [];
+        }
+
+        Double3 lifted = _lifted();
+        (Double3 place, Quaternion turn) = PoseOf(surface.Body, _walking.GunPose);
+        return [.. surface.Points.Select(point => lifted + place + ArcHoverMath.Rotate(turn, point))];
     }
 
     /// <summary>Where a part is.</summary>

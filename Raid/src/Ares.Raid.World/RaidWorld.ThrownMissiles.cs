@@ -103,8 +103,7 @@ public sealed partial class RaidWorld
         CreditHit(owner, grenade.Item, met);
         if (missile.Missiles.Blast is { Damage: { } damage } blast)
         {
-            Hurt(owner, grenade.Item, place, blast.Area, damage, blast.HurtsOwner,
-                struck: met is { Arc: { } arc, PartId: { } part } ? (arc, part) : null, thrown: grenade.Index);
+            Hurt(owner, grenade.Item, place, blast.Area, damage, blast.HurtsOwner, thrown: grenade.Index);
         }
 
         if (missile.Missiles.ImpactForce is { } force && met is { Arc: { } hit })

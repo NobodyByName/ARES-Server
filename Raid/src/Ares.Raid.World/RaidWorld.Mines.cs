@@ -200,13 +200,12 @@ public sealed partial class RaidWorld
     private RaidPlayer? Unsheltered(ulong target) => PlayerOf(target) is { Sheltered: false } player ? player : null;
 
     // The damage of something a raider put down, threw or called, such as a mine that bursts or a drop that lands. Raiders take more or
-    // less of it than ARCs by a factor. The ARC and the part of it that it hit, where that is known, take it there.
-    // A throwable has a number, by which what a single one does is added up.
+    // less of it than ARCs by a factor. A throwable has a number, by which what a single one does is added up.
     private void Hurt(RoundShooter owner, string name, Vector3D place, BlastArea area, ArcAttackDamage damage, bool hurtsOwner, double raiderFactor = 1,
-        (int Arc, int PartId)? struck = null, int? thrown = null)
+        int? thrown = null)
     {
         ArcExplosion explosion = new(0, name, [], 0, false, "", 0, 0, "", 0, "", [damage], area, []);
-        foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in Arcs.Explode(explosion, place, owner, Clock(), struck, thrown)?.Players ?? [])
+        foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in Arcs.Explode(explosion, place, owner, Clock(), thrown)?.Players ?? [])
         {
             if (PlayerOf(target) is not { } player || (player.Id == owner.Id && !hurtsOwner))
             {

@@ -586,7 +586,7 @@ alert, call and arrival as a `raid_arc_call` event.
 | `preferParentPropagation` | The same, for parts the game marks as preferring their parent. Armor keeps its own values. |
 | `ineffectiveShare` | A hit counts as ineffective when at most this share of its damage gets through. |
 | `maxFalloff` | Highest multiplier a firearm's distance curve can give. |
-| `largeArcBlastShare` | Share of a launcher round's damage that an ARC larger than the blast takes, on its frame. An estimate: at 0.7, a Rocketeer takes 10 Hullcracker rounds. Smaller ARCs take the full damage on every part. On a walking ARC the part the round hits takes its full damage instead. |
+| `largeArcBlastShare` | Share of an explosion's damage that an ARC larger than the blast takes, on its frame. An estimate: at 0.7, a Rocketeer takes 10 Hullcracker rounds. Smaller ARCs take the full damage on every part. Large walking ARCs don't use it: see [Explosions on large walking ARCs](#explosions-on-large-walking-arcs). |
 | `meleeFrameShare` | Share of a melee hit's damage that an ARC's frame takes, before its `melee` resistance. An estimate: the server does not know which part the weapon struck. |
 
 Per ARC, `damage` in its own file:
@@ -596,6 +596,22 @@ Per ARC, `damage` in its own file:
 | `collisionDamage` | Frame damage from crashing, by how hard: `verySmall` to `veryHeavy`. |
 | `stuckSelfDestructSeconds` | A broken ARC stuck on the ground destroys itself after this long. |
 | `upsideDownSelfDestructSeconds` | The same for an ARC lying upside down. |
+
+### Explosions on large walking ARCs
+
+A grenade, a mine, a launcher round or a lightning strike hurts a Leaper, Bastion, Bombardier, Bully, Queen or Matriarch where
+it goes off, not everywhere at once. This comes from the game's own files and has no settings:
+
+- The blast sends 15 lines to points on the parts within its radius, more of them to the nearer parts. Several ARCs in the same
+  blast share 20 lines.
+- The first part a line meets takes its share of the damage. So a part shields the ones behind it, which take very little, and a
+  wall shields them all.
+- The nearest part takes up to half as much again for its lines, but never more than the full damage. All parts together take
+  about one to two times the damage, however many there are.
+- Parts out of the radius take nothing themselves. Hurt parts still pass damage on, as `propagation` says.
+
+With game data extracted before it had those points, each part's middle stands in for them. What ARCs do to each other with their
+own explosions still counts for the whole ARC.
 
 ## Staggering
 

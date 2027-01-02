@@ -264,7 +264,7 @@ public sealed class LaunchedRounds(WorldArcs arcs, CollisionWorld? collision, Pl
                 continue;
             }
 
-            ArcBlastHits? hits = arcs.Explode(Explosion(round, effect, area), origin, round.Shooter, now, end is { Arc: { } arc, PartId: { } part } ? (arc, part) : null);
+            ArcBlastHits? hits = arcs.Explode(Explosion(round, effect, area), origin, round.Shooter, now);
             foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in hits?.Players ?? [])
             {
                 playerHit(new RoundPlayerHit(round.Shooter, round.Shot, round.Projectile.ProjectileClass, target, hit, true, origin, origin,
