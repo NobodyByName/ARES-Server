@@ -18,7 +18,7 @@ public sealed partial class WorldArcs
     /// <param name="durationSeconds">How long the mark lasts, in seconds.</param>
     /// <param name="now">World time, in seconds.</param>
     /// <returns>True if the mark was applied or extended.</returns>
-    private bool Tag(WorldArc arc, double durationSeconds, double now)
+    internal bool Tag(WorldArc arc, double durationSeconds, double now)
     {
         ArgumentNullException.ThrowIfNull(arc);
         if (durationSeconds <= 0 || !double.IsFinite(durationSeconds) || !double.IsFinite(now))

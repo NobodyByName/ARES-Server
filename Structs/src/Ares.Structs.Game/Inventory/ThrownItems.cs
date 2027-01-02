@@ -98,7 +98,10 @@ public static class ThrownItems
     /// <summary>The Yellow Light Stick, as <see cref="BlueGlowstick"/>.</summary>
     public static ThrownItem YellowGlowstick { get; } = BlueGlowstick with { TechnicalName = "DA_Item_Throwable_Glowstick_Yellow" };
 
-    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel, Lure, Seeker, Wolfpack, CometIgniter, BlueGlowstick, GreenGlowstick, RedGlowstick, YellowGlowstick];
+    /// <summary>The Tagging Grenade, which marks ARCs and raiders it catches for the thrower's squad.</summary>
+    public static ThrownItem TaggingGrenade { get; } = new("DA_Item_Throwable_TaggingGrenade", ClassPaths.TaggingGrenadeWorldItem, FunctionNames.MulticastDestroyReason) { EndReason = 0 };
+
+    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel, Lure, Seeker, Wolfpack, CometIgniter, BlueGlowstick, GreenGlowstick, RedGlowstick, YellowGlowstick, TaggingGrenade];
 
     /// <summary>The class and the end of a throwable.</summary>
     /// <param name="technicalName">Its item, by technical name.</param>
