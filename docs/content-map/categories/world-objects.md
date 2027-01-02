@@ -64,7 +64,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-49"></a>Cmr Freezer 01 Lid 01 A | Present | Can be searched on Buried City, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-50"></a>Cmr Fridge L 01 Lid 01 A | Present | Can be searched on Buried City, Spaceport, Blue Gate, Riven Tides, Pendola Pass and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-51"></a>Information Terminal 01 Lid 01 A | Working | Can be searched on Buried City, Spaceport, Blue Gate, Pendola Pass and Stella Montis. Drop rates are provisional. |
-| <a id="content-root-14-0-52"></a>Large Ticket Booth Lid | Not implemented | The booth stands on Pendola Pass. Whether it can be searched there is not known. |
+| <a id="content-root-14-0-52"></a>Large Ticket Booth Lid | Present | Built, but not yet seen in a live run: the booths of Pendola Pass can be searched. Needs game data extracted with this version. |
 | <a id="content-root-14-0-53"></a>Phone Booth Lid | Working | Can be searched on Pendola Pass. Drop rates are provisional. |
 | <a id="content-root-14-0-54"></a>Cmr Shelf 03 Drawer C | Present | Can be searched on Buried City, Blue Gate, Riven Tides and Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-55"></a>Stacking Box 01 A | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |

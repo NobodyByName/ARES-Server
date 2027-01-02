@@ -35,6 +35,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   Santa Maria Houses in Buried City. It is off, as the official one is over: `event on Soul's Offering` in the console opens it.
 - **Nine items of Pendola Pass**, such as the Insulation Roll and the Laser Level, lie there and in its containers. Before, they
   dropped nowhere.
+- **More places with loot on every map:** crates, suitcases, trash cans, the large ticket booths of Pendola Pass and many more spots for
+  single items. They need game data extracted with this version. Resin became rare, as in the official game.
 - **Four more hooks for [plugins](docs/plugins.md#what-a-plugins-code-can-do)** (level 3): whom ARCs notice, how much damage players
   and ARCs take, and how much loot a raid has. A plugin can also mark a player for everybody else.
 

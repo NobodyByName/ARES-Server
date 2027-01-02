@@ -2,6 +2,7 @@ using Ares.Common.Game.Loot;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 
 namespace Ares.Raid.Tests.Loot;
@@ -18,7 +19,7 @@ public sealed class MapItemLootTests
         string[] items = [.. data.Items.All.Where(item => item.DropTags.Any(tag => LootTags.IsTagOrBelow(tag, OfMaps + ".FrozenTrail"))).Select(item => item.TechnicalName).Order(StringComparer.Ordinal)];
         Assert.Contains("DA_Item_Salvage_FrozenTrailMat3", items);
 
-        RaidGameData pass = RealMaps.Game("FrozenTrail_01_P");
+        RaidGameData pass = RealMaps.Game(GameNames.Maps.PendolaPass);
         Assert.Equal([], items.Except(InContainers(pass)));
         Assert.Equal([], items.Except(Loose(pass)));
         Assert.Equal([], items.Intersect(InContainers(TestGameData.Raid).Concat(Loose(TestGameData.Raid))));

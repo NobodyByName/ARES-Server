@@ -30,37 +30,22 @@ internal sealed partial class ComponentReader
     /// <exception cref="InvalidDataException">The component or its template cannot be decoded.</exception>
     public InstancedComponent ReadInstanced(CookedPackage cell, ZenExport export, InstancedComponentKind kind)
     {
-        int start = CookedPackage.StartOf(export);
-        int end = CookedPackage.EndOf(export);
-        UnversionedHeader header = UnversionedHeader.Read(cell.Data, start);
-        InstanceBlock block;
-        InstanceScene scene;
-        string? templatePath = null;
+        (InstanceBlock block, string? templatePath) = StoredInstances(cell, export, kind);
+        InstanceScene scene = block.Scene;
         int parent;
-        if (FindInstanceArray(cell, header.ValuesOffset, end, null) is not null)
+        if (templatePath is null)
         {
-            int? count = header.Members.Count > 0 && header.Members[0].Index == HierarchicalInstancedStaticMeshComponentMembers.SortedInstances
-                ? cell.ReadInt32(header.ValuesOffset)
-                : null;
-            block = ReadInstanceBlock(cell, export, kind, count);
             parent = block.BodyEnd is { } bodyEnd ? cell.ReadInt32(bodyEnd) : 0;
-            scene = block.Scene;
         }
         else
         {
-            ExportRef template = Scenes.Template(cell, export) ?? throw new InvalidDataException("The component stores no instances and has no template");
-            templatePath = template.Path;
-            if (!_templateInstances.TryGetValue((template.Package, template.Export.Index), out InstanceBlock? cached))
-            {
-                cached = ReadInstanceBlock(template.Package, template.Export, kind, null);
-                _templateInstances[(template.Package, template.Export.Index)] = cached;
-            }
-
+            int end = CookedPackage.EndOf(export);
+            UnversionedHeader header = UnversionedHeader.Read(cell.Data, CookedPackage.StartOf(export));
             (int parentAt, parent, BodyInstanceValues? ownBody) = OwnAttachParent(cell, export, header, kind, end);
-            block = ownBody is null ? cached : cached with { Body = Merge(ownBody, cached.Body) };
+            block = ownBody is null ? block : block with { Body = Merge(ownBody, block.Body) };
             int scenePart = StaticMeshChainStart(kind) + StaticMeshComponentMembers.ScenePart;
             int? sceneStart = header.IsNonZero(scenePart + SceneComponentMembers.AttachParent) ? parentAt : null;
-            scene = ReadInstanceScene(cell, header, scenePart, sceneStart, end).Over(cached.Scene);
+            scene = ReadInstanceScene(cell, header, scenePart, sceneStart, end).Over(scene);
         }
 
         if (parent <= 0 || parent > cell.Exports.Count)
@@ -87,6 +72,71 @@ internal sealed partial class ComponentReader
         TransformMatrix componentWorld = TransformMath.ToMatrix(world);
         TransformMatrix[] instances = [.. block.Instances.Select(instance => instance.Then(componentWorld))];
         return new InstancedComponent(cell.Name, export.Index, cell.Header.ExportPath(export.Index), kind, block.Mesh.Path, block.Body, templatePath, instances);
+    }
+
+    /// <summary>The static mesh of an instanced static mesh component, without reading where the component is.</summary>
+    /// <exception cref="InvalidDataException">The component or its template cannot be decoded.</exception>
+    public ExportRef InstancedMesh(CookedPackage cell, ZenExport export, InstancedComponentKind kind) => StoredInstances(cell, export, kind).Block.Mesh;
+
+    /// <summary>The block that stores a component's instances: its own or its template's, then with the template's object path.</summary>
+    private (InstanceBlock Block, string? Template) StoredInstances(CookedPackage cell, ZenExport export, InstancedComponentKind kind)
+    {
+        UnversionedHeader header = UnversionedHeader.Read(cell.Data, CookedPackage.StartOf(export));
+        if (FindInstanceArray(cell, header.ValuesOffset, CookedPackage.EndOf(export), null) is not null)
+        {
+            int? count = header.Members.Count > 0 && header.Members[0].Index == HierarchicalInstancedStaticMeshComponentMembers.SortedInstances
+                ? cell.ReadInt32(header.ValuesOffset)
+                : null;
+            return (ReadInstanceBlock(cell, export, kind, count), null);
+        }
+
+        ExportRef template = Scenes.Template(cell, export) ?? throw new InvalidDataException("The component stores no instances and has no template");
+        if (_templateInstances.TryGetValue((template.Package, template.Export.Index), out InstanceBlock? block))
+        {
+            return (block, template.Path);
+        }
+
+        block = ReadInstanceBlock(template.Package, template.Export, kind, null);
+        _templateInstances[(template.Package, template.Export.Index)] = block;
+        return (block, template.Path);
+    }
+
+    /// <summary>The instanced component class of <paramref name="export"/>, or <see langword="null"/> when it is none.</summary>
+    public static InstancedComponentKind? InstancedKindOf(ZenExport export) => s_instancedClasses.TryGetValue(export.Class, out InstancedComponentKind kind) ? kind : null;
+
+    /// <summary>
+    /// The override materials of an instanced static mesh component (its own <c>OverrideMaterials</c> or its template's), or
+    /// <see langword="null"/> when neither stores them.
+    /// </summary>
+    /// <exception cref="InvalidDataException">The override materials cannot be located, or the template cannot be resolved.</exception>
+    public IReadOnlyList<StoredReference>? InstancedOverrideMaterials(CookedPackage cell, ZenExport export, InstancedComponentKind kind)
+    {
+        int chainStart = StaticMeshChainStart(kind);
+        int index = chainStart + StaticMeshComponentMembers.OverrideMaterials;
+        (CookedPackage package, ZenExport at) = (cell, export);
+        for (int depth = 0; depth <= SceneResolver.MaxTemplateDepth; depth++)
+        {
+            UnversionedHeader header = UnversionedHeader.Read(package.Data, CookedPackage.StartOf(at));
+            if (header.Contains(index))
+            {
+                if (!header.IsNonZero(index))
+                {
+                    return [];
+                }
+
+                int meshAt = ReadInstanceBlock(package, at, kind, null).MeshAt;
+                return ReadOverrideMaterials(package, at, header, chainStart, (meshAt + SceneComponentMembers.ReferenceSize, chainStart + StaticMeshComponentMembers.StaticMesh + 1));
+            }
+
+            if (Scenes.Template(package, at) is not { } template)
+            {
+                return null;
+            }
+
+            (package, at) = (template.Package, template.Export);
+        }
+
+        throw new InvalidDataException("The component's template chain is too long");
     }
 
     /// <summary>
@@ -134,13 +184,13 @@ internal sealed partial class ComponentReader
             {
                 if (BodyInstanceReader.TryRead(package, candidate, out int bodyEnd) is { } body && (between is not null || body.ProfileName is not null))
                 {
-                    return new InstanceBlock(mesh, body, bodyEnd, ReadInstances(package, arrayAt, instanceCount),
+                    return new InstanceBlock(offset, mesh, body, bodyEnd, ReadInstances(package, arrayAt, instanceCount),
                         ReadInstanceScene(package, header, chainStart + StaticMeshComponentMembers.ScenePart, bodyEnd, arrayAt));
                 }
             }
         }
 
-        return new InstanceBlock(meshes[^1].Mesh, null, null, ReadInstances(package, arrayAt, instanceCount),
+        return new InstanceBlock(meshes[^1].Offset, meshes[^1].Mesh, null, null, ReadInstances(package, arrayAt, instanceCount),
             ReadInstanceScene(package, header, chainStart + StaticMeshComponentMembers.ScenePart, null, arrayAt));
     }
 
@@ -394,8 +444,14 @@ internal sealed partial class ComponentReader
             : throw new InvalidDataException($"The instanced component's attached children count {count} does not fit");
     }
 
-    /// <summary>What a block that stores instances holds.</summary>
-    private sealed record InstanceBlock(ExportRef Mesh, BodyInstanceValues? Body, int? BodyEnd, IReadOnlyList<TransformMatrix> Instances, InstanceScene Scene);
+    /// <summary>What a block that stores instances holds; <c>MeshAt</c> is where its mesh reference starts.</summary>
+    private sealed record InstanceBlock(
+        int MeshAt,
+        ExportRef Mesh,
+        BodyInstanceValues? Body,
+        int? BodyEnd,
+        IReadOnlyList<TransformMatrix> Instances,
+        InstanceScene Scene);
 
     /// <summary>The relative transform members an instanced block stores (members it does not store are <see langword="null"/>).</summary>
     private sealed record InstanceScene(

@@ -113,7 +113,7 @@ public sealed class LootSettingsContentTests : IDisposable
         Assert.NotEmpty(contents.TablePools);
         Assert.NotEmpty(contents.TypePools);
         Assert.Equal(0.082, spawn.LooseChance("Socket.Loot.Console"));
-        Assert.Equal(0.004, spawn.LooseChance("Socket.Loot.Nature.Pine"));
+        Assert.Equal(0.0025, spawn.LooseChance("Socket.Loot.Nature.Pine"));
         Assert.Equal(0, spawn.LooseChance("Socket.LootContainer.Tech"));
         Assert.Equal(new LootRange(1, 2), contents.LooseItems.Amount);
         Assert.Equal(["Supplies", "Medical", "Tables"], contents.LooseItems.Pools.Select(pool => pool.Name));

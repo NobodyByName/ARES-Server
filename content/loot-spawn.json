@@ -5,6 +5,7 @@
     "Socket.LootContainer.Nature.Candleberries": 0.25,
     "Socket.LootContainer.Nature.Lemon": 0.25,
     "Socket.LootContainer.Nature.Olive": 0.25,
+    "Socket.LootContainer.Nature.Resin": 0.01,
     "Loot.Activity.Collector.Hatch": 1,
     "Loot.Activity.Collector.HatchLow": 1,
     "Loot.Activity.Collector.Payload": 1,
@@ -67,6 +68,6 @@
   ],
   "looseChances": {
     "Socket.Loot": 0.082,
-    "Socket.Loot.Nature": 0.004
+    "Socket.Loot.Nature": 0.0025
   }
 }

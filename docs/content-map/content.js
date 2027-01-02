@@ -12602,8 +12602,8 @@ globalThis.AresContent = {
             {
               "name": "Large Ticket Booth Lid",
               "technical": "DA_LootContainer_LargeTicketBooth_Lid",
-              "status": "missing",
-              "note": "The booth stands on Pendola Pass. Whether it can be searched there is not known."
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: the booths of Pendola Pass can be searched. Needs game data extracted with this version."
             },
             {
               "name": "Phone Booth Lid",

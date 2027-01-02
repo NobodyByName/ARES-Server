@@ -12,8 +12,9 @@ namespace Ares.GameDataExtract.World;
 /// <summary>
 /// Reads a map's loot container sockets (<see cref="LootSocket"/>) and loose item sockets (<see cref="LooseItemSocket"/>):
 /// the sockets tagged <c>Socket.LootContainer.*</c>, or else <c>Socket.Loot.*</c>, of the static meshes that placed
-/// static mesh components show (a placed actor's direct components). A socket's world transform is its relative
-/// transform composed over the component's world transform. Locations are rounded to 2 decimal places, rotations
+/// static mesh components and instanced ones show (a placed actor's direct components). A socket's world transform is its
+/// relative transform composed over the component's or the instance's world transform. Every instance is a prop of its own:
+/// its component is named <c>component#index</c>. Locations are rounded to 2 decimal places, rotations
 /// (degrees) to 3 and scales to 4. A loose item socket's options come from its <c>Socket.LootOptions.*</c> tags. The
 /// sockets of the wrecks (<see cref="Husks"/>) are left out: those have containers of their own. Read every cell with <see cref="ReadCell"/>, then <see cref="Build"/>.
 /// </summary>
@@ -51,14 +52,23 @@ internal sealed class LootSocketReader
         HashSet<int> levels = PlacedActors.Levels(package);
         foreach (ZenExport export in package.Exports)
         {
-            if (export.Class != s_staticMeshComponent || PlacedActors.ActorOf(package, export, levels) is not { } actor || PoweredActors.Is(package, actor.Class, HuskClasses.Blueprints))
+            InstancedComponentKind? instanced = ComponentReader.InstancedKindOf(export);
+            if ((export.Class != s_staticMeshComponent && instanced is null)
+                || PlacedActors.ActorOf(package, export, levels) is not { } actor || PoweredActors.Is(package, actor.Class, HuskClasses.Blueprints))
             {
                 continue;
             }
 
             try
             {
-                ReadComponent(cell, package, export, actor);
+                if (instanced is { } kind)
+                {
+                    ReadInstances(cell, package, export, actor, kind);
+                }
+                else
+                {
+                    ReadComponent(cell, package, export, actor);
+                }
             }
             catch (InvalidDataException error)
             {
@@ -128,16 +138,37 @@ internal sealed class LootSocketReader
             return;
         }
 
+        Transform world = _components.Scenes.WorldTransform(package, export);
+        Add(cell, actor, export.Name, entry, world, entry.Containers.IsEmpty ? [] : Paths(_components.OverrideMaterials(package, export)));
+    }
+
+    private void ReadInstances(MapCell cell, CookedPackage package, ZenExport export, ZenExport actor, InstancedComponentKind kind)
+    {
+        MeshEntry entry = Mesh(_components.InstancedMesh(package, export, kind));
+        if (entry.Containers.IsEmpty && entry.Loose.IsEmpty)
+        {
+            return;
+        }
+
+        ImmutableArray<string?> overrides = entry.Containers.IsEmpty ? [] : Paths(_components.InstancedOverrideMaterials(package, export, kind));
+        foreach ((int index, TransformMatrix instance) in _components.ReadInstanced(package, export, kind).Instances.Index())
+        {
+            Add(cell, actor, $"{export.Name}#{index}", entry, TransformMath.FromMatrix(instance), overrides);
+        }
+    }
+
+    // The sockets of one prop that stands at a place.
+    private void Add(MapCell cell, ZenExport actor, string component, MeshEntry entry, Transform world, ImmutableArray<string?> overrides)
+    {
         string cellName = MapCells.Name(cell, _mapPackage);
         string? dataLayer = MapCells.DataLayer(cell);
-        Transform world = _components.Scenes.WorldTransform(package, export);
         foreach ((MeshSocket socket, string tag, LooseItemOptions options) in entry.Loose)
         {
             Transform placed = TransformMath.Compose(socket.Transform, world);
             _looseSockets.Add(new LooseItemSocket(
                 cellName,
                 actor.Name,
-                export.Name,
+                component,
                 socket.Name!,
                 tag,
                 DecimalRounding.Round(placed.Translation, LocationDigits),
@@ -146,19 +177,13 @@ internal sealed class LootSocketReader
                 dataLayer));
         }
 
-        if (entry.Containers.IsEmpty)
-        {
-            return;
-        }
-
-        ImmutableArray<string?> overrides = [.. (_components.OverrideMaterials(package, export) ?? []).Select(PathOf)];
         foreach ((MeshSocket socket, string tag) in entry.Containers)
         {
             Transform placed = TransformMath.Compose(socket.Transform, world);
             LootSocket row = new(
                 cellName,
                 actor.Name,
-                export.Name,
+                component,
                 socket.Name!,
                 tag,
                 DecimalRounding.Round(placed.Translation, LocationDigits),
@@ -170,6 +195,8 @@ internal sealed class LootSocketReader
             _sockets.Add((row, entry.Path));
         }
     }
+
+    private ImmutableArray<string?> Paths(IReadOnlyList<StoredReference>? materials) => [.. (materials ?? []).Select(PathOf)];
 
     private MeshEntry Mesh(ExportRef mesh)
     {

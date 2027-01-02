@@ -225,7 +225,8 @@ what doesn't fit stays for the next search. Fruit falls off its tree instead.
 - **Candleberries** grow in Cold Snap, and on Frozen Trail in every raid. A bush gives one to three, as the game files say.
   How many bushes there are is a guess. Picked berries disappear for everyone, and the bare bush stays.
 - **Torch ginger, agave, mushrooms, moss and resin** grow in every raid. A plant gives one, and is gone for everyone once it was
-  picked. Heaps of **fertilizer** in planters work the same way.
+  picked. Heaps of **fertilizer** in planters work the same way. Resin is rare: nearly every pine has a place for it, and about one
+  place in a hundred gets some, more in areas with better loot (`Socket.LootContainer.Nature.Resin` in `loot-spawn.json`, a guess).
 - **Apricot, lemon and olive trees** stand on the Dam (apricots only), the Buried City, the Spaceport, the Blue Gate and Riven
   Tides (apricots only). Olives grow only at the Blue Gate. A raider kicks the tree, and the fruit falls to the ground, where
   anyone can pick it up. The game files say where on each tree it falls from, and that a tree bears nothing more in the raid. How

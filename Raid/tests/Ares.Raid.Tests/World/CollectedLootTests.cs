@@ -1,9 +1,11 @@
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Loot;
+using Ares.Common.Testing;
 using Ares.Raid.World;
 using Ares.Raid.World.Inventory;
 using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
+using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Loot;
 using Ares.Structs.Game.Movement;
@@ -35,6 +37,7 @@ public sealed class CollectedLootTests
     private const string AndroidLidB = "/BP_SocketContainer_Android_01_Lid_B.";
     private const string CandleberriesTag = "Socket.LootContainer.Nature.Candleberries";
     private const string BirdNest = "Socket.LootContainer.Nature.BirdNest.A";
+    private const string LargeTicketBooth = "Socket.LootContainer.Electrical.LargeTicketBooth";
 
     // The game's own client starts a search from up to this far of its prompt.
     private const double ClientReach = InteractionMovementParameters.StationaryPromptDistance + InteractionMovementParameters.DistanceLeeway;
@@ -245,6 +248,21 @@ public sealed class CollectedLootTests
         Hold(session, container, frame, at);
         Assert.NotNull(session.Member.Inventory.OpenLoot);
         Assert.False(session.Raid.LootStates.IsSpent(container.Index));
+    }
+
+    [RealDataFact]
+    public void The_large_ticket_booths_of_Pendola_Pass_can_be_searched()
+    {
+        RaidGameData pass = RealMaps.Game(GameNames.Maps.PendolaPass);
+        LootSocket[] sockets = [.. pass.Map.LootSockets.Where(socket => socket.ContainerTag == LargeTicketBooth)];
+        Assert.SkipWhen(sockets.Length == 0, "The game data was extracted before it had the sockets of instanced meshes");
+        ScriptedPlayer session = new(gameData: pass, lootRules: LootSpawnRules.EverySocket);
+        LootContainer[] booths = [.. session.Raid.Loot.Containers.Where(container => container.Socket?.ContainerTag == LargeTicketBooth)];
+        Assert.Equal(sockets.Length, booths.Length);
+        Assert.All(booths, booth => Assert.NotEmpty(booth.Contents.Stacks));
+        (uint frame, double at) = LootTests.Reach(session, booths[0]);
+        Hold(session, booths[0], frame, at);
+        Assert.NotNull(session.Member.Inventory.OpenLoot);
     }
 
     [Theory]
