@@ -111,6 +111,10 @@ public sealed class GrenadeBunches
             [PropertyNames.MyRepCollisionProfile] = new NetworkName(ArcGrenades.CollisionProfile, 0),
             [PropertyNames.MyRepSimulatePhysics] = grenade.StuckAt is null,
         };
+        if (WorldGrenades.IsGlowstick(grenade.Definition))
+        {
+            values[PropertyNames.RepSpawnTimestamp] = grenade.ThrownAt;
+        }
         if (named && _state is not null)
         {
             values[PropertyNames.Instigator] = (ulong)grenade.Owner.Pawn;

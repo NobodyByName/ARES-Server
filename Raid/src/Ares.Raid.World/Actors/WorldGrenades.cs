@@ -59,6 +59,9 @@ public sealed class RaidGrenade(
     /// <summary>Whether the grenade ended without detonating: after the longest flight time, or in the shield of an ARC.</summary>
     public bool Expired { get; internal set; }
 
+    /// <summary>Whether a glowstick has already hit something and made its quiet noise.</summary>
+    public bool Touched { get; internal set; }
+
     /// <summary>Raid world time (seconds) when it detonated, or null while live.</summary>
     public double? DetonatedAt { get; internal set; }
 
@@ -473,6 +476,13 @@ public sealed class WorldGrenades(
                 }
 
                 grenade.Velocity = ball.Velocity;
+                if (impacted && !grenade.Touched && IsGlowstick(grenade.Definition))
+                {
+                    grenade.Touched = true;
+                    impacted = false;
+                    call?.Invoke(grenade);
+                }
+
                 if (impacted && grenade.Sticks)
                 {
                     impacted = false;

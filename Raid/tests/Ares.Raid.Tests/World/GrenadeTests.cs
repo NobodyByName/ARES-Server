@@ -753,15 +753,31 @@ public sealed class GrenadeTests
         Assert.NotNull(HandItemUse.Of(new ItemTraits(assetId) { Throwable = glowstick }));
 
         List<RaidGrenade> detonated = [];
-        WorldGrenades grenades = new(Floor(), detonated.Add);
-        RaidGrenade thrown = grenades.Throw(s_owner, glowstick, new Vector3D(0, 0, 100), new Vector3D(1, 0, 0), radius: 5, now: 0);
+        List<RaidGrenade> called = [];
+        WorldGrenades grenades = new(Floor(), detonated.Add, call: called.Add);
+        RaidGrenade thrown = grenades.Throw(s_owner, glowstick, new Vector3D(0, 0, 100), new Vector3D(1, 0, 0), radius: 5, now: 12.5);
 
         Assert.False(thrown.DetonateOnImpact);
         Assert.Equal(double.PositiveInfinity, thrown.FuseSeconds);
 
-        grenades.Tick(30.0);
+        Assert.Equal(ClassPaths.Glowstick, ThrownItems.Of(technicalName)?.ActorClass);
+        ReplicationContext replication = new ScriptedPlayer().Worlds.Current!.State.Replication;
+        GrenadeBunches bunches = new(replication, null, [glowstick]);
+        ChannelBunch open = bunches.OpenBunch(thrown, channel: 1, sequence: 1, named: false);
+        Assert.True(open.Opened);
+        Assert.True(open.PayloadBits > 0);
+        BitReader openReader = new(open.Payload, open.PayloadBits);
+        if (open.MustBeMapped) { MustMapGuids.Read(openReader); }
+        Assert.Equal(GrenadeBunches.Guid(thrown.Index), NetGuid.Read(openReader));
+        NetGuid.Read(openReader);
+        NetGuid.Read(openReader);
+        Assert.True(openReader.Position < open.PayloadBits);
+
+        grenades.Tick(42.5);
 
         Assert.Empty(detonated);
+        Assert.Single(called);
+        Assert.True(thrown.Touched);
         Assert.False(thrown.Detonated);
         Assert.False(thrown.Expired);
         Assert.True(thrown.Location.X > 0);
