@@ -141,6 +141,40 @@ public sealed class FirearmStatsTests
         Assert.True(burn[0] > burn[3] && reload[0] > reload[3]);
     }
 
+    /// <summary>Each mod changes everything it names on every gun it fits, and names nothing that ARES doesn't know.</summary>
+    [RealDataFact]
+    public void Every_real_weapon_mod_changes_the_firearm_stats_it_names()
+    {
+        ItemCatalog items = RealGameData.Data.Items;
+        Assert.NotEmpty(items.WeaponMods);
+        foreach (WeaponModDefinition mod in items.WeaponMods)
+        {
+            FirearmDefinition[] guns = [.. items.Firearms.Where(gun => gun.ModSlots.Contains(mod.ModSlot))];
+            foreach (WeaponStat stat in mod.Modifiers.Stats.Keys)
+            {
+                Assert.NotEmpty(guns);
+                Assert.All(guns, gun => Assert.True(Math.Abs(Value(FirearmStats.Of(gun, 0, [mod]), stat) - Value(FirearmStats.Of(gun, 0, []), stat)) > Precision,
+                    $"{mod.ItemClass} does not change {stat} on {gun.ItemClass}."));
+            }
+        }
+    }
+
+    // What a raid takes a stat from. Spread, recoil and falloff ask for theirs where they need it; the speed of a bullet counts on the
+    // client, which flies its own.
+    private static double Value(FirearmStats gun, WeaponStat stat) => stat switch
+    {
+        WeaponStat.ClipSize => gun.ClipSize,
+        WeaponStat.FireRate => gun.FireRate,
+        WeaponStat.BurnRate => gun.BurnRate,
+        WeaponStat.ZoomSpeed => gun.ZoomSeconds,
+        WeaponStat.EquipTime => gun.EquipSeconds(1),
+        WeaponStat.UnequipTime => gun.UnequipSeconds(1),
+        WeaponStat.BaseDispersion or WeaponStat.DispersionRecoverySpeed or WeaponStat.FireDispersionGain or WeaponStat.FireDispersionMax
+            or WeaponStat.HorizontalRecoil or WeaponStat.VerticalRecoil or WeaponStat.RecoilRecoveryTime
+            or WeaponStat.FalloffDistance or WeaponStat.LaunchSpeed => gun.Apply(stat, 1),
+        _ => throw new ArgumentOutOfRangeException(nameof(stat), stat, "No mod changed this before: make sure that ARES applies it, then name it here."),
+    };
+
     private static FirearmDefinition Named(string name) => RealGameData.Data.Items.FirearmsByClass[RealGameData.Data.Items.ByTechnicalName[name].ItemClass];
 
     private static WeaponModDefinition ModNamed(string name) => RealGameData.Data.Items.WeaponModsByClass[RealGameData.Data.Items.ByTechnicalName[name].ItemClass];
