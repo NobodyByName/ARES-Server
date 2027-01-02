@@ -291,6 +291,10 @@ The others cost nothing.
 | `OnArcDamaged` | An ARC took damage, or was destroyed by it |
 | `ResultFor` | A player has left the raid for good, and `OnPlayerDied` has run if they died. Return what your half in Host should know, or `null` |
 
+In raids (level 3), `RaidWorld.TagPlayerForOthers(target, durationSeconds)` queues `TaggingComponent.Client_AddTag` for every other
+player currently in the raid and marks the target with `Status.Tagged` (for example, to highlight hostile players). The highlight color
+is fixed on the client by `TaggingComponent`; `Client_AddTag` only accepts target id, actor, offset, TTL, and location.
+
 In every hook, `Plugin` has your id, `Plugin.Log(…)` and `Plugin.Settings<T>()`. The settings are read into a type of yours: every name in
 `settings.json` needs a member in it, and the other way round, unless the member has a default.
 

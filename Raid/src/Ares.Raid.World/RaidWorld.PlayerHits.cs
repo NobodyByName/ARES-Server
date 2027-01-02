@@ -150,6 +150,40 @@ public sealed partial class RaidWorld
         _ = victim.Burning.Apply(burn, source, WorldSeconds(Clock()));
     }
 
+    /// <summary>
+    /// Marks <paramref name="target"/> via <c>TaggingComponent.Client_AddTag</c> for every other player currently in the
+    /// raid, for <paramref name="durationSeconds"/> seconds. The client controls the highlight color (fixed by the game's
+    /// <c>TaggingComponent</c>); the server sends only target identity, offset, TTL, and location.
+    /// </summary>
+    /// <param name="target">The player to mark for other players.</param>
+    /// <param name="durationSeconds">How long the mark lasts, in seconds.</param>
+    /// <returns>The number of other players queued to receive the tag.</returns>
+    public int TagPlayerForOthers(RaidPlayer target, double durationSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (durationSeconds <= 0 || !double.IsFinite(durationSeconds) || State.FindPlayer(target.Id) is not { } targetWorld)
+        {
+            return 0;
+        }
+
+        double worldNow = WorldSeconds(Clock());
+        _ = target.MarkTagged(durationSeconds, worldNow);
+        Vector3D location = target.Motion?.Motion.Position ?? target.Spawn.Location;
+        int tagged = 0;
+        foreach (RaidPlayer observer in Players)
+        {
+            if (observer.Id == target.Id || observer.Left || observer.Departed)
+            {
+                continue;
+            }
+
+            observer.MarkTargetTagged(targetWorld.Pawn, target.Id, arc: null, new Vector3D(0, 0, 0), location, durationSeconds, worldNow);
+            tagged++;
+        }
+
+        return tagged;
+    }
+
     // Marks a player when hit by a firearm with Tracker Rounds (TaggingTime > 0) and queues Client_AddTag on the shooter's TaggingComponent.
     private void MarkTagged(RaidPlayer victim, long shooterId, FiredShot shot, BulletHit hit)
     {

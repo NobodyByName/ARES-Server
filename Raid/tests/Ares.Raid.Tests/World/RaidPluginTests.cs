@@ -136,6 +136,25 @@ public sealed class RaidPluginTests : IDisposable
         Assert.Equal(marks, victim.Member.IsTagged(shooter.Raid.WorldSeconds(hit.At)));
     }
 
+    [Fact]
+    public void TagPlayerForOthers_marks_target_and_queues_tags_for_other_players_only()
+    {
+        (ScriptedPlayer hostile, ScriptedPlayer observer) = Pair(null);
+        Assert.Equal(0, hostile.Raid.TagPlayerForOthers(hostile.Member, 0));
+        Assert.Equal(0, hostile.Raid.TagPlayerForOthers(hostile.Member, double.NaN));
+        Assert.False(hostile.Member.IsTagged(hostile.Raid.WorldSeconds(hostile.Now)));
+
+        Assert.Equal(1, hostile.Raid.TagPlayerForOthers(hostile.Member, 30));
+        double worldNow = hostile.Raid.WorldSeconds(hostile.Now);
+        Assert.True(hostile.Member.IsTagged(worldNow));
+        Assert.False(hostile.Member.HasShooterTags);
+        Assert.True(observer.Member.HasShooterTags);
+        ShooterTag queued = Assert.Single(observer.Member.ActiveShooterTags(worldNow));
+        Assert.Equal(hostile.Player.Pawn, queued.NetGuid);
+        Assert.Equal(hostile.Member.Id, queued.VictimPlayerId);
+        Assert.Equal(30, queued.TtlSeconds);
+    }
+
     [Theory]
     [InlineData(null, true)]
     [InlineData(true, true)]
@@ -278,19 +297,6 @@ public sealed class RaidPluginTests : IDisposable
     [Fact]
     public void Arc_damage_multiplier_scales_bullet_damage_to_arcs_and_zero_skips_the_hit()
     {
-        double ShotOnArc(RaidPlugins? plugins, out int hits)
-        {
-            ScriptedPlayer session = new(loadout: Loadout(Incendiary, 60), plugins: plugins);
-            session.Possess();
-            WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Rocketeer, new Vector3D(0, 0, 30000), default)!;
-            double before = session.Raid.Arcs.Health(arc)!.FrameHealth;
-            FiredShot shot = InHand(Armed(Incendiary, 20).Inventory)!;
-            string bone = session.Raid.Arcs.Health(arc)!.Model.Parts[session.Raid.Arcs.Health(arc)!.Model.FramePartId].Bone;
-            session.Raid.Arcs.Shoot(arc, bone, shot, 1000, new Vector3D(0, 0, 30000), checked((uint)session.Player.Pawn));
-            hits = session.Raid.Arcs.DamageCounts.Hits;
-            return before - session.Raid.Arcs.Health(arc)!.FrameHealth;
-        }
-
         double baseline = ShotOnArc(null, out int baseHits);
         Assert.Equal(1, baseHits);
         Assert.True(baseline > 0);
@@ -302,6 +308,20 @@ public sealed class RaidPluginTests : IDisposable
         double zero = ShotOnArc(Plugins(new ScalesArcDamage(0)), out int zeroHits);
         Assert.Equal(0, zeroHits);
         Assert.Equal(0, zero);
+        return;
+
+        static double ShotOnArc(RaidPlugins? plugins, out int hits)
+        {
+            ScriptedPlayer session = new(loadout: Loadout(Incendiary, 60), plugins: plugins);
+            session.Possess();
+            WorldArc arc = session.Raid.Arcs.Spawn(Arcs.Rocketeer, new Vector3D(0, 0, 30000), default)!;
+            double before = session.Raid.Arcs.Health(arc)!.FrameHealth;
+            FiredShot shot = InHand(Armed(Incendiary, 20).Inventory)!;
+            string bone = session.Raid.Arcs.Health(arc)!.Model.Parts[session.Raid.Arcs.Health(arc)!.Model.FramePartId].Bone;
+            session.Raid.Arcs.Shoot(arc, bone, shot, 1000, new Vector3D(0, 0, 30000), checked((uint)session.Player.Pawn));
+            hits = session.Raid.Arcs.DamageCounts.Hits;
+            return before - session.Raid.Arcs.Health(arc)!.FrameHealth;
+        }
     }
 
     [Fact]
