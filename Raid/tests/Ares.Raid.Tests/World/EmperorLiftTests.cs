@@ -34,6 +34,14 @@ public sealed class EmperorLiftTests
     private const double OnDisk = 185;
     private const double Beside = 480;
 
+    // The floors of the halls the shaft opens into above the balcony, and how far from the middle a raider waits there.
+    private const double LowHall = -7940;
+    private const double MiddleHall = -6340;
+    private const double HighHall = -5133;
+    private const double InHall = 430;
+
+    private const double DiskEvery = 898;
+
     private const double ClimbSeconds = 0.7;
     private const double StepSeconds = 0.9;
 
@@ -59,6 +67,88 @@ public sealed class EmperorLiftTests
     [InlineData(false, Riding.Walking, 0.1)]
     [InlineData(false, Riding.Jumping, 0.1)]
     public void A_raider_rides_between_the_foot_of_the_shaft_and_the_balcony(bool up, Riding riding, double lag)
+    {
+        Follow(up, riding, lag, Place, up ? Balcony : Magnet);
+        return;
+
+        // Where the client has its raider at a time since the piston turned, whether the disk carries them, and what they press.
+        (Vector3D Position, bool Rides, MovementButtons Buttons) Place(double since)
+        {
+            double disk = Disk(up, Foot, since);
+            if (since < 0)
+            {
+                // Onto the disk in the last moment before it leaves.
+                double on = Math.Clamp(1 + (since / (up ? ClimbSeconds : StepSeconds)), 0, 1);
+                double from = up ? Magnet : Balcony;
+                return (At(Beside - (on * (Beside - OnDisk)), 0, from + (Math.Min(1, on * 2) * (disk - from)) + 1), false, MovementButtons.None);
+            }
+
+            if (since < Ride)
+            {
+                return OnTheDisk(riding, since, riding == Riding.Walking ? since : 0, disk);
+            }
+
+            double turned = riding == Riding.Walking ? Ride : 0;
+            double off = since - Ride;
+            double radius = OnDisk + (Math.Clamp(off / StepSeconds, 0, 1) * (Beside - OnDisk));
+            if (up)
+            {
+                return (At(radius, turned, Balcony + 1), false, MovementButtons.None);
+            }
+
+            // Off the edge of the disk, three metres down onto the magnet.
+            double fallen = Math.Max(0, off - (StepSeconds * (275 - OnDisk) / (Beside - OnDisk)));
+            return (At(radius, turned, Math.Max(Magnet, Foot - (490 * fallen * fallen)) + 1), false, MovementButtons.None);
+        }
+    }
+
+    /// <summary>
+    /// Above the balcony, the shaft opens into three halls. Raiders change to the disk that comes by, and step off while it passes
+    /// the floor they want, or where it turns if it goes no farther.
+    /// </summary>
+    [RealDataTheory]
+    [InlineData(true, 2, Balcony, 0, LowHall, Math.PI, Riding.Standing)]
+    [InlineData(true, 2, Balcony, 0, LowHall, Math.PI, Riding.Jumping)]
+    [InlineData(false, 2, LowHall, Math.PI, Balcony, 0, Riding.Standing)]
+    [InlineData(true, 4, LowHall, Math.PI, MiddleHall, Math.PI, Riding.Standing)]
+    [InlineData(false, 4, MiddleHall, Math.PI, LowHall, Math.PI, Riding.Standing)]
+    [InlineData(true, 5, MiddleHall, Math.PI, HighHall, 1.5 * Math.PI, Riding.Standing)]
+    [InlineData(false, 5, HighHall, 1.5 * Math.PI, MiddleHall, Math.PI, Riding.Standing)]
+    public void A_raider_rides_on_to_the_halls_above(bool up, int disk, double from, double fromAngle, double to, double toAngle, Riding riding)
+    {
+        double lowest = Foot + (disk * DiskEvery);
+        double boards = Passes(from);
+        double leaves = Passes(to);
+        Assert.True(leaves > boards + 2);
+        Follow(up, riding, lag: 0.1, Place, to);
+        return;
+
+        (Vector3D Position, bool Rides, MovementButtons Buttons) Place(double since)
+        {
+            double height = Disk(up, lowest, since);
+            if (since < boards)
+            {
+                double on = Math.Clamp(1 + ((since - boards) / ClimbSeconds), 0, 1);
+                return (At(InHall - (on * (InHall - OnDisk)), fromAngle, from + (Math.Min(1, on * 2) * (height - from)) + 1), false, MovementButtons.None);
+            }
+
+            // Round to the side they leave on.
+            double turned = fromAngle + ((toAngle - fromAngle) * Math.Clamp((since - boards) / (leaves - boards), 0, 1));
+            if (since < leaves)
+            {
+                return OnTheDisk(riding, since - boards, turned, height);
+            }
+
+            double off = Math.Clamp((since - leaves) / StepSeconds, 0, 1);
+            return (At(OnDisk + (off * (InHall - OnDisk)), toAngle, Disk(up, lowest, leaves) + (off * (to - Disk(up, lowest, leaves))) + 1), false, MovementButtons.None);
+        }
+
+        // The time since the piston turned when the disk is level with a floor, or as near as it comes.
+        double Passes(double floor) => Enumerable.Range(0, (int)(Ride * 100) + 1).Select(step => step / 100.0).MinBy(since => Math.Abs(Disk(up, lowest, since) - floor));
+    }
+
+    // Plays a ride as the raider's client tells it, from before they get on until they stand on the floor at the other end.
+    private static void Follow(bool up, Riding riding, double lag, Func<double, (Vector3D Position, bool Rides, MovementButtons Buttons)> place, double floor)
     {
         RaidGameData game = RealMaps.Game(GameNames.Maps.PendolaPass);
         Assert.SkipWhen(game.LacksEmperorInterior, "the game data is older than what works inside the Emperor");
@@ -93,7 +183,7 @@ public sealed class EmperorLiftTests
         Assert.Equal((reseeds, null), (session.Channels.PositionJumps, session.Channels.MovesOverLimit));
         CharacterState end = session.Channels.SimulatedCharacter!.Value;
         Assert.False(end.Body?.Airborne);
-        Assert.Equal(up ? Balcony : Magnet, end.Position.Z, 15.0);
+        Assert.Equal(floor, end.Position.Z, 15.0);
         Assert.True(worst < 60, string.Create(CultureInfo.InvariantCulture, $"{worst:F1} cm from where the client has the raider"));
         return;
 
@@ -110,41 +200,22 @@ public sealed class EmperorLiftTests
             (frame, at) = (frame + 1, at + PawnBlackboard.TickSeconds);
         }
 
-        // Where the client has its raider at a time of the raid, whether the disk carries them, and what they press.
-        (Vector3D Position, bool Rides, MovementButtons Buttons) Place(double world)
-        {
-            double since = world - boards;
-            double ride = Math.Clamp(since / Ride, 0, 1);
-            double share = ride * ride * (3 - (2 * ride));
-            double disk = up ? Foot + (share * Way) : Balcony - (share * Way);
-            if (since < 0)
-            {
-                // Onto the disk in the last moment before it leaves.
-                double on = Math.Clamp(1 + (since / (up ? ClimbSeconds : StepSeconds)), 0, 1);
-                double from = up ? Magnet : Balcony;
-                return (At(Beside - (on * (Beside - OnDisk)), 0, from + (Math.Min(1, on * 2) * (disk - from)) + 1), false, MovementButtons.None);
-            }
+        (Vector3D Position, bool Rides, MovementButtons Buttons) Place(double world) => place(world - boards);
+    }
 
-            if (since < Ride)
-            {
-                double jump = riding == Riding.Jumping ? since % 2 : 0;
-                double height = Math.Max(0, (420 * jump) - (490 * jump * jump));
-                return (At(OnDisk, riding == Riding.Walking ? since : 0, disk + height + 1), height <= 0,
-                    riding == Riding.Jumping && jump < PawnBlackboard.TickSeconds ? MovementButtons.Jump : MovementButtons.None);
-            }
+    // Where the top of a disk is at a time since the piston turned.
+    private static double Disk(bool up, double lowest, double since)
+    {
+        double ride = Math.Clamp(since / Ride, 0, 1);
+        double share = ride * ride * (3 - (2 * ride));
+        return lowest + ((up ? share : 1 - share) * Way);
+    }
 
-            double turned = riding == Riding.Walking ? Ride : 0;
-            double off = since - Ride;
-            double radius = OnDisk + (Math.Clamp(off / StepSeconds, 0, 1) * (Beside - OnDisk));
-            if (up)
-            {
-                return (At(radius, turned, Balcony + 1), false, MovementButtons.None);
-            }
-
-            // Off the edge of the disk, three metres down onto the magnet.
-            double fallen = Math.Max(0, off - (StepSeconds * (275 - OnDisk) / (Beside - OnDisk)));
-            return (At(radius, turned, Math.Max(Magnet, Foot - (490 * fallen * fallen)) + 1), false, MovementButtons.None);
-        }
+    private static (Vector3D Position, bool Rides, MovementButtons Buttons) OnTheDisk(Riding riding, double since, double angle, double disk)
+    {
+        double jump = riding == Riding.Jumping ? since % 2 : 0;
+        double height = Math.Max(0, (420 * jump) - (490 * jump * jump));
+        return (At(OnDisk, angle, disk + height + 1), height <= 0, riding == Riding.Jumping && jump < PawnBlackboard.TickSeconds ? MovementButtons.Jump : MovementButtons.None);
     }
 
     private static Vector3D At(double radius, double angle, double height) => new(MiddleX + (radius * Math.Cos(angle)), MiddleY + (radius * Math.Sin(angle)), height);
