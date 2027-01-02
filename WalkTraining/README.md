@@ -176,8 +176,8 @@ take about 3 GB of memory.
 | `leaper-stand` | To keep standing while it gets pushed | Works, 4 minutes. Made to test the setup, not to look good |
 | `leaper-walk` | The calm walk on level ground | Works, 20 minutes. The best one so far |
 | `leaper-cross` | To get over hard ground | Works, 70 minutes. It gets over most of it, but stabs its feet into the ground |
-| `leaper-run` | To run at 8 metres a second, as it does after somebody it chases | Only tried for 12 minutes, on level ground, and it runs: full strides of 6 metres, two feet at a time, without falling. Nobody worked on its look yet |
-| `leaper-turn` | To stand high and calm, and turn on the spot | Only tried for 10 minutes: it stands, never falls, and turns to what it is to face in a few seconds, but to the left it stops 10 to 25 degrees off |
+| `leaper-run` | To run at 8 metres a second, as it does after somebody it chases | Only tried for 12 minutes, on level ground, and it runs: full strides of 6 metres, two feet at a time, without falling as long as it goes fairly straight. In bends of 60 degrees and more it falls in a quarter of the tries. Nobody worked on its look yet |
+| `leaper-turn` | To stand high and calm, and turn on the spot | Works, 14 minutes: it turns right round in 4 to 5 seconds, both ways alike, and didn't fall once in 100 turns on level ground. But it steps too little: two of its feet hardly move in a quarter turn, so it stays there with its legs twisted, and it stops 20 degrees short of a small turn |
 | `leaper-lost-leg` | To get along with one or two legs broken off, whole or from the knee on | Only tried for 15 minutes, on level ground: with one leg lost it goes on at 2 metres a second and mostly stays up, but it always falls without its left front one |
 | `bastion-walk` | To walk on six legs, half of the time one way while it faces another | Only tried for 10 minutes: it walks at the speed it is told after 5, without falling, but it hops on two or three of its feet, lifts them up to 1.2 metres high, leans, and doesn't face what it should yet |
 
