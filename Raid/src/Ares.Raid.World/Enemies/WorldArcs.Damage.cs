@@ -67,7 +67,7 @@ public sealed record ArcDamageTaken(WorldArc Arc, ArcDeathCause Cause, uint Inst
     /// <summary>Technical name of the item that dealt it; null for none, or one that is not known.</summary>
     public string? Item { get; init; }
 
-    /// <summary>Which throwable that was (<see cref="Actors.RaidGrenade.Index"/>), so that what a single one does can be added up; null for anything else.</summary>
+    /// <summary>Which grenade, mine or trap dealt it, so that what a single one does can be added up; null for anything else.</summary>
     public int? Thrown { get; init; }
 
     /// <summary>The parts it broke off itself, without those that went along with them.</summary>

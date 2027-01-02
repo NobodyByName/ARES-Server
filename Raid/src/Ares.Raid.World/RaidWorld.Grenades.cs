@@ -185,11 +185,11 @@ public sealed partial class RaidWorld
         // A grenade of gas or smoke turns into its cloud itself. Others leave something where they were, such as fire.
         if (GasClouds.Of(grenade.Definition.ThrowActorClass) is { } cloud)
         {
-            Leave(cloud.CloudClass, grenade.Location with { Z = grenade.Location.Z + cloud.Above }, grenade.Owner, grenade.Item, WorldSeconds(Clock()));
+            Leave(cloud.CloudClass, grenade.Location with { Z = grenade.Location.Z + cloud.Above }, grenade.Owner, grenade.Item, WorldSeconds(Clock()), grenade.Index);
         }
         else if (grenade.Definition.Leaves is { } left)
         {
-            Leave(left, grenade.Location, grenade.Owner, grenade.Item, WorldSeconds(Clock()));
+            Leave(left, grenade.Location, grenade.Owner, grenade.Item, WorldSeconds(Clock()), grenade.Index);
         }
 
         Launch(grenade);
