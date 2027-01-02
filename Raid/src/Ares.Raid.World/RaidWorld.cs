@@ -262,7 +262,7 @@ public sealed partial class RaidWorld
         Sprays = new HealingSprays(this);
         BulletHits.Sink = new ArcHitReactions(Arcs, GameData.BulletImpacts, Shooter, hit => ApplyPlayerBullet(hit)) { OtherHit = HitDevice, ArcHit = TagArcForShooter };
         LooseLoot = LooseLoot.Roll(GameData.LooseRolls, map.LooseItemSockets, lootRules, GameData.LootRules, ActiveDataLayers, seed, Collision,
-            GameData.Items.PickupBodies);
+            GameData.Items.PickupBodies, GameData.Data.RaidMaps.FirstOrDefault(known => known.World == map.WorldName)?.LocationTag);
         LooseLoot.Place(Pickups);
         MapPickups = worlds.MapPickups;
         PlaceMapPickups();

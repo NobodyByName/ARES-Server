@@ -48,6 +48,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
 - Weapons on the ground show the mods they carry.
 - Raids have raiders' medical bags, grenade crates, backpacks, ammo boxes and ordinary weapon cases, as many as the game sets. A
   `loot-spawn.json` of your own leaves them out until its `spawnerClasses` lists them.
+- Raiders find [door keys](docs/content-files/loot.md#door-keys) while looting, each on its own map. Blue Gate and Stella Montis have
+  none yet. A `loot-contents.json` of your own gets them with a `keys` section.
 
 ### Good to know
 
