@@ -86,6 +86,9 @@ internal sealed class ArcWalkerFrame
     // Long lower parts are cut into stretches of about this length, so that each capsule fits what is in it.
     private const double StretchLength = 130;
 
+    // A shape that ends at most this far before the foot is what the leg stands on, in centimetres.
+    private const double FootGap = 5;
+
     private ArcWalkerFrame(ArcWalker walker, ArcLimbFrame[] limbs, ArcLimbFrame? neck, ArcMass[] masses, ArcFeeler[] feelers)
     {
         (Limbs, Neck, Masses, Feelers, Walker) = (limbs, neck, masses, feelers, walker);
@@ -163,6 +166,12 @@ internal sealed class ArcWalkerFrame
         }
 
         Double3[][][] shapes = [.. parts.Select(part => ShapesOf(walker, part))];
+        for (int limb = 0; limb < limbs.Length; limb++)
+        {
+            int lower = LowerOf(limb);
+            shapes[lower] = [.. shapes[lower], .. SoleOf(walker, limbs[limb], shapes[lower])];
+        }
+
         ArcMass?[] masses = [.. parts.Select((part, index) => MassOf(walker.Bodies.First(other => other.PartId == part), shapes[index]))];
         foreach (ArcWalkerBody part in still)
         {
@@ -183,6 +192,18 @@ internal sealed class ArcWalkerFrame
 
     private static Double3[][] ShapesOf(ArcWalker walker, int partId) =>
         [.. walker.Shapes.Where(shape => shape.PartId == partId).Select(shape => shape.Points.Select(Double3.From).ToArray())];
+
+    // What a leg stands on where its lower part ends before the foot: the shapes of the parts that it carries there. The weight of the lower
+    // part is spread over them too.
+    private static IEnumerable<Double3[]> SoleOf(ArcWalker walker, ArcLimbFrame limb, Double3[][] own)
+    {
+        double length = limb.Foot.Length();
+        return own.Any(Reaches)
+            ? []
+            : walker.Shapes.Where(shape => shape.BodyPartId == limb.Lower && shape.PartId != limb.Lower).Select(shape => shape.Points.Select(Double3.From).ToArray()).Where(Reaches);
+
+        bool Reaches(Double3[] corners) => corners.Any(corner => Double3.Dot(corner, limb.Foot) >= (length - FootGap) * length);
+    }
 
     // Where a part that is fixed to the body is in the body's space, and how it is turned there.
     private static (Double3 Place, Quaternion Turn) SeatOf(ArcWalkerBody part) => (Double3.From(part.Joint!.Parent.Location), ArcHoverMath.Normalize(part.Rotation));

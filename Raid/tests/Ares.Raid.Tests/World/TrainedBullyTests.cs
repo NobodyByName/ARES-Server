@@ -48,11 +48,11 @@ public sealed class TrainedBullyTests : IDisposable
     {
         WalkerYard yard = Yard(WalkerYard.StaysThere);
         yard.Run(3);
-        Assert.InRange(yard.Height, 260, 310);
+        Assert.InRange(yard.Height, 315, 345);
         yard.Player(3000, 5000);
         yard.Fight();
         yard.Until(() => yard.States().Contains(BullyLauncher.States.Shot), 15);
-        Assert.InRange(yard.Height, 260, 310);
+        Assert.InRange(yard.Height, 315, 345);
         (double lean, double yaw) = Head(yard);
         Assert.InRange(lean, 0, 5);
         Assert.InRange(yaw, 54, 64);
@@ -79,7 +79,7 @@ public sealed class TrainedBullyTests : IDisposable
         yard.Run(3.5);
         Assert.InRange(yard.Height, 30, 200);
         yard.Run(5);
-        Assert.InRange(yard.Height, 260, 310);
+        Assert.InRange(yard.Height, 315, 345);
 
         // Its leg gives way for good, and its head hangs to the side of however the body tilts.
         (double height, double onBody) = (yard.Height, 0);
@@ -107,7 +107,7 @@ public sealed class TrainedBullyTests : IDisposable
         yard.Fight();
         yard.Until(() => yard.States().Contains(Arcs.Bully.Ram!.States.Active), 5);
         yard.Until(() => yard.States().Contains(Arcs.Bully.Ram!.States.WindDown), 12);
-        Assert.InRange(yard.Height, 240, 320);
+        Assert.InRange(yard.Height, 300, 345);
     }
 
     [RealDataFact]
