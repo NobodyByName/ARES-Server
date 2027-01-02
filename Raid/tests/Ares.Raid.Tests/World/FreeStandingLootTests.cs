@@ -16,7 +16,7 @@ public sealed class FreeStandingLootTests
     private static readonly Lazy<GameplayTagQuery> s_round = new(() => TestGameData.Dam.Rounds[0].ContentQuery);
 
     // A class the server doesn't serve, enabled by the test that draws it.
-    private const string Unsupported = "/Game/Pioneer/Environment/Props/Interactables/Android_01/BP_SocketContainer_Android_01_Lid_A.BP_SocketContainer_Android_01_Lid_A_C";
+    private const string Unsupported = "/Game/Pioneer/Environment/Props/BP_SocketContainer_Unknown.BP_SocketContainer_Unknown_C";
 
     private static readonly Lazy<ReplicationContext> s_replication = new(() => new ScriptedPlayer().Worlds.Current!.State.Replication);
 

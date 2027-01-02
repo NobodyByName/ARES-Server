@@ -12814,13 +12814,13 @@ globalThis.AresContent = {
               "name": "Android 01 Lid A",
               "technical": "DA_LootContainer_Android_01_Lid_A",
               "status": "present",
-              "note": "Can be searched on Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional."
+              "note": "Can be searched on the Spaceport, Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Android 01 Lid B",
               "technical": "DA_LootContainer_Android_01_Lid_B",
               "status": "present",
-              "note": "Can be searched on Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional."
+              "note": "Can be searched on the Spaceport, Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional."
             },
             {
               "name": "Wasabi Panel",

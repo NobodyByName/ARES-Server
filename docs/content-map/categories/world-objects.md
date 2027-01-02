@@ -98,8 +98,8 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-83"></a>Gvt Server 01 x400z250 Door | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-84"></a>Time Stamp 01 A | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-85"></a>Time Stamp 03 A | Present | Can be searched on Pendola Pass; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-86"></a>Android 01 Lid A | Present | Can be searched on Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
-| <a id="content-root-14-0-87"></a>Android 01 Lid B | Present | Can be searched on Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-86"></a>Android 01 Lid A | Present | Can be searched on the Spaceport, Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
+| <a id="content-root-14-0-87"></a>Android 01 Lid B | Present | Can be searched on the Spaceport, Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-88"></a>Wasabi Panel | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-89"></a>Raider Weapon Case 01 Lid A | Working | The better weapon cases can be searched on every map. The ordinary ones are there too, not yet shown in a live run. They hold weapons with their ammunition, mods and gun parts; the weapons are not yet shown in a live run, and what is in a case is a guess. |
 | <a id="content-root-14-0-90"></a>Rsr Cabinet M 01 | Working | Drop rates are provisional. |

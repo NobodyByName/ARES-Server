@@ -71,17 +71,6 @@ public sealed class LootSocketClassesTests
     }
 
     [Fact]
-    public void Supported_classes_are_the_candidates_the_server_can_serve()
-    {
-        int unsupported = 0;
-        foreach (LootSocket socket in TestGameData.Dam.LootSockets)
-        {
-            IReadOnlyList<ArchetypeClass> candidates = TestGameData.Candidates(socket);
-            IReadOnlyList<ArchetypeClass> supported = TestGameData.Supported(socket);
-            Assert.Equal(candidates.Where(candidate => LootSocketClasses.Served(TestGameData.Loot, candidate.Class) is not null), supported);
-            unsupported += candidates.Count - supported.Count;
-        }
-
-        Assert.NotEqual(0, unsupported);
-    }
+    public void The_server_can_serve_every_class_a_socket_may_get() =>
+        Assert.All(TestGameData.Dam.LootSockets, socket => Assert.Equal(TestGameData.Candidates(socket), TestGameData.Supported(socket)));
 }
