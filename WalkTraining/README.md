@@ -40,7 +40,7 @@ comes of it is rewarded or costs something, and the network learns from that (So
 - **Your own extracted game data** of the build this version of ARES supports: the folder `ARES-GameDataExtract extract` writes, as
   [for a server](../docs/game-data.md). Nothing of its `--older-game` option is needed.
 - **The .NET 10 SDK** (version in [`global.json`](../global.json)), git and **Python 3.10 or newer**. This was made with 3.12.
-- **A graphics card** PyTorch can use, with about 3 GB free. It also works without one, only many times slower.
+- **A graphics card** PyTorch can use, with about 5 GB free. It also works without one, only many times slower.
 - **Memory:** about 5 GB free for the recipes here.
 - Nothing of it needs a server, an account or the game to run.
 
@@ -111,7 +111,7 @@ When `fell` doesn't come down, or it stops with an error, something is wrong wit
 python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-walk.json --data <folder> --targets WalkTraining/learning/recipes/leaper-aims.json
 ```
 
-It takes about 24 minutes here (23,000 decisions a second) and ends by itself after 31 million decisions. What you should see:
+It takes about 34 minutes here (23,000 decisions a second) and ends by itself after 45 million decisions. What you should see:
 
 | After | |
 | --- | --- |
@@ -119,10 +119,10 @@ It takes about 24 minutes here (23,000 decisions a second) and ends by itself af
 | 4 minutes | It walks about as fast as it is told (`253 of 250 cm/s`), and `fell` is below 0.05 |
 | 19 minutes | Hard ground begins at 25 million decisions. It gets slower and falls again, as the ground gets harder for whoever gets along |
 
-**How good is it?** Two runs from nothing gave about the same: a walk at 2.9 metres a second that has weight and gets over five of
-the ten levels of made-up ground on average. It is not done. It makes more and shorter steps than it should, about one a second with each
-foot instead of one in 1.3 seconds. And longer is not better yet: 13 more minutes on hard ground made the first of these walks worse,
-on hard ground too. That is why the recipe ends where it does.
+**How good is it?** A walk at 2.9 metres a second with full strides of 3.5 metres and with weight, that gets over six of the ten levels of
+made-up ground on average. It is not done. It lifts its front left leg too high, puts more effort into slopes than it should, and
+falls on ground that is really hard. And longer is not better yet: with 35 million decisions more it forgot how to turn sharply on
+hard ground. That is why the recipe ends where it does.
 
 Ctrl+C saves and ends a run, and the same command goes on with it. `--minutes` stops it by itself, `--threads` says how much of the
 processor it may use, and `--pause-for <programs>` makes it stand aside while one of these programs runs, such as a game.
