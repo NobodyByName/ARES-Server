@@ -767,7 +767,10 @@ public sealed class GrenadeTests
         Assert.True(open.Opened);
         Assert.True(open.PayloadBits > 0);
         BitReader openReader = new(open.Payload, open.PayloadBits);
-        if (open.MustBeMapped) { MustMapGuids.Read(openReader); }
+        if (open.MustBeMapped)
+        {
+            MustMapGuids.Read(openReader);
+        }
         Assert.Equal(GrenadeBunches.Guid(thrown.Index), NetGuid.Read(openReader));
         NetGuid.Read(openReader);
         NetGuid.Read(openReader);
