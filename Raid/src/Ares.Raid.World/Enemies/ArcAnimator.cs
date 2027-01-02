@@ -104,6 +104,16 @@ public sealed class ArcAnimator(ArcAnimationSet set)
         }
     }
 
+    /// <summary>Opens its hatch (<see cref="ArcAnimationSet.Breached"/>), and closes it again.</summary>
+    /// <param name="open">Whether it is open.</param>
+    public void Breach(bool open)
+    {
+        if (set.Breached is { } animation)
+        {
+            PlayWhile(animation, open);
+        }
+    }
+
     /// <summary>Plays the animation of a stagger (<see cref="ArcAnimationSet.Stagger"/>), and plays it back afterwards.</summary>
     /// <param name="staggers">Whether it staggers.</param>
     public void Stagger(bool staggers)

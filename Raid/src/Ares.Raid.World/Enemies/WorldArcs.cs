@@ -44,7 +44,7 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
     public ulong PartInteraction(int index)
     {
         ulong interaction = AbilitySystem + 2 + (2 * (ulong)index);
-        return index >= 0 && interaction < BodyComponent
+        return index >= 0 && interaction < (Class.Docking is null ? BodyComponent : BreachInteraction)
             ? interaction
             : throw new ArgumentOutOfRangeException(nameof(index), index, "Past the ids of an ARC");
     }
@@ -63,6 +63,9 @@ public sealed record WorldArc(int Index, ArcClass Class, ulong Guid, Vector3D Lo
 
     /// <summary>The component of its body, which clients attach the effects of its take-off to (<see cref="ArcJumpEffects"/>); only one that jumps names it.</summary>
     public ulong BodyComponent => GrabAttachment - 2;
+
+    /// <summary>The interaction that breaches it (<see cref="ArcDockingClass.BreachComponent"/>); only one that docks at a ship has it.</summary>
+    public ulong BreachInteraction => BodyComponent - 2;
 
     /// <summary>The actor is gone: every client that has it destroys it.</summary>
     public bool Destroyed { get; init; }
@@ -294,7 +297,7 @@ public sealed partial class WorldArcs
         ArcThrowingOff? throwingOff = ThrowingOffOf(arc.Class, ground, gun, sequence, log);
         ArcLasers? lasers = LasersOf(arc.Class, ground, gun, sequence, log, ~seed);
         ArcDeadEye? deadEye = DeadEyeOf(arc.Class, ground, sequence, log);
-        IArcShield? shield = ShieldOf(arc.Class, deadEye, sequence, log);
+        IArcShield? shield = ShieldOf(arc.Class, ground, deadEye, sequence, log);
         IArcAbility?[] abilities =
         [
             gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
@@ -377,6 +380,7 @@ public sealed partial class WorldArcs
         using (_sections.Sense.Time())
         {
             Scan(now);
+            AdvanceFerries(now);
             Sense(now);
         }
 
@@ -685,7 +689,7 @@ public sealed partial class WorldArcs
 
     /// <summary>
     /// Names the ARC's ability system component, its capability service, the components that only make calls, its body, if it
-    /// jumps, and its dome, if it has one.
+    /// jumps, its dome, if it has one, and what raiders breach it at, if they can.
     /// </summary>
     /// <param name="arc">The ARC.</param>
     /// <returns>The bunch.</returns>
@@ -700,6 +704,7 @@ public sealed partial class WorldArcs
             .. arc.Class.Crawler is null ? (StableSubobjectExport[])[] : [ArcHoldBunches.Export(arc)],
             .. arc.Class.Jumps.Count == 0 ? (StableSubobjectExport[])[] : [ArcJumpCalls.Export(arc)],
             .. !arc.Class.HasDome ? (StableSubobjectExport[])[] : [ArcDomeBunches.Export(arc)],
+            .. arc.Class.Docking is null ? (StableSubobjectExport[])[] : [new StableSubobjectExport(arc.BreachInteraction, arc.Guid, ArcDockingClass.BreachComponent, ArcDockingClass.BreachExportChecksum)],
         ];
         return Bunches.Exports(new ObjectExports([new DynamicActorExport(arc.Guid), .. components]), [.. components.Select(static component => component.Guid)]);
     }

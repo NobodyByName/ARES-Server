@@ -110,7 +110,7 @@ public sealed partial class WorldArcs
     void IArcSurroundings.TimeOutMines(WorldArc arc, double now) => TimeOutMines(arc, now);
 
     void IArcSurroundings.ThrowPod(WorldArc arc, ArcTrailStrike strike, Vector3D from, Vector3D velocity, ulong target, Vector3D targetAt, double now) =>
-        _hazards.Add(new ArcPodItem(_hazardsThrown++, arc, strike, _builds[arc.Class].Profile.Hazards!.Strike, from, velocity, target, targetAt, Collision, now));
+        _hazards.Add(new ArcPodItem(_hazardsThrown++, arc, strike, _builds[arc.Class].Profile.Hazards!.Strike!, from, velocity, target, targetAt, Collision, now));
 
     IReadOnlyList<ReachedPlayer> IArcSurroundings.Near(Vector3D origin, double radius) => Around(origin, radius, throughWalls: false)?.Players ?? [];
 
@@ -120,6 +120,11 @@ public sealed partial class WorldArcs
     // What the abilities of a new ARC that lands are; none for one that does not, or without their game data.
     private IArcAbility[] HazardsOf(ArcClass arc, ArcGround? ground, ArcCapabilitySequence sequence, ArcFireLog log, int seed)
     {
+        if (ground is ArcFerrying ferry)
+        {
+            return FerryAbilitiesOf(arc, ferry, sequence, log);
+        }
+
         if (ground is not ArcFloating floating || arc.Landing is not { } landing || _builds[arc] is not { Hazards: { } hazards, Profile.Hazards: { } profile })
         {
             return [];
@@ -132,7 +137,7 @@ public sealed partial class WorldArcs
             hazards.Mines is { } mines ? new ArcMineLaying(mines, landing.Mines, floating, sequence, log, seed) : null,
             thumping,
             .. hazards.Takeoffs.Select(takeoff => new ArcTakingOff(takeoff, takeoff.Emergency ? landing.EmergencyTakeoff : landing.Takeoff, floating, thumping, sequence, log)),
-            hazards.Strike is { } strike ? new ArcTrailStriking(strike, landing.Strike, profile.Strike, sequence, log, unchecked(seed * 31)) : null,
+            hazards.Strike is { } strike && profile.Strike is { } tuned ? new ArcTrailStriking(strike, landing.Strike, tuned, sequence, log, unchecked(seed * 31)) : null,
             hazards.Alert is { } alert ? new ArcAlertCalling(alert, landing.Alert, profile.Alert, sequence, log) : null,
         ];
         return [.. abilities.OfType<IArcAbility>()];
@@ -236,7 +241,7 @@ public sealed partial class WorldArcs
         Random random = new(unchecked((_motions[pod.Arc.Index].Seed * 397) ^ pod.Number));
         foreach ((Vector3D velocity, Double3 aside) in pod.Burst(random, at))
         {
-            _hazards.Add(new ArcSeekerItem(_hazardsThrown++, pod, _builds[pod.Arc.Class].Profile.Hazards!.Strike, velocity, aside, at, Collision, now));
+            _hazards.Add(new ArcSeekerItem(_hazardsThrown++, pod, _builds[pod.Arc.Class].Profile.Hazards!.Strike!, velocity, aside, at, Collision, now));
         }
     }
 

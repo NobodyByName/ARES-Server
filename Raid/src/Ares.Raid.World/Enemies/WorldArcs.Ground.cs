@@ -168,10 +168,17 @@ public sealed partial class WorldArcs
                 },
             ArcFloatingProfile floating when arc.Class.Landing is { } landing =>
                 new ArcFloating(floating, landing, arc.Class.WreckBody, arc.Location, yaw, collision, seed) { HasAbilities = _builds[arc.Class].Hazards is not null },
+            ArcFloatingProfile { Ferry: { } ferry } floating when arc.Class.Docking is not null =>
+                new ArcFerrying(floating, ferry, arc.Class.WreckBody, arc.Location, yaw, collision, seed, arc.Index) { HasAbilities = _builds[arc.Class].Hazards is not null },
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);
         _motions.Add(Motion(arc, null, movement, collision, seed, ground));
+        if (ground is ArcFerrying)
+        {
+            _ferries.Add(arc.Index);
+        }
+
         return arc;
     }
 
@@ -240,14 +247,16 @@ public sealed partial class WorldArcs
             }
         }
 
-        if (ground is ArcFloating floating)
+        switch (ground)
         {
-            if (!dead)
-            {
+            case ArcFloating when dead:
+                return;
+            case ArcFloating floating:
                 AnimateFloating(animator, floating, motion.Health, now - _worldStart);
-            }
-
-            return;
+                return;
+            case ArcFerrying ferry:
+                animator.Breach(ferry.IsHurried(now));
+                return;
         }
 
         if (arc.Class.Animations is { Sides: { Count: > 0 } sides } && ground is ArcRolling ball)
@@ -329,6 +338,11 @@ public sealed partial class WorldArcs
         if (arc.Class.Landing is { } landing && ground is ArcFloating floating)
         {
             AddLanding(own, landing, floating, motion.HotHull?.Heat ?? ArcHullState.Inactive);
+        }
+
+        if (arc.Class.Docking is { } docking && ground is ArcFerrying ferry)
+        {
+            own[docking.StateSlot] = ArcDockingStatus.Values(ferry.Status);
         }
 
         return own;

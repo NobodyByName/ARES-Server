@@ -21,7 +21,7 @@ internal static class ArcProfileContent
 
         return new ArcProfile
         {
-            Movement = Movement(arc.Name, document, invalid),
+            Movement = Movement(arc, arc.Name, document, invalid),
             Pounce = document.Pounce is { } pounce ? ArcCrawlingContent.Pounce(arc.Name, pounce, invalid) : null,
             Shooting = document.Shooting is { } shooting ? ArcShootingContent.Profile(arc.Name, shooting, invalid) : null,
             Flame = document.Flame is { } flame ? ArcFlameContent.Profile(arc.Name, flame, invalid) : null,
@@ -48,14 +48,15 @@ internal static class ArcProfileContent
         };
     }
 
-    private static IArcMovement Movement(string name, ArcDocument document, Func<string, AresContentException> invalid) => document switch
+    private static IArcMovement Movement(ArcClass arc, string name, ArcDocument document, Func<string, AresContentException> invalid) => document switch
     {
         { Movement: { } flying } => ArcContent.Movement(name, flying, invalid),
         { Rolling: { } rolling } => ArcRollingContent.Rolling(name, rolling, invalid),
         { Standing: { } standing } => ArcStandingContent.Profile(name, standing, invalid),
         { Crawling: { } crawling } => ArcCrawlingContent.Crawling(name, crawling, invalid),
         { Walking: { } walking } => ArcWalkingContent.Profile(name, walking, invalid),
-        { Floating: { } floating } => ArcFloatingContent.Profile(name, floating, invalid),
+        { Floating: { } floating } when floating.Ferry is null == arc.Docking is null => ArcFloatingContent.Profile(name, floating, invalid),
+        { Floating: not null } => throw invalid(arc.Docking is null ? $"{name} floating: only an ARC that docks can have ferry" : $"{name} floating needs ferry"),
         _ => throw new UnreachableException($"{name} has no way to move"),
     };
 }

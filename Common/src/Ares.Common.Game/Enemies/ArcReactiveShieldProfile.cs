@@ -30,4 +30,8 @@ public sealed record ArcReactiveShieldProfile(
     double DamageSeconds,
     double ObjectDistance,
     double ObjectSpeed,
-    double Radius);
+    double Radius)
+{
+    /// <summary>How far above the middle of the ARC's frame the one of the sphere is, in centimetres.</summary>
+    public double Height { get; init; }
+}

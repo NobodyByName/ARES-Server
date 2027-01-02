@@ -139,6 +139,9 @@ public sealed record ArcClass(string Name, ArchetypeClass Class, string EnemyTyp
     /// <summary>What it lands with and does on the ground, for an ARC that floats and lands; null for any other.</summary>
     public ArcLandingClass? Landing { get; init; }
 
+    /// <summary>What it docks at a ship with, for an ARC that carries raiders there; null for any other.</summary>
+    public ArcDockingClass? Docking { get; init; }
+
     /// <summary>The body size whose navigation mesh it finds its ways on (<see cref="GroundAgents"/>), or null for an ARC that does not walk or roll.</summary>
     public string? GroundAgent { get; init; }
 }
@@ -228,11 +231,14 @@ public static class Arcs
     /// <summary>The Turbine, a tower that floats from place to place, lays mines and lands.</summary>
     public static ArcClass Turbine => TurbineArc.Class;
 
+    /// <summary>The Reclaimer, an unarmed ferry that lands beside wrecks and docks at the Frigate.</summary>
+    public static ArcClass Reclaimer => ReclaimerArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
     [
         Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully, Matriarch,
-        FrigateCannon, Vaporizer, Turbine,
+        FrigateCannon, Vaporizer, Turbine, Reclaimer,
     ];
 
     /// <summary>

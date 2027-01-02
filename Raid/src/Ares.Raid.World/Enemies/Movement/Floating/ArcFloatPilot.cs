@@ -21,6 +21,12 @@ internal enum ArcFloatWish
 
     /// <summary>To take off at once, since it is attacked.</summary>
     EmergencyTakeoff,
+
+    /// <summary>To sink to the place it is above.</summary>
+    Land,
+
+    /// <summary>To dock at the ship it is near.</summary>
+    Dock,
 }
 
 /// <summary>

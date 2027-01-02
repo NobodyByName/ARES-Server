@@ -4,11 +4,11 @@ namespace Ares.Common.Game.Enemies;
 /// When an ARC that lands uses what it has against the people around it, and how what it throws meets the level, where the
 /// game data does not say. What its attacks do is game data (<c>arc-hazards.json</c>).
 /// </summary>
-/// <param name="Strike">When it sends its lightning trails, and how they find their way.</param>
+/// <param name="Strike">When it sends its lightning trails, and how they find their way; null for an ARC without.</param>
 /// <param name="Alert">When and how strongly it tells other ARCs whom it knows of.</param>
 /// <param name="BulletEffectRange">Clients whose character is within this distance of it see the mines it throws fly, in centimetres.</param>
 /// <param name="ImpactEffectRange">Clients whose character is within this distance of where a mine lands see it hit the ground, in centimetres.</param>
-public sealed record ArcHazardProfile(ArcStrikeProfile Strike, ArcHazardAlertProfile Alert, double BulletEffectRange, double ImpactEffectRange);
+public sealed record ArcHazardProfile(ArcStrikeProfile? Strike, ArcHazardAlertProfile Alert, double BulletEffectRange, double ImpactEffectRange);
 
 /// <summary>When an ARC sends its lightning trails, and how the pod and its seekers fly.</summary>
 /// <param name="SensedSeconds">How long ago it sensed its target at most.</param>

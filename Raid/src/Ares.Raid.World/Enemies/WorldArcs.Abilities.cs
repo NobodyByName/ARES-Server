@@ -4,6 +4,7 @@ using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
+using Ares.Raid.World.Enemies.Movement.Floating;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.World;
@@ -142,10 +143,10 @@ public sealed partial class WorldArcs : IArcSurroundings
                 : null;
 
     // The dome of a new ARC; none for one without.
-    private IArcShield? ShieldOf(ArcClass arc, ArcDeadEye? deadEye, ArcCapabilitySequence sequence, ArcFireLog log) => _builds[arc].Profile switch
+    private IArcShield? ShieldOf(ArcClass arc, ArcGround? ground, ArcDeadEye? deadEye, ArcCapabilitySequence sequence, ArcFireLog log) => _builds[arc].Profile switch
     {
         { Shield: { } profile } when arc.Shield is { } ability => new ArcShield(ability, profile, sequence, log),
-        { ReactiveShield: { } reactive } when arc.ShieldsByItself => new ArcReactiveShield(reactive, deadEye),
+        { ReactiveShield: { } reactive } when arc.ShieldsByItself => new ArcReactiveShield(reactive, deadEye) { Wanted = ground is ArcFerrying ferry ? ferry.IsHurried : null },
         _ => null,
     };
 

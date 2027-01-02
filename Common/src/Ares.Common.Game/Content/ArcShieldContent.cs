@@ -28,7 +28,8 @@ internal sealed record ArcReactiveShieldDocument(
     [property: JsonPropertyName("damageSeconds")] double DamageSeconds,
     [property: JsonPropertyName("objectDistance")] double ObjectDistance,
     [property: JsonPropertyName("objectSpeed")] double ObjectSpeed,
-    [property: JsonPropertyName("radius")] double Radius);
+    [property: JsonPropertyName("radius")] double Radius,
+    [property: JsonPropertyName("height")] double Height = 0);
 
 /// <summary>Turns the <c>shield</c> or <c>reactiveShield</c> of an ARC's file into its profile.</summary>
 internal static class ArcShieldContent
@@ -67,9 +68,10 @@ internal static class ArcShieldContent
         double[] positive = [row.RefillSeconds, row.Seconds, row.DamageSeconds, row.Radius];
         double[] rest = [row.HitSeconds, row.CooldownSeconds, row.ObjectDistance, row.ObjectSpeed];
         return positive.All(static value => value > 0 && double.IsFinite(value)) && rest.All(static value => value >= 0 && double.IsFinite(value))
-            && row is { LeastHits: >= 1, TimeOutHits: >= 0, DamageShare: > 0 and <= 1 } && row.MostSeconds >= row.Seconds && double.IsFinite(row.MostSeconds) && row.LeastHits <= row.Hits
+            && row is { LeastHits: >= 1, TimeOutHits: >= 0, DamageShare: > 0 and <= 1 } && row.MostSeconds >= row.Seconds && double.IsFinite(row.MostSeconds) && row.LeastHits <= row.Hits && double.IsFinite(row.Height)
                 ? new ArcReactiveShieldProfile(row.Hits, row.LeastHits, row.RefillSeconds, row.TimeOutHits, row.Seconds, row.HitSeconds, row.MostSeconds, row.CooldownSeconds, row.DamageShare,
                     row.DamageSeconds, row.ObjectDistance, row.ObjectSpeed, row.Radius)
+                { Height = row.Height }
                 : throw invalid($"{arc.Name} reactiveShield: needs leastHits from 1 to hits, positive seconds, refillSeconds, damageSeconds and radius, mostSeconds of at least seconds, a damageShare up to 1 and the rest zero or more");
     }
 }

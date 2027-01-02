@@ -14,7 +14,9 @@ internal sealed record ArcFloatingDocument(
     [property: JsonPropertyName("lean")] ArcFloatLeanDocument Lean,
     [property: JsonPropertyName("roam")] ArcFloatRoamDocument Roam,
     [property: JsonPropertyName("landing")] ArcLandingDocument Landing,
-    [property: JsonPropertyName("takeoff")] ArcTakeoffDocument Takeoff);
+    [property: JsonPropertyName("takeoff")] ArcTakeoffDocument Takeoff,
+    [property: JsonPropertyName("middleHeight")] double MiddleHeight = 0,
+    [property: JsonPropertyName("ferry")] ArcFerryDocument? Ferry = null);
 
 /// <summary>How fast an ARC that floats goes (see <see cref="ArcDrift"/>).</summary>
 internal sealed record ArcDriftDocument(
@@ -102,15 +104,19 @@ internal static class ArcFloatingContent
             throw invalid($"{name} floating needs drift, turn, lean, roam, landing and takeoff, the last two with a curve");
         }
 
-        Check("bodyRadius, mass, standHeight, startHeight, speeds, easeDistance, responses, maxAcceleration, stiffness, heights, radii, arriveDistance, reach, stuckSeconds and damage must be positive",
+        Check("bodyRadius, mass, standHeight, startHeight, speeds, easeDistance, responses, maxAcceleration, stiffness, heights, radii, arriveDistance, reach and stuckSeconds must be positive",
             value => value > 0,
             row.BodyRadius, row.Mass, row.StandHeight, row.StartHeight, drift.Speed, drift.HurtSpeed, drift.ClimbSpeed, drift.EaseDistance, drift.Response, drift.MaxAcceleration, turn.Response,
             lean.Stiffness,
             roam.MinHeight, roam.Radius, roam.CombatRadius, roam.ArriveDistance, roam.KeepAwayRadius, landing.Radius, landing.OpenRadius, landing.ArriveDistance, landing.Reach, landing.Speed,
-            landing.SettleSeconds, landing.StuckSeconds, takeoff.Damage, takeoff.Height, takeoff.Speed);
-        Check("the other seconds, damping, sways, maxStep, leans and keepAwayHalfAngle must be zero or more", value => value >= 0,
+            landing.StuckSeconds, takeoff.Height, takeoff.Speed);
+
+        // What a ferry has no use for: it has no legs, and nothing but a fight hurries its take-off.
+        Check(row.Ferry is null ? "settleSeconds and damage must be positive" : "settleSeconds and damage must be 0 for a ferry", value => row.Ferry is null ? value > 0 : value is 0,
+            landing.SettleSeconds, takeoff.Damage);
+        Check("the other seconds, middleHeight, damping, sways, maxStep, leans and keepAwayHalfAngle must be zero or more", value => value >= 0,
             drift.HurtSeconds, lean.Damping, lean.SwayFrequency, lean.RestSway, lean.Sway, roam.WaitSeconds, roam.KeepAwaySeconds, roam.KeepAwayHalfAngle, landing.AfterSeconds, landing.MaxStep,
-            landing.MaxLean, landing.BrokenLegLean, landing.LegParts, takeoff.AfterSeconds, takeoff.DamageSeconds, takeoff.TouchSeconds);
+            landing.MaxLean, landing.BrokenLegLean, landing.LegParts, row.MiddleHeight, takeoff.AfterSeconds, takeoff.DamageSeconds, takeoff.TouchSeconds);
         Check("turns must be finite", _ => true, turn.Idle, turn.Alert, turn.Combat);
         Check("upShare must be from 0 to 1", value => value is >= 0 and <= 1, lean.UpShare, landing.UpShare);
         Check("maxHeight must be at least minHeight", value => value >= roam.MinHeight, roam.MaxHeight);
@@ -121,7 +127,11 @@ internal static class ArcFloatingContent
             new ArcFloatRoam(roam.MinHeight, roam.MaxHeight, roam.Radius, roam.CombatRadius, roam.ArriveDistance, roam.WaitSeconds, roam.KeepAwaySeconds, roam.KeepAwayRadius, roam.KeepAwayHalfAngle),
             new ArcLandingProfile(landing.AfterSeconds, landing.Radius, landing.OpenRadius, landing.MaxStep, landing.LegParts, landing.ArriveDistance, landing.Reach, landing.Speed, landing.SettleSeconds,
                 landing.UpShare, landing.MaxLean, landing.BrokenLegLean, landing.StuckSeconds, Curve("landing", sinks)),
-            new ArcTakeoffProfile(takeoff.AfterSeconds, takeoff.Damage, takeoff.DamageSeconds, takeoff.TouchSeconds, takeoff.Height, takeoff.Speed, Curve("takeoff", rises)));
+            new ArcTakeoffProfile(takeoff.AfterSeconds, takeoff.Damage, takeoff.DamageSeconds, takeoff.TouchSeconds, takeoff.Height, takeoff.Speed, Curve("takeoff", rises)))
+        {
+            MiddleHeight = row.MiddleHeight,
+            Ferry = row.Ferry is { } ferry ? ArcFerryContent.Profile(name, ferry, invalid) : null,
+        };
 
         void Check(string rule, Func<double, bool> holds, params double[] values)
         {

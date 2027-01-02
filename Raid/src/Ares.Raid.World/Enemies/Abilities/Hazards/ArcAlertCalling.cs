@@ -12,7 +12,11 @@ namespace Ares.Raid.World.Enemies.Abilities.Hazards;
 /// <param name="profile">When it calls.</param>
 /// <param name="sequence">The ARC's sequence.</param>
 /// <param name="log">The ARC's log.</param>
-internal sealed class ArcAlertCalling(ArcAlertCall call, ArcAbility ability, ArcHazardAlertProfile profile, ArcCapabilitySequence sequence, ArcFireLog log) : IArcAbility
+/// <param name="blind">
+/// Whether it sees nobody. Its call is then as old as what it felt: two that feel the same player would otherwise take each other's calls
+/// for news, and tell each other for ever.
+/// </param>
+internal sealed class ArcAlertCalling(ArcAlertCall call, ArcAbility ability, ArcHazardAlertProfile profile, ArcCapabilitySequence sequence, ArcFireLog log, bool blind = false) : IArcAbility
 {
     // Name of the log line of each call.
     private const string EventName = "raid_arc_network_alert";
@@ -58,7 +62,7 @@ internal sealed class ArcAlertCalling(ArcAlertCall call, ArcAbility ability, Arc
         }
 
         _run.Works = true;
-        int told = world.Tell(arc, _target, _place, call.Range, profile.Awareness, now);
+        int told = world.Tell(arc, _target, _place, call.Range, profile.Awareness, blind ? _toldOf : now);
         if (told > 0)
         {
             world.Log(EventName, arc, string.Create(CultureInfo.InvariantCulture, $"tells {told} ARCs whom it knows of"), now);

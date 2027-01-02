@@ -18,6 +18,12 @@ namespace Ares.Common.Game.Enemies;
 public sealed record ArcFloatingProfile(double BodyRadius, double Mass, double StandHeight, double StartHeight, ArcDrift Drift, ArcSlowTurn Turn, ArcFloatLean Lean,
     ArcFloatRoam Roam, ArcLandingProfile Landing, ArcTakeoffProfile Takeoff) : IArcMovement
 {
+    /// <summary>How far above its middle the one of the sphere is that collides with the world, in centimetres: a flat ARC would dig its sphere into the ground it rests on.</summary>
+    public double MiddleHeight { get; init; }
+
+    /// <summary>What it does at a ship, for one that carries raiders there; null for any other.</summary>
+    public ArcFerryProfile? Ferry { get; init; }
+
     /// <summary>How it meets other ARCs: they keep away from its sphere, and nothing moves it.</summary>
     public ArcContactProfile Contact { get; } = ArcContactProfile.For(BodyRadius);
 
@@ -84,7 +90,7 @@ public sealed record ArcCurvePoint(double Seconds, double Value, double Tangent)
 /// <param name="ArriveDistance">It is over the place this near to it, as seen from above, in centimetres.</param>
 /// <param name="Reach">It feels the ground this far below it, in centimetres.</param>
 /// <param name="Speed">How fast it sinks at least, in centimetres per second; up to three times that when it falls behind its curve.</param>
-/// <param name="SettleSeconds">How long it takes from where it felt the ground until it stands, in seconds.</param>
+/// <param name="SettleSeconds">How long its legs take from where it felt the ground until it stands, in seconds; 0 for an ARC without legs, which comes to rest by itself.</param>
 /// <param name="UpShare">How much of its up stays up on a slope, from 0 to 1; the rest follows the ground.</param>
 /// <param name="MaxLean">The most it leans on a slope, in degrees.</param>
 /// <param name="BrokenLegLean">How far it leans toward a leg that is gone, in degrees.</param>

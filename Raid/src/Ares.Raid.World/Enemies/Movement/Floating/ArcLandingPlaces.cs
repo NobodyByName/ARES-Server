@@ -23,6 +23,9 @@ internal sealed class ArcLandingPlaces(ArcFloatingProfile profile, CollisionWorl
 
     private static readonly PlacementFlags s_solid = CollisionChannelMask.Of(GameCollisionChannels.Minion);
 
+    /// <summary>A circle it goes nowhere within, as seen from above: below a ship, whose hull would be its ground. Null for none.</summary>
+    public (Double3 Middle, double Radius)? Away { get; set; }
+
     /// <summary>A place to float to.</summary>
     /// <param name="from">Where the ARC is.</param>
     /// <param name="around">The middle of where it is drawn.</param>
@@ -36,7 +39,7 @@ internal sealed class ArcLandingPlaces(ArcFloatingProfile profile, CollisionWorl
         double distance = radius * Math.Sqrt(random.NextDouble());
         double height = ArcHoverMath.Lerp(profile.Roam.MinHeight, profile.Roam.MaxHeight, random.NextDouble());
         Double3 place = around + new Double3(Math.Cos(angle) * distance, Math.Sin(angle) * distance, 0);
-        return GroundAt(place.X, place.Y, from.Z) is { } ground && place with { Z = ground + height } is var goal && Free(from, goal) ? goal : null;
+        return !Within(place.X, place.Y) && GroundAt(place.X, place.Y, from.Z) is { } ground && place with { Z = ground + height } is var goal && Free(from, goal) ? goal : null;
     }
 
     /// <summary>A place to land on: its ground is flat all around and under the open sky, and the ARC can fly above it in a straight line.</summary>
@@ -48,7 +51,7 @@ internal sealed class ArcLandingPlaces(ArcFloatingProfile profile, CollisionWorl
         double angle = random.NextDouble() * Math.Tau;
         double distance = radius * Math.Sqrt(random.NextDouble());
         (double x, double y) = (from.X + (Math.Cos(angle) * distance), from.Y + (Math.Sin(angle) * distance));
-        if (GroundAt(x, y, from.Z) is not { } ground || !IsFlat(x, y, ground, from.Z))
+        if (Within(x, y) || GroundAt(x, y, from.Z) is not { } ground || !IsFlat(x, y, ground, from.Z))
         {
             return null;
         }
@@ -57,6 +60,8 @@ internal sealed class ArcLandingPlaces(ArcFloatingProfile profile, CollisionWorl
         Double3 above = place with { Z = ground + profile.Roam.MinHeight };
         return Free(from, above) && Free(above, place with { Z = ground + profile.StandHeight + (profile.BodyRadius / 2) }) ? (place, above) : null;
     }
+
+    private bool Within(double x, double y) => Away is { } away && double.Hypot(x - away.Middle.X, y - away.Middle.Y) < away.Radius;
 
     // The height of the highest ground or roof at a place, for an ARC at a height; null where the map has no ground.
     private double? GroundAt(double x, double y, double height) => collision is null ? height - profile.Roam.MinHeight : collision.GroundHeight(x, y, height + Above, Depth, s_solid);
@@ -79,5 +84,13 @@ internal sealed class ArcLandingPlaces(ArcFloatingProfile profile, CollisionWorl
         return true;
     }
 
-    private bool Free(Double3 from, Double3 to) => collision?.SweepSphere(from.ToVector3D(), to.ToVector3D(), profile.BodyRadius, s_solid) is null;
+    /// <summary>Whether the ARC can fly from one place to another in a straight line.</summary>
+    /// <param name="from">The first place.</param>
+    /// <param name="to">The other.</param>
+    /// <returns>Whether nothing is in its way.</returns>
+    public bool Free(Double3 from, Double3 to)
+    {
+        Double3 middle = ArcHoverMath.Up * profile.MiddleHeight;
+        return collision?.SweepSphere((from + middle).ToVector3D(), (to + middle).ToVector3D(), profile.BodyRadius, s_solid) is null;
+    }
 }

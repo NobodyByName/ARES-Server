@@ -28,6 +28,13 @@ internal sealed class ArcFloatBody
     // How far below it the ground is looked for from where it starts to sink, in centimetres.
     private const double GroundReach = 20000;
 
+    // An ARC without legs stands once it is this near to the ground, in centimetres. It sinks on until it lies within the second distance and slower than that in a second.
+    private const double LandedDistance = 25;
+    private const double RestDistance = 0.1;
+
+    // How fast an ARC without legs turns at most while it comes to rest, in radians per second.
+    private const double RestSpin = 1;
+
     private const double ToRadians = Math.PI / 180;
 
     private readonly ArcFloatingProfile _profile;
@@ -43,6 +50,9 @@ internal sealed class ArcFloatBody
     private double _yaw;
     private double _yawRate;
     private double _swaying;
+
+    // Whether it was steered last, so that its lean and its heading have to be read from how it is turned.
+    private bool _steered;
 
     // Since when it is where it is between floating and standing, where it was then and how it was turned.
     private double _stageSeconds;
@@ -96,11 +106,42 @@ internal sealed class ArcFloatBody
     /// <param name="goal">The place for its middle; null to stop where it is.</param>
     /// <param name="speed">Its speed over the ground, in centimetres per second.</param>
     /// <param name="yawRate">How fast it is to turn about its own axis, in radians per second.</param>
-    public void Float(double seconds, Double3? goal, double speed, double yawRate)
+    /// <param name="brakes">Whether it slows down in time on its way up and down. One that climbs as fast as a Reclaimer would hit the ground otherwise.</param>
+    public void Float(double seconds, Double3? goal, double speed, double yawRate, bool brakes = false)
     {
-        Accelerate(seconds, goal ?? At, speed, _profile.Drift.ClimbSpeed);
+        // No faster than half the force of its thruster stops in time: the other half makes up for how slowly it follows.
+        Double3 to = goal ?? At;
+        double climb = _profile.Drift.ClimbSpeed;
+        Accelerate(seconds, to, speed, brakes ? Math.Min(climb, Math.Sqrt(_profile.Drift.MaxAcceleration * Math.Abs(to.Z - At.Z))) : climb);
         Swing(seconds, yawRate);
         Move(seconds);
+    }
+
+    /// <summary>
+    /// Brings it to a place and turns it as it is to be there, without regard to what is in between. Its velocity follows its way
+    /// as slowly as in free flight, so it comes in with its weight and slows down as it gets near, and it leans the way it goes.
+    /// </summary>
+    /// <param name="seconds">For how long, in seconds.</param>
+    /// <param name="place">The place for its middle.</param>
+    /// <param name="turn">How it is to be turned at rest.</param>
+    /// <param name="approachSeconds">It goes as fast as would take it there in this time, in seconds.</param>
+    /// <param name="speed">Its greatest speed, in centimetres per second.</param>
+    /// <param name="spin">How fast it turns at most, in radians per second.</param>
+    public void Steer(double seconds, Double3 place, Quaternion turn, double approachSeconds, double speed, double spin)
+    {
+        Change(seconds, Most((place - At) * (1 / approachSeconds), speed));
+        At += Velocity * seconds;
+        (double x, double y) = Leaning(out _);
+        Quaternion wanted = ArcHoverMath.Multiply(Leaned(x, y), turn);
+        Spin += (Most(Between(Turn, wanted) * (1 / approachSeconds), spin) - Spin) * Math.Min(1, _profile.Drift.Response * seconds);
+        double angle = Spin.Length() * seconds;
+        if (angle > 0)
+        {
+            Double3 axis = Spin * (Math.Sin(angle / 2) / (angle / seconds));
+            Turn = ArcHoverMath.Normalize(ArcHoverMath.Multiply(new Quaternion(axis.X, axis.Y, axis.Z, Math.Cos(angle / 2)), Turn));
+        }
+
+        _steered = true;
     }
 
     /// <summary>Starts to sink to the ground below it.</summary>
@@ -128,8 +169,11 @@ internal sealed class ArcFloatBody
                 Feel(slope);
                 GiveUp(seconds);
                 break;
-            case ArcLandingState.NearlyLanded:
+            case ArcLandingState.NearlyLanded when _profile.Landing.SettleSeconds > 0:
                 Settle(seconds);
+                break;
+            case ArcLandingState.NearlyLanded or ArcLandingState.Landed when _profile.Landing.SettleSeconds <= 0:
+                Rest(seconds);
                 break;
             case ArcLandingState.TakingOff:
                 Follow(seconds, ArcCurve.At(_profile.Takeoff.Curve, _stageSeconds) * _profile.Takeoff.Height, _profile.Takeoff.Speed);
@@ -206,17 +250,55 @@ internal sealed class ArcFloatBody
         }
 
         Enter(ArcLandingState.Landed);
-        (Velocity, Spin, _yawRate, _leaning) = (default, default, 0, default);
+        (Velocity, Spin) = (default, default);
+        Adopt();
+    }
+
+    // Without legs it sinks the last bit by itself, slower and slower, and lies still on the ground.
+    private void Rest(double seconds)
+    {
+        if (Landing == ArcLandingState.Landed && Velocity == default && Spin == default)
+        {
+            return;
+        }
+
+        // Just so slowly that it does not swing past the ground.
+        Steer(seconds, _stand, _standing, 4 / _profile.Drift.Response, _profile.Landing.Speed * CatchUp, RestSpin);
+        if (At.Z < _stand.Z)
+        {
+            (At, Velocity) = (At with { Z = _stand.Z }, Velocity with { Z = 0 });
+        }
+
+        double left = (_stand - At).Length();
+        if (Landing == ArcLandingState.NearlyLanded && left <= LandedDistance)
+        {
+            Enter(ArcLandingState.Landed);
+        }
+
+        if (left < RestDistance && Velocity.Length() < RestDistance && Spin.Length() < RestDistance * ToRadians)
+        {
+            (Velocity, Spin) = (default, default);
+        }
+    }
+
+    // Its lean, its heading and how fast they change, from how it is turned and turns.
+    private void Adopt()
+    {
+        _steered = false;
+        (_yawRate, _leaning) = (Spin.Z, (Spin.Y, -Spin.X));
         Double3 up = ArcHoverMath.Rotate(Turn, ArcHoverMath.Up);
         double lean = ArcHoverMath.Angle(ArcHoverMath.Up, up) * ToRadians;
         Double3 way = ArcHoverMath.SafeNormal2D(up);
         _lean = (way.X * lean, way.Y * lean);
-        Double3 ahead = ArcHoverMath.Rotate(ArcHoverMath.Multiply(ArcHoverMath.Inverse(Leaned()), Turn), new Double3(1, 0, 0));
+        Double3 ahead = ArcHoverMath.Rotate(ArcHoverMath.Multiply(ArcHoverMath.Inverse(Leaned(_lean.X, _lean.Y)), Turn), new Double3(1, 0, 0));
         _yaw = Math.Atan2(ahead.Y, ahead.X);
     }
 
-    private CollisionHit? Below(double reach) => _collision?.SweepSphere(At.ToVector3D(), (At - (ArcHoverMath.Up * reach)).ToVector3D(), _profile.BodyRadius * FeelShare,
+    private CollisionHit? Below(double reach) => _collision?.SweepSphere((At + Middle).ToVector3D(), (At - (ArcHoverMath.Up * reach)).ToVector3D(), _profile.BodyRadius * FeelShare,
         GameCollisionChannels.Minion, CollisionComplexity.Simple);
+
+    // From its middle to the one of the sphere that collides.
+    private Double3 Middle => ArcHoverMath.Up * _profile.MiddleHeight;
 
     // Its velocity comes closer to the one that takes it to its goal, never by more than its thruster can do.
     private void Accelerate(double seconds, Double3 goal, double speed, double climb)
@@ -226,20 +308,36 @@ internal sealed class ArcFloatBody
         double level = Math.Sqrt((way.X * way.X) + (way.Y * way.Y));
         double rise = Math.Abs(way.Z);
         Double3 wanted = (ArcHoverMath.SafeNormal2D(way) * (speed * Math.Min(1, level / drift.EaseDistance))) with { Z = Math.Sign(way.Z) * climb * Math.Min(1, rise / drift.EaseDistance) };
-        Double3 change = (wanted - Velocity) * Math.Min(1, drift.Response * seconds);
-        double most = drift.MaxAcceleration * seconds;
-        double length = change.Length();
-        Velocity += length > most ? change * (most / length) : change;
+        Change(seconds, wanted);
+    }
+
+    private void Change(double seconds, Double3 wanted) => Velocity += Most((wanted - Velocity) * Math.Min(1, _profile.Drift.Response * seconds), _profile.Drift.MaxAcceleration * seconds);
+
+    private static Double3 Most(Double3 value, double most)
+    {
+        double length = value.Length();
+        return length > most ? value * (most / length) : value;
+    }
+
+    // How far its velocity leans it along the world's X and Y, in radians, and its speed over the ground as a share of its greatest.
+    private (double X, double Y) Leaning(out double share)
+    {
+        double level = Math.Sqrt((Velocity.X * Velocity.X) + (Velocity.Y * Velocity.Y));
+        share = Math.Min(1, level / _profile.Drift.HurtSpeed);
+        double most = Math.Atan2(1 - _profile.Lean.UpShare, _profile.Lean.UpShare) * share;
+        return level > 0 ? (Velocity.X / level * most, Velocity.Y / level * most) : (0, 0);
     }
 
     // Its up swings toward where it leans, and it turns about its own axis.
     private void Swing(double seconds, double yawRate)
     {
+        if (_steered)
+        {
+            Adopt();
+        }
+
         ArcFloatLean lean = _profile.Lean;
-        double level = Math.Sqrt((Velocity.X * Velocity.X) + (Velocity.Y * Velocity.Y));
-        double share = Math.Min(1, level / _profile.Drift.HurtSpeed);
-        double most = Math.Atan2(1 - lean.UpShare, lean.UpShare) * share;
-        (double x, double y) = level > 0 ? (Velocity.X / level * most, Velocity.Y / level * most) : (0, 0);
+        (double x, double y) = Leaning(out double share);
         double sway = ArcHoverMath.Lerp(lean.RestSway, lean.Sway, share) * ToRadians;
         _swaying += seconds * lean.SwayFrequency;
         _leaning.X += ((lean.Stiffness * (x - _lean.X)) - (lean.Damping * _leaning.X) + (sway * Math.Sin(_swaying + _swayAlong))) * seconds;
@@ -247,21 +345,22 @@ internal sealed class ArcFloatBody
         (_lean.X, _lean.Y) = (_lean.X + (_leaning.X * seconds), _lean.Y + (_leaning.Y * seconds));
         _yawRate += (yawRate - _yawRate) * Math.Min(1, _profile.Turn.Response * seconds);
         _yaw = Math.IEEERemainder(_yaw + (_yawRate * seconds), Math.Tau);
-        Turn = ArcHoverMath.Normalize(ArcHoverMath.Multiply(Leaned(), Upright(_yaw)));
+        Turn = ArcHoverMath.Normalize(ArcHoverMath.Multiply(Leaned(_lean.X, _lean.Y), Upright(_yaw)));
         Spin = new Double3(-_leaning.Y, _leaning.X, _yawRate);
     }
 
     private void Move(double seconds)
     {
-        (Double3 at, Double3 velocity) = (At, Velocity);
+        (Double3 at, Double3 velocity) = (At + Middle, Velocity);
         Blocked = ArcSliding.Move(_collision, _profile.BodyRadius, ref at, velocity * seconds, ref velocity);
-        (At, Velocity) = (at, velocity);
+        (At, Velocity) = (at - Middle, velocity);
     }
 
-    private Quaternion Leaned()
+    // How a lean along the world's X and Y turns it, in radians.
+    private static Quaternion Leaned(double x, double y)
     {
-        double angle = double.Hypot(_lean.X, _lean.Y);
-        return angle < 1e-9 ? new Quaternion(0, 0, 0, 1) : new Quaternion(-_lean.Y / angle * Math.Sin(angle / 2), _lean.X / angle * Math.Sin(angle / 2), 0, Math.Cos(angle / 2));
+        double angle = double.Hypot(x, y);
+        return angle < 1e-9 ? new Quaternion(0, 0, 0, 1) : new Quaternion(-y / angle * Math.Sin(angle / 2), x / angle * Math.Sin(angle / 2), 0, Math.Cos(angle / 2));
     }
 
     private static Quaternion Upright(double yaw) => new(0, 0, Math.Sin(yaw / 2), Math.Cos(yaw / 2));

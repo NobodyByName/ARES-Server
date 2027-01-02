@@ -2,6 +2,7 @@ using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Physics;
+using Ares.Structs.Game.World;
 
 namespace Ares.Common.Tests;
 
@@ -47,7 +48,21 @@ public sealed class ArcHazardSetsTests
         Assert.Equal((3.0, 20.0, 12.0, 0.5, 800.0, 200.0), (set.Hull!.BuildUpSeconds, set.Hull.ActiveSeconds, set.Hull.CooldownSeconds, set.Hull.TickSeconds, set.Hull.Reach, set.Hull.MiddleHeight));
         Assert.Equal(3, set.ActorClasses().Distinct().Count());
         Assert.Equal(6, set.Capabilities().Select(capability => capability.CapabilityId).Distinct().Count());
-        Assert.Equal([Arcs.Turbine.Class.Class], RealGameData.Data.ArcHazards.ByClass.Keys);
+        Assert.Null(set.Breach);
+        Assert.Empty(RealGameData.Data.ArcHazards.ByClass.Keys.Except([Arcs.Turbine.Class.Class, Arcs.Reclaimer.Class.Class]));
+    }
+
+    [RealDataFact]
+    public void The_reclaimer_lands_docks_takes_off_calls_others_and_is_breached()
+    {
+        ArcHazardSet? set = RealGameData.Data.ArcHazards.ByClass.GetValueOrDefault(Arcs.Reclaimer.Class.Class);
+        Assert.SkipWhen(set is null, "The game data was extracted before it had the Reclaimer");
+        Assert.Equal((null, null, null, null), (set.Mines, set.Strike, set.Thump, set.Hull));
+        Assert.Equal([(true, 2.0), (false, 2.0)], set.Takeoffs.OrderByDescending(takeoff => takeoff.Emergency).Select(takeoff => (takeoff.Emergency, takeoff.Capability.WindUpSeconds)));
+        Assert.Equal((10000.0, 2.0, 3.0), (set.Alert!.Range, set.Alert.Capability.WindUpSeconds, set.Alert.Capability.WindDownSeconds));
+        Assert.Equal((0.0, 0.5), (set.Land!.WindUpSeconds, set.Dock!.WindUpSeconds));
+        Assert.Equal((3.0, 0.5, 20.0, 100.0), (set.Breach!.Interaction.HoldSeconds, set.Breach.Interaction.AlignmentSeconds, set.Breach.Seconds, set.Breach.Place.Z));
+        Assert.Equal(5, set.Capabilities().Select(capability => capability.CapabilityId).Distinct().Count());
     }
 
     [RealDataTheory]
@@ -67,6 +82,7 @@ public sealed class ArcHazardSetsTests
     [InlineData("shock")]
     [InlineData("call")]
     [InlineData("hull")]
+    [InlineData("breach")]
     public void Hazards_that_cannot_belong_to_their_arc_are_refused(string fault)
     {
         ArcHazardSet set = OnPart(Turbine with { ArcClass = s_model.ArcClass }, 0);
@@ -89,6 +105,7 @@ public sealed class ArcHazardSetsTests
             "trail" => set with { Strike = strike with { Seeker = strike.Seeker with { Radius = 0 } } },
             "shock" => set with { Thump = set.Thump! with { Push = BlastPush.Even(0, ForceMagnitude.Medium, ForceMagnitude.Small) } },
             "call" => set with { Alert = set.Alert! with { Range = -1 } },
+            "breach" => set with { Breach = new ArcBreach(new BunkerInteraction(StandardInteractionType.Hold, 0, 0.5, "/Game/Breach"), default, 20) },
             _ => set with { Hull = set.Hull! with { TickSeconds = 0 } },
         };
         Assert.Throws<GameDataException>(() => Build(faulty));

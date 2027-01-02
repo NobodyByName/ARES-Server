@@ -72,7 +72,7 @@ internal sealed class ArcThumping(ArcThump thump, ArcAbility ability, ArcFloatin
 }
 
 /// <summary>
-/// A take-off of an ARC that stands on its legs: it winds up and leaves, and the mines around it go off some time later. The
+/// A take-off of an ARC that stands on the ground: it winds up and leaves, and the mines around it go off some time later. The
 /// usual one waits for the shock that runs; the quick one does not.
 /// </summary>
 /// <param name="takeoff">The take-off (game data).</param>
@@ -81,7 +81,7 @@ internal sealed class ArcThumping(ArcThump thump, ArcAbility ability, ArcFloatin
 /// <param name="thumping">The ARC's shock, or null for one without.</param>
 /// <param name="sequence">The ARC's sequence.</param>
 /// <param name="log">The ARC's log.</param>
-internal sealed class ArcTakingOff(ArcTakeoff takeoff, ArcAbility ability, ArcFloating ground, ArcThumping? thumping, ArcCapabilitySequence sequence, ArcFireLog log) : IArcAbility
+internal sealed class ArcTakingOff(ArcTakeoff takeoff, ArcAbility ability, ArcDrifting ground, ArcThumping? thumping, ArcCapabilitySequence sequence, ArcFireLog log) : IArcAbility
 {
     // Name of the log line of each take-off.
     private const string EventName = "raid_arc_takeoff";

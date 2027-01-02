@@ -34,8 +34,11 @@ internal sealed class ArcReactiveShield(ArcReactiveShieldProfile profile, ArcDea
     /// <inheritdoc/>
     public double Radius => profile.Radius;
 
-    /// <summary>Its middle is that of the frame.</summary>
-    public double Height => 0;
+    /// <inheritdoc/>
+    public double Height => profile.Height;
+
+    /// <summary>Whether the ARC puts it up as soon as it may, whatever happens around it: one that was breached does.</summary>
+    public Func<double, bool>? Wanted { get; init; }
 
     /// <inheritdoc/>
     public double Seconds { get; private set; } = profile.Seconds;
@@ -96,13 +99,15 @@ internal sealed class ArcReactiveShield(ArcReactiveShieldProfile profile, ArcDea
         }
 
         bool hurt = _hurt.Sum(static each => each.Share) >= profile.DamageShare;
-        if (!hurt && !world.ThrownNear(arc, profile.Radius + profile.ObjectDistance, profile.ObjectSpeed))
+        bool wanted = Wanted?.Invoke(now) == true;
+        if (!hurt && !wanted && !world.ThrownNear(arc, profile.Radius + profile.ObjectDistance, profile.ObjectSpeed))
         {
             return;
         }
 
         (_hits, _upSince, Seconds, View) = (hits, now, profile.Seconds, new ArcShieldView(true, hits, false));
-        world.Log(EventName, arc, string.Create(CultureInfo.InvariantCulture, $"put up its shield for {(hurt ? "damage" : "something thrown at it")}, with {hits} hits"), now);
+        string why = hurt ? "damage" : wanted ? "its take-off" : "something thrown at it";
+        world.Log(EventName, arc, string.Create(CultureInfo.InvariantCulture, $"put up its shield for {why}, with {hits} hits"), now);
     }
 
     /// <summary>The ARC took damage.</summary>
