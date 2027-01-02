@@ -63,9 +63,10 @@ public sealed record LooseLoot(IReadOnlyList<LooseItemPlacement> Placements, Loo
     /// <param name="seed">The raid's seed.</param>
     /// <param name="collision">The raid's static collision, or null.</param>
     /// <param name="bodies">The items' bodies by usable index; an item without one lies with its origin on the ground.</param>
+    /// <param name="map">The raid's map name or location tag, used to drop map-specific door keys; null drops no keys.</param>
     /// <returns>The loose items.</returns>
     public static LooseLoot Roll(LooseItemRolls rolls, IReadOnlyList<LooseItemSocket> sockets, LootSpawnRules rules, LootRules lootRules, IReadOnlyCollection<string> activeDataLayers,
-        int seed, CollisionWorld? collision, IReadOnlyDictionary<ushort, PickupBody>? bodies = null)
+        int seed, CollisionWorld? collision, IReadOnlyDictionary<ushort, PickupBody>? bodies = null, string? map = null)
     {
         ArgumentNullException.ThrowIfNull(rolls);
         ArgumentNullException.ThrowIfNull(sockets);
@@ -114,7 +115,7 @@ public sealed record LooseLoot(IReadOnlyList<LooseItemPlacement> Placements, Loo
         for (int index = 0; index < servable.Count; index++)
         {
             if (!selection.Spawns[index]
-                || (lists[index] is { } list ? rolls.Roll(list, contents) : rolls.Roll(servable[index].Tag, selection.Values[index], contents)) is not { } stack)
+                || (lists[index] is { } list ? rolls.Roll(list, contents) : rolls.Roll(servable[index].Tag, selection.Values[index], contents, map)) is not { } stack)
             {
                 continue;
             }

@@ -85,14 +85,37 @@ public sealed class LooseItemRolls
         return MergedLootProfile.Resolve(_content.Profiles, tag, null);
     }
 
+    /// <summary>The door keys of a map that a loose item socket tag's placement list accepts.</summary>
+    /// <param name="tag">The loose item socket's tag.</param>
+    /// <param name="map">The raid's map name or location tag.</param>
+    /// <returns>The matching keys; empty when key drops are disabled or none fit.</returns>
+    public IReadOnlyList<ItemDefinition> KeysFor(string tag, string map)
+    {
+        ArgumentNullException.ThrowIfNull(tag);
+        ArgumentNullException.ThrowIfNull(map);
+        return LootContentRolls.MapKeyTag(_content.Keys, map) is not { } keyTag
+            ? []
+            : [.. _allowed.Where(item => item.DropTags.Any(drop => LootTags.IsTagOrBelow(drop, keyTag)) && LootContentRolls.MatchesContainerTag(item, tag))];
+    }
+
     /// <summary>Draws the stack of a loose item socket.</summary>
     /// <param name="tag">The loose item socket's tag.</param>
     /// <param name="value">Loot value of the area around the socket.</param>
     /// <param name="random">The raid's random numbers for loose item contents.</param>
+    /// <param name="map">The raid's map name or location tag, used to drop map-specific door keys; null drops no keys.</param>
     /// <returns>The stack, or null when the socket can hold nothing.</returns>
-    public LootStack? Roll(string tag, PointOfInterestLootValue value, Random random)
+    public LootStack? Roll(string tag, PointOfInterestLootValue value, Random random, string? map = null)
     {
         ArgumentNullException.ThrowIfNull(random);
+        if (map is not null && _content.Keys is { LooseChance: > 0 } keys)
+        {
+            IReadOnlyList<ItemDefinition> mapKeys = KeysFor(tag, map);
+            if (mapKeys.Count > 0 && random.NextDouble() < keys.LooseChance)
+            {
+                return new LootStack(mapKeys[random.Next(mapKeys.Count)], 1, 1);
+            }
+        }
+
         MergedLootProfile profile = Profile(tag);
         LooseCandidate[] candidates = ProfileCandidates(tag, profile);
         List<(LootTypeEntry? Entry, double Weight)> sources = Sources(tag, candidates, profile);
