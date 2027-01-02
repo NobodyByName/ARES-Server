@@ -308,7 +308,7 @@ public sealed partial class RaidInventory
                 SyncActiveShield();
             }
         }
-    } = [];
+    }
 
     /// <summary>The current container state carried in each pawn frame.</summary>
     public PendulumVariable Blackboard { get; private set; }
