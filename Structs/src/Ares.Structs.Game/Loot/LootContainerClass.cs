@@ -79,4 +79,7 @@ public sealed record LootContainerClass(
 
     /// <summary>Whether players can only take items out of it, not put any in.</summary>
     public bool TakeOnly { get; init; }
+
+    /// <summary>Loot type of its item container (<c>Loot.*</c>), which a map can replace for a container it places; null for none, and in older game data.</summary>
+    public string? LootType { get; init; }
 }

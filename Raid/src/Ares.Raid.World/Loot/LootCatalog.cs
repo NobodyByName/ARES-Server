@@ -493,14 +493,15 @@ public sealed class LootCatalog
     }
 
     // Gives a container the next ids, draws its contents (from the operator rule that sets them, else the default roll)
-    // and indexes it by its interaction and its place. Its own loot type is its tag when no container type lists its class.
+    // and indexes it by its interaction and its place. Its own loot type, else its class's, is its tag when no container type
+    // lists its class.
     private LootContainer Place(LootContainerSource source, Vector3D location, Rotator rotation, LootSocket? socket, LootContainerClass type, ulong archetype, ulong animation,
         string? id, string? lootType = null)
     {
         ulong guid = _nextGuid;
         ulong[] parts = [.. type.Components.Select((_, index) => guid + (2 * (ulong)(index + 1)))];
         _nextGuid = guid + (2 * (ulong)(type.Components.Count + 1));
-        string? tag = socket?.ContainerTag ?? LootSocketClasses.ContainerTag(_loot, type.Container.Class) ?? lootType;
+        string? tag = socket?.ContainerTag ?? LootSocketClasses.ContainerTag(_loot, type.Container.Class) ?? lootType ?? type.LootType;
         PointOfInterestLootValue value = _areas.At(location);
         LootContents contents = Draw(id, tag, type, value);
         LootContainer container = new(_containers.Count, source, location, rotation, socket, type, guid, archetype, animation, parts, tag, value, contents, id)

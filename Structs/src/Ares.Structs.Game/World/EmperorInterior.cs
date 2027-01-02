@@ -60,6 +60,24 @@ public static class EmperorInteriorMembers
     /// <summary>Class whose replication layout the weak points use: their Blueprint adds no replicated member.</summary>
     public const string WeakPointClass = ClassPaths.SignalWeakPoint;
 
+    /// <summary>Tags of what is in the containers: that of the hatches in the walls, the one the level gives about half of them instead, and that of the payloads.</summary>
+    public static IReadOnlyList<string> LootTypes { get; } = ["Loot.Activity.Collector.Hatch", "Loot.Activity.Collector.HatchLow", "Loot.Activity.Collector.Payload"];
+
+    /// <summary>
+    /// Packages of the Blueprints a spawner of payloads can place instead of one to search: a payload that explodes, and one
+    /// that is plain scenery. Clients never get the scenery, as its class does not replicate.
+    /// </summary>
+    public static IReadOnlyList<string> OtherPayloads { get; } =
+    [
+        "/Game/Pioneer/Environment/POI/FrozenTrail/Walker_01/CarrierCoupler/BP_WalkerPayload_Unstable",
+        "/Game/Pioneer/Environment/POI/FrozenTrail/Walker_01/WalkerInterior/BP_PayloadStatic_02",
+    ];
+
+    /// <summary>Whether a class is one of <see cref="OtherPayloads"/>.</summary>
+    /// <param name="path">Path of the class.</param>
+    /// <returns>True for a payload nobody can search.</returns>
+    public static bool IsOtherPayload(string path) => OtherPayloads.Any(blueprint => path.StartsWith(blueprint + ".", StringComparison.Ordinal));
+
     /// <summary>Packages of the Blueprint of the field.</summary>
     public static IReadOnlyList<string> FieldBlueprints { get; } = ["/Game/Pioneer/Interactables/MovingPlatforms/Collector/BP_Collector_Electrofield_01"];
 

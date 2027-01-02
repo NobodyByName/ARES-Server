@@ -96,7 +96,7 @@ internal sealed record MapExtraction
         return new MapExtraction
         {
             Name = name,
-            ContainerClasses = [.. LootDefinitionExtractor.MapContainerClasses(packages, levels.Packages)],
+            ContainerClasses = [.. LootDefinitionExtractor.MapContainerClasses(packages, levels.Packages.Concat(levels.Whole.Select(level => level.Cell.PackageName)))],
             Collision = collision,
             Summary = summary,
             World = world,

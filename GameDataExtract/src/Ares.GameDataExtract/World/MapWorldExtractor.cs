@@ -68,7 +68,9 @@ internal static partial class MapWorldExtractor
 
         foreach (MapCell cell in levels.Whole.Select(level => level.Cell))
         {
-            ladders.ReadCell(cell, packages.Load(cell.PackageName) ?? throw new InvalidDataException($"{cell.PackageName} is not in the game archives"));
+            CookedPackage package = packages.Load(cell.PackageName) ?? throw new InvalidDataException($"{cell.PackageName} is not in the game archives");
+            placed.ReadCell(cell, package);
+            ladders.ReadCell(cell, package);
         }
 
         (ImmutableArray<LootSocketMesh> meshes, ImmutableArray<LootSocket> socketRows, ImmutableArray<LooseItemSocket> looseRows) = sockets.Build();

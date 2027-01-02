@@ -19,11 +19,11 @@ public static class LootContainerBlueprintMembers
 
     /// <summary>
     /// Name prefixes of container Blueprint packages. The card reader is the printer of the Locked Gate's security codes; the
-    /// containers of the onboarding raid have names of their own.
+    /// containers inside the fallen Emperor and those of the onboarding raid have names of their own.
     /// </summary>
     public static IReadOnlyList<string> BlueprintPrefixes { get; } =
     [
-        "BP_SalvageContainer_", "BP_SocketContainer_", "BP_CardReader",
+        "BP_SalvageContainer_", "BP_SocketContainer_", "BP_CardReader", "BP_WalkerPanel_Dynamic_", "BP_WalkerPayload_Dynamic_",
         "BP_DownedRaider_Onboarding", "BP_MedicalBag_Onboarding", "BP_RaiderBackpack_Onboarding", "BP_Shrub_Onboarding", "BP_TutorialContainer_Onboarding",
     ];
 
