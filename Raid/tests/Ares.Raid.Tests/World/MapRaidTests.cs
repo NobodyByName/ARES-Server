@@ -13,6 +13,7 @@ using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
+using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.World;
 
 namespace Ares.Raid.Tests.World;
@@ -306,6 +307,29 @@ public sealed class MapRaidTests
         return;
 
         bool Used(string? layer) => layer is null || raid.ActiveDataLayers.Contains(layer);
+    }
+
+    [Theory]
+    [MemberData(nameof(Maps))]
+    public void A_raid_holds_a_few_keys_and_only_those_of_its_own_map(string name)
+    {
+        const string Keys = "Item.Drop.Type.Salvage.Key";
+        RaidWorlds worlds = new(Load(name), () => 0, null, () => 7919);
+        worlds.Prepare("match", [1]);
+        RaidWorld raid = worlds.Current!;
+        string map = raid.GameData.Data.RaidMaps.Single(known => known.World == name).LocationTag.Split('.')[^1];
+
+        ItemDefinition[] found =
+        [
+            .. raid.Loot.Containers.SelectMany(container => raid.Loot.Draw(container).Stacks).Concat(raid.LooseLoot.Placements.Select(placement => placement.Stack))
+                .Select(stack => stack.Item).Where(item => item.DropTags.Any(tag => tag.StartsWith(Keys, StringComparison.OrdinalIgnoreCase))),
+        ];
+
+        Assert.All(found, key => Assert.Contains($"{Keys}.{map}", key.DropTags, StringComparer.OrdinalIgnoreCase));
+
+        // The game doesn't say where the keys of Blue Gate and Stella Montis lie.
+        bool placed = raid.GameData.Data.Items.ByTechnicalName.Values.Any(item => item.LootPlacements.Count > 0 && item.DropTags.Contains($"{Keys}.{map}", StringComparer.OrdinalIgnoreCase));
+        Assert.InRange(found.Length, placed ? 1 : 0, placed ? 40 : 0);
     }
 
     /// <summary>

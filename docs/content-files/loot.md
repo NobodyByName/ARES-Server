@@ -157,7 +157,8 @@ industrial lockers and crates, car trunks, and non-nature loose spots), excludin
 and nature spots. Only keys carrying the raid's own map tag (`Item.Drop.Type.Salvage.Key.<Map>`) drop on that map.
 
 The game files don't say how often keys appear, so the shipped values in `keys` are guesses: `containerChance` is `0.015`
-(1.5% per qualifying container with a free slot) and `looseChance` is `0.01` (1% per qualifying loose item socket).
+(1.5% per qualifying container with a free slot) and `looseChance` is `0.01` (1% per qualifying loose item socket). With those, a
+raid on a big map holds 8 to 15 keys, and one on Riven Tides about 4. Every key of a map comes equally often, rare ones too.
 
 Keys without `lootPlacements` in the game files (the Blue Gate utility keys, Stella Montis / Mountain Compound utility keys,
 the Patrol Car Key, and the Spaceport bunker event key) are left out of automatic placement-based drops because the game files
