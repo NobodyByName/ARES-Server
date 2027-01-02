@@ -31,6 +31,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
 - **Walks you trained yourself:** a Leaper, a Bastion, a Bombardier or a Bully can walk as it learned to with
   [ARES's training](WalkTraining/README.md). [One command](docs/content-files/arc-movement.md#walks-trained-with-ares) puts a walk
   into `my-changes/`. An ARES-Editor older than this version doesn't open with one in there.
+- **Four more hooks for [plugins](docs/plugins.md#what-a-plugins-code-can-do)** (level 3): whom ARCs notice, how much damage players
+  and ARCs take, and how much loot a raid has. A plugin can also mark a player for everybody else.
 
 ### Changed
 

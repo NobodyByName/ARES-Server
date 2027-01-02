@@ -120,7 +120,8 @@ public sealed partial class WorldArcs
             ArcPose pose = ferry.Pose;
             foreach (ArcSensedPlayer player in players)
             {
-                if (player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno && Feels(ferry.Ferry.Touch, pose.Location, player))
+                if (player.Status is PlayerStateStatus.Alive or PlayerStateStatus.Dbno && Feels(ferry.Ferry.Touch, pose.Location, player)
+                    && CanTarget?.Invoke(arc, player.Target) != false)
                 {
                     motion.Senses?.Provoke(player.Target, player.Location, pose, now);
                 }

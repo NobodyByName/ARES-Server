@@ -149,7 +149,7 @@ public sealed partial class RaidWorld
         State = new WorldState(worlds.Replication, Imports, GameData, matchId, seed, Timer, worlds.Condition);
         ReplicationContext replication = worlds.Replication;
         SightBlockers = new VisibilityBlockerIndex(GameData.VisibilityBlockers, GameData.VisibilityBlockerRadii, ActiveDataLayers);
-        LootSpawnRules lootRules = worlds.LootRules.ForRaid(round.ContentQuery, seed);
+        LootSpawnRules lootRules = Plugins.ChangeLootRules(this, worlds.LootRules.ForRaid(round.ContentQuery, seed));
         LootValueAreas lootValues = new(lootRules.Areas);
         AreaLootValueCatalog = worlds.AreaLootValues;
         AreaLootValues = new AreaLootValues([.. lootRules.Areas.Where(area => area.DynamicLootValue)]);
@@ -216,12 +216,14 @@ public sealed partial class RaidWorld
         _ = Collision?.WithoutFoliage;
         Quests = new RaidQuests(GameData.QuestPlaces);
         Experience = new RaidExperience(GameData.Experience.Rules, Player, Clock);
-        PlayerDamage = new PlayerDamageLog(Experience, CanHurt) { Taken = PlayerDamaged };
+        PlayerDamage = new PlayerDamageLog(Experience, CanHurt) { Taken = PlayerDamaged, DamageMultiplier = Plugins.ScalesDamage ? DamageScale : null };
         Hazards = RoundHazards.Of(round, GameData, ActiveDataLayers, PlayerDamage, seed, FlashFreezes);
         Arcs = new WorldArcs(replication, Imports, GameData.ArcBuilds, GameData.ArcDamage, Collision, StartedAt, worlds.Profile)
         {
             Players = SensedPlayers,
             PlayerLocations = () => [.. PlayerLocations()],
+            CanTarget = Plugins.OverridesArcTargets ? CanArcTarget : null,
+            DamageMultiplier = Plugins.ScalesArcDamage ? ArcDamageScale : null,
             Dormancy = true,
             SightBlockers = SightBlockers,
             Smoke = () => Gas.Smoke,

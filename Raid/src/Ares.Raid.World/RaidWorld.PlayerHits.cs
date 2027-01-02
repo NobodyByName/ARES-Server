@@ -151,6 +151,39 @@ public sealed partial class RaidWorld
         _ = victim.Burning.Apply(burn, source, WorldSeconds(Clock()));
     }
 
+    /// <summary>
+    /// Marks a player for everybody else who is in the raid now, squadmates included, as Tracker Rounds do for their shooter. For
+    /// plugins: ARES itself never calls it. The client picks the mark's color.
+    /// </summary>
+    /// <param name="target">The player to mark.</param>
+    /// <param name="durationSeconds">How long the mark lasts, in seconds.</param>
+    /// <returns>How many players get the mark.</returns>
+    public int TagPlayerForOthers(RaidPlayer target, double durationSeconds)
+    {
+        ArgumentNullException.ThrowIfNull(target);
+        if (durationSeconds <= 0 || !double.IsFinite(durationSeconds) || State.FindPlayer(target.Id) is not { } targetWorld)
+        {
+            return 0;
+        }
+
+        double worldNow = WorldSeconds(Clock());
+        _ = target.MarkTagged(durationSeconds, worldNow);
+        Vector3D location = target.Motion?.Motion.Position ?? target.Spawn.Location;
+        int tagged = 0;
+        foreach (RaidPlayer observer in Players)
+        {
+            if (observer.Id == target.Id || observer.Left || observer.Departed)
+            {
+                continue;
+            }
+
+            observer.MarkTargetTagged(targetWorld.Pawn, target.Id, arc: null, new Vector3D(0, 0, 0), location, durationSeconds, worldNow);
+            tagged++;
+        }
+
+        return tagged;
+    }
+
     // Marks a player when hit by a firearm with Tracker Rounds (TaggingTime > 0) and queues Client_AddTag on the shooter's TaggingComponent.
     private void MarkTagged(RaidPlayer victim, long shooterId, FiredShot shot, BulletHit hit)
     {

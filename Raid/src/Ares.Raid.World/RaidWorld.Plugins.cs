@@ -1,3 +1,4 @@
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Plugins;
 
@@ -10,6 +11,18 @@ public sealed partial class RaidWorld
 
     // The code of the plugins, which the raid calls at its hooks.
     private RaidPlugins Plugins { get; }
+
+    // Whether an ARC may sense, target, or be provoked by a player component.
+    private bool CanArcTarget(WorldArc arc, ulong target) =>
+        PlayerOf(target) is not { } player || Plugins.CanArcTarget(this, arc, player) != false;
+
+    // Incoming damage multiplier for a player hit, ignoring negative or non-finite answers.
+    private double DamageScale(long? attacker, RaidPlayer victim) =>
+        Plugins.DamageMultiplier(this, attacker is { } id ? Player(id) : null, victim) is { } scale && double.IsFinite(scale) && scale >= 0 ? scale : 1;
+
+    // Multiplier of an attack on an ARC, ignoring negative or non-finite answers.
+    private double ArcDamageScale(WorldArc arc, uint instigator) =>
+        Plugins.ArcDamageMultiplier(this, arc, OwnerOf(instigator) is { } id ? Player(id) : null) is { } scale && double.IsFinite(scale) && scale >= 0 ? scale : 1;
 
     // Asks the plugins what they add to the results of the players who left, once nothing more happens to their characters.
     private void CompleteResults()

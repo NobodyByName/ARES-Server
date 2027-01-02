@@ -3,6 +3,7 @@ using System.Text.Json.Nodes;
 using Ares.Common.Game.Plugins;
 using Ares.Common.Logging;
 using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 
 namespace Ares.Raid.World.Plugins;
@@ -16,6 +17,10 @@ public sealed class RaidPlugins
     private readonly PluginHook<RaidPlugin> _raidStarted;
     private readonly PluginHook<RaidPlugin> _tick;
     private readonly PluginHook<RaidPlugin> _canHurt;
+    private readonly PluginHook<RaidPlugin> _canArcTarget;
+    private readonly PluginHook<RaidPlugin> _damageMultiplier;
+    private readonly PluginHook<RaidPlugin> _arcDamageMultiplier;
+    private readonly PluginHook<RaidPlugin> _changeLootRules;
     private readonly PluginHook<RaidPlugin> _playerDied;
     private readonly PluginHook<RaidPlugin> _arcDamaged;
     private readonly PluginHook<RaidPlugin> _resultFor;
@@ -36,6 +41,10 @@ public sealed class RaidPlugins
         _raidStarted = Hook(nameof(RaidPlugin.OnRaidStarted));
         _tick = Hook(nameof(RaidPlugin.OnTick));
         _canHurt = Hook(nameof(RaidPlugin.CanHurt));
+        _canArcTarget = Hook(nameof(RaidPlugin.CanArcTarget));
+        _damageMultiplier = Hook(nameof(RaidPlugin.DamageMultiplier));
+        _arcDamageMultiplier = Hook(nameof(RaidPlugin.ArcDamageMultiplier));
+        _changeLootRules = Hook(nameof(RaidPlugin.ChangeLootRules));
         _playerDied = Hook(nameof(RaidPlugin.OnPlayerDied));
         _arcDamaged = Hook(nameof(RaidPlugin.OnArcDamaged));
         _resultFor = Hook(nameof(RaidPlugin.ResultFor));
@@ -110,6 +119,31 @@ public sealed class RaidPlugins
     /// <summary>Whether one player may hurt another, or null when no plugin says (<see cref="RaidPlugin.CanHurt"/>).</summary>
     internal bool? CanHurt(RaidWorld raid, RaidPlayer attacker, RaidPlayer victim) =>
         _canHurt.Ask((raid, attacker, victim), static (plugin, on) => plugin.CanHurt(on.raid, on.attacker, on.victim));
+
+    /// <summary>Whether a plugin overrides which players ARCs may target (<see cref="RaidPlugin.CanArcTarget"/>).</summary>
+    internal bool OverridesArcTargets => !_canArcTarget.IsUnused;
+
+    /// <summary>Whether an ARC may sense, target, or be provoked by a player, or null when no plugin says (<see cref="RaidPlugin.CanArcTarget"/>).</summary>
+    internal bool? CanArcTarget(RaidWorld raid, WorldArc arc, RaidPlayer player) =>
+        _canArcTarget.Ask((raid, arc, player), static (plugin, on) => plugin.CanArcTarget(on.raid, on.arc, on.player));
+
+    /// <summary>Whether a plugin scales incoming damage to players (<see cref="RaidPlugin.DamageMultiplier"/>).</summary>
+    internal bool ScalesDamage => !_damageMultiplier.IsUnused;
+
+    /// <summary>The incoming damage multiplier for a player hit, or null when no plugin says (<see cref="RaidPlugin.DamageMultiplier"/>).</summary>
+    internal double? DamageMultiplier(RaidWorld raid, RaidPlayer? attacker, RaidPlayer victim) =>
+        _damageMultiplier.Ask((raid, attacker, victim), static (plugin, on) => plugin.DamageMultiplier(on.raid, on.attacker, on.victim));
+
+    /// <summary>Whether a plugin scales incoming bullet damage to ARCs (<see cref="RaidPlugin.ArcDamageMultiplier"/>).</summary>
+    internal bool ScalesArcDamage => !_arcDamageMultiplier.IsUnused;
+
+    /// <summary>The incoming bullet damage multiplier for an ARC hit, or null when no plugin says (<see cref="RaidPlugin.ArcDamageMultiplier"/>).</summary>
+    internal double? ArcDamageMultiplier(RaidWorld raid, WorldArc arc, RaidPlayer? attacker) =>
+        _arcDamageMultiplier.Ask((raid, arc, attacker), static (plugin, on) => plugin.ArcDamageMultiplier(on.raid, on.arc, on.attacker));
+
+    /// <summary>The raid's loot spawn rules after the plugins changed them (<see cref="RaidPlugin.ChangeLootRules"/>).</summary>
+    internal LootSpawnRules ChangeLootRules(RaidWorld raid, LootSpawnRules rules) =>
+        _changeLootRules.Change(rules, raid, static (plugin, current, raid) => plugin.ChangeLootRules(raid, current));
 
     /// <summary>A player's character died (<see cref="RaidPlugin.OnPlayerDied"/>).</summary>
     internal void PlayerDied(RaidWorld raid, RaidPlayer player, PlayerDeath death) =>
