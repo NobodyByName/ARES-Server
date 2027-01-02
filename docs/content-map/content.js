@@ -2860,7 +2860,7 @@ globalThis.AresContent = {
               "name": "Heavy Shield",
               "technical": "DA_Item_Armor_HeavyBody",
               "status": "present",
-              "note": "No equip charge-up. Slows running and sprinting by 10%; not yet shown in a live run.",
+              "note": "Put on during a raid, it charges up from 0; a hit meanwhile stops that, which is a guess. Slows running and sprinting by 10%. Neither shown in a live run yet.",
               "waitingOn": [
                 "durability"
               ]
@@ -2869,7 +2869,7 @@ globalThis.AresContent = {
               "name": "Light Shield",
               "technical": "DA_Item_Armor_LightBody",
               "status": "working",
-              "note": "No equip charge-up.",
+              "note": "Put on during a raid, it charges up from 0, which no live run has shown yet; a hit meanwhile stops that, which is a guess.",
               "waitingOn": [
                 "durability"
               ]
@@ -2878,7 +2878,7 @@ globalThis.AresContent = {
               "name": "Medium Shield",
               "technical": "DA_Item_Armor_MediumBody",
               "status": "working",
-              "note": "No equip charge-up. Slows running and sprinting by 5%, which no live run has shown yet.",
+              "note": "Put on during a raid, it charges up from 0; a hit meanwhile stops that, which is a guess. Slows running and sprinting by 5%. Neither shown in a live run yet.",
               "waitingOn": [
                 "durability"
               ]

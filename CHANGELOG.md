@@ -34,6 +34,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   wasn't running.
 - Security lockers have a [loot pool](docs/content-files/loot.md) of their own, `SecurityLockers`. What you changed in
   `RaiderWeapons` no longer reaches them: put it into `SecurityLockers` too.
+- A shield put on during a raid starts empty and climbs back to the charge it had, as in the official game. The one you start the
+  raid with is full right away.
 
 ### Good to know
 

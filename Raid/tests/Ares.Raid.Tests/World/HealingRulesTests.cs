@@ -130,7 +130,7 @@ public sealed class HealingRulesTests
             speedMultiplier,
             speedMultiplier);
 
-        ShieldRepair chargeUp = HealingRules.StartShieldChargeUp(shield, maxArmor - 10);
+        ShieldRepair chargeUp = HealingRules.StartShieldChargeUp(shield, maxArmor - 10, maxArmor);
 
         Assert.Equal(10, chargeUp.Total, Precision);
         Assert.Equal(0.5, chargeUp.StepAmount, Precision);
@@ -156,7 +156,7 @@ public sealed class HealingRulesTests
             1,
             1);
 
-        ShieldRepair chargeUp = HealingRules.StartShieldChargeUp(shield, 40);
+        ShieldRepair chargeUp = HealingRules.StartShieldChargeUp(shield, 40, 40);
 
         Assert.Equal(0, chargeUp.Total, Precision);
         Assert.Equal(0, chargeUp.Steps);

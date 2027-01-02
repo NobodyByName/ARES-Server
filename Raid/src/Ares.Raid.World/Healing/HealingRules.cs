@@ -117,17 +117,10 @@ public static class HealingRules
     }
 
     /// <summary>
-    /// The charge-up a newly equipped shield (<see cref="ShieldDefinition.EquipChargeUp"/>) starts when its active charge
-    /// is below its stored charge: restores the missing charge in steps of <c>ArmorPerSecond × ReceivePeriod</c> every
-    /// <c>ReceivePeriod</c> seconds after <c>InitialExtraDelay</c>.
-    /// </summary>
-    public static ShieldRepair StartShieldChargeUp(ShieldDefinition shield, double shieldHealth) =>
-        StartShieldChargeUp(shield, shieldHealth, shield.MaxArmorHealth);
-
-    /// <summary>
     /// The charge-up a newly equipped shield (<see cref="ShieldDefinition.EquipChargeUp"/>) starts from
     /// <paramref name="shieldHealth"/> up to <paramref name="targetHealth"/> (capped at
-    /// <see cref="ShieldDefinition.MaxArmorHealth"/>).
+    /// <see cref="ShieldDefinition.MaxArmorHealth"/>): the missing charge in steps of <c>ArmorPerSecond × ReceivePeriod</c>
+    /// every <c>ReceivePeriod</c> seconds after <c>InitialExtraDelay</c>.
     /// </summary>
     public static ShieldRepair StartShieldChargeUp(ShieldDefinition shield, double shieldHealth, double targetHealth)
     {

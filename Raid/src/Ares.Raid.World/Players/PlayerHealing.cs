@@ -58,12 +58,12 @@ public sealed record HealTick(double Amount, double PreviousHealth, double Curre
 /// <summary>A shield repair over time running on a character's equipped shield.</summary>
 public sealed class ShieldRepairRun
 {
-    internal ShieldRepairRun(HealingItemDefinition item, ShieldRepair repair, uint startFrame, Guid shield, ShieldRepairShown shown)
+    internal ShieldRepairRun(HealingItemDefinition item, ShieldRepair repair, uint startFrame, int shieldGeneration, ShieldRepairShown shown)
     {
         Item = item;
         Repair = repair;
         StartFrame = startFrame;
-        Shield = shield;
+        ShieldGeneration = shieldGeneration;
         Shown = shown;
     }
 
@@ -76,8 +76,8 @@ public sealed class ShieldRepairRun
     /// <summary>Input frame it started on.</summary>
     public uint StartFrame { get; internal set; }
 
-    /// <summary>Inventory identity of the shield it repairs.</summary>
-    public Guid Shield { get; }
+    /// <summary>Which equipping of a shield it repairs (<see cref="PlayerVitals.ShieldEquipGeneration"/>); it ends when the shield comes off.</summary>
+    internal int ShieldGeneration { get; }
 
     /// <summary>The repair as the character's health component shows it.</summary>
     public ShieldRepairShown Shown { get; }
@@ -287,15 +287,14 @@ public sealed partial class PlayerHealing
             case HealingEffectKind.Shield when item.OverTime:
             {
                 ShieldVitals shield = _vitals.Shield;
-                if (_vitals.ShieldItem is not { } equipped || !_vitals.HasShield)
+                if (!_vitals.HasShield)
                 {
                     LogUse(item, by, 0, before);
                     break;
                 }
 
-                EndChargeUp("repaired");
                 ShieldRepair repair = HealingRules.StartShieldRepair(item, shield.Health);
-                ShieldRepair = new ShieldRepairRun(item, repair, frame, equipped.Id,
+                ShieldRepair = new ShieldRepairRun(item, repair, frame, _vitals.ShieldEquipGeneration,
                     new ShieldRepairShown(repair.TargetValue, startedAtUtc, _items.ByTechnicalName[item.TechnicalName].AssetId, shield.Health, shield.MaxHealth));
                 string? ended = Step(ShieldRepair, frame);
                 LogUse(item, by, ShieldRepair.Repaired, before);
@@ -467,7 +466,7 @@ public sealed partial class PlayerHealing
     // Applies the repair steps due by the frame on the shield it started on; returns why the repair ended, if it did.
     private string? Step(ShieldRepairRun run, uint frame)
     {
-        if (_vitals.ShieldItem?.Id != run.Shield || !_vitals.HasShield)
+        if (_vitals.ShieldEquipGeneration != run.ShieldGeneration || !_vitals.HasShield)
         {
             return Removed;
         }
@@ -509,7 +508,8 @@ public sealed partial class PlayerHealing
     }
 
     // Starts equip charge-up when a different (or re-equipped) shield with stored charge above its active charge is
-    // equipped, and steps any active charge-up up to the shield's stored charge.
+    // equipped, and steps any active charge-up up to the shield's stored charge. A recharger used meanwhile adds to both
+    // charges, so the two run side by side.
     private void AdvanceEquipChargeUp(uint frame, DateTime nowUtc)
     {
         (Guid? Id, int Generation) current = (_vitals.ShieldItem?.Id, _vitals.ShieldEquipGeneration);
@@ -518,21 +518,17 @@ public sealed partial class PlayerHealing
             EndChargeUp(Removed);
             _lastShield = current;
             if (current.Id is { } id
-                && ShieldRepair is null
                 && _vitals is
                 {
                     Status: PlayerStateStatus.Alive,
-                    HasShield: true,
-                    ShieldItem: { } equipped,
                     ShieldType: { EquipChargeUp: { ArmorPerSecond: > 0, ReceivePeriod: > 0 } } shieldType,
                 })
             {
-                double target = _vitals.StoredShieldHealth;
-                ShieldRepair chargeUp = HealingRules.StartShieldChargeUp(shieldType, _vitals.Shield.Health, target);
+                ShieldRepair chargeUp = HealingRules.StartShieldChargeUp(shieldType, _vitals.Shield.Health, _vitals.StoredShieldHealth);
                 if (chargeUp.Steps > 0)
                 {
-                    long assetId = equipped.AssetIndex < _items.All.Length ? _items.All[equipped.AssetIndex].AssetId : 0;
-                    ShieldRepairShown shown = new(chargeUp.TargetValue, nowUtc, assetId, _vitals.Shield.Health, shieldType.MaxArmorHealth);
+                    // No item was used for it, so the client keeps the defaults of what only a repair tells.
+                    ShieldRepairShown shown = new(chargeUp.TargetValue, nowUtc, UsedItemAssetId: 0, StartingArmorHealth: 0, MaxArmorHealth: 0);
                     EquipChargeUp = new ShieldChargeUpRun(shieldType, chargeUp, frame, id, shown);
                 }
             }

@@ -66,30 +66,21 @@ public sealed partial class RaidInventory
     /// charge on the item. Used by equip charge-up.
     /// </summary>
     /// <param name="health">The new active shield health.</param>
-    /// <returns>False when no shield with positive durability is equipped.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The health is not a finite number.</exception>
-    public bool SetActiveShieldHealth(double health)
+    public void SetActiveShieldHealth(double health)
     {
         if (!double.IsFinite(health))
         {
             throw new ArgumentOutOfRangeException(nameof(health), health, "The shield health must be a finite number.");
         }
 
-        if (UsableShield() is not { } shield)
-        {
-            return false;
-        }
-
-        double cap = Math.Min(shield.Type.MaxArmorHealth, ShieldHealthOf(shield.Item, shield.Type));
-        _activeShieldHealth = Math.Clamp(health, 0, cap);
-        return true;
+        _activeShieldHealth = Math.Clamp(health, 0, Math.Min(ShieldMaxHealth, StoredShieldHealth));
     }
 
     /// <summary>Adds shield charge to both the active protecting charge and the stored charge on the item, each capped at full health.</summary>
     /// <param name="amount">The non-negative charge to add.</param>
-    /// <returns>False when no shield with positive durability is equipped.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The amount is negative or not a finite number.</exception>
-    public bool RestoreShieldHealth(double amount)
+    public void RestoreShieldHealth(double amount)
     {
         if (!double.IsFinite(amount) || amount < 0)
         {
@@ -98,48 +89,33 @@ public sealed partial class RaidInventory
 
         if (UsableShield() is not { } shield)
         {
-            return false;
+            return;
         }
 
         double max = shield.Type.MaxArmorHealth;
         _activeShieldHealth = Math.Clamp(_activeShieldHealth + amount, 0, max);
         double stored = Math.Clamp(ShieldHealthOf(shield.Item, shield.Type) + amount, 0, max);
-        return ReplaceShield(shield.Item, stored, shield.Item.Durability);
+        ReplaceShield(shield.Item, stored, shield.Item.Durability);
     }
 
+    // The shield worn as the raid starts protects with all it has.
     private void InitializeActiveShield()
     {
         _shieldInitialized = true;
-        if (UsableShield() is not { } shield)
-        {
-            return;
-        }
-
-        _activeShieldId = shield.Item.Id;
-        _activeShieldHealth = ShieldHealthOf(shield.Item, shield.Type);
+        _activeShieldId = UsableShield()?.Item.Id;
+        _activeShieldHealth = StoredShieldHealth;
     }
 
+    // Any other shield, and the same one put on again, starts empty.
     private void SyncActiveShield()
     {
-        if (UsableShield() is not { } shield)
-        {
-            if (_activeShieldId is null)
-            {
-                return;
-            }
-
-            _activeShieldId = null;
-            _activeShieldHealth = 0;
-            ShieldEquipGeneration++;
-            return;
-        }
-
-        if (shield.Item.Id == _activeShieldId)
+        Guid? worn = UsableShield()?.Item.Id;
+        if (worn == _activeShieldId)
         {
             return;
         }
 
-        _activeShieldId = shield.Item.Id;
+        _activeShieldId = worn;
         _activeShieldHealth = 0;
         ShieldEquipGeneration++;
     }

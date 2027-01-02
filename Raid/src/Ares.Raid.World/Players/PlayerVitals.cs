@@ -211,11 +211,11 @@ public sealed partial class PlayerVitals
 
     /// <summary>Sets only the active protecting shield charge (capped at stored charge) without altering stored charge.</summary>
     /// <param name="health">The new active shield health.</param>
-    public void SetActiveShieldHealth(double health) => _ = _inventory.SetActiveShieldHealth(health);
+    public void SetActiveShieldHealth(double health) => _inventory.SetActiveShieldHealth(health);
 
     /// <summary>Adds shield charge to both active and stored charge, each capped at full health.</summary>
     /// <param name="amount">The non-negative charge to add.</param>
-    public void RestoreShieldHealth(double amount) => _ = _inventory.RestoreShieldHealth(amount);
+    public void RestoreShieldHealth(double amount) => _inventory.RestoreShieldHealth(amount);
 
     /// <summary>
     /// Wears the equipped shield: lowers its durability by a fraction of its maximum durability, down to 0, where it
