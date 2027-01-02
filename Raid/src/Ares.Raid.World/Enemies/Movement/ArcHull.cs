@@ -211,16 +211,16 @@ internal sealed class ArcHull
         return null;
     }
 
-    private Double3 BodyLocation => _walking is not null ? _walking.Stride.Location : _floating!.BodyLocation;
+    private Double3 BodyLocation => _walking?.Stride.Location ?? _floating!.BodyLocation;
 
-    private ArcPose HeadPose => _walking is not null ? _walking.GunPose : default;
+    private ArcPose HeadPose => _walking?.GunPose ?? default;
 
     // Where a body is and how it is turned.
     private (Double3 Place, Quaternion Turn) PoseOf(PosedPart part, ArcPose head)
     {
-        if (_floating is { } floating)
+        if (_floating is not null)
         {
-            return floating.PartPose(part.Body.BodyPartId, part.Place, part.Turn);
+            return _floating.PartPose(part.Body.BodyPartId, part.Place, part.Turn);
         }
 
         if (_walking!.Stride.LegPart(part.Body.BodyPartId) is { } leg)

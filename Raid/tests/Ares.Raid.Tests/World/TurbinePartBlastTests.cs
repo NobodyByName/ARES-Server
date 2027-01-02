@@ -130,8 +130,8 @@ public sealed class TurbinePartBlastTests
 
         IReadOnlyList<Double3> points = hull.Surface(Side0LegPlate);
 
-        Assert.Single(points);
-        Assert.Equal(hull.Middle(Side0LegPlate)!.Value, points[0]);
+        Double3 point = Assert.Single(points);
+        Assert.Equal(hull.Middle(Side0LegPlate)!.Value, point);
     }
 
     private static (ArcFloating Floating, ArcHull Hull) Create(bool withSurfacePoints, Func<int, bool>? attached = null)
@@ -194,14 +194,14 @@ public sealed class TurbinePartBlastTests
         ArcSurfacePoints[] surfaces = withSurfacePoints
             ?
             [
-                new(FramePart, FramePart, [new Vector3D(220, 0, 0), new Vector3D(-220, 0, 0), new Vector3D(0, 220, 0), new Vector3D(0, -220, 0)]),
-                new(CorePart, SpinnerPart, [new Vector3D(150, 0, 0), new Vector3D(185, 0, 0)]),
-                new(Side0UpperPlate, FramePart, [new Vector3D(400, 0, 150), new Vector3D(340, 60, 150)]),
-                new(Side0UpperLeg, Side0UpperLeg, [new Vector3D(45, 0, -200), new Vector3D(0, 0, -350)]),
-                new(Side0LegPlate, Side0UpperLeg, [new Vector3D(85, 0, -180), new Vector3D(85, 40, -180), new Vector3D(85, -40, -180)]),
-                new(Side0LowerLeg, Side0LowerLeg, [new Vector3D(35, 0, -200), new Vector3D(0, 0, -350)]),
-                new(Side2UpperLeg, Side2UpperLeg, [new Vector3D(-45, 0, -200)]),
-                new(Side2LowerLeg, Side2LowerLeg, [new Vector3D(-35, 0, -200)]),
+                new ArcSurfacePoints(FramePart, FramePart, [new Vector3D(220, 0, 0), new Vector3D(-220, 0, 0), new Vector3D(0, 220, 0), new Vector3D(0, -220, 0)]),
+                new ArcSurfacePoints(CorePart, SpinnerPart, [new Vector3D(150, 0, 0), new Vector3D(185, 0, 0)]),
+                new ArcSurfacePoints(Side0UpperPlate, FramePart, [new Vector3D(400, 0, 150), new Vector3D(340, 60, 150)]),
+                new ArcSurfacePoints(Side0UpperLeg, Side0UpperLeg, [new Vector3D(45, 0, -200), new Vector3D(0, 0, -350)]),
+                new ArcSurfacePoints(Side0LegPlate, Side0UpperLeg, [new Vector3D(85, 0, -180), new Vector3D(85, 40, -180), new Vector3D(85, -40, -180)]),
+                new ArcSurfacePoints(Side0LowerLeg, Side0LowerLeg, [new Vector3D(35, 0, -200), new Vector3D(0, 0, -350)]),
+                new ArcSurfacePoints(Side2UpperLeg, Side2UpperLeg, [new Vector3D(-45, 0, -200)]),
+                new ArcSurfacePoints(Side2LowerLeg, Side2LowerLeg, [new Vector3D(-35, 0, -200)]),
             ]
             : [];
 
@@ -263,7 +263,12 @@ public sealed class TurbinePartBlastTests
                 Side0LegPlate or Side0UpperPlate => 300,
                 _ => 200,
             };
-            ArcResistanceGroup group = part == CorePart ? ArcResistanceGroup.Critical : part is Side0LegPlate or Side0UpperPlate ? ArcResistanceGroup.Armor : ArcResistanceGroup.Normal;
+            ArcResistanceGroup group = part switch
+            {
+                CorePart => ArcResistanceGroup.Critical,
+                Side0LegPlate or Side0UpperPlate => ArcResistanceGroup.Armor,
+                _ => ArcResistanceGroup.Normal,
+            };
             parts.Add(new ArcDamagePart(part, bone, [], group, parent, maxHealth, false, false, part == CorePart, false));
         }
 

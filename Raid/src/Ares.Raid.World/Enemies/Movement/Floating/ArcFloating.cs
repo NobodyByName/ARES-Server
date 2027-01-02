@@ -67,34 +67,34 @@ internal sealed class ArcFloating : ArcDrifting
             return (bodyAt + ArcHoverMath.Rotate(bodyTurn, restPlace), ArcHoverMath.Multiply(bodyTurn, ArcHoverMath.Multiply(spinLocal, restTurn)));
         }
 
-        if (_legParts.TryGetValue(partId, out (int Leg, bool Lower) legPart))
+        if (!_legParts.TryGetValue(partId, out (int Leg, bool Lower) legPart))
         {
-            ArcLandingLegShape shape = _class.LegShape;
-            ArcLandingLegParts leg = _class.Legs[legPart.Leg];
-            double yaw = leg.Yaw * Math.PI / 180;
-            Double3 outward = new(Math.Cos(yaw), Math.Sin(yaw), 0);
-            Double3 hipLocal = (outward * shape.HipRadius) + (ArcHoverMath.Up * shape.HipHeight);
-            bool unfolded = Floater.Landing is not ArcLandingState.InAir;
-            ArcLandingLeg target = _legs.Targets[legPart.Leg];
-            double angleDegrees = unfolded ? target.Angle * shape.AngleRange : 0;
-            double swung = (angleDegrees - shape.FoldedDegrees) * Math.PI / 180;
-            Double3 axis = new(outward.Y, -outward.X, 0);
-            double halfSwing = swung / 2;
-            double sinHalf = Math.Sin(halfSwing);
-            Quaternion swingLocal = new(axis.X * sinHalf, axis.Y * sinHalf, 0, Math.Cos(halfSwing));
-            Double3 localPlace = hipLocal + ArcHoverMath.Rotate(swingLocal, restPlace - hipLocal);
-            if (legPart.Lower && unfolded)
-            {
-                double extension = target.Extension * (shape.MaxLength - shape.MinLength + shape.FootTravel);
-                Double3 way = (outward * Math.Sin(swung)) - (ArcHoverMath.Up * Math.Cos(swung));
-                localPlace += way * extension;
-            }
-
-            Quaternion localTurn = ArcHoverMath.Multiply(swingLocal, restTurn);
-            return (bodyAt + ArcHoverMath.Rotate(bodyTurn, localPlace), ArcHoverMath.Multiply(bodyTurn, localTurn));
+            return (bodyAt + ArcHoverMath.Rotate(bodyTurn, restPlace), ArcHoverMath.Multiply(bodyTurn, restTurn));
         }
 
-        return (bodyAt + ArcHoverMath.Rotate(bodyTurn, restPlace), ArcHoverMath.Multiply(bodyTurn, restTurn));
+        ArcLandingLegShape shape = _class.LegShape;
+        ArcLandingLegParts leg = _class.Legs[legPart.Leg];
+        double yaw = leg.Yaw * Math.PI / 180;
+        Double3 outward = new(Math.Cos(yaw), Math.Sin(yaw), 0);
+        Double3 hipLocal = (outward * shape.HipRadius) + (ArcHoverMath.Up * shape.HipHeight);
+        bool unfolded = Floater.Landing is not ArcLandingState.InAir;
+        ArcLandingLeg target = _legs.Targets[legPart.Leg];
+        double angleDegrees = unfolded ? target.Angle * shape.AngleRange : 0;
+        double swung = (angleDegrees - shape.FoldedDegrees) * Math.PI / 180;
+        Double3 axis = new(outward.Y, -outward.X, 0);
+        double halfSwing = swung / 2;
+        double sinHalf = Math.Sin(halfSwing);
+        Quaternion swingLocal = new(axis.X * sinHalf, axis.Y * sinHalf, 0, Math.Cos(halfSwing));
+        Double3 localPlace = hipLocal + ArcHoverMath.Rotate(swingLocal, restPlace - hipLocal);
+        if (legPart.Lower && unfolded)
+        {
+            double extension = target.Extension * (shape.MaxLength - shape.MinLength + shape.FootTravel);
+            Double3 way = (outward * Math.Sin(swung)) - (ArcHoverMath.Up * Math.Cos(swung));
+            localPlace += way * extension;
+        }
+
+        Quaternion localTurn = ArcHoverMath.Multiply(swingLocal, restTurn);
+        return (bodyAt + ArcHoverMath.Rotate(bodyTurn, localPlace), ArcHoverMath.Multiply(bodyTurn, localTurn));
     }
 
     /// <inheritdoc/>
