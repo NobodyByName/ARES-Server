@@ -371,7 +371,7 @@ globalThis.AresContent = {
               "name": "Fitting weapon mods",
               "id": "weapon-mods",
               "status": "working",
-              "note": "Mods are fitted in the menu, work in raids and come home. In a raid they can be fitted, exchanged and taken off too; rounds that a smaller magazine doesn't hold go back to the carried ones, which is a guess. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground."
+              "note": "Mods are fitted in the menu, work in raids and come home. In a raid they can be fitted, exchanged and taken off too; rounds that a smaller magazine doesn't hold go back to the carried ones, which is a guess. A dropped weapon keeps its mods and shows them while it lies on the ground, which nobody has seen in a live run yet."
             },
             {
               "name": "Durability and repair",
