@@ -668,6 +668,7 @@ public static class PropertyNames
     public const string ModifiedAttributes = "ModifiedAttributes";
     public const string Modifiers = "Modifiers";
     public const string MostRecentArrayReplicationKey = "MostRecentArrayReplicationKey";
+    public const string MotionDetectionState = "MotionDetectionState";
     public const string MoveSpeedBoostAdditive = "MoveSpeedBoostAdditive";
     public const string MovementBase = "MovementBase";
     public const string MovementBaseBoneName = "MovementBaseBoneName";

@@ -146,6 +146,7 @@ public static class ClassPaths
     public const string MeleeWeaponItem = "/Script/Angelscript.MeleeWeaponItem";
     public const string MineBase = "/Script/Angelscript.MineBase";
     public const string ModifiableItemBase = "/Script/Angelscript.ModifiableItemBase";
+    public const string MotionDetectionWorldItemComponent = "/Script/Angelscript.MotionDetectionWorldItemComponent";
     public const string MovablePlatform = "/Script/Angelscript.MovablePlatform";
     public const string MultiPowerStation = "/Script/Angelscript.MultiPowerStation";
     public const string MultiStageSpawnOrchestrator = "/Script/Angelscript.MultiStageSpawnOrchestrator";
@@ -555,6 +556,7 @@ public static class EnumPaths
     public const string ELoadoutSlot = "/Script/Angelscript.ELoadoutSlot";
     public const string ELockedRoomExploitPreventionAreaState = "/Script/Angelscript.ELockedRoomExploitPreventionAreaState";
     public const string EMasteryObjectiveAnnouncementType = "/Script/Angelscript.EMasteryObjectiveAnnouncementType";
+    public const string EMotionDetectionState = "/Script/Angelscript.EMotionDetectionState";
     public const string EMovablePlatformState = "/Script/Angelscript.EMovablePlatformState";
     public const string EMultiProbeContainerState = "/Script/Angelscript.EMultiProbeContainerState";
     public const string EMultiProbeDoorAnimation = "/Script/Angelscript.EMultiProbeDoorAnimation";
