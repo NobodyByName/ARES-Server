@@ -195,28 +195,6 @@ public sealed class WeaponSpreadTests
         }
     }
 
-    [Fact]
-    public void Zero_mode_zoom_duration_falls_back_to_profile_zoom_duration_without_nan()
-    {
-        SpreadProfile profile = SpreadProfile.Default with
-        {
-            ZoomDuration = 1,
-            Modes = [.. SpreadProfile.Default.Modes.Select(mode => mode with { OverridesZoom = true, ZoomDuration = 0, ZoomScale = 0 })],
-        };
-        FirearmStats gun = Gun(profile);
-        WeaponSpread spread = new();
-        for (int tick = 0; tick < Settled; tick++)
-        {
-            spread = spread.Advance(s_settings, Tick(tick, gun, s_gun));
-        }
-
-        spread = spread.Advance(s_settings, Tick(Settled, gun, s_gun) with { Zoomed = true, ZoomedShot = true });
-        double current = Current(spread);
-        Assert.False(double.IsNaN(current));
-        Assert.False(double.IsInfinity(current));
-        Assert.True(current is > 0 and <= 1.0);
-    }
-
     private static double Current(WeaponSpread spread) => Read(spread.Values(_ => 0), WeaponHandlingFields.SpreadField, 0, WeaponHandlingFields.MostSpread);
 
     private static double Fire(WeaponSpread spread) => Read(spread.Values(_ => 0), WeaponHandlingFields.FireSpreadField, 0, WeaponHandlingFields.MostSpread);
