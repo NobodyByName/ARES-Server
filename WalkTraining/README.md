@@ -111,26 +111,50 @@ When `fell` doesn't come down, or it stops with an error, something is wrong wit
 python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-walk.json --data <folder> --targets WalkTraining/learning/recipes/leaper-aims.json
 ```
 
-It takes about 67 minutes here (22,000 decisions a second) and ends by itself after 90 million decisions. What you should see:
+It takes about 20 minutes here (22,000 decisions a second) and ends by itself after 25 million decisions. What you should see:
 
 | After | |
 | --- | --- |
 | 1 minute | It falls in every try (`fell 1.00`) |
-| 4 minutes | It walks about as fast as it is told (`253 of 250 cm/s`), and `fell` is below 0.05 |
-| 19 minutes | Hard ground begins at 25 million decisions. It measures the maps first, which takes a moment. It gets slower and falls again, as the ground gets harder for whoever gets along |
+| 6 minutes | It walks about as fast as it is told (`262 of 250 cm/s`), and `fell` is below 0.05 |
+| The rest | The numbers hardly change any more, but the walk does: it gets calmer, and puts its feet down softer |
 
-**How good is it?** A walk at 2.8 to 3 metres a second with full strides of 3.5 to 3.8 metres and with weight. The walks saved in the
-last quarter of an hour got over six of the ten levels of made-up ground on average (6.0 to 6.5), and arrived in 42 to 49 of 60 tries
-on the ten hardest stretches of the maps. It is not done. It lifts its front left leg too high and falls on ground that is really
-hard. Whether longer makes it better is open: a run of nearly the same recipe got worse after 100 million decisions. That is why this
-one ends where it does.
+**How good is it?** On level ground it is the best one so far: full strides of about 4 metres, a body that sways and has weight, and
+feet that are put down and not stabbed into the ground. Two runs came out alike: after 18 to 19 million decisions the front feet landed
+at 4.5 to 5.3 metres a second and the front left one went up by about 60 centimetres. Look at every walk it saved, as the best one
+need not be the last. It only ever saw level ground, so on anything harder it falls nearly every time.
+
+### And hard ground, which is open
+
+```sh
+python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-walk-hard.json --data <folder> --from WalkTraining/learning/runs/leaper-walk --targets WalkTraining/learning/recipes/leaper-aims.json
+```
+
+This goes on from the walk you just made (`--from`, with the folder of its run), over slopes, ledges, boulders and the maps. It takes
+about 50 minutes more. It measures the maps first, which takes a moment. The ground gets harder for whoever gets along, so it falls
+more again.
+
+**It doesn't work well yet.** It learns to get over some of it, but the calm walk gets lost on the way, on level ground too. We only
+let it go on for 29 million decisions: it then got over 1.5 to 3 of the ten levels of made-up ground on average and arrived in 9 to 14
+of 60 tries on the hardest stretches of the maps, while its front left leg went up twice as high and its feet hit the ground nearly
+twice as fast as before. Whether the rest of the recipe makes up for that, nobody tried.
+
+Getting over hard ground can be learned: without the costs on stabbing feet (`stomp`) and on force in swinging legs (`swing`), and with
+a judge that also looks sideways, a Leaper got over 6 to 6.5 levels and arrived in 42 to 49 of 60 tries after 65 million decisions of
+hard ground. But that one stabs its feet into the ground and never walked calmly. Both in one walk is what is missing, and what we
+would like help with.
 
 A third of its tries on hard ground are on the maps of your game data (`"maps"` among the `grounds` of a recipe), wherever spawners
 send it, but never on the stretches that `survey` picks. Without them it forgot the ground of the maps the longer it learned. They
 take about 3 GB of memory.
 
+### Running it
+
 Ctrl+C saves and ends a run, and the same command goes on with it. `--minutes` stops it by itself, `--threads` says how much of the
 processor it may use, and `--pause-for <programs>` makes it stand aside while one of these programs runs, such as a game.
+
+What each name in a recipe means is said where it is read: the rewards and costs in `learning/rewards.py`, the made-up walk and its
+judge in `learning/style.py`, and what the Leapers are told to do in `src/Ares.WalkTraining/Learning/WalkExercise.cs`.
 
 A run writes into `learning/runs/<recipe>`:
 

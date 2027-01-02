@@ -216,6 +216,9 @@ class Run:
         file = (options.start if options.start and not (self.out / "state.pt").exists() else self.out) / "state.pt"
         self.until = options.minutes or 0
         if not file.exists():
+            # Otherwise it would quietly start with nothing.
+            if options.start:
+                sys.exit(f"There is no run to start from in {options.start.resolve()}: it has no state.pt.")
             return {}
         state = torch.load(file, map_location=self.device, weights_only=True)
         if file.parent == self.out:
