@@ -509,7 +509,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 _raid.ThrowGrenade(_member, thrown, _input.View(thrown.Frame), now);
             }
 
-            _member.Healing.Advance(latest - 1);
+            _member.Healing.Advance(latest - 1, DateTime.UtcNow);
             UpdateDefibTarget();
             FollowReportedMoves(now);
         }

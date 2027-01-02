@@ -88,6 +88,15 @@ public sealed partial class PlayerVitals
     /// <summary>The equipped shield item, broken or not; null without one.</summary>
     public ContainerItem? ShieldItem => _inventory.Shield;
 
+    /// <summary>The equipped shield's type while its durability is positive; otherwise null.</summary>
+    public ShieldDefinition? ShieldType => _inventory.ShieldType;
+
+    /// <summary>The charge stored on the equipped shield item while its durability is positive; otherwise 0.</summary>
+    public double StoredShieldHealth => _inventory.StoredShieldHealth;
+
+    /// <summary>Generation counter incremented whenever the equipped shield changes.</summary>
+    internal int ShieldEquipGeneration => _inventory.ShieldEquipGeneration;
+
     /// <summary>What a hit does to a character that takes no damage: nothing.</summary>
     /// <param name="hit">The hit.</param>
     /// <returns>The outcome, with the health and shield health as they are.</returns>
@@ -199,6 +208,14 @@ public sealed partial class PlayerVitals
     /// <returns>False when no shield with positive durability is equipped.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The health is not a finite number.</exception>
     public bool SetShieldHealth(double health) => _inventory.SetShieldHealth(health);
+
+    /// <summary>Sets only the active protecting shield charge (capped at stored charge) without altering stored charge.</summary>
+    /// <param name="health">The new active shield health.</param>
+    public void SetActiveShieldHealth(double health) => _inventory.SetActiveShieldHealth(health);
+
+    /// <summary>Adds shield charge to both active and stored charge, each capped at full health.</summary>
+    /// <param name="amount">The non-negative charge to add.</param>
+    public void RestoreShieldHealth(double amount) => _inventory.RestoreShieldHealth(amount);
 
     /// <summary>
     /// Wears the equipped shield: lowers its durability by a fraction of its maximum durability, down to 0, where it

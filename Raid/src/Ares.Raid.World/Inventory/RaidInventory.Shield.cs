@@ -3,16 +3,33 @@ using Ares.Structs.Game.Inventory;
 namespace Ares.Raid.World.Inventory;
 
 /// <summary>
-/// The equipped shield's health, capacity and mitigation, and its wear. A shield's health is its item's
-/// <see cref="ContainerItem.ArmorValue"/>, so it keeps it while unequipped, dropped or picked up by another player.
+/// The equipped shield's active and stored health, capacity and mitigation, and its wear. A shield's stored charge is
+/// its item's <see cref="ContainerItem.ArmorValue"/>, so it keeps it while unequipped, dropped or picked up by another
+/// player. A shield worn at raid start protects with its stored charge immediately; a shield equipped during a raid
+/// starts at 0 active charge and climbs back to its stored charge via <see cref="ShieldDefinition.EquipChargeUp"/>.
 /// </summary>
 public sealed partial class RaidInventory
 {
+    private bool _shieldInitialized;
+    private Guid? _activeShieldId;
+    private double _activeShieldHealth;
+
     /// <summary>
-    /// Available shield health: the equipped shield's health while its durability is positive (full until it is drained),
-    /// otherwise 0.
+    /// Incremented whenever the equipped shield changes (including unequipping and re-equipping the same item), so
+    /// equip charge-up starts cleanly even when a shield is swapped out and back in between ticks.
     /// </summary>
-    public double ShieldHealth => UsableShield() is { } shield ? ShieldHealthOf(shield.Item, shield.Type) : 0;
+    internal int ShieldEquipGeneration { get; private set; }
+
+    /// <summary>
+    /// Active shield health protecting the raider right now while the equipped shield's durability is positive; otherwise 0.
+    /// </summary>
+    public double ShieldHealth => UsableShield() is not null ? _activeShieldHealth : 0;
+
+    /// <summary>
+    /// Charge stored on the equipped shield item (<see cref="ContainerItem.ArmorValue"/>, full until drained) while its
+    /// durability is positive; otherwise 0.
+    /// </summary>
+    public double StoredShieldHealth => UsableShield() is { } shield ? ShieldHealthOf(shield.Item, shield.Type) : 0;
 
     /// <summary>Shield health of the equipped shield when full, while its durability is positive; otherwise 0.</summary>
     public double ShieldMaxHealth => UsableShield()?.Type.MaxArmorHealth ?? 0;
@@ -23,7 +40,7 @@ public sealed partial class RaidInventory
     /// <summary>The equipped shield's type while its durability is positive; otherwise null.</summary>
     public ShieldDefinition? ShieldType => UsableShield()?.Type;
 
-    /// <summary>Sets the equipped shield's health, limited to its full health; the shield keeps it while unequipped.</summary>
+    /// <summary>Sets both the active and stored shield health, limited to full health; the shield keeps the stored charge while unequipped.</summary>
     /// <param name="health">The new shield health.</param>
     /// <returns>False when no shield with positive durability is equipped.</returns>
     /// <exception cref="ArgumentOutOfRangeException">The health is not a finite number.</exception>
@@ -34,7 +51,73 @@ public sealed partial class RaidInventory
             throw new ArgumentOutOfRangeException(nameof(health), health, "The shield health must be a finite number.");
         }
 
-        return UsableShield() is { } shield && ReplaceShield(shield.Item, Math.Clamp(health, 0, shield.Type.MaxArmorHealth), shield.Item.Durability);
+        if (UsableShield() is not { } shield)
+        {
+            return false;
+        }
+
+        double clamped = Math.Clamp(health, 0, shield.Type.MaxArmorHealth);
+        _activeShieldHealth = clamped;
+        return ReplaceShield(shield.Item, clamped, shield.Item.Durability);
+    }
+
+    /// <summary>
+    /// Sets only the active protecting shield charge (capped at the shield's stored charge) without altering the stored
+    /// charge on the item. Used by equip charge-up.
+    /// </summary>
+    /// <param name="health">The new active shield health.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The health is not a finite number.</exception>
+    public void SetActiveShieldHealth(double health)
+    {
+        if (!double.IsFinite(health))
+        {
+            throw new ArgumentOutOfRangeException(nameof(health), health, "The shield health must be a finite number.");
+        }
+
+        _activeShieldHealth = Math.Clamp(health, 0, Math.Min(ShieldMaxHealth, StoredShieldHealth));
+    }
+
+    /// <summary>Adds shield charge to both the active protecting charge and the stored charge on the item, each capped at full health.</summary>
+    /// <param name="amount">The non-negative charge to add.</param>
+    /// <exception cref="ArgumentOutOfRangeException">The amount is negative or not a finite number.</exception>
+    public void RestoreShieldHealth(double amount)
+    {
+        if (!double.IsFinite(amount) || amount < 0)
+        {
+            throw new ArgumentOutOfRangeException(nameof(amount), amount, "The shield restore amount must be a finite, non-negative number.");
+        }
+
+        if (UsableShield() is not { } shield)
+        {
+            return;
+        }
+
+        double max = shield.Type.MaxArmorHealth;
+        _activeShieldHealth = Math.Clamp(_activeShieldHealth + amount, 0, max);
+        double stored = Math.Clamp(ShieldHealthOf(shield.Item, shield.Type) + amount, 0, max);
+        ReplaceShield(shield.Item, stored, shield.Item.Durability);
+    }
+
+    // The shield worn as the raid starts protects with all it has.
+    private void InitializeActiveShield()
+    {
+        _shieldInitialized = true;
+        _activeShieldId = UsableShield()?.Item.Id;
+        _activeShieldHealth = StoredShieldHealth;
+    }
+
+    // Any other shield, and the same one put on again, starts empty.
+    private void SyncActiveShield()
+    {
+        Guid? worn = UsableShield()?.Item.Id;
+        if (worn == _activeShieldId)
+        {
+            return;
+        }
+
+        _activeShieldId = worn;
+        _activeShieldHealth = 0;
+        ShieldEquipGeneration++;
     }
 
     /// <summary>
