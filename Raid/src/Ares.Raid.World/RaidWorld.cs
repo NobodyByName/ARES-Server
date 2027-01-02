@@ -115,6 +115,7 @@ public sealed partial class RaidWorld
         Lifts = LiftStates.Of(map.Lifts, ActiveDataLayers);
         (FrigateCatalog, FrigateWeakPointCatalog) = Frigate is null ? default : (worlds.FrigateDevices, worlds.FrigateWeakPoints);
         FrigateDoors = HangDoors(round.Frigate?.Doors);
+        (Emperor, EmperorCatalog) = (OpenEmperor(map, DoorStates), worlds.EmperorInterior);
         IceBlockerCatalog = worlds.IceBlockers;
         IceBlockers = IceBlockerCatalog is null ? null : new IceBlockerStates(map.IceBlockers, place => FlashFreezes?.Over(place) == true);
         Extraction = worlds.Extraction;
@@ -196,7 +197,7 @@ public sealed partial class RaidWorld
             {
                 Air = GameData.AirNavigation,
                 Blockers = SightBlockers,
-                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges, IceBlockers, Lifts, Ambush?.Design),
+                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges, IceBlockers, Lifts, Ambush?.Design, Emperor is null ? null : [Emperor]),
             }
             : null;
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
@@ -290,7 +291,7 @@ public sealed partial class RaidWorld
             Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0, BirdFlocks?.Count ?? 0,
             CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0, Lifts?.Lifts.Length ?? 0,
             Frigate?.CloudHole is null ? 0 : 1, FrigateCatalog?.Count ?? 0, FrigateContainers?.Count ?? 0, FrigateWeakPointCatalog?.Count ?? 0,
-            RoofRaider is null ? 0 : 1, StormHuts?.Count ?? 0);
+            RoofRaider is null ? 0 : 1, StormHuts?.Count ?? 0, EmperorCatalog?.Count ?? 0);
         CloudHoleBunches = Frigate?.CloudHole is { } hole ? new CloudHoleBunches(replication, hole) : null;
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
@@ -866,6 +867,7 @@ public sealed partial class RaidWorld
             Launchers?.Advance(world);
             Bridges?.Advance(world);
             Lifts?.Advance(world);
+            Emperor?.Advance(world);
             FlashFreezes?.Advance(world, Timer.Elapsed(now));
             IceBlockers?.Advance(world);
             Lockers?.Advance(world);

@@ -100,6 +100,7 @@ public sealed class MapData
         QuestPhotoTargets = content.QuestPhotoTargets;
         Bridges = content.Bridges;
         Lifts = content.Lifts;
+        EmperorInterior = content.EmperorInterior;
         BirdFlocks = content.BirdFlocks;
         DistantLandings = content.DistantLandings;
         Rounds = content.Rounds;
@@ -403,6 +404,9 @@ public sealed class MapData
 
     /// <summary>The lifts, with their buttons; none in game data older than them.</summary>
     public ImmutableArray<MovableLift> Lifts { get; }
+
+    /// <summary>What works inside the fallen Emperor; null on a map without it, and when the game data is older than it.</summary>
+    public EmperorInterior? EmperorInterior { get; }
 
     /// <summary>The flocks of birds; empty on a map without any, and in game data older than them.</summary>
     public ImmutableArray<BirdFlock> BirdFlocks { get; }

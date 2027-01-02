@@ -12,7 +12,7 @@ namespace Ares.Raid.World.Collision;
 /// when a query of the <see cref="CollisionWorld"/> gets to such a part, so a change counts at once and no other query pays
 /// for it. The bridges that move are such parts too: one is where it lies flat or where it stands upright, and nowhere on its
 /// way (<see cref="BridgeStates"/>). A lift is the same, down or up (<see cref="LiftStates"/>). So are the walls of ice, which are in the way whole, with their upper part or not at all
-/// (<see cref="IceBlockerStates"/>). The door new players are robbed at goes with all its parts, and what blocks the way behind
+/// (<see cref="IceBlockerStates"/>). What comes and goes inside the fallen Emperor knows that itself (<see cref="IArrivalParts"/>). The door new players are robbed at goes with all its parts, and what blocks the way behind
 /// it goes with it: the game moves that out of the way instead, up to where nobody gets.
 /// </summary>
 public sealed class DoorCollision
@@ -28,6 +28,11 @@ public sealed class DoorCollision
     private readonly IceBlockerStates? _walls;
     private readonly LiftStates? _lifts;
 
+    // The parts of what knows itself which of them are there.
+    private readonly IReadOnlyList<IArrivalParts> _others;
+    private readonly FrozenDictionary<int, (IArrivalParts Of, int Index, DoorPartKind Kind)> _otherParts;
+    private readonly ILookup<(IArrivalParts Of, int Index, DoorPartKind Kind), int> _otherPlacements;
+
     // Which placements are parts of doors: asked for every body near a moving shape, where a dictionary would be slow.
     private readonly BitArray _isPart;
 
@@ -39,8 +44,12 @@ public sealed class DoorCollision
     /// <param name="walls">The raid's walls of ice, or null when it has none. The door of a wall's part is then the wall.</param>
     /// <param name="lifts">The raid's lifts, or null when it has none. The door of a lift's part is then the lift.</param>
     /// <param name="ambush">The door new players are robbed at, or null in every other raid. What blocks the way behind it is then part of it.</param>
+    /// <param name="others">
+    /// What else comes, goes or moves and knows itself which of its parts are there. They go by their actors' names alone, which
+    /// two levels can share when no raid has both.
+    /// </param>
     public DoorCollision(MapCollision map, IReadOnlyList<DoorPlacement> doors, DoorStates states, BridgeStates? bridges = null, IceBlockerStates? walls = null,
-        LiftStates? lifts = null, AmbushDoor? ambush = null)
+        LiftStates? lifts = null, AmbushDoor? ambush = null, IReadOnlyList<IArrivalParts>? others = null)
     {
         ArgumentNullException.ThrowIfNull(map);
         ArgumentNullException.ThrowIfNull(doors);
@@ -55,7 +64,11 @@ public sealed class DoorCollision
         }
 
         Dictionary<(string Cell, string Actor), int> ice = Enumerable.Range(0, walls?.Count ?? 0).ToDictionary(wall => (walls!.Design(wall).Cell, walls.Design(wall).Actor));
-        _parts = map.DoorParts.ToFrozenDictionary(part => part.Placement, part =>
+        _others = others ?? [];
+        _otherParts = map.DoorParts.Select(part => (part.Placement, Part: PartOf(part))).Where(part => part.Part is not null)
+            .ToFrozenDictionary(part => part.Placement, part => part.Part!.Value);
+        _otherPlacements = _otherParts.ToLookup(part => part.Value, part => part.Key);
+        _parts = map.DoorParts.Where(part => !_otherParts.ContainsKey(part.Placement)).ToFrozenDictionary(part => part.Placement, part =>
         {
             (string Cell, string Actor) actor = (map.Cells[map.Placements[part.Placement].CellIndex].PackageName, part.Door);
             return (part.Kind switch
@@ -76,7 +89,27 @@ public sealed class DoorCollision
         return;
 
         int Group(string cell, string actor) => bridges?.Devices.Find(cell, actor) is { } bridge ? bridges.Devices.Bridges[bridge].Group : Unknown;
+
+        (IArrivalParts Of, int Index, DoorPartKind Kind)? PartOf(DoorPart part)
+        {
+            foreach (IArrivalParts other in _others)
+            {
+                if (other.Find(part.Door) is { } index)
+                {
+                    return (other, index, part.Kind);
+                }
+            }
+
+            return null;
+        }
     }
+
+    /// <summary>The placed bodies of a part of something that knows itself which are there.</summary>
+    /// <param name="parts">What it is one of.</param>
+    /// <param name="index">Its index there.</param>
+    /// <param name="kind">The part.</param>
+    /// <returns>The placements, by index in <see cref="MapCollision.Placements"/>.</returns>
+    internal IEnumerable<int> PlacementsOf(IArrivalParts parts, int index, DoorPartKind kind) => _otherPlacements[(parts, index, kind)];
 
     /// <summary>
     /// The placed bodies that went away since the last call, by index in <see cref="MapCollision.Placements"/>: barricades
@@ -89,9 +122,18 @@ public sealed class DoorCollision
         IReadOnlyList<(int Group, DoorPartKind Place)> bridges = _bridges?.TakeGone() ?? [];
         IReadOnlyList<(int Wall, DoorPartKind Part)> walls = _walls?.TakeGone() ?? [];
         IReadOnlyList<(int Lift, DoorPartKind Place)> lifts = _lifts?.TakeGone() ?? [];
+        List<int>? gone = null;
+        foreach (IArrivalParts other in _others)
+        {
+            foreach ((int index, DoorPartKind kind) in other.TakeGone())
+            {
+                (gone ??= []).AddRange(_otherPlacements[(other, index, kind)]);
+            }
+        }
+
         return parts.Count + bridges.Count + walls.Count + lifts.Count == 0
-            ? []
-            : [.. parts.Concat(bridges).Concat(walls).Concat(lifts).SelectMany(part => _placements[part])];
+            ? gone ?? (IReadOnlyList<int>)[]
+            : [.. parts.Concat(bridges).Concat(walls).Concat(lifts).SelectMany(part => _placements[part]), .. gone ?? []];
     }
 
     /// <summary>The placed bodies a wall of ice blocks with while it has some state, whether or not it has that now.</summary>
@@ -116,6 +158,11 @@ public sealed class DoorCollision
         if (!_isPart[placement])
         {
             return true;
+        }
+
+        if (_otherParts.TryGetValue(placement, out (IArrivalParts Of, int Index, DoorPartKind Kind) other))
+        {
+            return other.Of.Stands(other.Index, other.Kind);
         }
 
         (int Door, DoorPartKind Kind) part = _parts[placement];

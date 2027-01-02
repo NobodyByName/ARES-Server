@@ -20,6 +20,9 @@ internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, T
 {
     /// <summary>What it goes by once it has moved, and what it is then; null for what keeps its name and is the opposite there.</summary>
     public (string Door, DoorPartKind Kind)? MovedAs { get; init; }
+
+    /// <summary>The collision profile the game gives it while it is there; null for what has the one its level gives it.</summary>
+    public string? Profile { get; init; } = Kind == DoorPartKind.Barricade ? DoorClasses.BarricadeProfile : null;
 }
 
 /// <summary>
@@ -36,6 +39,9 @@ internal readonly record struct PlacedDoorPart(string Door, DoorPartKind Kind, T
 /// known use and stay.
 /// The core that raiders raise is a lift. The shields on it go up with it, and have a name of their own there
 /// (<see cref="FrigateDeviceMembers.RaisedShield"/>).
+/// Inside the fallen Emperor (<see cref="EmperorInteriorMembers"/>) what moves without an end is a lift that has only the place
+/// it is in as the raid starts. The blocker of the electric field and the weak points can go, and its magnet, which raiders walk
+/// on only once the field is off, is an open leaf.
 /// The door new players are robbed at goes as a whole, and so does what blocks the way behind it
 /// (<see cref="OnboardingClasses.BlockerBlueprint"/>).
 /// </summary>
@@ -83,6 +89,31 @@ internal sealed class DoorPartReader
         if (PoweredActors.Is(package, actor.Class, MovableLiftClasses.Lifts))
         {
             return Moving(MovableLiftClasses.Animation, DoorPartKind.LoweredLift, Animated(package, actor, export, MovableLiftClasses.Animation, atEnd: false) ?? world);
+        }
+
+        if (PoweredActors.Is(package, actor.Class, EmperorInteriorMembers.PlatformBlueprints))
+        {
+            return Carried(package, actor, export) ? new PlacedDoorPart(actor.Name, DoorPartKind.LoweredLift, world, world) : null;
+        }
+
+        if (PoweredActors.Is(package, actor.Class, EmperorInteriorMembers.FieldBlueprints))
+        {
+            return export.Name switch
+            {
+                EmperorInteriorMembers.Blocker => Whole(),
+                EmperorInteriorMembers.Magnet => new PlacedDoorPart(actor.Name, DoorPartKind.OpenLeaf, world, world)
+                {
+                    Profile = _sources.Members(new ExportRef(package, actor), EmperorInteriorMembers.MagnetProfile)
+                        .Get(EmperorInteriorMembers.MagnetProfile, EmperorInteriorMembers.DefaultMagnetProfile),
+                },
+                _ => null,
+            };
+        }
+
+        if (PoweredActors.Is(package, actor.Class, EmperorInteriorMembers.WeakPointBlueprints))
+        {
+            Transform shown = Animated(package, actor, export, EmperorInteriorMembers.WeakPointAnimation, atEnd: true) ?? world;
+            return export.Name == EmperorInteriorMembers.WeakPointMesh ? new PlacedDoorPart(actor.Name, DoorPartKind.Breakable, shown, shown) : null;
         }
 
         if (PoweredActors.Is(package, actor.Class, IceBlockerClasses.Blueprints))
@@ -222,11 +253,31 @@ internal sealed class DoorPartReader
     // Where an animation of the actor has a component at its start or its end; null when it moves nothing.
     private Transform? Animated(CookedPackage package, ZenExport actor, ZenExport component, string animation, bool atEnd)
     {
+        IReadOnlyDictionary<int, RelativePlace> places = PlacesIn(package, actor, animation, atEnd);
+        return places.Count == 0 ? null : _scenes.WorldTransform(package, component, places);
+    }
+
+    // Whether the animation of a platform moves a component, or what that is attached to.
+    private bool Carried(CookedPackage package, ZenExport actor, ZenExport component)
+    {
+        IReadOnlyDictionary<int, RelativePlace> moved = PlacesIn(package, actor, MovableLiftClasses.Animation, atEnd: false);
+        for (ZenExport? at = component; at is not null; at = _scenes.AttachParent(package, at))
+        {
+            if (moved.ContainsKey(at.Index))
+            {
+                return true;
+            }
+        }
+
+        return false;
+    }
+
+    private IReadOnlyDictionary<int, RelativePlace> PlacesIn(CookedPackage package, ZenExport actor, string animation, bool atEnd)
+    {
         (CookedPackage, int, string, bool) key = (package, actor.Index, animation, atEnd);
-        IReadOnlyDictionary<int, RelativePlace> places = _movedPlaces.TryGetValue(key, out IReadOnlyDictionary<int, RelativePlace>? known)
+        return _movedPlaces.TryGetValue(key, out IReadOnlyDictionary<int, RelativePlace>? known)
             ? known
             : (_movedPlaces[key] = MovedPlaces(package, actor, package.Child(actor.Index, animation), atEnd));
-        return places.Count == 0 ? null : _scenes.WorldTransform(package, component, places);
     }
 
     /// <summary>

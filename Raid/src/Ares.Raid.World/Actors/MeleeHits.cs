@@ -42,7 +42,7 @@ public readonly record struct MeleePose(Vector3D Feet, bool Low, double Yaw, dou
 public sealed class MeleeHits(RaidWorld raid)
 {
     // What each player's latest attack has hit so far.
-    private readonly Dictionary<long, (long StartedAt, HashSet<(int? Arc, ulong Player, int? Wall, int? Shield, int? WeakPoint)> Struck)> _attacks = [];
+    private readonly Dictionary<long, (long StartedAt, HashSet<(int? Arc, ulong Player, int? Wall, int? Shield, LevelWeakPoint? WeakPoint)> Struck)> _attacks = [];
 
     /// <summary>One tick of a player's attack hits what it touches.</summary>
     /// <param name="player">The attacker.</param>
@@ -51,7 +51,7 @@ public sealed class MeleeHits(RaidWorld raid)
     public void Land(RaidPlayer player, MeleeStroke stroke, MeleePose pose)
     {
         ArgumentNullException.ThrowIfNull(player);
-        if (!_attacks.TryGetValue(player.Id, out (long StartedAt, HashSet<(int? Arc, ulong Player, int? Wall, int? Shield, int? WeakPoint)> Struck) attack)
+        if (!_attacks.TryGetValue(player.Id, out (long StartedAt, HashSet<(int? Arc, ulong Player, int? Wall, int? Shield, LevelWeakPoint? WeakPoint)> Struck) attack)
             || attack.StartedAt != stroke.StartedAt)
         {
             _attacks[player.Id] = attack = (stroke.StartedAt, []);
@@ -151,9 +151,9 @@ public sealed class MeleeHits(RaidWorld raid)
             }
         }
 
-        foreach ((int point, IReadOnlyList<int> bodies) in eye is null ? [] : raid.WeakPointsTouched(from, to, radius))
+        foreach (LevelWeakPoint point in eye is null ? [] : raid.WeakPointsTouched(from, to, radius))
         {
-            if (raid.Collision!.SweepSphere(bodies, from, to, radius) is { } met && Sees(eye!.Value, Double3.From(met.Point), bodies))
+            if (raid.Collision!.SweepSphere(point.Bodies, from, to, radius) is { } met && Sees(eye!.Value, Double3.From(met.Point), point.Bodies))
             {
                 yield return new Touch(met.Point, Double3.From(met.Normal).ToVector3D(), met.Distance) { WeakPoint = point };
             }
@@ -228,7 +228,7 @@ public sealed class MeleeHits(RaidWorld raid)
 
         if (touch.WeakPoint is { } point)
         {
-            raid.HurtShipWeakPoint(point, attack.Damage, raid.WorldSeconds(raid.Clock()));
+            point.Hurt(attack.Damage, raid.WorldSeconds(raid.Clock()));
             return;
         }
 
@@ -256,7 +256,7 @@ public sealed class MeleeHits(RaidWorld raid)
 
         public int? Shield { get; init; }
 
-        public int? WeakPoint { get; init; }
+        public LevelWeakPoint? WeakPoint { get; init; }
 
         public double HeightFraction { get; init; }
     }

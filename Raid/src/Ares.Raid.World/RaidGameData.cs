@@ -233,6 +233,9 @@ public sealed class RaidGameData
     /// <summary>Whether the map is the one with flash freezes and the operator wants them, but the game data is older than those.</summary>
     public bool LacksFlashFreezes => FlashFreezes.Enabled && Map is { WorldName: GameNames.Maps.PendolaPass, FlashFreezes: null };
 
+    /// <summary>Whether the map has the fallen Emperor but its lift never moves, because the game data is older than what works inside it.</summary>
+    public bool LacksEmperorInterior => Map is { WorldName: GameNames.Maps.PendolaPass, EmperorInterior: null };
+
     /// <summary>Whether the map has the fallen Emperor but nothing between its gate and its hangar, because the game data is older than the ways through it.</summary>
     public bool LacksEmperorRoutes => Map is { WorldName: GameNames.Maps.PendolaPass, LevelChoices.IsEmpty: true };
 

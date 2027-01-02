@@ -81,7 +81,7 @@ public sealed partial class RaidWorld
         HurtWeakPoint(hit);
         HurtWall(hit);
         HurtShield(hit);
-        HurtShipWeakPoint(hit);
+        HurtLevelWeakPoint(hit);
         HurtRoofRaider(hit);
     }
 
@@ -199,7 +199,7 @@ public sealed partial class RaidWorld
             int before = landed.GetValueOrDefault(target.Actor);
             BulletHitTarget? body = arc is not null ? BulletHitTarget.Arc
                 : victim != 0 ? BulletHitTarget.Player
-                : IsWeakPoint(target.Actor) || IsIceWall(target.Actor) || IsShipShield(target.Actor) || IsShipWeakPoint(target.Actor) || IsRoofRaider(target.Actor)
+                : IsWeakPoint(target.Actor) || IsIceWall(target.Actor) || IsShipShield(target.Actor) || LevelWeakPointOf(target.Actor) is not null || IsRoofRaider(target.Actor)
                     || BarricadeOf(target.Actor) is not null || TrapOf(target.Actor, interaction: false) is not null || Arcs.ShootableMissile(target.Actor) is not null || Arcs.MineOf(target.Actor) is not null ? BulletHitTarget.World
                 : null;
             if (body is not { } struck || strike.Shot.Together(target.Pellets, before) is not { } shot)

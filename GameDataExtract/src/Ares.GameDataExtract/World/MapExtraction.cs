@@ -301,6 +301,11 @@ internal sealed record MapExtraction
             writer.WriteTable(MapTables.Lifts(Name), rules.Lifts.Lifts, json.MovableLift);
         }
 
+        if (rules.EmperorInterior is { } emperor)
+        {
+            writer.WriteTable(MapTables.EmperorInterior(Name), [emperor], json.EmperorInterior);
+        }
+
         writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);
         writer.WriteTable(MapTables.PowerGenerators(Name), rules.PowerGenerators, json.PowerGenerator);
         if (!rules.PowerStations.IsEmpty)

@@ -138,8 +138,8 @@ internal sealed partial class CollisionExtractor
         try
         {
             mesh = component.Mesh is { } meshPath ? _bodies.GetMeshBody(meshPath) : null;
-            classification = doorPart is { Kind: DoorPartKind.Barricade }
-                ? ComponentCollision.Classify(_profiles, null, DoorClasses.BarricadeProfile)
+            classification = doorPart is { Profile: { } profile }
+                ? ComponentCollision.Classify(_profiles, null, profile)
                 : ComponentCollision.Classify(_profiles, component.Collision, mesh);
         }
         catch (InvalidDataException error)

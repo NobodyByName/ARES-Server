@@ -197,6 +197,9 @@ public sealed record MapContent
     /// <summary><see cref="MapTables.Lifts"/>, empty when the table is missing.</summary>
     public ImmutableArray<MovableLift> Lifts { get; init; } = [];
 
+    /// <summary><see cref="MapTables.EmperorInterior"/>, or null when the table is missing.</summary>
+    public EmperorInterior? EmperorInterior { get; init; }
+
     /// <summary><see cref="MapTables.BirdFlocks"/>, empty when the table is missing.</summary>
     public ImmutableArray<BirdFlock> BirdFlocks { get; init; } = [];
 

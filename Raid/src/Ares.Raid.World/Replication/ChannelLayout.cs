@@ -151,12 +151,13 @@ public sealed class ChannelLayout
     /// <param name="frigateWeakPoints">Number of weak points aboard the Frigate.</param>
     /// <param name="roofRaiders">Number of raiders on roofs.</param>
     /// <param name="stormHutLamps">Number of lamps on Storm Huts.</param>
+    /// <param name="emperorDevices">Number of devices inside the fallen Emperor.</param>
     public ChannelLayout(int globals, int doors, int ladders, int extractionPoints, int maxPlayers, int exploitAreas, int ziplines, int hatches,
         int probeConsoles = 0, int probeCapsules = 0, int bunkerDevices = 0, int bunkerConsoles = 0, int powerDevices = 0, int extractors = 0, int generators = 0,
         int lockers = 0, int harvesterBoxes = 0, int harvesterWeakPoints = 0, int beaconPanels = 0, int towerBoxes = 0, int husks = 0,
         int flashFreezes = 0, int flashFreezeLamps = 0, int questObjects = 0, int ziplineLaunchers = 0, int bridges = 0, int bridgeLevers = 0, int supplyDepots = 0,
         int birdFlocks = 0, int crashedArcs = 0, int landedProbes = 0, int iceBlockers = 0, int powerStations = 0, int signalDevices = 0, int lifts = 0, int cloudHoles = 0,
-        int frigateDevices = 0, int frigateContainers = 0, int frigateWeakPoints = 0, int roofRaiders = 0, int stormHutLamps = 0)
+        int frigateDevices = 0, int frigateContainers = 0, int frigateWeakPoints = 0, int roofRaiders = 0, int stormHutLamps = 0, int emperorDevices = 0)
     {
         Globals = new ChannelRange(FirstGlobal, globals);
         Doors = new ChannelRange(FirstDoor, doors);
@@ -224,6 +225,7 @@ public sealed class ChannelLayout
         StormHutLamps = new ChannelRange(DoorBlockers.End, stormHutLamps);
         ThrownMissiles = new ChannelRange(StormHutLamps.End, ThrownMissileChannels);
         ArcHazards = new ChannelRange(ThrownMissiles.End, ArcHazardChannels);
+        EmperorDevices = new ChannelRange(ArcHazards.End, emperorDevices);
     }
 
     private const int GrenadeChannels = 16;
@@ -419,6 +421,9 @@ public sealed class ChannelLayout
 
     /// <summary>The weak points aboard the Frigate that open something, one channel each; none in a raid without them.</summary>
     public ChannelRange FrigateWeakPoints { get; }
+
+    /// <summary>The devices inside the fallen Emperor, one channel each; none on a map without it.</summary>
+    public ChannelRange EmperorDevices { get; }
 
     /// <summary>The raider on the roof in a new player's first raid; none in every other raid.</summary>
     public ChannelRange RoofRaider { get; }

@@ -82,6 +82,7 @@ internal sealed class PlayerFamilies
             new PlayerFrigate(),
             new PlayerFrigateCores(raid.Channels.FrigateDevices),
             new PlayerFrigateWeakPoints(raid.Channels.FrigateWeakPoints),
+            new PlayerEmperorInterior(raid.Channels.EmperorDevices),
             new PlayerCloudHole(raid.Channels.CloudHole),
             new PlayerRoofRaider(raid.Channels.RoofRaider),
             new PlayerQuestObjects(raid.Channels.QuestObjects),

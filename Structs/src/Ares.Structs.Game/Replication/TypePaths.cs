@@ -218,6 +218,7 @@ public static class ClassPaths
     public const string SignalComponent = "/Script/Angelscript.SignalComponent";
     public const string SignalDropzone = "/Script/Angelscript.SignalDropzone";
     public const string SignalRelay = "/Script/Angelscript.SignalRelay";
+    public const string SignalWeakPoint = "/Script/Angelscript.SignalWeakPoint";
     public const string SimpleDoorActor = "/Script/Angelscript.SimpleDoorActor";
     public const string SimpleLootActivity = "/Script/Angelscript.SimpleLootActivity";
     public const string SkeletalMeshStyleWorldItem = "/Script/Angelscript.SkeletalMeshStyleWorldItem";
@@ -248,6 +249,7 @@ public static class ClassPaths
     public const string TurbulenceCharacterComponent = "/Script/Angelscript.TurbulenceCharacterComponent";
     public const string UiInteractionComponent = "/Script/Angelscript.UIInteractionComponent";
     public const string UnarmedItem = "/Script/Angelscript.UnarmedItem";
+    public const string WalkerElectrofield = "/Script/Angelscript.WalkerElectrofield";
     public const string WeaponItem = "/Script/Angelscript.WeaponItem";
     public const string WorldItem = "/Script/Angelscript.WorldItem";
     public const string WorldItemBase = "/Script/Angelscript.WorldItemBase";
@@ -366,6 +368,7 @@ public static class StructPaths
     public const string DropZoneAcceptedCarryableInfo = "/Script/Angelscript.DropZoneAcceptedCarryableInfo";
     public const string DropZoneAcceptedItemInfo = "/Script/Angelscript.DropZoneAcceptedItemInfo";
     public const string DynamicThreatRepData = "/Script/Angelscript.DynamicThreatRepData";
+    public const string ElectrofieldSpinTiming = "/Script/Angelscript.ElectrofieldSpinTiming";
     public const string EmoteActionAssetIdArray = "/Script/Angelscript.EmoteActionAssetIdArray";
     public const string EmoteAnimationData = "/Script/Angelscript.EmoteAnimationData";
     public const string EmoteDialogueData = "/Script/Angelscript.EmoteDialogueData";

@@ -250,6 +250,7 @@ internal static class GameDataReader
                 : [],
             Bridges = directory.Contains(MapTables.Bridges(map)) ? directory.ReadTable(MapTables.Bridges(map), s_json.BridgeGroup) : [],
             Lifts = directory.Contains(MapTables.Lifts(map)) ? directory.ReadTable(MapTables.Lifts(map), s_json.MovableLift) : [],
+            EmperorInterior = directory.Contains(MapTables.EmperorInterior(map)) ? Single(directory, MapTables.EmperorInterior(map), s_json.EmperorInterior) : null,
             BirdFlocks = directory.Contains(MapTables.BirdFlocks(map)) ? directory.ReadTable(MapTables.BirdFlocks(map), s_json.BirdFlock) : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)
