@@ -1,5 +1,6 @@
 using System.Globalization;
 using Ares.Common.Game.Enemies;
+using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
@@ -91,6 +92,9 @@ public sealed partial class WorldArcs
     /// <summary>Told of each damage event, once it is applied.</summary>
     public Action<ArcDamageTaken>? Damaged { get; init; }
 
+    /// <summary>Multiplies incoming bullet damage to an ARC before part and frame health are reduced; negative or non-finite values are ignored.</summary>
+    public Func<WorldArc, uint, double>? DamageMultiplier { get; init; }
+
     /// <summary>The raid's ARC damage events to log.</summary>
     public EventLog<ArcDamageLogEntry> DamageEvents { get; } = [];
 
@@ -130,7 +134,19 @@ public sealed partial class WorldArcs
             return;
         }
 
-        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage, health.Model, health.Health, StandingPart(health, part.PartId), shot.Damage, distance);
+        double multiplier = DamageMultiplier?.Invoke(arc, instigator) ?? 1;
+        if (!double.IsFinite(multiplier) || multiplier < 0)
+        {
+            multiplier = 1;
+        }
+
+        if (multiplier == 0)
+        {
+            return;
+        }
+
+        ShotDamage scaled = multiplier.Equals(1) ? shot.Damage : shot.Damage.Times(multiplier);
+        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage, health.Model, health.Health, StandingPart(health, part.PartId), scaled, distance);
         if (outcome.Changes.Count == 0)
         {
             return;

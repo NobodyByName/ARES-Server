@@ -79,7 +79,7 @@ harder-arcs/
 | --- | --- |
 | `id` | Lowercase letters, digits and hyphens. The folder has the same name |
 | `name`, `version` | What operators see |
-| `hooks` | Only with code: the level of ARES's hooks it was made for, `2` today: the highest of the hooks it uses, `1` for those without a number [below](#what-a-plugins-code-can-do). An ARES with a lower level refuses the plugin |
+| `hooks` | Only with code: the level of ARES's hooks it was made for, `3` today: the highest of the hooks it uses, `1` for those without a number [below](#what-a-plugins-code-can-do). An ARES with a lower level refuses the plugin |
 | `host` | Only with code: the name of its DLL for Host, or of [the source code](#leave-the-building-to-ares) for it |
 | `raid` | Only with code: the same for the raids. A plugin can have one for each, but not one DLL for both |
 | `requires` | Ids of plugins it doesn't work without. They load before it. Optional |
@@ -283,6 +283,10 @@ The others cost nothing.
 | `OnRaidStarted` | The raid begins |
 | `OnTick` | Many times a second, for what your plugin does over time |
 | `CanHurt` | A player is about to hurt another with a shot, a blast or fire, or to knock out a downed one. Answer `true` (also in a ceasefire), `false`, or `null` to leave it to ARES. Nobody asks about players who hurt themselves. `false` also keeps one from pushing or stunning the other, with a mine for example |
+| `CanArcTarget` (level 3) | An ARC is about to sense, hear, or be provoked by a player. Answer `false` to make the ARC ignore the player (for example, friendly ARC escorts), or `true` / `null` to leave it to ARES |
+| `DamageMultiplier` (level 3) | A player is about to take damage from another player, an ARC, a fall, or the world. Return a non-negative multiplier applied before shield mitigation (for example, `0.5` for half damage or `0` for none), or `null` to leave it to ARES |
+| `ArcDamageMultiplier` (level 3) | An ARC is about to take bullet damage. Return a non-negative multiplier applied before part and frame health are reduced, or `null` to leave it to ARES |
+| `ChangeLootRules` (level 3) | Before a raid's containers and loose loot are rolled. Return changed `LootSpawnRules` to scale loot density or disable world loot |
 | `OnPlayerDied` | A player's character died: when, of what, and by whom |
 | `OnArcDamaged` | An ARC took damage, or was destroyed by it |
 | `ResultFor` | A player has left the raid for good, and `OnPlayerDied` has run if they died. Return what your half in Host should know, or `null` |

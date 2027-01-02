@@ -1,6 +1,7 @@
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Plugins;
 using Ares.Raid.World.Enemies;
+using Ares.Raid.World.Loot;
 using Ares.Raid.World.Players;
 
 namespace Ares.Raid.World.Plugins;
@@ -45,6 +46,46 @@ public abstract class RaidPlugin : AresPlugin
     /// <param name="victim">Who would be hurt. It can be a player of the attacker's squad, whom nobody can knock out in any case.</param>
     /// <returns>True for yes, also in a ceasefire; false for no; null to leave it to other plugins and to ARES.</returns>
     public virtual bool? CanHurt(RaidWorld raid, RaidPlayer attacker, RaidPlayer victim) => null;
+
+    /// <summary>
+    /// Whether an ARC may sense, target, or be provoked by a player. Asked when an ARC looks for targets, hears a shot or
+    /// bullet, or is provoked by damage. Answer false to make an ARC ignore the player (for example, for friendly ARC
+    /// escorts); true or null to leave it to other plugins and to ARES.
+    /// </summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="player">The player.</param>
+    /// <returns>True for yes; false for no; null to leave it to other plugins and to ARES.</returns>
+    public virtual bool? CanArcTarget(RaidWorld raid, WorldArc arc, RaidPlayer player) => null;
+
+    /// <summary>
+    /// Multiplies incoming damage to a player before shield mitigation and health loss. Asked for each hit from another
+    /// player, an ARC, a fall, or the world. Negative or non-finite values are ignored.
+    /// </summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="attacker">The player who dealt the hit; null when no player did (such as an ARC or fall).</param>
+    /// <param name="victim">The player taking the hit.</param>
+    /// <returns>The damage multiplier (for example, 0.5 for half damage or 0 for none), or null to leave it to other plugins and to ARES.</returns>
+    public virtual double? DamageMultiplier(RaidWorld raid, RaidPlayer? attacker, RaidPlayer victim) => null;
+
+    /// <summary>
+    /// Multiplies incoming bullet damage to an ARC before part and frame health are reduced. Negative or non-finite values
+    /// are ignored.
+    /// </summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="arc">The ARC taking the hit.</param>
+    /// <param name="attacker">The player who fired the shot; null when unknown.</param>
+    /// <returns>The damage multiplier (for example, 2 for double damage or 0 for none), or null to leave it to other plugins and to ARES.</returns>
+    public virtual double? ArcDamageMultiplier(RaidWorld raid, WorldArc arc, RaidPlayer? attacker) => null;
+
+    /// <summary>
+    /// Changes the raid's loot spawn rules before containers and loose loot are rolled. Return <paramref name="rules"/>
+    /// unchanged to leave them to other plugins and to ARES.
+    /// </summary>
+    /// <param name="raid">The raid.</param>
+    /// <param name="rules">The loot spawn rules for this raid.</param>
+    /// <returns>The rules to use (never null).</returns>
+    public virtual LootSpawnRules ChangeLootRules(RaidWorld raid, LootSpawnRules rules) => rules;
 
     /// <summary>A player's character died. Called in the middle of what killed it, so what follows from the death may still be to come.</summary>
     /// <param name="raid">The raid.</param>
