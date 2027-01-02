@@ -205,6 +205,7 @@ public sealed class WalkLearningTests : IDisposable
         Assert.InRange(report[WalkPupilNumber.Work], 0f, 10f);
         Assert.Equal(0, report[WalkPupilNumber.Scrape]);
         Assert.Equal(0, report[WalkPupilNumber.Lift]);
+        Assert.InRange(report[WalkPupilNumber.Swing], 0f, 2 * report[WalkPupilNumber.Pull]);
     }
 
     [Fact]
@@ -213,6 +214,14 @@ public sealed class WalkLearningTests : IDisposable
         Assert.Equal(0, WalkPupil.Lifted([0, 99, 40, -300], 0));
         Assert.Equal(0.25 + 1, WalkPupil.Lifted([0, 150, 200, 20], 0), 9);
         Assert.Equal(0, WalkPupil.Lifted([0, 150, 130, 20], 130));
+    }
+
+    [Fact]
+    public void A_foot_that_is_only_dropped_is_not_stabbed_into_the_ground()
+    {
+        Assert.Equal(0, WalkPupil.Stomped(-200));
+        Assert.Equal(0, WalkPupil.Stomped(300));
+        Assert.Equal(4, WalkPupil.Stomped(500), 9);
     }
 
     [RealDataFact]

@@ -110,7 +110,7 @@ class Run:
             state = states[:, 0]
             phase = self.phase_at(self.decisions)
             if actions is not None:
-                parts = self.rewards.parts(reports, state, felt, actions, before)
+                parts = self.rewards.parts(reports, state, states[:, 1] < 0, felt, actions, before)
                 counts = state != BEGAN
                 memory.end(actions, self.rewards.total(parts, phase["rewards"]), (state != FELL).float(), counts)
                 before = torch.where(counts.unsqueeze(1), actions, 0)

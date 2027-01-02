@@ -32,7 +32,7 @@ class Rewards:
         self._since = torch.where(began, torch.nan, torch.where(landed, 0, self._since) + self._seconds)
         return {"steps": steps.sum(1) * goes, "calm": calm.sum(1) * goes}
 
-    def parts(self, reports, states, felt, actions, before):
+    def parts(self, reports, states, level, felt, actions, before):
         """Every kind of reward by its name, one value for each ARC, before it is weighted. Costs count from 0 on, with a minus."""
         def told(name):
             return reports[:, self._at[name]]
@@ -59,8 +59,12 @@ class Rewards:
             "jerk": -(actions - before).square().mean(1),
             "extreme": -(actions.abs() - 0.8).clamp(min=0).square().mean(1),
             "slide": -told("slide") / 100,
-            # Feet that swing higher than a metre over those that carry it.
-            "lift": -told("lift").clamp(max=4),
+            # Feet that swing higher than a metre over those that carry it, on level ground: elsewhere a ledge can need it.
+            "lift": torch.where(level, -told("lift").clamp(max=4), 0),
+            # Feet that come down faster than one that is dropped.
+            "stomp": -told("stomp").clamp(max=100),
+            # Legs that pull while their foot is in the air, the knees twice, instead of swinging by their weight.
+            "swing": -told("swing"),
             "scrape": -told("scrape"),
             "tilt": -felt[:, UP][:, :2].square().sum(1),
             "sway": -felt[:, SPIN].square().sum(1),

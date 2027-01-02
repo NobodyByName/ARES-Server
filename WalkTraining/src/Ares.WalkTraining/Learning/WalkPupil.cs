@@ -37,6 +37,12 @@ internal sealed class WalkPupil
     // A foot that was off the ground for less than this only trembled.
     private const double LeastAirSeconds = 0.1;
 
+    // A foot that falls half a metre is about this fast, in centimetres per second: it may come down with its weight, but not be driven down.
+    private const double DroppedSpeed = 300;
+
+    // How long before it touches it counts how fast a foot comes down, in ticks: a tenth of a second.
+    private const int FallTicks = 3;
+
     // No calm step needs a foot higher than this over the feet that carry it, in centimetres.
     private const double CalmLift = 100;
 
@@ -82,6 +88,10 @@ internal sealed class WalkPupil
     private readonly Double3[] _left = new Double3[4];
     private readonly double[] _air = new double[4];
     private readonly double[] _strides = new double[4];
+
+    // How fast each foot came down in its last ticks, in centimetres per second, and how hard the ones were stabbed in that just landed.
+    private readonly double[,] _falls = new double[4, FallTicks];
+    private double _stomps;
 
     /// <summary>Makes an ARC that learns.</summary>
     /// <param name="subject">The ARC.</param>
@@ -134,6 +144,7 @@ internal sealed class WalkPupil
 
         report = default;
         Array.Clear(_strides);
+        _stomps = 0;
         int steps = 0;
         for (_due = false; !_due; steps++)
         {
@@ -141,6 +152,7 @@ internal sealed class WalkPupil
         }
 
         report.Share(steps);
+        report[WalkPupilNumber.Stomp] = (float)_stomps;
         for (int limb = 0; limb < _strides.Length; limb++)
         {
             report[WalkPupilNumber.FirstStride + limb] = (float)_strides[limb];
@@ -242,6 +254,7 @@ internal sealed class WalkPupil
         KeepFeet();
         _feet.CopyTo(_left, 0);
         Array.Clear(_air);
+        Array.Clear(_falls);
     }
 
     private void Order()
@@ -302,7 +315,7 @@ internal sealed class WalkPupil
         bool scrapes = body.Touches[0].Touching;
         for (int limb = 0; limb < _feet.Length; limb++)
         {
-            (double pull, double work) = body.Effort(limb);
+            (double pull, double work, double knee) = body.Effort(limb);
             report[WalkPupilNumber.Pull] += (float)(pull / (StepSeconds * _load * _subject.Profile.Height));
             report[WalkPupilNumber.Work] += (float)(Math.Abs(work) / (StepSeconds * _load));
             scrapes |= body.Touches[ArcWalkerFrame.UpperOf(limb)].Touching;
@@ -310,6 +323,7 @@ internal sealed class WalkPupil
             Stride(limb, touch.Touching, way);
             if (!touch.Touching)
             {
+                report[WalkPupilNumber.Swing] += (float)((pull + knee) / (StepSeconds * _load * _subject.Profile.Height));
                 continue;
             }
 
@@ -346,14 +360,32 @@ internal sealed class WalkPupil
         return sum;
     }
 
-    // Keeps where each foot left the ground, and how full its stride is once it lands.
+    /// <summary>How hard a foot was stabbed into the ground.</summary>
+    /// <param name="down">How fast it came down right before, in centimetres per second.</param>
+    /// <returns>The square of how much faster that is than a dropped one, in metres per second.</returns>
+    internal static double Stomped(double down) => Math.Pow(Math.Max(0, down - DroppedSpeed) / 100, 2);
+
+    // Keeps where each foot left the ground, and once it lands how full its stride is and how hard it was stabbed in.
     private void Stride(int limb, bool touches, Double3 way)
     {
         Double3 foot = _rig.Walker.Body.FootOf(limb);
+        double fastest = (_feet[limb].Z - foot.Z) / StepSeconds;
+        for (int tick = FallTicks - 1; tick > 0; tick--)
+        {
+            _falls[limb, tick] = _falls[limb, tick - 1];
+            fastest = Math.Max(fastest, _falls[limb, tick]);
+        }
+
+        _falls[limb, 0] = (_feet[limb].Z - foot.Z) / StepSeconds;
         if (!touches)
         {
             _air[limb] += StepSeconds;
             return;
+        }
+
+        if (_air[limb] >= LeastAirSeconds)
+        {
+            _stomps += Stomped(fastest);
         }
 
         if (_air[limb] >= LeastAirSeconds && _speed > 0)
