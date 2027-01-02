@@ -45,6 +45,16 @@ public sealed class ArcTrainedTests
         ArcMass both = ArcMass.Of(12, halves).GetValueOrDefault();
         AssertNear(mass.Middle, both.Middle, 0.01);
         Assert.Equal(mass.Inertia.Zz, both.Inertia.Zz, 0.5);
+
+        // Also when they are two bodies, of which one stands on its end and is fixed to the other lying down.
+        Double3[] upright = [.. halves[1].Select(static corner => new Double3(corner.Z, corner.Y, 30 - corner.X))];
+        ArcMass joined = ArcMass.Of(6, [halves[0]]).GetValueOrDefault()
+            + ArcMass.Of(6, [upright]).GetValueOrDefault().At(new Double3(30, 0, 0), new Quaternion(0, -Math.Sqrt(0.5), 0, Math.Sqrt(0.5)));
+        Assert.Equal(12, joined.Mass);
+        AssertNear(mass.Middle, joined.Middle, 0.01);
+        Assert.Equal(mass.Inertia.Xx, joined.Inertia.Xx, 0.5);
+        Assert.Equal(mass.Inertia.Yy, joined.Inertia.Yy, 0.5);
+        Assert.Equal(mass.Inertia.Zz, joined.Inertia.Zz, 0.5);
         Assert.Null(ArcMass.Of(12, [[.. box.Take(3)]]));
     }
 

@@ -215,6 +215,23 @@ public sealed class MeleeHitsTests
     }
 
     [Fact]
+    public void An_attack_does_not_hurt_a_squadmate()
+    {
+        ScriptedPlayer attacker = new(loadout: InventoryTests.StandardLoadout(), party: [42, 43]);
+        attacker.Possess();
+        Vector3D feet = High(attacker);
+        ScriptedPlayer mate = new(attacker, 43, reserved: true);
+        mate.Possess();
+        mate.Settle(30, 100, feet with { X = feet.X + 120 });
+        attacker.Settle(30, 100, feet);
+
+        Strike(attacker, feet, 1000);
+
+        Assert.Equal(attacker.Player.Squad, mate.Player.Squad);
+        Assert.Equal(0, mate.Member.Hits.End);
+    }
+
+    [Fact]
     public void The_tool_s_attack_lands_from_the_client_s_input()
     {
         ScriptedPlayer session = new(loadout: WeaponTests.WithWeapons());

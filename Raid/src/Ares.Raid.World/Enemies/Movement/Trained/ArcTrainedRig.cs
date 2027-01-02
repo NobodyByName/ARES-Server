@@ -270,7 +270,7 @@ internal sealed class ArcTrainedRig : IArcJumper
         foreach (ArcLimb limb in _body.Limbs)
         {
             limb.HasUpper = limb.HasUpper && attached(limb.Frame.Upper);
-            limb.HasLower = limb is { HasLower: true, HasUpper: true } && attached(limb.Frame.Lower);
+            limb.HasLower = limb is { HasLower: true, HasUpper: true, Frame.Lower: { } lower } && attached(lower);
         }
 
         (_lost, _quiet) = (_body.Limbs.Count(static limb => !limb.HasLower), 0);

@@ -173,6 +173,23 @@ public sealed class LauncherTests
     }
 
     [Fact]
+    public void A_round_ends_on_a_squadmate_without_hurting_them()
+    {
+        ScriptedPlayer shooter = new(party: [42, 43]);
+        shooter.Possess();
+        Vector3D muzzle = High(shooter);
+        ScriptedPlayer mate = new(shooter, 43, reserved: true);
+        mate.Possess();
+        mate.Settle(30, 100, muzzle with { X = muzzle.X + 500, Z = muzzle.Z - 100 });
+        shooter.Settle(30, 100, muzzle with { X = muzzle.X + 100, Z = muzzle.Z - 100 });
+
+        Land(shooter, Shot(Hullcracker), muzzle);
+
+        Assert.Contains("player 0x", Assert.Single(shooter.Raid.Rounds.Events), StringComparison.Ordinal);
+        Assert.Equal(0, mate.Member.Hits.End);
+    }
+
+    [Fact]
     public void Each_round_says_once_where_it_ended_even_when_nothing_was_there()
     {
         ScriptedPlayer session = Raid();

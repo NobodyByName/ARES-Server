@@ -280,7 +280,7 @@ internal sealed class WalkPupil
     {
         ArcLimbFrame[] limbs = [.. _subject.Frame.Limbs];
         _random.Shuffle(limbs);
-        HashSet<int> gone = [.. limbs.Take(_random.Next(1, Math.Min(Exercise.MostLost, limbs.Length) + 1)).Select(limb => _random.Next(2) == 0 ? limb.Upper : limb.Lower)];
+        HashSet<int> gone = [.. limbs.Take(_random.Next(1, Math.Min(Exercise.MostLost, limbs.Length) + 1)).Select(limb => _random.Next(2) == 0 ? limb.Upper : limb.Lower!.Value)];
         _rig.Break(part => !gone.Contains(part));
     }
 

@@ -15,8 +15,8 @@ internal sealed class ArcLimb(ArcLimbFrame frame)
     /// <summary>Whether it has its upper part.</summary>
     public bool HasUpper { get; set; } = true;
 
-    /// <summary>Whether it has its lower part; without the upper one it does not.</summary>
-    public bool HasLower { get; set; } = true;
+    /// <summary>Whether it has its lower part; without the upper one it does not, and neither does a head on a pivot that is fixed to the body.</summary>
+    public bool HasLower { get; set; } = frame.Lower is not null;
 
     /// <summary>How the drive of the hip wants it turned.</summary>
     public Quaternion HipTarget { get; set; } = frame.HipAtRest;

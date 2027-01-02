@@ -141,7 +141,7 @@ public sealed class PlayerVsPlayerTests
     }
 
     [Fact]
-    public void Squadmates_hurt_each_other()
+    public void Squadmates_do_not_hurt_each_other_with_bullets()
     {
         ScriptedPlayer shooter = new(loadout: WeaponTests.WithWeapons(), party: [ShooterId, VictimId]);
         shooter.Possess();
@@ -149,8 +149,7 @@ public sealed class PlayerVsPlayerTests
         mate.Possess();
         Assert.Equal(shooter.Player.Squad, mate.Player.Squad);
 
-        Assert.NotNull(mate.Raid.ApplyPlayerBullet(Shot(mate, Body)));
-        Assert.False(mate.Member.Vitals.IsFullHealth);
+        AssertUnhurtBy(Shot(mate, Body), mate);
     }
 
     private static void AssertUnhurtBy(BulletHit shot, ScriptedPlayer victim)
