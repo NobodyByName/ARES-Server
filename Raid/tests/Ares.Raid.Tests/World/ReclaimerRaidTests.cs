@@ -5,6 +5,7 @@ using Ares.Raid.World;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Enemies.Movement;
+using Ares.Raid.World.Players;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game;
@@ -52,6 +53,24 @@ public sealed class ReclaimerRaidTests(ITestOutputHelper output)
         raid.Run(65);
         Assert.Null(raid.First.Raid.Arcs.Docks);
         Assert.DoesNotContain(raid.First.Raid.Arcs.All, arc => arc.Class == Arcs.Reclaimer);
+    }
+
+    [Fact]
+    public void An_operator_spawns_one_and_clients_get_it()
+    {
+        SkipWithoutReclaimer();
+        ScriptedPlayer session = new();
+        session.Possess();
+        (_, double at) = session.Settle(30, 100);
+        Assert.Equal(Arcs.Reclaimer, Arcs.Find("reclaimer"));
+        Assert.Equal(AdminRefusal.None, session.Channels.SpawnArc(Arcs.Reclaimer, out WorldArc? arc));
+        for (int step = 0; step < 10; step++)
+        {
+            session.Service(at += 0.1);
+        }
+
+        Assert.True(session.Channels.HasArc(arc!.Index));
+        Assert.Empty(session.Channels.ArcFailures);
     }
 
     [Theory]
