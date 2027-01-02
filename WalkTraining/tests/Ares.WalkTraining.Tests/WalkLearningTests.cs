@@ -4,6 +4,7 @@ using Ares.Common.Testing;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Enemies.Movement.Trained;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.WalkTraining.Learning;
 using Ares.WalkTraining.Places;
@@ -153,6 +154,24 @@ public sealed class WalkLearningTests : IDisposable
         Assert.Equal(2, pupil.Level);
     }
 
+    [Fact]
+    public void Where_somebody_fell_is_tried_again_from_ten_metres_before_until_one_gets_over_it()
+    {
+        WalkGroundPool pool = new(1, 1);
+        Random random = new(1);
+        Assert.Null(pool.Again(random));
+
+        WalkPlace stretch = new("stretch", [default, new Vector3D(1500, 0, 0), new Vector3D(1500, 3000, 0)], 20);
+        pool.Fell(stretch, new Double3(1600, 800, 100), random);
+        WalkPlace rest = Assert.IsType<WalkPlace>(pool.Again(random));
+        Assert.Equal([new Vector3D(1300, 0, 0), new Vector3D(1500, 0, 0), new Vector3D(1500, 3000, 0)], rest.Way);
+        pool.Passed(rest);
+        Assert.Null(pool.Again(random));
+
+        pool.Fell(stretch, new Double3(400, 0, 0), random);
+        Assert.Equal(stretch.Way, pool.Again(random)?.Way);
+    }
+
     [RealDataTheory]
     [InlineData(0.0, 0, true)]
     [InlineData(1.0, 0, false)]
@@ -185,6 +204,24 @@ public sealed class WalkLearningTests : IDisposable
         Assert.InRange(report[WalkPupilNumber.Pull], 0.01f, 2f);
         Assert.InRange(report[WalkPupilNumber.Work], 0f, 10f);
         Assert.Equal(0, report[WalkPupilNumber.Scrape]);
+        Assert.Equal(0, report[WalkPupilNumber.Lift]);
+        Assert.InRange(report[WalkPupilNumber.Swing], 0f, 2 * report[WalkPupilNumber.Pull]);
+    }
+
+    [Fact]
+    public void Only_what_a_foot_is_higher_than_a_metre_over_those_that_carry_counts_as_lifted()
+    {
+        Assert.Equal(0, WalkPupil.Lifted([0, 99, 40, -300], 0));
+        Assert.Equal(0.25 + 1, WalkPupil.Lifted([0, 150, 200, 20], 0), 9);
+        Assert.Equal(0, WalkPupil.Lifted([0, 150, 130, 20], 130));
+    }
+
+    [Fact]
+    public void A_foot_that_is_only_dropped_is_not_stabbed_into_the_ground()
+    {
+        Assert.Equal(0, WalkPupil.Stomped(-200));
+        Assert.Equal(0, WalkPupil.Stomped(300));
+        Assert.Equal(4, WalkPupil.Stomped(500), 9);
     }
 
     [RealDataFact]

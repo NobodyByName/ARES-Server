@@ -37,6 +37,15 @@ internal sealed class WalkPupil
     // A foot that was off the ground for less than this only trembled.
     private const double LeastAirSeconds = 0.1;
 
+    // A foot that falls half a metre is about this fast, in centimetres per second: it may come down with its weight, but not be driven down.
+    private const double DroppedSpeed = 300;
+
+    // How long before it touches it counts how fast a foot comes down, in ticks: a tenth of a second.
+    private const int FallTicks = 3;
+
+    // No calm step needs a foot higher than this over the feet that carry it, in centimetres.
+    private const double CalmLift = 100;
+
     // It starts up to this far beside the way, in centimetres, and turned this far off it, in degrees.
     private const double StartAside = 60;
     private const double StartTurned = 30;
@@ -62,6 +71,8 @@ internal sealed class WalkPupil
     private readonly double _load;
     private ArcTrainedRig _rig = null!;
     private WalkGuide _guide = null!;
+    private WalkPlace _place = null!;
+    private WalkPlace? _again;
     private WalkPupilState _state = WalkPupilState.Done;
     private bool _due;
     private double _time;
@@ -77,6 +88,10 @@ internal sealed class WalkPupil
     private readonly Double3[] _left = new Double3[4];
     private readonly double[] _air = new double[4];
     private readonly double[] _strides = new double[4];
+
+    // How fast each foot came down in its last ticks, in centimetres per second, and how hard the ones were stabbed in that just landed.
+    private readonly double[,] _falls = new double[4, FallTicks];
+    private double _stomps;
 
     /// <summary>Makes an ARC that learns.</summary>
     /// <param name="subject">The ARC.</param>
@@ -129,6 +144,7 @@ internal sealed class WalkPupil
 
         report = default;
         Array.Clear(_strides);
+        _stomps = 0;
         int steps = 0;
         for (_due = false; !_due; steps++)
         {
@@ -136,6 +152,7 @@ internal sealed class WalkPupil
         }
 
         report.Share(steps);
+        report[WalkPupilNumber.Stomp] = (float)_stomps;
         for (int limb = 0; limb < _strides.Length; limb++)
         {
             report[WalkPupilNumber.FirstStride + limb] = (float)_strides[limb];
@@ -174,6 +191,21 @@ internal sealed class WalkPupil
     // Goes up a level after a try that got along, and down after one that did not.
     private void Grade()
     {
+        if (_again is { } rest)
+        {
+            if (_state == WalkPupilState.Done)
+            {
+                _pool.Passed(rest);
+            }
+
+            return;
+        }
+
+        if (_state == WalkPupilState.Fell && Exercise.Again > 0 && WalkGroundPool.IsMap(Kind))
+        {
+            _pool.Fell(_place, _rig.Location, _random);
+        }
+
         if (Kind < 0 || _tried != Level)
         {
             return;
@@ -201,7 +233,9 @@ internal sealed class WalkPupil
 
         Kind = WalkGroundPool.IsOpen(Exercise.Grounds, _random) ? -1 : Ground;
         _tried = Level > 0 && _random.NextDouble() < Exercise.Easier ? _random.Next(Level) : Level;
-        (WalkPlace place, CollisionWorld? world) = Kind < 0 ? (WalkGrounds.Open(Exercise.Bends, _random), null) : _pool.Get(Kind, _tried, _random);
+        _again = WalkGroundPool.IsMap(Kind) && Exercise.Again > 0 && _random.NextDouble() < Exercise.Again ? _pool.Again(_random) : null;
+        (WalkPlace place, CollisionWorld? world) = Kind < 0 ? (WalkGrounds.Open(Exercise.Bends, _random), null) : _again is { } rest ? (rest, rest.World) : _pool.Get(Kind, _tried, _random);
+        _place = place;
         _rig = new ArcTrainedRig(_subject.Profile, _gaits, _scratch, world, null, _random.Next())
         {
             Walker =
@@ -220,6 +254,7 @@ internal sealed class WalkPupil
         KeepFeet();
         _feet.CopyTo(_left, 0);
         Array.Clear(_air);
+        Array.Clear(_falls);
     }
 
     private void Order()
@@ -280,7 +315,7 @@ internal sealed class WalkPupil
         bool scrapes = body.Touches[0].Touching;
         for (int limb = 0; limb < _feet.Length; limb++)
         {
-            (double pull, double work) = body.Effort(limb);
+            (double pull, double work, double knee) = body.Effort(limb);
             report[WalkPupilNumber.Pull] += (float)(pull / (StepSeconds * _load * _subject.Profile.Height));
             report[WalkPupilNumber.Work] += (float)(Math.Abs(work) / (StepSeconds * _load));
             scrapes |= body.Touches[ArcWalkerFrame.UpperOf(limb)].Touching;
@@ -288,6 +323,7 @@ internal sealed class WalkPupil
             Stride(limb, touch.Touching, way);
             if (!touch.Touching)
             {
+                report[WalkPupilNumber.Swing] += (float)((pull + knee) / (StepSeconds * _load * _subject.Profile.Height));
                 continue;
             }
 
@@ -298,16 +334,58 @@ internal sealed class WalkPupil
         }
 
         report[WalkPupilNumber.Scrape] += scrapes ? 1 : 0;
+        Span<double> feet = stackalloc double[_feet.Length];
+        double highest = double.NegativeInfinity;
+        for (int limb = 0; limb < feet.Length; limb++)
+        {
+            feet[limb] = body.FootOf(limb).Z;
+            highest = body.Touches[ArcWalkerFrame.LowerOf(limb)].Touching ? Math.Max(highest, feet[limb]) : highest;
+        }
+
+        report[WalkPupilNumber.Lift] += double.IsFinite(highest) ? (float)Lifted(feet, highest) : 0;
     }
 
-    // Keeps where each foot left the ground, and how full its stride is once it lands.
+    /// <summary>How much higher feet are than a calm step needs.</summary>
+    /// <param name="feet">How high each foot is, in centimetres.</param>
+    /// <param name="carries">How high the highest one is that carries the body: on a slope or a ledge that is where it steps up from.</param>
+    /// <returns>For each foot the square of the metres beyond that, all together.</returns>
+    internal static double Lifted(ReadOnlySpan<double> feet, double carries)
+    {
+        double sum = 0;
+        foreach (double foot in feet)
+        {
+            sum += Math.Pow(Math.Max(0, foot - carries - CalmLift) / 100, 2);
+        }
+
+        return sum;
+    }
+
+    /// <summary>How hard a foot was stabbed into the ground.</summary>
+    /// <param name="down">How fast it came down right before, in centimetres per second.</param>
+    /// <returns>The square of how much faster that is than a dropped one, in metres per second.</returns>
+    internal static double Stomped(double down) => Math.Pow(Math.Max(0, down - DroppedSpeed) / 100, 2);
+
+    // Keeps where each foot left the ground, and once it lands how full its stride is and how hard it was stabbed in.
     private void Stride(int limb, bool touches, Double3 way)
     {
         Double3 foot = _rig.Walker.Body.FootOf(limb);
+        double fastest = (_feet[limb].Z - foot.Z) / StepSeconds;
+        for (int tick = FallTicks - 1; tick > 0; tick--)
+        {
+            _falls[limb, tick] = _falls[limb, tick - 1];
+            fastest = Math.Max(fastest, _falls[limb, tick]);
+        }
+
+        _falls[limb, 0] = (_feet[limb].Z - foot.Z) / StepSeconds;
         if (!touches)
         {
             _air[limb] += StepSeconds;
             return;
+        }
+
+        if (_air[limb] >= LeastAirSeconds)
+        {
+            _stomps += Stomped(fastest);
         }
 
         if (_air[limb] >= LeastAirSeconds && _speed > 0)

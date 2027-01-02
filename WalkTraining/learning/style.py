@@ -2,7 +2,7 @@
 Motion Priors for Stylized Physics-Based Character Control").
 
 The made-up walk is a few curves worked out from the recipe's round numbers: how long a cycle takes, when each foot steps, how long it
-stands and how high it lifts, how high the body is and how it bobs and leans. It knows nothing of weight. A judge learns to tell it from
+stands and how high it lifts, how high the body is and how it bobs, surges and leans. It knows nothing of weight. A judge learns to tell it from
 the learned walk by where the feet are and how the body moves at two moments in a row, and who learns is rewarded for fooling it.
 """
 
@@ -16,6 +16,8 @@ from networks import Judge
 
 # The judge sees how upright the body is, how it moves, and where its feet are from it: nothing that tells which way it goes in the world.
 SEEN = [UP.stop - 1, *range(VELOCITY.start, VELOCITY.stop), *range(FEET.start, FEET.stop)]
+# Which of these are sideways: of the body's velocity, and of where each foot is.
+SIDEWAYS = range(2, len(SEEN), 3)
 
 
 class MadeUpWalk:
@@ -58,6 +60,8 @@ class MadeUpWalk:
         stood = (passed / self.stands).clamp(0, 1)
         ahead = stride * torch.where(passed < self.stands, 0.5 - stood, swung - torch.sin(2 * math.pi * swung) / (2 * math.pi) - 0.5)
         up = walk["lift"] * self.lifts * torch.sin(math.pi * swung).square()
+        # Where the body is ahead of its even speed, the feet are behind it by as much.
+        ahead = ahead - (place[:, :1] - walk["speed"] * time)
         feet = torch.stack([walk["rest"][..., 0] + ahead, walk["rest"][..., 1], up - place[:, 2:]], -1)
         turned = self.turned(walk, phase)
         velocity = ((place - before) / small).unsqueeze(1)
@@ -66,8 +70,11 @@ class MadeUpWalk:
     def body(self, walk, time):
         phase = walk["phase"] + time / walk["cycle"]
         # It is lowest when a pair of feet has carried it for half of the time it stands, and highest when they let go.
-        high = walk["height"] - walk["bob"] * torch.cos(4 * math.pi * (phase - self.stands.mean() / 2))
-        return torch.cat([walk["speed"] * time, torch.zeros_like(high), high], 1)
+        wave = 4 * math.pi * (phase - self.stands.mean() / 2)
+        high = walk["height"] - walk["bob"] * torch.cos(wave)
+        # It is fastest where it is lowest, as anything that rolls through a dip: by so many centimetres per second more than on average.
+        surged = self.style.get("surge", 0) * walk["cycle"] / (4 * math.pi) * torch.sin(wave)
+        return torch.cat([walk["speed"] * time + surged, torch.zeros_like(high), high], 1)
 
     def turned(self, walk, phase):
         """The body's axes in the world, as columns: ahead, right and up. It leans, and rocks a little with every step."""
@@ -95,21 +102,24 @@ class Style:
 
     def __init__(self, style, walk, device):
         self.walk, self.size = walk, style.get("batch", 2048)
-        self.judge = Judge(2 * len(SEEN), style.get("layers", [256, 128])).to(device)
+        # The made-up walk never goes aside, but a body with weight always does a little. A judge that sees it knows the learned walk by that
+        # alone, and hardly looks at the feet. With "sideways" off it isn't told.
+        sees = list(range(len(SEEN))) if style.get("sideways", True) else [at for at in range(len(SEEN)) if at not in SIDEWAYS]
+        self.judge = Judge(2 * len(sees), style.get("layers", [256, 128])).to(device)
         optimizer = torch.optim.AdamW(self.judge.parameters(), lr=style.get("rate", 1e-4), weight_decay=1e-3, fused=device.type == "cuda")
 
         # A walk worked out by formulas is smoother than any body can move. Without some blur the judge knows it by that alone, and has nothing to teach.
         blur = style.get("blur", 0.2)
 
         def seen(features):
-            return walk.scaled(features[:, SEEN])
+            return walk.scaled(features[:, SEEN])[:, sees]
 
         def blurred(values):
             return values + blur * torch.randn_like(values)
 
         # The reward comes before everything that reads it.
         self.reward = Taste(self.judge, seen, style["weight"], 1, "features", "default")
-        self.loss = DiscriminatorLoss(self.judge, lambda made: blurred(walk.scaled(made)), lambda learned: blurred(seen(learned)), style.get("gradient", 5.0), optimizer, None, 10.0)
+        self.loss = DiscriminatorLoss(self.judge, lambda made: blurred(walk.scaled(made)[:, sees]), lambda learned: blurred(seen(learned)), style.get("gradient", 5.0), optimizer, None, 10.0)
         self._scalar_gradient()
 
     def batches(self, drawn):

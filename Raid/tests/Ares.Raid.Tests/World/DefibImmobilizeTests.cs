@@ -55,6 +55,25 @@ public sealed class DefibImmobilizeTests
         Assert.Contains(victim.Sent, bunch => Same(bunch, removed));
     }
 
+    [Fact]
+    public void Defib_ignores_a_downed_player_who_vanished_from_the_raid()
+    {
+        (ScriptedPlayer victim, ScriptedPlayer medic, _, double at, uint frame) = ReadyForDefib();
+        victim.Member.Vanished = true;
+
+        for (int step = 0; step < 3; step++)
+        {
+            medic.AcknowledgeSent();
+            medic.Input(frame, frame + 1, position: victim.Member.Motion!.Motion.Position, weaponFlags: step == 0 ? Press : Hold);
+            frame++;
+            medic.Service(at += 0.05);
+            victim.Service(at += 0.05);
+        }
+
+        Assert.False(victim.Member.Vitals.DefibInProgress);
+        Assert.True(victim.Member.Vitals.IsDbno);
+    }
+
     private static (ScriptedPlayer Victim, ScriptedPlayer Medic, ulong ItemObject, double At, uint Frame) ReadyForDefib()
     {
         HealingItemDefinition defib = TestGameData.Data.Items.HealingItemsByTechnicalName["DA_Item_Defibrillator"];

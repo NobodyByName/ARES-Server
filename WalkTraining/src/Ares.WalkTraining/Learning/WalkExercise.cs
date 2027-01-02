@@ -53,6 +53,9 @@ public sealed record WalkExercise
     /// <summary>The share of tries on hard ground that are on any easier level than its own, so that it doesn't forget them. They don't change its level.</summary>
     public double Easier { get; init; }
 
+    /// <summary>The share of tries on the maps that start a little before where somebody fell lately, until one gets over it. They don't change its level. Most of a map is easy, and falls come from a few places.</summary>
+    public double Again { get; init; }
+
     /// <summary>How likely it goes up a level after a try that got along. One that failed always takes it down, so the less likely, the more of its tries get along.</summary>
     public double Climbs { get; init; } = 1;
 
