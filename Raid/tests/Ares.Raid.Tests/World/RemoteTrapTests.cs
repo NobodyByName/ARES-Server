@@ -56,7 +56,8 @@ public sealed class RemoteTrapTests
     [Fact]
     public void Two_raiders_see_the_same_fireworks_and_the_box_is_gone_afterwards()
     {
-        ScriptedRaiders raid = PutDown(TrapKind.Fireworks, out ScriptedPlayer foe, out RaidTrap box);
+        List<string> used = [];
+        ScriptedRaiders raid = PutDown(TrapKind.Fireworks, out ScriptedPlayer foe, out RaidTrap box, item => used.Add(item.TechnicalName));
         ScriptedPlayer owner = raid.First;
         WorldArc arc = owner.Raid.Arcs.Spawn(Arcs.Wasp, box.Location with { X = box.Location.X + 20000, Z = box.Location.Z + 300 }, default)!;
         UseRemote(raid);
@@ -72,6 +73,9 @@ public sealed class RemoteTrapTests
         Assert.Equal((1, 1), (PlayerTrapsTests.Destroyed(owner), PlayerTrapsTests.Destroyed(foe)));
         Assert.Equal(DeployedTraps.Remains[TrapKind.Fireworks], owner.Raid.Traps.All[^1].ActorClass);
         Assert.Contains(owner.Raid.Arcs.AlertnessEvents, entry => entry.Arc == arc.Index && entry.Change.Cause.Sense == ArcSense.WorldNoise);
+
+        // Putting it down was its use, which quests count; the remote is another one.
+        Assert.Equal([box.Trap.TechnicalName], used);
     }
 
     [Fact]
@@ -200,7 +204,7 @@ public sealed class RemoteTrapTests
     }
 
     // Two raiders of different squads, the first of whom put down the only one they had with their controls.
-    private static ScriptedRaiders PutDown(TrapKind kind, out ScriptedPlayer foe, out RaidTrap trap)
+    private static ScriptedRaiders PutDown(TrapKind kind, out ScriptedPlayer foe, out RaidTrap trap, Action<ItemDefinition>? used = null)
     {
         DeployableTrapDefinition definition = Definition(kind);
         Vector3D spawn = new ScriptedPlayer().Member.Spawn.Location;
@@ -209,6 +213,7 @@ public sealed class RemoteTrapTests
             collision: ScriptedClient.Map((spawn with { Z = spawn.Z - 11 }, new Vector3(9000, 9000, 10))))
         { Camera = (160, Math.PI / 4) });
         foe = raid.Join(Other);
+        raid.First.Member.Inventory.Used += used;
         raid.Equip(raid.First, InBelt(raid.First)!);
         Play(raid, 60, _ => Up);
         Play(raid, (int)(definition.HoldDuration / PawnBlackboard.TickSeconds) + 20, step => step == 0 ? Pressed : Down);

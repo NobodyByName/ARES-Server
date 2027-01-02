@@ -34,6 +34,7 @@ internal static class QuestContent
         QuestActionTypes.Photo,
         QuestActionTypes.Ping,
         QuestActionTypes.ReceiveDamage,
+        QuestActionTypes.Use,
         QuestActionTypes.VisitPoi,
     };
 

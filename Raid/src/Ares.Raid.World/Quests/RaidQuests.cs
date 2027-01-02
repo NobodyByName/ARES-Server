@@ -118,6 +118,22 @@ public sealed class RaidQuests(QuestPlaces places)
         return (first || !goal.FirstUseOnly) && (goal.RepeatsCount || !progress.Counted(interaction)) && InPlace(goal, at);
     }
 
+    /// <summary>A player's primary use of an item ran to its end.</summary>
+    /// <param name="player">User id.</param>
+    /// <param name="at">Where they are.</param>
+    /// <param name="item">Whether a goal's number stands for the item.</param>
+    public void UsedItem(long player, Vector3D at, Func<long, bool> item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        foreach (OpenGoal open in For(RaidGoalKind.UseItem, player))
+        {
+            if (item(open.Goal.Item) && InPlace(open.Goal, at))
+            {
+                Change(open, static progress => progress.Advance(1));
+            }
+        }
+    }
+
     /// <summary>A player destroyed an ARC, which counts for the whole squad.</summary>
     /// <param name="player">User id.</param>
     /// <param name="arc">The ARC.</param>

@@ -254,6 +254,9 @@ public static class QuestActionTypes
     /// <summary>Taking damage from an ARC or the surroundings.</summary>
     public const string ReceiveDamage = "ReceiveDamage";
 
+    /// <summary>Using an item from the belt, by its primary use or, with <c>SecondaryUse</c>, by the other one.</summary>
+    public const string Use = "Use";
+
     public const string VisitPoi = "VisitPOI";
 }
 

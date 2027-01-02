@@ -391,7 +391,7 @@ public sealed partial class RaidWeapons
             _putUpZiplines.Add(new PutUpZipline(zipline, span, frame));
         }
 
-        CompletedItemUses++;
+        CountUse(node);
         End(node, use, frame, ItemEndUseReason.Finished, timed: true);
         use.TakenAt = item.Consumes ? use.NodeEnd : null;
     }
@@ -428,9 +428,18 @@ public sealed partial class RaidWeapons
 
         _lastCompletion[node.Item] = frame;
         _thrownGrenades.Add(new ThrownGrenade(throwable, node.Item, frame, chargeFactor));
-        CompletedItemUses++;
+        CountUse(node);
         End(node, use, frame, ItemEndUseReason.Finished, timed: false);
         use.TakenAt = use.NodeEnd;
+    }
+
+    private void CountUse(ItemNode node)
+    {
+        CompletedItemUses++;
+        if (_items.Carried.GetValueOrDefault((ushort)node.Asset) is { } item)
+        {
+            inventory.Used?.Invoke(item);
+        }
     }
 
     /// <summary>

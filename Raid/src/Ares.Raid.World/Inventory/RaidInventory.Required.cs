@@ -172,4 +172,7 @@ public sealed partial class RaidInventory
 
     /// <summary>Called when a use took a consumable (<see cref="ItemCategory.Consumable"/>); what players throw or put down is none.</summary>
     internal Action<ItemDefinition>? Consumed { get; set; }
+
+    /// <summary>Called when the primary use of an item ran to its end, whether it took one or not: it healed, was thrown, put down or put up.</summary>
+    internal Action<ItemDefinition>? Used { get; set; }
 }

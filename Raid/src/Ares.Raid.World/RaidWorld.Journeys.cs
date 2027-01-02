@@ -73,6 +73,7 @@ public sealed partial class RaidWorld
             }
         };
         player.Inventory.Consumed = item => player.Tally.Add(PlayerStatEvents.UsedConsumable, item.AssetId);
+        player.Inventory.Used = item => UsedItem(player, item);
         player.Vitals.Died += death => player.Journey.Die(new JourneyDeath(death.At, RootOf(player), death.Killer));
     }
 

@@ -54,6 +54,9 @@ public enum RaidGoalKind
 
     /// <summary>To take damage from an ARC or from lightning.</summary>
     TakeDamage,
+
+    /// <summary>To use up, throw or put down an item, or whatever else its primary use does.</summary>
+    UseItem,
 }
 
 /// <summary>Which way the camera of a photo has to look (<c>CameraMode</c>).</summary>
@@ -92,6 +95,7 @@ public sealed record RaidGoal(int Id, RaidGoalKind Kind, int Amount)
     private const string SparesMountParameter = "ExcludeStandingOnTargetDamage";
     private const string AttackerParameter = "Instigator";
     private const string SurroundingsParameter = "EnvironmentalDamageSource";
+    private const string SecondaryUseParameter = "SecondaryUse";
 
     // The bits of that parameter (EEnemyTargetType: ARC, Player, Both).
     private const long DamagedArcs = 1;
@@ -181,6 +185,7 @@ public sealed record RaidGoal(int Id, RaidGoalKind Kind, int Amount)
                 NeedsExtraction = action.Flag(ExtractionParameter),
             },
             QuestActionTypes.Interact => read with { Kind = RaidGoalKind.Use, FirstUseOnly = action.Flag(FirstUseParameter), RepeatsCount = action.Flag(RepeatsParameter) },
+            QuestActionTypes.Use when !action.Flag(SecondaryUseParameter) => read with { Kind = RaidGoalKind.UseItem },
             QuestActionTypes.KillEnemy => read with { Kind = RaidGoalKind.Kill, SquadCounts = true },
             QuestActionTypes.Obtain or QuestActionTypes.Deliver => read with { Kind = RaidGoalKind.Own },
             QuestActionTypes.Damage => Harms(RaidGoalKind.Damage),

@@ -115,6 +115,15 @@ public sealed partial class RaidWorld
     /// <param name="item">Technical name of the item.</param>
     private void Healed(RaidPlayer by, long healed, string item) => Quests.Healed(by.Id, healed, StandsForItem(item));
 
+    // A player used an item from their belt.
+    private void UsedItem(RaidPlayer by, ItemDefinition item)
+    {
+        if (Quests.Listens(RaidGoalKind.UseItem))
+        {
+            Quests.UsedItem(by.Id, by.Motion?.Motion.Position ?? by.Spawn.Location, number => GameData.QuestTargets.IsItem(number, item));
+        }
+    }
+
     /// <summary>A player pinged something, or answered a ping on it.</summary>
     /// <param name="by">The player.</param>
     /// <param name="ping">The ping.</param>

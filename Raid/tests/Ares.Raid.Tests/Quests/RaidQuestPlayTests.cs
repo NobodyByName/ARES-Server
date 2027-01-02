@@ -72,6 +72,8 @@ public sealed class RaidQuestPlayTests
     private const int FindYard = 71;
     private const int Ambush = 8;
     private const int HurtRaiders = 81;
+    private const int Offering = 9;
+    private const int LeaveDuck = 91;
 
     // More goals than a client's four lists hold, and more objects for one goal than it takes as usable.
     private const int Laps = (4 * PropertyCodec.MaxArrayElements) + 8;
@@ -245,6 +247,20 @@ public sealed class RaidQuestPlayTests
         Assert.Equal([new QuestProgress(Errand, UseRadio, 1), new QuestProgress(Errand, GoToYard, 1), new QuestProgress(Errand, UseSwitch, 1)], player.Member.End!.Quests);
         raid.Run(1);
         Assert.False(player.Raid.Quests.Counts(player.Member.Id));
+    }
+
+    [Fact]
+    public void An_item_counts_where_the_player_who_uses_it_is()
+    {
+        ScriptedRaiders raid = Party([Offering], out ScriptedPlayer player, out _);
+        player.Member.Inventory.Used!(TestGameData.RubberDuck);
+        Assert.Equal((0, 0), player.Member.Quests.Amount(LeaveDuck));
+
+        raid.StandAt(player, YardPlace);
+        player.Member.Inventory.Used!(Grenade);
+        Assert.Equal((0, 0), player.Member.Quests.Amount(LeaveDuck));
+        player.Member.Inventory.Used!(TestGameData.RubberDuck);
+        Assert.Equal((1, 1), player.Member.Quests.Amount(LeaveDuck));
     }
 
     [Theory]
@@ -575,6 +591,7 @@ public sealed class RaidQuestPlayTests
                 TestQuests.Goal(GrenadeWasp, QuestActionTypes.KillEnemy, 1, (QuestGoals.Target, wasp), (QuestParameters.Item, Grenade.AssetId.ToString(CultureInfo.InvariantCulture))),
                 TestQuests.Goal(OtherwiseWasp, QuestActionTypes.KillEnemy, 1, (QuestGoals.Target, wasp), (QuestParameters.Item, TestGameData.RubberDuck.AssetId.ToString(CultureInfo.InvariantCulture)))),
             TestQuests.Quest(Ambush, [], TestQuests.Goal(HurtRaiders, QuestActionTypes.Damage, MuchDamage, ("EnemyTargetType", "2"))),
+            TestQuests.Quest(Offering, [], TestQuests.Goal(LeaveDuck, QuestActionTypes.Use, 1, (QuestGoals.Place, "5"), (QuestParameters.Item, TestGameData.RubberDuck.AssetId.ToString(CultureInfo.InvariantCulture)))),
             TestQuests.HiddenQuest(Secret, [], TestQuests.Goal(FindYard, QuestActionTypes.VisitPoi, 1, (QuestGoals.Place, "5"), (QuestGoals.Squad, QuestGoals.Yes))),
             TestQuests.Quest(Marathon, [],
             [

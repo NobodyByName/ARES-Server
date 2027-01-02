@@ -95,6 +95,21 @@ public sealed class RaidQuestsTests
     }
 
     [Fact]
+    public void A_used_item_counts_every_time_in_its_place_and_only_for_who_used_it()
+    {
+        (RaidQuests raid, Dictionary<long, PlayerQuests> quests) = Raid(
+            Goal(1, QuestActionTypes.Use, 9, (QuestParameters.Item, "30"), (Place, "5"), ("SecondaryUse", No)),
+            Goal(2, QuestActionTypes.Use, 9, (QuestParameters.Item, "30"), ("SecondaryUse", Yes)));
+        raid.UsedItem(Player, s_named, Is(Gun));
+        raid.UsedItem(Player, s_named, Is(Gun));
+        raid.UsedItem(Player, s_named, Is(Gun + 1));
+        raid.UsedItem(Player, s_elsewhere, Is(Gun));
+
+        Assert.Equal([2, 0], quests[Player].Goals.Select(goal => goal.Total));
+        Assert.Equal([0, 0], quests[Mate].Goals.Select(goal => goal.Total));
+    }
+
+    [Fact]
     public void A_destroyed_arc_counts_once_for_the_squad_by_type_place_and_weapon()
     {
         (RaidQuests raid, Dictionary<long, PlayerQuests> quests) = Raid(
