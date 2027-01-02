@@ -126,14 +126,14 @@ public static class PawnBlackboardFrames
         }
 
         Dictionary<int, PendulumSlot> slots = new(PendulumCodec.SlotCount / 2);
-        NodeSlots nodeSlots = NodeSlots.After(PawnBlackboard.InitialState.Where(initial => initial.Slot != PawnGroundNodeState.InitialSlot)
+        NodeSlots nodeSlots = NodeSlots.After(Fixed(weapons).Where(initial => initial.Slot != PawnGroundNodeState.InitialSlot)
             .Select(initial => inventory is not null && initial.Slot == inventory.Slot ? inventory : initial).Concat(weapons ?? []), emptySlots ?? []);
         foreach (PendulumSlot empty in emptySlots ?? [])
         {
             slots[empty.Slot] = empty;
         }
 
-        foreach (PendulumVariable initial in PawnBlackboard.InitialState.Where(initial => weapons is null || weapons.All(item => item.Slot != initial.Slot))
+        foreach (PendulumVariable initial in Fixed(weapons).Where(initial => weapons is null || weapons.All(item => item.Slot != initial.Slot))
             .Concat(weapons ?? []))
         {
             PendulumVariable variable = inventory is not null && initial.Slot == inventory.Slot ? inventory : initial;
@@ -390,6 +390,14 @@ public static class PawnBlackboardFrames
 
         return slots;
     }
+
+    /// <summary>
+    /// The initial variables a character has whatever it carries. The initial state is an armed character's: the first weapon's
+    /// node is only there with a gun, and the client takes one that the inventory doesn't name for a gun all the same.
+    /// </summary>
+    /// <param name="weapons">The character's weapon simulation variables, or null to keep the initial state's.</param>
+    internal static IEnumerable<PendulumVariable> Fixed(IReadOnlyList<PendulumVariable>? weapons) =>
+        PawnBlackboard.InitialState.Where(initial => weapons is null || initial.Slot != WeaponProtocol.FirstWeaponSlot);
 
     private static PendulumSlot Slot(PendulumVariable variable, IReadOnlyList<PendulumValue> values) =>
         new(variable.Slot, variable.Position, variable.Size, variable.DescriptorId, PendulumCodec.Default.Value(variable.DescriptorId, values));
