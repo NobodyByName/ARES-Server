@@ -120,7 +120,7 @@ public sealed partial class RaidWorld
     {
         if (trap.Trap.Blast is { Damage: { } damage } blast)
         {
-            Hurt(trap.Owner, trap.Trap.TechnicalName, place, blast.Area, damage, blast.HurtsOwner);
+            Hurt(trap.Owner, trap.Trap.TechnicalName, place, blast.Area, damage, blast.HurtsOwner, hurtsSquad: trap.Kind == TrapKind.SurgeCoil);
         }
 
         if (trap.Trap.Blast is { Effects.Count: > 0 } shock)

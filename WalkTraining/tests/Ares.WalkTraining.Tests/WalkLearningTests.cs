@@ -192,6 +192,7 @@ public sealed class WalkLearningTests : IDisposable
     [InlineData("""{"pointLayers": [8], "layers": [16], "points": 8, "rays": 2}""", 4)]
     [InlineData("""{"arc": "Bastion", "pointLayers": [8], "layers": [16], "points": 8, "rays": 2, "stiffness": 60000, "damping": 5000, "mostForce": 1.5e7}""", 6)]
     [InlineData("""{"arc": "Bombardier", "pointLayers": [8], "layers": [16], "points": 8, "rays": 2, "stiffness": 60000, "damping": 5000, "mostForce": 1.5e7}""", 6)]
+    [InlineData("""{"arc": "Bully", "pointLayers": [8], "layers": [16], "points": 8, "rays": 2, "stiffness": 60000, "damping": 5000, "mostForce": 5e7}""", 4)]
     public void Who_stands_carries_its_weight_on_its_feet(string json, int feet)
     {
         ArcWalkLesson lesson = ArcWalkLesson.Parse(json);

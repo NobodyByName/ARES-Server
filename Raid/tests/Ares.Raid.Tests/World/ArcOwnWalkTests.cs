@@ -166,7 +166,7 @@ public sealed class ArcOwnWalkTests : IDisposable
         Step(rig, 0.2);
         Assert.Equal(MathF.Tanh(Even), rig.Walker.Actions[0], 1e-5f);
 
-        int gone = TrainedShape.Frame.Limbs[0].Lower;
+        int gone = TrainedShape.Frame.Limbs[0].Lower!.Value;
         rig.Break(part => part != gone);
         Step(rig, 0.2);
         Assert.Equal(MathF.Tanh(0.3f), rig.Walker.Actions[0], 1e-5f);

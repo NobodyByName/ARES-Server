@@ -150,6 +150,20 @@ public sealed class ShotEffectsTests
         Assert.Equal((shooter.Player.Pawn, shooter.Raid.GameData.Data.Names.ThermalDamageTag), (burn.Source.Shown.Instigator, burn.Source.Shown.DamageTag));
     }
 
+    [Fact]
+    public void An_incendiary_round_burns_a_squadmate_whom_its_bullet_does_not_hurt()
+    {
+        ScriptedPlayer shooter = new(loadout: Loadout(Incendiary, 60), party: [ShooterId, VictimId]);
+        shooter.Possess();
+        ScriptedPlayer mate = new(shooter, VictimId, reserved: true);
+        mate.Possess();
+
+        Assert.Null(shooter.Raid.ApplyPlayerBullet(Hit(BulletHitTarget.Player, mate.Member.Spawn.Location, "spine_03") with { Actor = mate.Player.Pawn, Victim = VictimId }));
+
+        Assert.Equal(0, mate.Member.Hits.End);
+        Assert.Equal(BurningEffects.IncendiaryRounds, Assert.Single(mate.Member.Burning.Burns).Effect);
+    }
+
     private static ScriptedPlayer Armed(string name)
     {
         ScriptedPlayer session = new(loadout: Loadout(name, 60));

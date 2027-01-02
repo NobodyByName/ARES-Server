@@ -172,12 +172,10 @@ internal sealed partial class ArcJointedBody
         Double3 change = spin - Spin;
         _motions[0].Along += Double3.Cross(change, _middles[0] - Place).ToVector3();
         _motions[0].Around = spin.ToVector3();
-        for (int limb = 0; limb < _chains.Length; limb++)
+        for (int body = 1; body < _motions.Length; body++)
         {
-            (int upper, int lower) = (ArcWalkerFrame.UpperOf(limb), ArcWalkerFrame.LowerOf(limb));
-            Vector3 carried = Double3.Cross(change, _places[upper] - Place).ToVector3();
-            _motions[upper].Along += carried;
-            _motions[lower].Along += carried;
+            Double3 hip = _places[ArcWalkerFrame.UpperOf(ArcWalkerFrame.LimbOf(body))];
+            _motions[body].Along += Double3.Cross(change, hip - Place).ToVector3();
         }
     }
 
