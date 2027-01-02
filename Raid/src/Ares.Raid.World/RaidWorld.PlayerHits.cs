@@ -152,13 +152,12 @@ public sealed partial class RaidWorld
     }
 
     /// <summary>
-    /// Marks <paramref name="target"/> via <c>TaggingComponent.Client_AddTag</c> for every other player currently in the
-    /// raid, for <paramref name="durationSeconds"/> seconds. The client controls the highlight color (fixed by the game's
-    /// <c>TaggingComponent</c>); the server sends only target identity, offset, TTL, and location.
+    /// Marks a player for everybody else who is in the raid now, squadmates included, as Tracker Rounds do for their shooter. For
+    /// plugins: ARES itself never calls it. The client picks the mark's color.
     /// </summary>
-    /// <param name="target">The player to mark for other players.</param>
+    /// <param name="target">The player to mark.</param>
     /// <param name="durationSeconds">How long the mark lasts, in seconds.</param>
-    /// <returns>The number of other players queued to receive the tag.</returns>
+    /// <returns>How many players get the mark.</returns>
     public int TagPlayerForOthers(RaidPlayer target, double durationSeconds)
     {
         ArgumentNullException.ThrowIfNull(target);

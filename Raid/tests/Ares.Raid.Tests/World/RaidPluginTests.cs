@@ -3,6 +3,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using Ares.Common.Game.Inventory;
 using Ares.Common.Game.Plugins;
+using Ares.Common.GameData;
 using Ares.Common.Logging;
 using Ares.Raid.World;
 using Ares.Raid.World.Actors;
@@ -201,7 +202,7 @@ public sealed class RaidPluginTests : IDisposable
         Assert.True(shooter.Raid.CanHurt(shooter.Member.Id, victim.Member));
         Assert.True(shooter.Raid.CanHurt(shooter.Member.Id, victim.Member));
 
-        string[] lines = _log.ToString().Split('\n', StringSplitOptions.RemoveEmptyEntries);
+        string[] lines = [.. _log.ToString().Split('\n').Where(line => line.Contains("\"hook\":\"CanHurt\"", StringComparison.Ordinal))];
         Assert.Equal(2, lines.Length);
         Assert.Contains("\"plugin\":\"Says-1\",\"hook\":\"CanHurt\",\"overruled_plugin\":\"Says-0\"", lines[0], StringComparison.Ordinal);
         Assert.Contains("\"plugin\":\"Throws-3\",\"hook\":\"CanHurt\"", lines[1], StringComparison.Ordinal);
@@ -325,6 +326,41 @@ public sealed class RaidPluginTests : IDisposable
     }
 
     [Fact]
+    public void Arc_damage_multiplier_scales_blades_and_blasts_and_says_who_attacks()
+    {
+        (double blade, double blast) = Attacks(null);
+        Assert.True(blade > 0);
+        Assert.True(blast > 0);
+
+        ScalesArcDamage doubles = new(2);
+        (double doubledBlade, double doubledBlast) = Attacks(doubles);
+        Assert.Equal(blade * 2, doubledBlade, 6);
+        Assert.Equal(blast * 2, doubledBlast, 6);
+        Assert.Equal([true, false], doubles.ByPlayer);
+
+        Assert.Equal((0, 0), Attacks(new ScalesArcDamage(0)));
+        return;
+
+        // What a player's blade and a blast of nobody's take from a Rocketeer's frame.
+        (double Blade, double Blast) Attacks(ScalesArcDamage? plugin)
+        {
+            ScriptedPlayer session = new(plugins: plugin is null ? null : Plugins(plugin));
+            session.Possess();
+            WorldArcs arcs = session.Raid.Arcs;
+            Vector3D place = new(0, 0, 30000);
+            WorldArc arc = arcs.Spawn(Arcs.Rocketeer, place, default)!;
+            ArcHealth health = arcs.Health(arc)!;
+            double whole = health.FrameHealth;
+            arcs.Strike(arc.Index, 10, session.Member.Skills, place, new RoundShooter(session.Member.Id, checked((uint)session.Player.Pawn), 0, place, false), session.Now,
+                partId: health.Model.FramePartId);
+            double struck = health.FrameHealth;
+            _ = arcs.Explode(new ArcExplosion(0, "Test", [], 0, false, "", 0, 0, "", 0, "", [new ArcAttackDamage(ArcDamageType.Explosive, 20)],
+                new BlastArea("Area", 1000, [], false), []), place, new RoundShooter(0, 0, 0, place, true), session.Now);
+            return (whole - struck, struck - health.FrameHealth);
+        }
+    }
+
+    [Fact]
     public void Can_arc_target_false_stops_provoke_and_hearing_from_targeting_a_player()
     {
         ScriptedPlayer friendly = new(plugins: Plugins(new IgnoresArcTargets(false)));
@@ -346,8 +382,14 @@ public sealed class RaidPluginTests : IDisposable
     [Fact]
     public void Change_loot_rules_can_disable_world_loot_rolls()
     {
-        ScriptedPlayer disabled = new(plugins: Plugins(new DisablesLoot()));
-        Assert.Empty(disabled.Raid.Loot.Containers);
+        LootSpawnRules rules = LootSpawnRules.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn);
+        RaidWorld looted = new ScriptedPlayer(lootRules: rules, plugins: Plugins(new ScalesPlayerDamage(null))).Raid;
+        Assert.NotEmpty(looted.Loot.Containers);
+        Assert.NotEmpty(looted.LooseLoot.Placements);
+
+        RaidWorld disabled = new ScriptedPlayer(lootRules: rules, plugins: Plugins(new DisablesLoot())).Raid;
+        Assert.Empty(disabled.Loot.Containers);
+        Assert.Empty(disabled.LooseLoot.Placements);
     }
 
     private RaidPlugins Plugins(params RaidPlugin[] plugins)
@@ -463,13 +505,18 @@ public sealed class RaidPluginTests : IDisposable
 
     private sealed class ScalesArcDamage(double? multiplier) : RaidPlugin
     {
-        public override double? ArcDamageMultiplier(RaidWorld raid, WorldArc arc, RaidPlayer? attacker) => multiplier;
+        public List<bool> ByPlayer { get; } = [];
+
+        public override double? ArcDamageMultiplier(RaidWorld raid, WorldArc arc, RaidPlayer? attacker)
+        {
+            ByPlayer.Add(attacker is not null);
+            return multiplier;
+        }
     }
 
     private sealed class DisablesLoot : RaidPlugin
     {
-        public override LootSpawnRules ChangeLootRules(RaidWorld raid, LootSpawnRules rules) =>
-            rules with { Chance = static (_, _) => 0, Rolls = false };
+        public override LootSpawnRules ChangeLootRules(RaidWorld raid, LootSpawnRules rules) => rules.WithoutLoot();
     }
 
     private sealed class Throws : RaidPlugin

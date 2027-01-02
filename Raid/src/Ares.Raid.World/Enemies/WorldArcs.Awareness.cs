@@ -238,17 +238,17 @@ public sealed partial class WorldArcs
             return;
         }
 
+        ForgetStates();
+        ArcPose pose = Pose(arc);
+        if (CanTarget?.Invoke(arc, shooter) != false)
+        {
+            senses.Provoke(shooter, from, pose, now);
+        }
+
+        RecordCombat(arc, motion);
         if (shooter == 0)
         {
             return;
-        }
-
-        ForgetStates();
-        ArcPose pose = Pose(arc);
-        if (CanTarget is null || CanTarget(arc, shooter))
-        {
-            senses.Provoke(shooter, from, pose, now);
-            RecordCombat(arc, motion);
         }
 
         for (int index = 0; index < _arcs.Count; index++)

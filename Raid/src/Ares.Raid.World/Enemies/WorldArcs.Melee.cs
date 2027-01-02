@@ -39,7 +39,7 @@ public sealed partial class WorldArcs
         double share = knownPart ? 1 : _damage.MeleeFrameShare;
         double[] shares = [.. health.Health.Select((_, part) => part == struck ? share : 0)];
         ArcAttackDamage dealt = new(ArcDamageType.Melee, SkilledCharacter.MeleeDamage(skills, damage, model.CanFly));
-        ArcDamageOutcome outcome = ArcExplosionRules.Damage(_damage, model, health.Health, [dealt], shares);
+        ArcDamageOutcome outcome = Attack(arc, health, [dealt], shares, attacker.Pawn);
         Apply(arc, motion, health, outcome, impact, attacker.Pawn, now,
             string.Create(CultureInfo.InvariantCulture, $"struck by 0x{attacker.Pawn:x}: taken {outcome.TakenDamage:0.0}"), ArcDeathCause.Struck, ArcDamageType.Melee, item);
         if (!attacker.Vanished)

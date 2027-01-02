@@ -20,7 +20,7 @@ public sealed partial class RaidWorld
     private double DamageScale(long? attacker, RaidPlayer victim) =>
         Plugins.DamageMultiplier(this, attacker is { } id ? Player(id) : null, victim) is { } scale && double.IsFinite(scale) && scale >= 0 ? scale : 1;
 
-    // Incoming bullet damage multiplier for an ARC hit, ignoring negative or non-finite answers.
+    // Multiplier of an attack on an ARC, ignoring negative or non-finite answers.
     private double ArcDamageScale(WorldArc arc, uint instigator) =>
         Plugins.ArcDamageMultiplier(this, arc, OwnerOf(instigator) is { } id ? Player(id) : null) is { } scale && double.IsFinite(scale) && scale >= 0 ? scale : 1;
 

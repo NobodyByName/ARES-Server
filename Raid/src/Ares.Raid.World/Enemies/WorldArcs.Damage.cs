@@ -1,6 +1,5 @@
 using System.Globalization;
 using Ares.Common.Game.Enemies;
-using Ares.Common.Game.Inventory;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Inventory;
@@ -92,7 +91,10 @@ public sealed partial class WorldArcs
     /// <summary>Told of each damage event, once it is applied.</summary>
     public Action<ArcDamageTaken>? Damaged { get; init; }
 
-    /// <summary>Multiplies incoming bullet damage to an ARC before part and frame health are reduced; negative or non-finite values are ignored.</summary>
+    /// <summary>
+    /// What the damage of an attack on an ARC is multiplied by, 0 or more, asked with the network id of the pawn it comes from; without,
+    /// nothing is. An ARC's falls and its own end aren't attacks.
+    /// </summary>
     public Func<WorldArc, uint, double>? DamageMultiplier { get; init; }
 
     /// <summary>The raid's ARC damage events to log.</summary>
@@ -135,18 +137,9 @@ public sealed partial class WorldArcs
         }
 
         double multiplier = DamageMultiplier?.Invoke(arc, instigator) ?? 1;
-        if (!double.IsFinite(multiplier) || multiplier < 0)
-        {
-            multiplier = 1;
-        }
-
-        if (multiplier == 0)
-        {
-            return;
-        }
-
-        ShotDamage scaled = multiplier.Equals(1) ? shot.Damage : shot.Damage.Times(multiplier);
-        ArcDamageOutcome outcome = ArcDamageCalculator.Shoot(_damage, health.Model, health.Health, StandingPart(health, part.PartId), scaled, distance);
+        ArcDamageOutcome outcome = multiplier > 0
+            ? ArcDamageCalculator.Shoot(_damage, health.Model, health.Health, StandingPart(health, part.PartId), shot.Damage.Times(multiplier), distance)
+            : ArcDamageOutcome.None;
         if (outcome.Changes.Count == 0)
         {
             return;
@@ -160,6 +153,15 @@ public sealed partial class WorldArcs
         {
             _ = Tag(arc, shot.Stats.TaggingSeconds, _now ?? 0);
         }
+    }
+
+    // What an attack that isn't a bullet does to an ARC (a blade, a blast, fire), by the share each of its parts takes.
+    private ArcDamageOutcome Attack(WorldArc arc, ArcHealth health, IReadOnlyList<ArcAttackDamage> damage, IReadOnlyList<double> shares, uint instigator)
+    {
+        double multiplier = DamageMultiplier?.Invoke(arc, instigator) ?? 1;
+        return multiplier > 0
+            ? ArcExplosionRules.Damage(_damage, health.Model, health.Health, [.. damage.Select(dealt => dealt with { Amount = dealt.Amount * multiplier })], shares)
+            : ArcDamageOutcome.None;
     }
 
     /// <summary>

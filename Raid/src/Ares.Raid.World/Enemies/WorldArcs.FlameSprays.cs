@@ -33,7 +33,7 @@ public sealed partial class WorldArcs
             }
 
             WorldArc arc = _arcs[body.Index];
-            ArcDamageOutcome outcome = ArcExplosionRules.Damage(_damage, health.Model, health.Health, [new ArcAttackDamage(ArcDamageType.Thermal, spray.Burn.Damage)], shares);
+            ArcDamageOutcome outcome = Attack(arc, health, [new ArcAttackDamage(ArcDamageType.Thermal, spray.Burn.Damage)], shares, by.Pawn);
             Apply(arc, motion, health, outcome, Pose(arc).Location, by.Pawn, now,
                 string.Create(CultureInfo.InvariantCulture, $"in the flames of 0x{by.Pawn:x}: taken {outcome.TakenDamage:0.0}"), ArcDeathCause.Burned, ArcDamageType.Thermal,
                 spray.TechnicalName);

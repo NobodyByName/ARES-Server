@@ -48,14 +48,14 @@ public abstract class RaidPlugin : AresPlugin
     public virtual bool? CanHurt(RaidWorld raid, RaidPlayer attacker, RaidPlayer victim) => null;
 
     /// <summary>
-    /// Whether an ARC may sense, target, or be provoked by a player. Asked when an ARC looks for targets, hears a shot or
-    /// bullet, or is provoked by damage. Answer false to make an ARC ignore the player (for example, for friendly ARC
-    /// escorts); true or null to leave it to other plugins and to ARES.
+    /// Whether an ARC may notice and target a player. Asked many times a second for each ARC and player near it, when the ARC
+    /// looks around, hears a shot, or is hit or touched. An ARC that ignores a player can still hurt them, for example with a blast
+    /// meant for somebody else.
     /// </summary>
     /// <param name="raid">The raid.</param>
     /// <param name="arc">The ARC.</param>
     /// <param name="player">The player.</param>
-    /// <returns>True for yes; false for no; null to leave it to other plugins and to ARES.</returns>
+    /// <returns>False to make the ARC ignore the player; null to leave it to other plugins and to ARES.</returns>
     public virtual bool? CanArcTarget(RaidWorld raid, WorldArc arc, RaidPlayer player) => null;
 
     /// <summary>
@@ -69,20 +69,20 @@ public abstract class RaidPlugin : AresPlugin
     public virtual double? DamageMultiplier(RaidWorld raid, RaidPlayer? attacker, RaidPlayer victim) => null;
 
     /// <summary>
-    /// Multiplies incoming bullet damage to an ARC before part and frame health are reduced. Negative or non-finite values
-    /// are ignored.
+    /// Multiplies the damage of an attack on an ARC, before its parts lose health: a bullet, a blade, a blast or fire. Not asked
+    /// about an ARC's falls and its own end. Negative or non-finite values are ignored.
     /// </summary>
     /// <param name="raid">The raid.</param>
     /// <param name="arc">The ARC taking the hit.</param>
-    /// <param name="attacker">The player who fired the shot; null when unknown.</param>
+    /// <param name="attacker">The player the attack comes from; null when it's no player's, such as another ARC's explosion.</param>
     /// <returns>The damage multiplier (for example, 2 for double damage or 0 for none), or null to leave it to other plugins and to ARES.</returns>
     public virtual double? ArcDamageMultiplier(RaidWorld raid, WorldArc arc, RaidPlayer? attacker) => null;
 
     /// <summary>
-    /// Changes the raid's loot spawn rules before containers and loose loot are rolled. Return <paramref name="rules"/>
-    /// unchanged to leave them to other plugins and to ARES.
+    /// Changes where the raid's containers and loose loot appear and how many, before they are rolled. Return
+    /// <paramref name="rules"/> to leave them as they are.
     /// </summary>
-    /// <param name="raid">The raid.</param>
+    /// <param name="raid">The raid, which is still being made: it has its map and its time, and no players, ARCs or loot yet.</param>
     /// <param name="rules">The loot spawn rules for this raid.</param>
     /// <returns>The rules to use (never null).</returns>
     public virtual LootSpawnRules ChangeLootRules(RaidWorld raid, LootSpawnRules rules) => rules;

@@ -283,17 +283,16 @@ The others cost nothing.
 | `OnRaidStarted` | The raid begins |
 | `OnTick` | Many times a second, for what your plugin does over time |
 | `CanHurt` | A player is about to hurt another with a shot, a blast or fire, or to knock out a downed one. Answer `true` (also in a ceasefire), `false`, or `null` to leave it to ARES. Nobody asks about players who hurt themselves. `false` also keeps one from pushing or stunning the other, with a mine for example |
-| `CanArcTarget` (level 3) | An ARC is about to sense, hear, or be provoked by a player. Answer `false` to make the ARC ignore the player (for example, friendly ARC escorts), or `true` / `null` to leave it to ARES |
-| `DamageMultiplier` (level 3) | A player is about to take damage from another player, an ARC, a fall, or the world. Return a non-negative multiplier applied before shield mitigation (for example, `0.5` for half damage or `0` for none), or `null` to leave it to ARES |
-| `ArcDamageMultiplier` (level 3) | An ARC is about to take bullet damage. Return a non-negative multiplier applied before part and frame health are reduced, or `null` to leave it to ARES |
-| `ChangeLootRules` (level 3) | Before a raid's containers and loose loot are rolled. Return changed `LootSpawnRules` to scale loot density or disable world loot |
+| `CanArcTarget` (level 3) | An ARC is about to notice a player: it sees or hears them, or they hit or touch it. Answer `false` to make it ignore the player, or `null` to leave it to ARES. Asked many times a second, so keep it short. An ARC that ignores a player can still hurt them, with a blast meant for somebody else for example |
+| `DamageMultiplier` (level 3) | A player is about to take damage from another player, an ARC, a fall or anything else. Return what to multiply it by, before the shield takes its part: `0.5` for half, `0` for none, or `null` to leave it to ARES |
+| `ArcDamageMultiplier` (level 3) | An ARC is about to take damage from a bullet, a blade, a blast or fire. Return what to multiply it by, or `null` to leave it to ARES. Nobody asks about an ARC's falls |
+| `ChangeLootRules` (level 3) | A raid is being made, and its containers and loose loot are about to be placed. Return the rules to use: `rules with { Chance = … }` for more or less loot, `rules.WithoutLoot()` for none. The raid has no players, ARCs or loot yet |
 | `OnPlayerDied` | A player's character died: when, of what, and by whom |
 | `OnArcDamaged` | An ARC took damage, or was destroyed by it |
 | `ResultFor` | A player has left the raid for good, and `OnPlayerDied` has run if they died. Return what your half in Host should know, or `null` |
 
-In raids (level 3), `RaidWorld.TagPlayerForOthers(target, durationSeconds)` queues `TaggingComponent.Client_AddTag` for every other
-player currently in the raid and marks the target with `Status.Tagged` (for example, to highlight hostile players). The highlight color
-is fixed on the client by `TaggingComponent`; `Client_AddTag` only accepts target id, actor, offset, TTL, and location.
+`raid.TagPlayerForOthers(player, seconds)` (level 3) marks a player for everybody else in the raid, squadmates included, the way
+Tracker Rounds do. The game picks the color. Who joins later doesn't see the mark.
 
 In every hook, `Plugin` has your id, `Plugin.Log(…)` and `Plugin.Settings<T>()`. The settings are read into a type of yours: every name in
 `settings.json` needs a member in it, and the other way round, unless the member has a default.
