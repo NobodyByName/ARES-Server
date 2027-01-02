@@ -49,7 +49,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-12-1-0-17"></a>Pop | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-0-18"></a>Probe | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-0-19"></a>Queen | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-20"></a>Reclaimer | Not implemented | What unlocks it is not known. Unlock it with the codex command. |
+| <a id="content-root-12-1-0-20"></a>Reclaimer | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
 | <a id="content-root-12-1-0-21"></a>Rocketeer | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-0-22"></a>Shredder | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-0-23"></a>Snitch | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
@@ -73,7 +73,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-12-1-1-4"></a>Blue Gate Nomads | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-1-5"></a>Buried City | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-1-6"></a>Cielo Sereno Observatory | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-1-7"></a>Hotel Panorama Azzurro | Not implemented | What unlocks it is not known. Unlock it with the codex command. |
+| <a id="content-root-12-1-1-7"></a>Hotel Panorama Azzurro | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
 | <a id="content-root-12-1-1-8"></a>Hydroponic Domes | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-1-9"></a>Launch Towers | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-1-10"></a>MANTIKOR | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
@@ -94,17 +94,17 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-12-1-2-4"></a>Ferrovia | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-5"></a>Field Depot | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-6"></a>Food Cultivation | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-2-7"></a>Murteta | Not implemented | What unlocks it is not known. Unlock it with the codex command. |
+| <a id="content-root-12-1-2-7"></a>Murteta | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
 | <a id="content-root-12-1-2-8"></a>OTTM | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-9"></a>Outpost | Present | Moving in unlocks one text, and the Research Station the other. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-10"></a>Raider Hatches | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-2-11"></a>Speranza | Not implemented | What unlocks it is not known. Unlock it with the codex command. |
+| <a id="content-root-12-1-2-11"></a>Speranza | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
 | <a id="content-root-12-1-2-12"></a>Supply Drops | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-13"></a>The Backyard | Not implemented | Unlocks from a visit to the Practice Range, which no raid map has. Unlock it with the codex command. |
 | <a id="content-root-12-1-2-14"></a>The Raiders | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-15"></a>The Tubes | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-16"></a>Toledo | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-2-17"></a>Vaulto | Not implemented | What unlocks it is not known. Unlock it with the codex command. |
+| <a id="content-root-12-1-2-17"></a>Vaulto | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
 
 <a id="content-root-12-1-3"></a>
 
@@ -112,7 +112,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-12-1-3-0"></a>Deforester | Not implemented | Unlocks from using something the game files don't place anywhere. Unlock it with the codex command. |
+| <a id="content-root-12-1-3-0"></a>Deforester | Not implemented | Waits for a clue at the deforestation zone of Blue Gate. The game knows the clue but has it on no map. Unlock it with the codex command. |
 | <a id="content-root-12-1-3-1"></a>MANTIKOR | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-3-2"></a>Major Aiva | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-3-3"></a>Raider Camps | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
@@ -144,7 +144,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-12-1-5-0"></a>Androids | Not implemented | What unlocks it is not known. Unlock it with the codex command. |
+| <a id="content-root-12-1-5-0"></a>Androids | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
 | <a id="content-root-12-1-5-1"></a>Exodus | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-5-2"></a>Project Evergreen | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-5-3"></a>Security | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
@@ -157,4 +157,4 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-12-1-6-0"></a>Candleberry Banquet | Not implemented | What unlocks it is not known. Unlock it with the codex command. |
+| <a id="content-root-12-1-6-0"></a>Candleberry Banquet | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |

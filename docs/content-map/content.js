@@ -11791,7 +11791,7 @@ globalThis.AresContent = {
                   "name": "Reclaimer",
                   "technical": "Codex_ARC_Reclaimer",
                   "status": "missing",
-                  "note": "What unlocks it is not known. Unlock it with the codex command."
+                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
                 },
                 {
                   "name": "Rocketeer",
@@ -11898,7 +11898,7 @@ globalThis.AresContent = {
                   "name": "Hotel Panorama Azzurro",
                   "technical": "Codex_Topside_HotelPanoramaAzzurro",
                   "status": "missing",
-                  "note": "What unlocks it is not known. Unlock it with the codex command."
+                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
                 },
                 {
                   "name": "Hydroponic Domes",
@@ -11987,7 +11987,7 @@ globalThis.AresContent = {
                   "name": "Murteta",
                   "technical": "Codex_Toledo_Murteta",
                   "status": "missing",
-                  "note": "What unlocks it is not known. Unlock it with the codex command."
+                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
                 },
                 {
                   "name": "OTTM",
@@ -12011,7 +12011,7 @@ globalThis.AresContent = {
                   "name": "Speranza",
                   "technical": "Codex_Toledo_Speranza",
                   "status": "missing",
-                  "note": "What unlocks it is not known. Unlock it with the codex command."
+                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
                 },
                 {
                   "name": "Supply Drops",
@@ -12047,7 +12047,7 @@ globalThis.AresContent = {
                   "name": "Vaulto",
                   "technical": "Codex_Toledo_Vaulto",
                   "status": "missing",
-                  "note": "What unlocks it is not known. Unlock it with the codex command."
+                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
                 }
               ]
             },
@@ -12058,7 +12058,7 @@ globalThis.AresContent = {
                   "name": "Deforester",
                   "technical": "Codex_History_Deforester",
                   "status": "missing",
-                  "note": "Unlocks from using something the game files don't place anywhere. Unlock it with the codex command."
+                  "note": "Waits for a clue at the deforestation zone of Blue Gate. The game knows the clue but has it on no map. Unlock it with the codex command."
                 },
                 {
                   "name": "MANTIKOR",
@@ -12176,7 +12176,7 @@ globalThis.AresContent = {
                   "name": "Androids",
                   "technical": "Codex_Androids",
                   "status": "missing",
-                  "note": "What unlocks it is not known. Unlock it with the codex command."
+                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
                 },
                 {
                   "name": "Exodus",
@@ -12217,7 +12217,7 @@ globalThis.AresContent = {
                   "name": "Candleberry Banquet",
                   "technical": "Codex_WinterEvent",
                   "status": "missing",
-                  "note": "What unlocks it is not known. Unlock it with the codex command."
+                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
                 }
               ]
             }

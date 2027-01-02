@@ -52,8 +52,11 @@ open to them, from player level 15 on, and while a season runs.
 
 ## Not like the official game
 
-- What unlocks 41 texts isn't known, for example those about Speranza and the Androids. They stay locked.
-- 9 more texts wait for something ARES doesn't have or count yet: the Hydra, the Practice Range, the Frigate's cargo, the Deforester, a Supply Call Station and an item used against the Emperor.
+- What unlocks 41 texts isn't known, for example those about Speranza and the Androids. The official Codex names a quest or something to
+  do for every other text and nothing for these. Most of them are the first text of their entry, so they may be open from the start, but
+  nothing shows it. They stay locked.
+- The text about the Deforester waits for a clue at the deforestation zone of Blue Gate. The game knows the clue but has it on no map.
+- 8 more texts wait for something ARES doesn't have or count yet: the Hydra, the Practice Range, the Frigate's cargo, a Supply Call Station and an item used against the Emperor.
 - How the official game counts some of the stats is a guess: damage to raiders is health and shield together, without what hits
   those who are down, a container counts once a raid when it is opened, crafting counts the items made and not the crafts (two
   bandages from one craft are two), research points don't count as crafted items, and a raid that a server error ended isn't
