@@ -37,8 +37,8 @@ public sealed class ShieldEquipChargeUpTests
         GameDataSet data = TestGameData.Data;
         RaidItems items = TestGameData.Items;
         ItemDefinition shieldDef = data.Items.ByTechnicalName[GameNames.Items.LightShield];
-        ShieldChargeUp config = data.Items.ShieldsByClass[shieldDef.ItemClass].EquipChargeUp!;
-        HealingItemDefinition recharger = data.Items.HealingItems.First(item => item.Kind == HealingEffectKind.Shield && !item.OverTime);
+        ShieldChargeUp config = data.Items.ShieldsByClass[shieldDef.ItemClass].EquipChargeUp;
+        HealingItemDefinition recharger = data.Items.HealingItems.First(item => item is { Kind: HealingEffectKind.Shield, OverTime: false });
         RaidInventory inventory;
         int backpackSlot = 0;
 
@@ -71,6 +71,14 @@ public sealed class ShieldEquipChargeUpTests
         List<InventoryItem> list = [];
         int seq = 1;
 
+        Create(items.Definitions.FrameSlotAssetId);
+        InventoryItem shieldBranch = list.Single(item => items.Definitions.StandardBranch(item.GameAssetId) == items.LoadoutBranches.Shield);
+        int slotIdx = list.FindIndex(item => item.InstanceId == shieldBranch.Slots[0]);
+        string shieldId = Guid.NewGuid().ToString("D");
+        list[slotIdx] = list[slotIdx] with { Slots = [shieldId] };
+        list.Add(new InventoryItem(shieldId, shieldAssetId, 1, [], 100, 100, "", "shield", 0));
+        return new PlayerLoadout(43, 0, [.. list]);
+
         string Create(long asset)
         {
             string id = (seq++).ToString("x8", CultureInfo.InvariantCulture) + "-0000-0000-0000-000000000000";
@@ -84,14 +92,6 @@ public sealed class ShieldEquipChargeUpTests
             list.Add(new InventoryItem(id, asset, 1, children, 0, 0, "", "v1", 0));
             return id;
         }
-
-        Create(items.Definitions.FrameSlotAssetId);
-        InventoryItem shieldBranch = list.Single(item => items.Definitions.StandardBranch(item.GameAssetId) == items.LoadoutBranches.Shield);
-        int slotIdx = list.FindIndex(item => item.InstanceId == shieldBranch.Slots[0]);
-        string shieldId = Guid.NewGuid().ToString("D");
-        list[slotIdx] = list[slotIdx] with { Slots = [shieldId] };
-        list.Add(new InventoryItem(shieldId, shieldAssetId, 1, [], 100, 100, "", "shield", 0));
-        return new PlayerLoadout(43, 0, [.. list]);
     }
 
     private static uint Frames(double seconds) => (uint)Math.Ceiling(seconds * FrameRate);

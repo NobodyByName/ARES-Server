@@ -296,21 +296,19 @@ public sealed partial class RaidInventory
     /// <summary>Auxiliary container handle.</summary>
     public int Auxiliary => _handles[nameof(Auxiliary)];
 
-    private IReadOnlyList<ItemContainerState> _containers = [];
-
     /// <summary>The current containers; previous snapshots are never changed.</summary>
     public IReadOnlyList<ItemContainerState> Containers
     {
-        get => _containers;
+        get;
         private set
         {
-            _containers = value;
+            field = value;
             if (_shieldInitialized)
             {
                 SyncActiveShield();
             }
         }
-    }
+    } = [];
 
     /// <summary>The current container state carried in each pawn frame.</summary>
     public PendulumVariable Blackboard { get; private set; }

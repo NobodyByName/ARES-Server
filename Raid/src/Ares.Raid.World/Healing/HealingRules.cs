@@ -122,7 +122,7 @@ public static class HealingRules
     /// <c>ReceivePeriod</c> seconds after <c>InitialExtraDelay</c>.
     /// </summary>
     public static ShieldRepair StartShieldChargeUp(ShieldDefinition shield, double shieldHealth) =>
-        StartShieldChargeUp(shield, shieldHealth, shield?.MaxArmorHealth ?? 0);
+        StartShieldChargeUp(shield, shieldHealth, shield.MaxArmorHealth);
 
     /// <summary>
     /// The charge-up a newly equipped shield (<see cref="ShieldDefinition.EquipChargeUp"/>) starts from

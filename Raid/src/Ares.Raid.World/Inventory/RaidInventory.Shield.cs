@@ -110,33 +110,38 @@ public sealed partial class RaidInventory
     private void InitializeActiveShield()
     {
         _shieldInitialized = true;
-        if (UsableShield() is { } shield)
+        if (UsableShield() is not { } shield)
         {
-            _activeShieldId = shield.Item.Id;
-            _activeShieldHealth = ShieldHealthOf(shield.Item, shield.Type);
+            return;
         }
+
+        _activeShieldId = shield.Item.Id;
+        _activeShieldHealth = ShieldHealthOf(shield.Item, shield.Type);
     }
 
     private void SyncActiveShield()
     {
         if (UsableShield() is not { } shield)
         {
-            if (_activeShieldId is not null)
+            if (_activeShieldId is null)
             {
-                _activeShieldId = null;
-                _activeShieldHealth = 0;
-                ShieldEquipGeneration++;
+                return;
             }
 
+            _activeShieldId = null;
+            _activeShieldHealth = 0;
+            ShieldEquipGeneration++;
             return;
         }
 
-        if (shield.Item.Id != _activeShieldId)
+        if (shield.Item.Id == _activeShieldId)
         {
-            _activeShieldId = shield.Item.Id;
-            _activeShieldHealth = 0;
-            ShieldEquipGeneration++;
+            return;
         }
+
+        _activeShieldId = shield.Item.Id;
+        _activeShieldHealth = 0;
+        ShieldEquipGeneration++;
     }
 
     /// <summary>
