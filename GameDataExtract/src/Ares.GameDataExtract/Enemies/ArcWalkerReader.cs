@@ -82,16 +82,77 @@ internal sealed class ArcWalkerReader
         _capabilities = new ArcCapabilityReader(sources);
     }
 
-    /// <summary>The walkers among <paramref name="arcs"/>, ordered by class path (ordinal), with parts from the damage models <paramref name="models"/> (by class path).</summary>
+    /// <summary>The walkers and landing ARCs among <paramref name="arcs"/>, ordered by class path (ordinal), with parts from the damage models <paramref name="models"/> (by class path).</summary>
     /// <exception cref="InvalidDataException">A walker has no damage model, or its data does not decode or is of a kind that is not known.</exception>
     public ImmutableArray<ArcWalker> Read(IEnumerable<ArchetypeClass> arcs, IReadOnlyDictionary<string, ArcDamageModel> models) =>
     [
         .. from arc in arcs.Select(arc => arc.Class).Order(StringComparer.Ordinal)
            let classExport = _blueprints.Export(arc)
            let controlled = _blueprints.Template(classExport, GaitControlClass) is not null
-           where controlled || _blueprints.Template(classExport, GaitsClass) is not null
-           select Walker(classExport, models.GetValueOrDefault(arc) ?? throw new InvalidDataException($"{arc} has no damage model"), controlled),
+           let hasGaits = _blueprints.Template(classExport, GaitsClass) is not null
+           let landing = Arcs.All.FirstOrDefault(item => item.Class.Class == arc)?.Landing
+           where controlled || hasGaits || landing is not null
+           let model = models.GetValueOrDefault(arc) ?? throw new InvalidDataException($"{arc} has no damage model")
+           select landing is not null && !controlled && !hasGaits
+               ? Landing(classExport, model, landing)
+               : Walker(classExport, model, controlled),
     ];
+
+    private ArcWalker Landing(ExportRef classExport, ArcDamageModel model, ArcLandingClass landing)
+    {
+        string arc = model.ArcClass;
+        ExportRef styleClass = _blueprints.StyleClass(classExport);
+        (_, ExportRef mesh) = _blueprints.StyleAssets(styleClass) ?? throw new InvalidDataException($"{arc} lands but has no skeletal mesh");
+        IReadOnlyList<SkeletonBone> skeleton = ReferenceSkeletonReader.Read(mesh.Package, mesh.Export);
+        CookedPackage asset = PhysicsAsset(mesh);
+        PropertyBag[] setups = [.. Exports(asset, BodyClass).Select(export => PropertyReader.ReadPrefix(asset, CookedPackage.StartOf(export), PhysicsAssetStructs.SkeletalBodySetup, out _))];
+        HashSet<string> moving = [skeleton[0].Name];
+        foreach (int part in landing.Spinning.Select(static spin => spin.PartId)
+                     .Concat(landing.Legs.SelectMany(static leg => new[] { leg.Upper, leg.Lower })))
+        {
+            if (part >= 0 && part < skeleton.Count)
+            {
+                _ = moving.Add(skeleton[part].Name);
+            }
+        }
+
+        Dictionary<string, PropertyBag> joints = [];
+        foreach (ZenExport export in Exports(asset, JointClass))
+        {
+            PropertyBag joint = PropertyReader.ReadPrefix(asset, CookedPackage.StartOf(export), PhysicsAssetStructs.ConstraintTemplate, out _).Get<PropertyBag>("DefaultInstance");
+            string child = joint.Get<string>("ConstraintBone1");
+            if (moving.Contains(child) && moving.Contains(joint.Get<string>("ConstraintBone2")) && !joints.TryAdd(child, joint))
+            {
+                throw new InvalidDataException($"{asset.Name}: {child} hangs from two joints");
+            }
+        }
+
+        // Bones come after their parents, so bodies do too.
+        List<ArcWalkerBody> bodies = [];
+        for (int bone = 0; bone < skeleton.Count; bone++)
+        {
+            string name = skeleton[bone].Name;
+            if (!moving.Contains(name))
+            {
+                continue;
+            }
+
+            PropertyBag? setup = Array.Find(setups, body => body.Get<string>("BoneName") == name);
+            PropertyBag? hold = joints.GetValueOrDefault(name);
+            bodies.Add(Body(asset, skeleton, [], bone, hold, moving) with { Mass = Mass(setup), BallRadius = BallRadius(setup) });
+        }
+
+        if (bodies.Count != moving.Count || bodies.Count(body => body.Joint is null) != 1)
+        {
+            throw new InvalidDataException($"{asset.Name}: the bodies do not hang together");
+        }
+
+        return new ArcWalker(arc, bodies)
+        {
+            Shapes = [.. setups.SelectMany(body => Shapes(skeleton, moving, body, traced: true))],
+            SurfacePoints = [.. _surfaces.Read(styleClass).SelectMany(part => Surface(skeleton, moving, part.PartId, part.Points))],
+        };
+    }
 
     private ArcWalker Walker(ExportRef classExport, ArcDamageModel model, bool controlled)
     {

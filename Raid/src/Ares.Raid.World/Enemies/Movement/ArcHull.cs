@@ -1,5 +1,6 @@
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
+using Ares.Raid.World.Enemies.Movement.Floating;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.Raid.World.Enemies.Movement;
@@ -24,21 +25,37 @@ internal readonly record struct ArcHullPart(int PartId, Double3 Point, double Di
 /// </summary>
 internal sealed class ArcHull
 {
-    private readonly ArcWalking _walking;
+    private readonly ArcWalking? _walking;
+    private readonly ArcFloating? _floating;
     private readonly Func<int, bool> _attached;
     private readonly Func<Double3> _lifted;
     private readonly PosedPart[] _parts;
     private readonly Dictionary<int, (PosedPart Body, Double3[] Points)> _surfaces;
 
-    /// <summary>The shapes of an ARC.</summary>
+    /// <summary>The shapes of a walking ARC.</summary>
     /// <param name="walker">Its bodies and their shapes.</param>
     /// <param name="head">The bone of the head that turns on its body, or null.</param>
     /// <param name="walking">What moves it.</param>
     /// <param name="attached">Whether a part is still on it.</param>
     /// <param name="lifted">How far an operator's lift carries it off where it stands, in centimetres.</param>
     public ArcHull(ArcWalker walker, string? head, ArcWalking walking, Func<int, bool> attached, Func<Double3> lifted)
+        : this(walker, head, walking, null, attached, lifted)
     {
-        (_walking, _attached, _lifted) = (walking, attached, lifted);
+    }
+
+    /// <summary>The shapes of a floating ARC that lands on legs.</summary>
+    /// <param name="walker">Its bodies and their shapes.</param>
+    /// <param name="floating">What moves it.</param>
+    /// <param name="attached">Whether a part is still on it.</param>
+    /// <param name="lifted">How far an operator's lift carries it off where it stands, in centimetres.</param>
+    public ArcHull(ArcWalker walker, ArcFloating floating, Func<int, bool> attached, Func<Double3> lifted)
+        : this(walker, null, null, floating, attached, lifted)
+    {
+    }
+
+    private ArcHull(ArcWalker walker, string? head, ArcWalking? walking, ArcFloating? floating, Func<int, bool> attached, Func<Double3> lifted)
+    {
+        (_walking, _floating, _attached, _lifted) = (walking, floating, attached, lifted);
 
         // Bodies come after their parents.
         Dictionary<int, (Double3 Place, Quaternion Turn, double Reach, bool Carried)> rest = [];
@@ -83,13 +100,13 @@ internal sealed class ArcHull
         Double3 lifted = _lifted();
         Double3 start = Double3.From(from) - lifted;
         Double3 way = Double3.From(to) - lifted - start;
-        if (!Passes(start, way, _walking.Stride.Location, Reach + radius))
+        if (!Passes(start, way, BodyLocation, Reach + radius))
         {
             return null;
         }
 
         ArcHullEntry? first = null;
-        ArcPose head = _walking.GunPose;
+        ArcPose head = HeadPose;
         foreach (PosedPart posed in _parts)
         {
             ArcBodyPart part = posed.Body;
@@ -125,13 +142,13 @@ internal sealed class ArcHull
     {
         Double3 lifted = _lifted();
         Double3 from = place - lifted;
-        if ((_walking.Stride.Location - from).Length() > Reach + radius)
+        if ((BodyLocation - from).Length() > Reach + radius)
         {
             return [];
         }
 
         Dictionary<int, ArcHullPart> near = [];
-        ArcPose head = _walking.GunPose;
+        ArcPose head = HeadPose;
         foreach (PosedPart posed in _parts)
         {
             ArcBodyPart part = posed.Body;
@@ -166,7 +183,7 @@ internal sealed class ArcHull
         }
 
         Double3 lifted = _lifted();
-        (Double3 place, Quaternion turn) = PoseOf(surface.Body, _walking.GunPose);
+        (Double3 place, Quaternion turn) = PoseOf(surface.Body, HeadPose);
         return [.. surface.Points.Select(point => lifted + place + ArcHoverMath.Rotate(turn, point))];
     }
 
@@ -187,17 +204,26 @@ internal sealed class ArcHull
                 return null;
             }
 
-            (Double3 place, Quaternion turn) = PoseOf(posed, _walking.GunPose);
+            (Double3 place, Quaternion turn) = PoseOf(posed, HeadPose);
             return _lifted() + place + ArcHoverMath.Rotate(turn, middle);
         }
 
         return null;
     }
 
+    private Double3 BodyLocation => _walking?.Stride.Location ?? _floating!.BodyLocation;
+
+    private ArcPose HeadPose => _walking?.GunPose ?? default;
+
     // Where a body is and how it is turned.
     private (Double3 Place, Quaternion Turn) PoseOf(PosedPart part, ArcPose head)
     {
-        if (_walking.Stride.LegPart(part.Body.BodyPartId) is { } leg)
+        if (_floating is not null)
+        {
+            return _floating.PartPose(part.Body.BodyPartId, part.Place, part.Turn);
+        }
+
+        if (_walking!.Stride.LegPart(part.Body.BodyPartId) is { } leg)
         {
             return leg;
         }

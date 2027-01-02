@@ -5,6 +5,7 @@ using Ares.Raid.World.Actors;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
+using Ares.Raid.World.Enemies.Movement.Floating;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 
@@ -70,11 +71,17 @@ public sealed partial class WorldArcs
     /// <returns>Their ids, without those that broke; empty for an ARC of which only the whole is known, as every one that flies.</returns>
     public IReadOnlyList<int> Parts(int index) => _motions[index].Hull?.Parts ?? [];
 
-    // The shapes of a new ARC's parts; none for one that does not walk, and in game data extracted before there were any.
+    // The shapes of a new ARC's parts; none for one that does not walk or land, and in game data extracted before there were any.
     private ArcHull? HullOf(WorldArc arc, ArcHealth health, ArcGround? ground) =>
-        ground is ArcWalking walking && _builds[arc.Class].Walker is { Shapes.Count: > 0 } walker
-            ? new ArcHull(walker, (_builds[arc.Class].Profile.Movement as ArcWalkingProfile)?.Head?.Bone, walking, part => Attached(health, part),
-                () => LiftOf(arc) is { } lift ? Double3.From(lift.Carried(default)) : default)
+        _builds[arc.Class].Walker is { Shapes.Count: > 0 } walker
+            ? ground switch
+            {
+                ArcWalking walking => new ArcHull(walker, (_builds[arc.Class].Profile.Movement as ArcWalkingProfile)?.Head?.Bone, walking, part => Attached(health, part),
+                    () => LiftOf(arc) is { } lift ? Double3.From(lift.Carried(default)) : default),
+                ArcFloating floating => new ArcHull(walker, floating, part => Attached(health, part),
+                    () => LiftOf(arc) is { } lift ? Double3.From(lift.Carried(default)) : default),
+                _ => null,
+            }
             : null;
 
     /// <summary>The round of a player's launcher explodes: the ARCs it reaches take its damage and go into combat on the shooter.</summary>
