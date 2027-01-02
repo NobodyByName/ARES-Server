@@ -132,12 +132,21 @@ public sealed partial class RaidWorld
     private double Falloff(BulletHit hit, ShotDamage damage) =>
         ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, ArcRoutes.Distance(Shooter(hit)?.Location ?? hit.TraceStart, hit.ImpactPoint));
 
+    // Distinct number spaces so grenades, mines and traps never share the id that groups one item's damage for Trials.
+    private const int MineThrownOffset = 0x1000_0000;
+    private const int TrapThrownOffset = 0x2000_0000;
+
+    private static int MineId(int index) => MineThrownOffset + index;
+
+    private static int TrapId(int index) => TrapThrownOffset + index;
+
     // What a mine does to those around it as it bursts.
     private void Burst(RaidMine mine)
     {
+        int thrown = MineId(mine.Index);
         if (mine.Mine.Burst.Blast is { Damage: { } damage } blast)
         {
-            Hurt(mine.Owner, mine.Mine.TechnicalName, mine.Location, blast.Area, damage, blast.HurtsOwner);
+            Hurt(mine.Owner, mine.Mine.TechnicalName, mine.Location, blast.Area, damage, blast.HurtsOwner, thrown: thrown);
         }
 
         if (mine.Mine.Burst.Blast is { Effects.Count: > 0 } shock)
@@ -150,7 +159,7 @@ public sealed partial class RaidWorld
             Shove(mine.Owner.Id, mine.Location, push, GameData.Mines.PushesThroughWalls);
         }
 
-        Leave(mine.Mine.Burst.Leaves, mine.Location, mine.Owner, mine.Mine.TechnicalName, mine.Since);
+        Leave(mine.Mine.Burst.Leaves, mine.Location, mine.Owner, mine.Mine.TechnicalName, mine.Since, thrown);
     }
 
     // Stuns the raiders and ARCs around a mine, a trap or a grenade that applies such effects. An ARC does not learn from it whose it was.
@@ -226,7 +235,11 @@ public sealed partial class RaidWorld
                 continue;
             }
 
-            PlayerHitSource shown = new(owner.Pawn, null, null, place, place, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag) { Item = name };
+            PlayerHitSource shown = new(owner.Pawn, null, null, place, place, new Vector3D(-toward.X, -toward.Y, -toward.Z), GameData.Data.Names.ExplosiveDamageTag)
+            {
+                Item = name,
+                Thrown = thrown,
+            };
 
             // What nobody placed has no attacker.
             PlayerHit taken = hit with { Damage = [.. hit.Damage.Select(part => part with { Amount = part.Amount * raiderFactor })] };

@@ -183,30 +183,30 @@ public sealed class RaidQuests(QuestPlaces places)
     /// <param name="player">User id.</param>
     /// <param name="arc">The ARC.</param>
     /// <param name="damage">The damage.</param>
-    /// <param name="now">Raid clock, in seconds.</param>
-    public void DamagedAtOnce(long player, QuestArc arc, double damage, double now)
+    /// <param name="thrown">Which grenade, mine or trap it was; null for a hit without one, which counts on its own.</param>
+    public void DamagedAtOnce(long player, QuestArc arc, double damage, int? thrown = null)
     {
         foreach (OpenGoal open in For(RaidGoalKind.DamageAtOnce, player))
         {
             if (open.Goal.ArcDamageCounts && damage > 0 && Meant(open.Goal, arc))
             {
-                Change(open, progress => progress.AddAtOnce(player, damage, now));
+                Change(open, progress => thrown is { } item ? progress.AddOf(item, damage) : progress.Best(damage));
             }
         }
     }
 
-    /// <summary>An item of a player damaged a raider, like <see cref="DamagedAtOnce(long, QuestArc, double, double)"/>.</summary>
+    /// <summary>An item of a player damaged a raider, like <see cref="DamagedAtOnce(long, QuestArc, double, int?)"/>.</summary>
     /// <param name="player">User id.</param>
     /// <param name="raider">The raider.</param>
     /// <param name="damage">The damage.</param>
-    /// <param name="now">Raid clock, in seconds.</param>
-    public void DamagedAtOnce(long player, QuestRaider raider, double damage, double now)
+    /// <param name="thrown">Which grenade, mine or trap it was; null for a hit without one, which counts on its own.</param>
+    public void DamagedAtOnce(long player, QuestRaider raider, double damage, int? thrown = null)
     {
         foreach (OpenGoal open in For(RaidGoalKind.DamageAtOnce, player))
         {
             if (damage > 0 && Meant(open, raider))
             {
-                Change(open, progress => progress.AddAtOnce(player, damage, now));
+                Change(open, progress => thrown is { } item ? progress.AddOf(item, damage) : progress.Best(damage));
             }
         }
     }
@@ -214,15 +214,14 @@ public sealed class RaidQuests(QuestPlaces places)
     /// <summary>An item of a player destroyed an ARC, for the goals that ask for the most a single one does.</summary>
     /// <param name="player">User id.</param>
     /// <param name="arc">The ARC.</param>
-    /// <param name="now">Raid clock, in seconds.</param>
-    /// <param name="thrown">Which throwable it was; null for another item, whose blows belong together when they come shortly after one another.</param>
-    public void DestroyedAtOnce(long player, QuestArc arc, double now, int? thrown = null)
+    /// <param name="thrown">Which grenade, mine or trap it was; null for a hit without one, which counts on its own.</param>
+    public void DestroyedAtOnce(long player, QuestArc arc, int? thrown = null)
     {
         foreach (OpenGoal open in For(RaidGoalKind.KillAtOnce, player))
         {
             if (Meant(open.Goal, arc))
             {
-                Change(open, progress => progress.Count(arc.Id) && (thrown is { } item ? progress.AddOf(item, 1) : progress.AddAtOnce(player, 1, now)));
+                Change(open, progress => progress.Count(arc.Id) && (thrown is { } item ? progress.AddOf(item, 1) : progress.Best(1)));
             }
         }
     }

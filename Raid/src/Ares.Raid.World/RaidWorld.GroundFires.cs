@@ -23,12 +23,13 @@ public sealed partial class RaidWorld
     /// <param name="owner">Who used it, whom kills and damage count for.</param>
     /// <param name="item">Technical name of what they used.</param>
     /// <param name="world">Raid world time it goes off.</param>
+    /// <param name="thrown">Which grenade or mine left it, so that all its damage adds up together; null for none.</param>
     /// <returns>Whether it left something; false for a class the raid does not know.</returns>
-    internal bool Leave(string? left, Vector3D place, RoundShooter owner, string item, double world)
+    internal bool Leave(string? left, Vector3D place, RoundShooter owner, string item, double world, int? thrown = null)
     {
         if (GasClouds.Of(left) is not { } cloud)
         {
-            return left is not null && StartFire(left, place, owner, item) is not null;
+            return left is not null && StartFire(left, place, owner, item, thrown) is not null;
         }
 
         Gas.Spread(cloud, place, world);
@@ -47,10 +48,11 @@ public sealed partial class RaidWorld
     /// <param name="place">Where, in world centimetres.</param>
     /// <param name="owner">Who did it.</param>
     /// <param name="item">Technical name of the item that did it.</param>
+    /// <param name="thrown">Which grenade or mine lit it; null for none.</param>
     /// <returns>The fire; null for a class that is none, or on a map without collision.</returns>
-    private WorldFirePatch? StartFire(string fireClass, Vector3D place, RoundShooter owner, string item) =>
+    private WorldFirePatch? StartFire(string fireClass, Vector3D place, RoundShooter owner, string item, int? thrown = null) =>
         GameData.Data.Items.GroundFiresByClass.TryGetValue(fireClass, out GroundFireDefinition? fire)
-            ? Arcs.StartFire(fire, LookOf(fire), place, new FireStarter(owner, item), Clock())
+            ? Arcs.StartFire(fire, LookOf(fire), place, new FireStarter(owner, item) { Thrown = thrown }, Clock())
             : null;
 
     private ArcFireLook LookOf(GroundFireDefinition fire)
@@ -74,7 +76,11 @@ public sealed partial class RaidWorld
             return;
         }
 
-        PlayerHitSource shown = new(by.By.Pawn, null, null, hit.Flame, hit.Impact, hit.Normal, GameData.Data.Names.ThermalDamageTag) { Item = by.Item };
+        PlayerHitSource shown = new(by.By.Pawn, null, null, hit.Flame, hit.Impact, hit.Normal, GameData.Data.Names.ThermalDamageTag)
+        {
+            Item = by.Item,
+            Thrown = by.Thrown,
+        };
         BurnSource source = new(by.By.Id == 0 ? $"{by.Item} fire" : string.Create(CultureInfo.InvariantCulture, $"player {by.By.Id} ({by.Item} fire)"), shown)
         {
             Attacker = by.By.Id == 0 || by.By.Id == player.Id ? null : by.By.Id,
