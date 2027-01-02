@@ -181,7 +181,7 @@ public sealed partial class RaidWeapons
 
     // Nothing drains until ActivationDelay has passed since the use started, whatever bUseActivationDelay says.
     private static bool DelayPassed(uint frame, uint startedAt, GadgetDefinition gadget) =>
-        gadget.ActivationDelaySeconds <= 0 || (frame >= startedAt && frame - startedAt >= SimulationUnits.Frames(gadget.ActivationDelaySeconds));
+        gadget.ActivationDelaySeconds <= 0 || frame - startedAt >= SimulationUnits.Frames(gadget.ActivationDelaySeconds);
 
     /// <summary>One gadget's run, from the frame its use started to the frame its ability ends.</summary>
     private sealed record GadgetRun(Guid Item, ushort Asset, GadgetDefinition Definition, uint StartedAtFrame, NodeUse Use, bool CostCharged);

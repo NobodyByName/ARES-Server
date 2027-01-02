@@ -371,21 +371,10 @@ internal sealed class PartyMatch(string ticketId, string scenarioName, string? m
             {
                 if (!_generated.TryGetValue(member.UserId, out PlayerLoadoutState? generated))
                 {
-                    if (member.Settings?.IsFreeLoadoutSelected() == true)
-                    {
-                        if (member.FreeLoadout is null)
-                        {
-                            Release(reserved);
-                            return (ServiceReply.Error(500, "free_loadout_not_configured"), null);
-                        }
-
-                        generated = member.FreeLoadout.BuildLoadoutState(time.GetUtcNow(), member.FreeLoadoutRng);
-                    }
-                    else
-                    {
-                        generated = null;
-                    }
-
+                    generated = member.Settings?.IsFreeLoadoutSelected() == true
+                        ? (member.FreeLoadout ?? throw new InvalidOperationException("Free loadout configuration is required when free loadout is selected."))
+                            .BuildLoadoutState(time.GetUtcNow(), member.FreeLoadoutRng)
+                        : null;
                     lock (_lock)
                     {
                         _generated.Add(member.UserId, generated);

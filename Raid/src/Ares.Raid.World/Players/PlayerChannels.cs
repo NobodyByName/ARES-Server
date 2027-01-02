@@ -89,9 +89,6 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     private int? _gadgetAbilityId;
     private string? _namedGadgetAbility;
     private ulong _namedGadgetAbilityGuid;
-    private ulong _nextGadgetAbilityGuid = FirstGadgetAbilityGuid;
-    private readonly Dictionary<string, ulong> _namedGadgetAbilities = new(StringComparer.Ordinal);
-    private readonly Dictionary<string, ulong> _namedGadgetPackages = new(StringComparer.Ordinal);
     private ReliableKey? _gadgetAbilityNaming;
     private double _pawnSpawnedAt;
     private bool _spawnInEffectRemoved;
@@ -474,10 +471,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
             foreach (PlacedTrap placed in _member.Weapons.TakePlacedTraps())
             {
-                if (_member.Vitals.Status == PlayerStateStatus.Alive)
-                {
-                    _raid.PutDown(_member, placed, now);
-                }
+                _raid.PutDown(_member, placed, now);
             }
 
             foreach (string item in _member.Weapons.TakeUsedRemotes())
@@ -894,43 +888,27 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
 
         if (_namedGadgetAbility != abilityPath)
         {
-            if (_namedGadgetAbilities.TryGetValue(abilityPath, out ulong cachedGuid))
+            AbilityGrant grant = WorldState.EffectClass(abilityPath);
+            IReadOnlyCollection<ObjectExport> existing = _raid.Imports.Exports.Records.Values as IReadOnlyCollection<ObjectExport>
+                ?? [.. _raid.Imports.Exports.Records.Values];
+            StaticObjectExport? package = existing.OfType<StaticObjectExport>()
+                .FirstOrDefault(record => record.OuterGuid == 0 && record.Path == grant.Package);
+            List<StaticObjectExport> records = [];
+            ulong nextGuid = FirstGadgetAbilityGuid;
+            if (package is null)
             {
-                _namedGadgetAbility = abilityPath;
-                _namedGadgetAbilityGuid = cachedGuid;
+                uint packageChecksum = _raid.State.Replication.Catalog.Class(ClassPaths.Package).Checksum;
+                package = new StaticObjectExport(nextGuid, 0, grant.Package, packageChecksum, false);
+                nextGuid += 2;
             }
-            else
-            {
-                AbilityGrant grant = WorldState.EffectClass(abilityPath);
-                IReadOnlyCollection<ObjectExport> existing = _raid.Imports.Exports.Records.Values as IReadOnlyCollection<ObjectExport>
-                    ?? [.. _raid.Imports.Exports.Records.Values];
-                StaticObjectExport? package = existing.OfType<StaticObjectExport>()
-                    .FirstOrDefault(record => record.OuterGuid == 0 && record.Path == grant.Package);
-                List<StaticObjectExport> records = [];
-                if (package is null)
-                {
-                    uint packageChecksum = _raid.State.Replication.Catalog.Class(ClassPaths.Package).Checksum;
-                    ulong packageGuid = _namedGadgetPackages.GetValueOrDefault(grant.Package, _nextGadgetAbilityGuid);
-                    if (packageGuid == _nextGadgetAbilityGuid)
-                    {
-                        _nextGadgetAbilityGuid += 2;
-                        _namedGadgetPackages[grant.Package] = packageGuid;
-                    }
 
-                    package = new StaticObjectExport(packageGuid, 0, grant.Package, packageChecksum, false);
-                }
-
-                records.Add(package);
-                ulong classDefaultGuid = _nextGadgetAbilityGuid;
-                _nextGadgetAbilityGuid += 2;
-                StaticObjectExport classDefault = new(classDefaultGuid, package.Guid, $"Default__{grant.ClassName}", grant.ExportChecksum, false);
-                records.Add(classDefault);
-                _gadgetAbilityNaming = sender.Queue(Bunches.Exports(new ObjectExports(records), [classDefault.Guid]));
-                _namedGadgetAbility = abilityPath;
-                _namedGadgetAbilityGuid = classDefault.Guid;
-                _namedGadgetAbilities[abilityPath] = classDefault.Guid;
-                return;
-            }
+            records.Add(package);
+            StaticObjectExport classDefault = new(nextGuid, package.Guid, $"Default__{grant.ClassName}", grant.ExportChecksum, false);
+            records.Add(classDefault);
+            _gadgetAbilityNaming = sender.Queue(Bunches.Exports(new ObjectExports(records), [classDefault.Guid]));
+            _namedGadgetAbility = abilityPath;
+            _namedGadgetAbilityGuid = classDefault.Guid;
+            return;
         }
 
         if (_gadgetAbilityNaming is { } pending && sender.Pending(pending))
