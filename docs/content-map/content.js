@@ -11788,12 +11788,6 @@ globalThis.AresContent = {
                   "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
                 },
                 {
-                  "name": "Reclaimer",
-                  "technical": "Codex_ARC_Reclaimer",
-                  "status": "missing",
-                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
-                },
-                {
                   "name": "Rocketeer",
                   "technical": "Codex_ARC_Rocketeer",
                   "status": "present",
@@ -11893,12 +11887,6 @@ globalThis.AresContent = {
                   "technical": "Codex_Topside_CieloSerenoObservatory",
                   "status": "present",
                   "note": "Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run."
-                },
-                {
-                  "name": "Hotel Panorama Azzurro",
-                  "technical": "Codex_Topside_HotelPanoramaAzzurro",
-                  "status": "missing",
-                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
                 },
                 {
                   "name": "Hydroponic Domes",
@@ -12055,12 +12043,6 @@ globalThis.AresContent = {
               "name": "History",
               "children": [
                 {
-                  "name": "Deforester",
-                  "technical": "Codex_History_Deforester",
-                  "status": "missing",
-                  "note": "Waits for a clue at the deforestation zone of Blue Gate. The game knows the clue but has it on no map. Unlock it with the codex command."
-                },
-                {
                   "name": "MANTIKOR",
                   "technical": "Codex_History_MANTIKOR",
                   "status": "present",
@@ -12172,12 +12154,6 @@ globalThis.AresContent = {
             {
               "name": "Other entries",
               "children": [
-                {
-                  "name": "Androids",
-                  "technical": "Codex_Androids",
-                  "status": "missing",
-                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
-                },
                 {
                   "name": "Exodus",
                   "technical": "Codex_Exodus",

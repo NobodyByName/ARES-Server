@@ -49,16 +49,15 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-12-1-0-17"></a>Pop | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-0-18"></a>Probe | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-0-19"></a>Queen | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-20"></a>Reclaimer | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
-| <a id="content-root-12-1-0-21"></a>Rocketeer | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-22"></a>Shredder | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-23"></a>Snitch | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-24"></a>Spotter | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-25"></a>Surveyor | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-26"></a>Bully | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-27"></a>Ticks | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-28"></a>Turret | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-0-29"></a>Wasp | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-0-20"></a>Rocketeer | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-0-21"></a>Shredder | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-0-22"></a>Snitch | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-0-23"></a>Spotter | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-0-24"></a>Surveyor | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-0-25"></a>Bully | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-0-26"></a>Ticks | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-0-27"></a>Turret | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-0-28"></a>Wasp | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 
 <a id="content-root-12-1-1"></a>
 
@@ -73,13 +72,12 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-12-1-1-4"></a>Blue Gate Nomads | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-1-5"></a>Buried City | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-1-6"></a>Cielo Sereno Observatory | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-1-7"></a>Hotel Panorama Azzurro | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
-| <a id="content-root-12-1-1-8"></a>Hydroponic Domes | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-1-9"></a>Launch Towers | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-1-10"></a>MANTIKOR | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-1-11"></a>Pendola Pass | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-1-12"></a>Riven Tides | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-1-13"></a>The Storm | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-1-7"></a>Hydroponic Domes | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-1-8"></a>Launch Towers | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-1-9"></a>MANTIKOR | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-1-10"></a>Pendola Pass | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-1-11"></a>Riven Tides | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-1-12"></a>The Storm | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 
 <a id="content-root-12-1-2"></a>
 
@@ -112,16 +110,15 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-12-1-3-0"></a>Deforester | Not implemented | Waits for a clue at the deforestation zone of Blue Gate. The game knows the clue but has it on no map. Unlock it with the codex command. |
-| <a id="content-root-12-1-3-1"></a>MANTIKOR | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-3-2"></a>Major Aiva | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-3-3"></a>Raider Camps | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-3-4"></a>Settlers | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-3-5"></a>Sunrise | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-3-6"></a>The Battles Of Victory | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-3-7"></a>The Collapse | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-3-8"></a>The First Wave | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-3-9"></a>The Second Wave | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-3-0"></a>MANTIKOR | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-3-1"></a>Major Aiva | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-3-2"></a>Raider Camps | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-3-3"></a>Settlers | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-3-4"></a>Sunrise | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-3-5"></a>The Battles Of Victory | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-3-6"></a>The Collapse | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-3-7"></a>The First Wave | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-3-8"></a>The Second Wave | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 
 <a id="content-root-12-1-4"></a>
 
@@ -144,12 +141,11 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-12-1-5-0"></a>Androids | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
-| <a id="content-root-12-1-5-1"></a>Exodus | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-5-2"></a>Project Evergreen | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-5-3"></a>Security | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-5-4"></a>Strange Glyph | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-5-5"></a>The Tremors | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-5-0"></a>Exodus | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-5-1"></a>Project Evergreen | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-5-2"></a>Security | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-5-3"></a>Strange Glyph | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
+| <a id="content-root-12-1-5-4"></a>The Tremors | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 
 <a id="content-root-12-1-6"></a>
 
