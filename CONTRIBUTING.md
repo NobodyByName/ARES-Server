@@ -53,6 +53,8 @@ each component's `ArchitectureTests` check the compiled assemblies' references.
 Tests with the game start from a fresh launch at the normal main menu and use normal Dam
 matchmaking. Direct-start URLs, scripted travel, map previews and client listen hosts do not count.
 
+You don't have to write code: with a graphics card you can also [teach an ARC to walk](WalkTraining/README.md#take-a-part-of-the-work).
+
 ## Pull requests
 
 - One pull request is one feature, or one fix, with everything it needs to work: extraction, Host, Raid and tests
