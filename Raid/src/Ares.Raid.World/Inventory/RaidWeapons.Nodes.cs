@@ -151,14 +151,14 @@ public sealed partial class RaidWeapons
         HandState hand = State(frame);
         PendulumVariable template = PawnBlackboard.InitialState.Single(item => item.Slot == WeaponProtocol.InventorySlot);
         List<PendulumValue> values = [.. template.Values];
-        int main = equipped[0] is null ? WeaponProtocol.InvalidHandle : WeaponProtocol.FirstWeaponSlot;
-        int secondary = equipped[1] is null ? WeaponProtocol.InvalidHandle : WeaponProtocol.FirstWeaponSlot + 1;
+        int main = equipped[0] is null ? WeaponProtocol.NoItemHandle : WeaponProtocol.FirstWeaponSlot;
+        int secondary = equipped[1] is null ? WeaponProtocol.NoItemHandle : WeaponProtocol.FirstWeaponSlot + 1;
         Set(WeaponProtocol.InventoryPrimaryField, (ulong)main);
         Set(WeaponProtocol.InventorySecondaryField, (ulong)secondary);
         Set(WeaponProtocol.InventoryCurrentField, (ulong)Handle(hand.Current));
         Set(WeaponProtocol.InventoryTargetField, hand.Target is { } target ? (ulong)Handle(target) : WeaponProtocol.NoItemHandle);
         Set(WeaponProtocol.InventoryUnequipFromField, (ulong)Handle(hand.PutAway));
-        // An empty offhand is the no-item handle (254); the invalid handle makes the client draw the Raider Tool.
+        // An empty offhand is the no-item handle (254) too; any other handle without a node makes the client draw the Raider Tool.
         Set(WeaponProtocol.InventoryOffhandField, hand.Offhand is { } offhand ? (ulong)Handle(offhand) : WeaponProtocol.NoItemHandle);
         Set(WeaponProtocol.InventoryEquipPhaseField, (ulong)hand.Phase);
         Set(WeaponProtocol.InventoryEquipTimerField, Signed(checked((int)hand.Left)));
