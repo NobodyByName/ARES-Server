@@ -21,7 +21,8 @@ namespace Ares.GameDataExtract.World;
 internal sealed class LadderReader
 {
     private const string ClassDefaultPrefix = "Default__";
-    private const double MaxSplineOffset = 10;
+    // The ladders inside the fallen Emperor end 12.5 cm in front of their feet; only how high they end matters.
+    private const double MaxSplineOffset = 15;
     private const double MaxSplineTop = 10000;
     private const double MaxCoordinate = 1e7;
 
@@ -114,6 +115,8 @@ internal sealed class LadderReader
             Roll = rotation.Roll,
             Logic = Logic(new ExportRef(package, component)),
             DataLayer = MapCells.DataLayer(cell),
+            EndsAtWall = !_sources.Flags(new ExportRef(package, component), [LadderLogic.AllowAutoClimbOffTop])
+                .GetValueOrDefault(LadderLogic.AllowAutoClimbOffTop, LadderParameters.AutoClimbOffTop),
         };
     }
 
@@ -123,11 +126,6 @@ internal sealed class LadderReader
     /// </summary>
     private ArchetypeClass Logic(ExportRef component)
     {
-        if (_sources.Flags(component, [LadderLogic.AllowAutoClimbOffTop]).GetValueOrDefault(LadderLogic.AllowAutoClimbOffTop, LadderParameters.AutoClimbOffTop) != LadderParameters.AutoClimbOffTop)
-        {
-            throw new InvalidDataException($"the ladder changes {LadderLogic.AllowAutoClimbOffTop}, which is not supported");
-        }
-
         IReadOnlyList<ExportRef> chain = _sources.Archetypes(component);
         ArchetypeClass shared = LogicOf(chain.Skip(1)) ?? throw new InvalidDataException("the ladder's Blueprint names no logic data");
         _blueprintLogic.Add(shared);

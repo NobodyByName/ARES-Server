@@ -29,7 +29,7 @@ public readonly record struct LadderLine(Vector3D Origin, Rotator Rotation, doub
         Rotator rotation = placement.Rotation with { Yaw = Math.IEEERemainder(placement.Yaw, 360) };
         Vector3D offset = rotation.Rotate(new Vector3D(LadderParameters.LineForwardOffset, 0, 0));
         Vector3D origin = new(placement.Location.X + offset.X, placement.Location.Y + offset.Y, placement.Location.Z + offset.Z);
-        return new LadderLine(origin, rotation, LadderLogic.LadderHeight(placement.SplineTop, LadderLogic.CycleHeight, LadderLogic.EndInteractionDistance));
+        return new LadderLine(origin, rotation, LadderLogic.LadderHeight(placement.SplineTop, LadderLogic.CycleHeight, LadderLogic.EndInteractionDistance), !placement.EndsAtWall);
     }
 
     /// <summary>A world point in the line's frame: forward, right and up from the line start.</summary>
