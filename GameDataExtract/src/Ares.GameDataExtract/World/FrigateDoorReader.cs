@@ -13,8 +13,8 @@ internal static class FrigateDoorReader
 {
     private const string LevelPrefix = "PersistentLevel.";
 
-    // The script class gives its boxes no size of their own.
-    private static readonly ComponentShape s_box =
+    /// <summary>The boxes of a door with sensors when nothing sets their size: its script class gives them none of their own.</summary>
+    public static ComponentShape Box { get; } =
         new(new Vector3D(BoxComponentMembers.DefaultBoxExtent, BoxComponentMembers.DefaultBoxExtent, BoxComponentMembers.DefaultBoxExtent), 0, 0);
 
     /// <summary>The doors in <paramref name="level"/>, ordered by actor name (ordinal).</summary>
@@ -42,7 +42,7 @@ internal static class FrigateDoorReader
             ZenExport stop = level.Child(actor.Index, DoorClasses.StopClosingComponent) ?? throw new InvalidDataException($"{door.Path} closes on anyone");
             return new FrigateDoor(
                 Door(actor) with { StopsClosing = DoorReader.Stop(components, level, stop) },
-                [.. M.Sides.Where(side => flags.GetValueOrDefault(side.Allowed)).Select(side => TriggerBoxReader.Read(components, level, Box(actor, side.Box), s_box))],
+                [.. M.Sides.Where(side => flags.GetValueOrDefault(side.Allowed)).Select(side => TriggerBoxReader.Read(components, level, Side(actor, side.Box), Box))],
                 flags.GetValueOrDefault(M.NeedsWeakPoints) ? WeakPoints(door) : [],
                 StaysOpen(door));
         }
@@ -84,7 +84,7 @@ internal static class FrigateDoorReader
             return stays is [var only] ? only : throw new InvalidDataException($"{door.Path} does not say when it closes");
         }
 
-        ZenExport Box(ZenExport actor, string name) => level.Child(actor.Index, name) ?? throw new InvalidDataException($"{actor.Name} has no {name}");
+        ZenExport Side(ZenExport actor, string name) => level.Child(actor.Index, name) ?? throw new InvalidDataException($"{actor.Name} has no {name}");
 
         // A door that waits for weak points but names none never opens in the game either; no door of the ship is like that.
         IReadOnlyList<string> WeakPoints(ExportRef door)

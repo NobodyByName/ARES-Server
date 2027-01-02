@@ -14,7 +14,8 @@ namespace Ares.GameDataExtract.World;
 /// Reads the regular doors placed in a map's persistent level and generated cells (<see cref="DoorPlacement"/>): actors
 /// of a Blueprint made directly of the door script class (<see cref="DoorClasses.ActorClass"/>) or of the metro stations'
 /// shutdown barriers (<see cref="DoorClasses.MetroBarrierClass"/>) or the Hidden Bunker's entrances
-/// (<see cref="DoorClasses.BunkerDoorClass"/>) or the Harvesters' doors (<see cref="DoorClasses.HarvesterDoorClass"/>), each with both
+/// (<see cref="DoorClasses.BunkerDoorClass"/>) or the Harvesters' doors (<see cref="DoorClasses.HarvesterDoorClass"/>) or the doors that
+/// open for raiders by themselves (<see cref="DoorClasses.SensorDoorClass"/>, <see cref="DoorClasses.PoweredSensorDoorClass"/>), each with both
 /// <see cref="DoorClasses.InteractionComponents"/>. A puzzle's door (<see cref="DoorClasses.PuzzleBlueprints"/>,
 /// <see cref="DoorClasses.PuzzleActorPrefix"/>) is one of them only when a device of the map's tables powers it. A door's
 /// start flags (<see cref="DoorStartFlagMembers"/>) are the ones its header or its Blueprint defaults' headers list,
@@ -62,7 +63,8 @@ internal sealed class DoorReader
             bool barrier = scriptClass == DoorClasses.MetroBarrierClass;
             bool bunker = scriptClass == DoorClasses.BunkerDoorClass;
             bool holds = scriptClass == DoorClasses.HarvesterDoorClass;
-            if (!(barrier || bunker || holds || scriptClass == DoorClasses.ActorClass))
+            bool senses = scriptClass is DoorClasses.SensorDoorClass or DoorClasses.PoweredSensorDoorClass;
+            if (!(barrier || bunker || holds || senses || scriptClass == DoorClasses.ActorClass))
             {
                 continue;
             }
@@ -90,8 +92,16 @@ internal sealed class DoorReader
             bool opensForGood;
             bool onlyFromInside;
             DoorBlockerPlaces? blockers;
+            DoorSensors? sensors;
             try
             {
+                sensors = senses ? Sensors(package, actor, scriptClass == DoorClasses.PoweredSensorDoorClass) : null;
+                if (sensors is { Boxes.IsEmpty: true })
+                {
+                    // Nothing ever opens one that reacts on neither side.
+                    continue;
+                }
+
                 _huts.ReadDoor(package, actor);
                 stopsClosing = package.Child(actor.Index, DoorClasses.StopClosingComponent) is { } trigger ? Stop(_components, package, trigger) : null;
                 seconds = DoorPartReader.MoveSeconds(_sources, package, actor);
@@ -102,7 +112,7 @@ internal sealed class DoorReader
                 flags = _sources.Flags(new ExportRef(package, actor), s_flags);
                 unlockItems = UnlockItems(package, actor);
                 area = ExploitPreventionArea(package, actor);
-                blockers = Flag(flags, DoorStartFlagMembers.SealableWithDoorBlocker) ? BlockerPlaces(package, actor) : null;
+                blockers = !senses && Flag(flags, DoorStartFlagMembers.SealableWithDoorBlocker) ? BlockerPlaces(package, actor) : null;
                 ExportRef? type = scriptClass == DoorClasses.ActorClass ? _sources.Packages.Resolve(package, actor.Class) : null;
                 opensForGood = type is { } locked && Flag(flags, DoorStartFlagMembers.StartAsLocked) && _unlockEvents.OpensForGood(locked);
                 onlyFromInside = type is { } blueprint && _unlockEvents.OnlyFromInside(blueprint);
@@ -118,7 +128,7 @@ internal sealed class DoorReader
                 StartAsOpened = Flag(flags, DoorStartFlagMembers.StartAsOpened),
                 StartAsLocked = Flag(flags, DoorStartFlagMembers.StartAsLocked),
                 StartAsSealed = Flag(flags, DoorStartFlagMembers.StartAsSealed),
-                StartAsPowered = Flag(flags, DoorStartFlagMembers.StartAsPowered),
+                StartAsPowered = sensors is { NeedPower: true } ? flags.GetValueOrDefault(DoorStartFlagMembers.StartAsPowered) : Flag(flags, DoorStartFlagMembers.StartAsPowered),
                 BreachOpensDoor = Flag(flags, DoorStartFlagMembers.BreachOpensDoor),
                 UnlockItems = unlockItems,
                 ExploitPreventionArea = area?.Actor,
@@ -132,6 +142,7 @@ internal sealed class DoorReader
                 OpensForGood = opensForGood,
                 OnlyFromInside = onlyFromInside,
                 BlockerPlaces = blockers,
+                Sensors = sensors,
             });
         }
     }
@@ -154,6 +165,22 @@ internal sealed class DoorReader
         }
 
         return [.. doors.OrderBy(door => door.Cell, StringComparer.Ordinal).ThenBy(door => door.Actor, StringComparer.Ordinal)];
+    }
+
+    /// <summary>The sides on which a door with sensors reacts to raiders.</summary>
+    /// <exception cref="InvalidDataException">The door closes again, or a box does not decode.</exception>
+    private DoorSensors Sensors(CookedPackage package, ZenExport actor, bool needPower)
+    {
+        // One that waits for power has no member that would let it close again.
+        IReadOnlyDictionary<string, bool> flags = _sources.Flags(new ExportRef(package, actor),
+            [.. needPower ? Array.Empty<string>() : [DoorClasses.ClosesByItself], .. FrigateDoorMembers.Sides.Select(side => side.Allowed)]);
+        return flags.GetValueOrDefault(DoorClasses.ClosesByItself)
+            ? throw new InvalidDataException("The door closes again by itself")
+            : new DoorSensors(
+                [
+                    .. FrigateDoorMembers.Sides.Where(side => flags.GetValueOrDefault(side.Allowed)).Select(side => TriggerBoxReader.Read(_components, package,
+                        package.Child(actor.Index, side.Box) ?? throw new InvalidDataException($"The door has no {side.Box}"), FrigateDoorReader.Box)),
+                ], needPower);
     }
 
     private bool IsPuzzleDoor(CookedPackage package, ZenExport actor) =>

@@ -75,7 +75,7 @@ public sealed partial class RaidWorld
         (IReadOnlyList<string> mapLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
         Levels = ChosenLevels.Of(map.LevelChoices, round.ContentQuery, seed);
         ActiveDataLayers = [.. mapLayers, .. Levels.Levels.Select(picked => picked.Level.Package)];
-        DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay };
+        DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay, RaiderIn = RaiderIn };
         Ambush = OnboardingAmbush.Of(map, DoorStates);
         RoofRaider = map.Onboarding is { Raider: { } onRoof } ? new RoofRaider(onRoof, GameData.Onboarding.RaiderShotSeconds, seed) : null;
         RoofRaiderCatalog = worlds.RoofRaider;

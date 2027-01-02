@@ -26,6 +26,15 @@ public static class DoorClasses
     /// </summary>
     public const string HarvesterDoorClass = "/Script/Angelscript.HarvesterDoor";
 
+    /// <summary>Script class of the doors that open by themselves for raiders (<see cref="DoorSensors"/>), which replicate like the regular ones.</summary>
+    public const string SensorDoorClass = "/Script/Angelscript.MotionSensorDoor";
+
+    /// <summary>The same with a sensor that needs power. Its class default is a door without any.</summary>
+    public const string PoweredSensorDoorClass = "/Script/Angelscript.MotionSensorDoorPowerEnabled";
+
+    /// <summary>Whether a door of <see cref="SensorDoorClass"/> closes again; <c>false</c> when nothing sets it.</summary>
+    public const string ClosesByItself = "bAllowAutomaticClosing";
+
     /// <summary>Seconds from the moment the bunker's main entrance gets power until its announcement, as its Blueprint's graph has it.</summary>
     public const double BunkerAnnouncementSeconds = 5;
 
