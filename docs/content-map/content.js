@@ -332,7 +332,7 @@ globalThis.AresContent = {
               "name": "Melee",
               "id": "melee",
               "status": "working",
-              "note": "The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits. Hits on players, and what others see of a swing, are not yet shown in a live run. Which part of an ARC it hits is not known, so its frame takes the damage."
+              "note": "The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits. Hits on players, and what others see of a swing, are not yet shown in a live run. On large walking ARCs the part it hits takes the damage, which nobody has seen in a live run yet; on the others it is the frame."
             },
             {
               "name": "Carried objects",
@@ -371,7 +371,7 @@ globalThis.AresContent = {
               "name": "Fitting weapon mods",
               "id": "weapon-mods",
               "status": "working",
-              "note": "Mods are fitted in the menu, work in raids and come home. In a raid they can be fitted, exchanged and taken off too; rounds that a smaller magazine doesn't hold go back to the carried ones, which is a guess. A dropped weapon keeps its mods, but they aren't drawn on it while it lies on the ground."
+              "note": "Mods are fitted in the menu, work in raids and come home. In a raid they can be fitted, exchanged and taken off too; rounds that a smaller magazine doesn't hold go back to the carried ones, which is a guess. A dropped weapon keeps its mods and shows them while it lies on the ground, which nobody has seen in a live run yet."
             },
             {
               "name": "Durability and repair",

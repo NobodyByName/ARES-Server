@@ -32,6 +32,18 @@ public sealed record WalkLesson
 
     private static readonly JsonSerializerOptions s_json = new(JsonSerializerDefaults.Web) { WriteIndented = true };
 
+    /// <summary>The ARC that learns, by its name: one on legs.</summary>
+    public string Arc { get; init; } = "Leaper";
+
+    /// <summary>Whether it is also told what to face while it walks, so that it can go one way and look another.</summary>
+    public bool Faces { get; init; }
+
+    /// <summary>How fast it is told to go when the walk is measured or filmed, in centimetres per second; 0 for the ARC's calm speed. A run needs its own.</summary>
+    public double Pace { get; init; }
+
+    /// <summary>What it feels of a part that broke off, in place of every number. With 0 it can't tell a lost foot from one in the air.</summary>
+    public double Missing { get; init; }
+
     /// <summary>How many values each layer gives that looks at one point of the ground at a time.</summary>
     public ImmutableArray<int> PointLayers { get; init; } = [32, 64];
 
@@ -119,7 +131,7 @@ public sealed record WalkLesson
         ArcTrainedWalk walk = new(
             $"ares_{subject.Arc.Name.ToLowerInvariant()}", subject.Arc.Class.Class, gait, Maimed: false, PointLayers, Layers.Add(limbs * ArcLimb.Speeds), Features: 1, BodyLength, DecisionsPerSecond,
             new ArcWalkAhead(Least: BodyLength, Most: BodyLength, Arrival: null),
-            [new ArcMotionSense(BodySpeed, PartSpeed, FootHeight, Touches: true, Missing: 0), new ArcPaceSense(MostSpeed, Way: true, Facing: false), new ArcTurnPaceSense(TurnSpeed, Facing), new ArcActionSense()],
+            [new ArcMotionSense(BodySpeed, PartSpeed, FootHeight, Touches: true, Missing), new ArcPaceSense(MostSpeed, Way: true, Facing: Faces), new ArcTurnPaceSense(TurnSpeed, Facing), new ArcActionSense()],
             new ArcWalkSight(Points, Rays, BodyLength * SightLengths, SightLengths, SightLead,
                 [new ArcWalkCone(default, default, -180, 180, 95, 175), new ArcWalkCone(default, default, -50, 50, 92, 150)]),
             new ArcWalkDrives(Stiffness, Damping, MostForce, Range, Mirrored: true, Seconds, Twist: 0));
@@ -134,7 +146,7 @@ public sealed record WalkLesson
     }
 
     private bool IsSound() =>
-        !PointLayers.IsDefaultOrEmpty && !Layers.IsDefaultOrEmpty && PointLayers.Length <= MostLayers && Layers.Length <= MostLayers
+        !string.IsNullOrWhiteSpace(Arc) && !PointLayers.IsDefaultOrEmpty && !Layers.IsDefaultOrEmpty && PointLayers.Length <= MostLayers && Layers.Length <= MostLayers
         && PointLayers.Concat(Layers).Append(Points).Append(Rays).All(static count => count is > 0 and <= MostValues)
         && DecisionsPerSecond is >= 1 and <= 30 && Stiffness is > 0 and < 1e9 && Damping is > 0 and < 1e9 && MostForce is > 0 and < 1e12
         && Range is > 0 and <= 10 && Seconds is > 0.01 and < 10 && MostSpeed is > 0 and < 10000;

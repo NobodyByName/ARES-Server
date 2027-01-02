@@ -3,12 +3,13 @@
 [Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTING.md)
 
 Teaches an ARC to walk, measures how it walks and makes videos of it. No server needs this: it is for whoever works on a way
-of walking and wants to know whether it got better. So far it looks at the Leaper's calm walk.
+of walking and wants to know whether it got better. It works for the ARCs on legs: the Leaper on four, the Bastion and the Bombardier
+on six. Most of it was made with the Leaper's calm walk.
 
 It uses the physics, the senses and the networks of the raid itself (`Ares.Raid.World`), so what is learned and measured here is
 what a raid would show.
 
-It needs the [game data](../docs/game-data.md) you extracted from your own copy of the game. The body of the Leaper and the ground
+It needs the [game data](../docs/game-data.md) you extracted from your own copy of the game. The bodies of the ARCs and the ground
 of the maps come from there and are never part of this repository. Don't share files with either in them.
 
 ## Measuring
@@ -21,7 +22,8 @@ dotnet run -c Release --project WalkTraining/src/Ares.WalkTraining.Tool -- speed
 dotnet run -c Release --project WalkTraining/src/Ares.WalkTraining.Tool -- videos --data <folder> --out <folder>
 ```
 
-Without more they look at the walk the raid works out by itself. `--walk <file>` takes a learned one instead.
+Without more they look at the walk the raid works out by itself. `--walk <file>` takes a learned one instead,
+and `--arc <name>` another ARC than the Leaper. A learned walk says by itself which ARC it is for.
 
 - `measure` prints the numbers of the walk. `--save <file>` writes them, and `--targets <file>` scores the walk against such a file.
 - `climb` lets it walk over eleven kinds of made-up ground, each with ten levels from tame to harder than any ARC can cross, and
@@ -35,67 +37,90 @@ Without more they look at the walk the raid works out by itself. `--walk <file>`
 Many Leapers walk at once, each with the body, the senses and the physics of a raid, and one network decides for all of them. What
 comes of it is rewarded or costs something, and the network learns from that (Soft Actor-Critic). It starts with random numbers.
 
+### The short way
+
+Three commands, in the folder of your ARES-Server clone. `<folder>` is your [game data](../docs/game-data.md).
+
+```sh
+python3 WalkTraining/learning/setup.py
+WalkTraining/learning/venv/bin/python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-stand.json --data <folder>
+WalkTraining/learning/venv/bin/python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-walk.json --data <folder> --targets WalkTraining/learning/recipes/leaper-aims.json
+```
+
+The first one [gets everything](#setting-it-up), the second one is [a small test](#first-the-small-test) of a few minutes, and the third one
+[learns to walk](#then-the-walk), which takes about 20 minutes on a good card. Then [take a part of the work](#take-a-part-of-the-work).
+
+On Windows, write `py` instead of `python3`, and `WalkTraining\learning\venv\Scripts\python.exe` instead of `WalkTraining/learning/venv/bin/python`,
+here and everywhere below.
+
 ### What you need
 
 - **Your own extracted game data** of the build this version of ARES supports: the folder `ARES-GameDataExtract extract` writes, as
   [for a server](../docs/game-data.md). Nothing of its `--older-game` option is needed.
-- **The .NET 10 SDK** (version in [`global.json`](../global.json)), git and **Python 3.10 or newer**. This was made with 3.12.
-- **A graphics card** PyTorch can use, with about 5 GB free. It also works without one, only many times slower.
+- **The .NET 10 SDK** (version in [`global.json`](../global.json)), git and **Python 3.12 to 3.15**.
+- **A graphics card** PyTorch can use, with about 5 GB free: an NVIDIA card from the GTX 16 or RTX 20 series on, with driver 580 or newer,
+  or on Linux a newer AMD card. It also works without one, only many times slower.
+- **Disk:** up to 23 GB free with an AMD card, 12 GB with an NVIDIA card and 2 GB without one. A third of it is free again after the setup.
 - **Memory:** about 8 GB free for the recipes here.
+- **On Windows** also the [Visual C++ Redistributable](https://aka.ms/vs/17/release/vc_redist.x64.exe), which PyTorch uses. Most computers have it.
 - Nothing of it needs a server, an account or the game to run.
 
-It was only tried on Linux with an AMD card (a Ryzen 7 9800X3D and a Radeon with 16 GB). Windows, NVIDIA cards and other AMD cards
-should work, as nothing in it is made for one of them, but nobody tried yet. The times below are of this computer, with 12 threads.
+It was only tried on Linux with an AMD card (a Ryzen 7 9800X3D and a Radeon with 16 GB), and on its processor alone. Windows, NVIDIA cards and
+other AMD cards should work, as nothing in it is made for one of them, but nobody tried yet. The times below are of this computer, with 12 threads.
 
 ### Setting it up
 
-All commands are for the folder of your ARES-Server clone.
+```sh
+python3 WalkTraining/learning/setup.py
+```
 
-1. Make a Python environment of its own, and turn it on in every terminal you learn in:
+It looks at your computer first, says what is missing and what it would download from where, and asks before it does. Then it makes a Python
+environment of its own in `WalkTraining/learning/venv`, with PyTorch for your card, and gets Emote, the library that does the learning, into
+`WalkTraining/learning/emote`. Nothing outside of these folders changes, and it never needs to be root or administrator. With an AMD card that
+is a download of 6.5 GB, with an NVIDIA card 3 GB, and without one 0.3 GB.
 
-   ```sh
-   python3 -m venv WalkTraining/learning/venv
-   source WalkTraining/learning/venv/bin/activate
-   ```
+In the end it tries whether PyTorch can count on your card, and prints the command for the small test. If it breaks off, start it again: it goes
+on, and doesn't download again what was complete. Nothing has to be "activated", as the commands here name the Python of the environment.
 
-   On Windows: `py -m venv WalkTraining\learning\venv`, then `WalkTraining\learning\venv\Scripts\activate`.
-2. Put PyTorch into it. Take the line for your computer. [PyTorch's own page](https://pytorch.org/get-started/locally/) knows
-   newer ones and which cards they work with:
+`--card amd`, `--card nvidia` or `--card cpu` says what to learn on, `--check` only looks, and `--yes` doesn't ask. There is no PyTorch for AMD
+cards on Windows, so there it learns on the processor. It was tried on Linux, with an AMD card and with the processor, but not on Windows and
+not with an NVIDIA card.
 
-   ```sh
-   pip install numpy
-   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/rocm7.2   # AMD on Linux
-   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cu130     # NVIDIA, Linux and Windows
-   pip install torch==2.14.1 --index-url https://download.pytorch.org/whl/cpu       # no card
-   ```
+<details>
+<summary>The same by hand</summary>
 
-   There is no AMD line for Windows: this index only has packages for Linux. Without one it learns on the processor.
+The versions are written in `WalkTraining/learning/packages`. Take the line with `torch` for your computer:
 
-   With a card that is a download of several GB, which can take a while, and up to 15 GB on the disk. On Linux pip unpacks it in
-   `/tmp`; if that is too small, put `TMPDIR=<another folder>` before the command.
+```sh
+python3 -m venv WalkTraining/learning/venv
+WalkTraining/learning/venv/bin/python -m pip install -r WalkTraining/learning/packages/packages.txt
+WalkTraining/learning/venv/bin/python -m pip install -r WalkTraining/learning/packages/torch-amd.txt      # AMD on Linux
+WalkTraining/learning/venv/bin/python -m pip install -r WalkTraining/learning/packages/torch-nvidia.txt   # NVIDIA, Linux and Windows
+WalkTraining/learning/venv/bin/python -m pip install -r WalkTraining/learning/packages/torch-cpu.txt      # no card
+git clone https://github.com/EmbarkStudios/emote WalkTraining/learning/emote
+git -C WalkTraining/learning/emote checkout <the commit in packages/emote.txt>
+```
 
-   This says whether it knows your card, with `True` at the end. `False` means that it learns on the processor. AMD cards may also
-   print `(null): No such file or directory`, which means nothing:
+On Linux pip unpacks PyTorch in `/tmp`; if that is too small, put `TMPDIR=<another folder>` before the command. Don't install Emote itself:
+it asks for versions of PyTorch that are years old, and works with this one from its folder.
 
-   ```sh
-   python -c "import torch; print(torch.cuda.is_available())"
-   ```
-3. Get Emote, the library that does the learning, at the commit this was made with, and what it uses:
+This is also the way for cards that need another PyTorch, such as a GTX 10 (`https://download.pytorch.org/whl/cu126` instead of `cu130`).
+[PyTorch's own page](https://pytorch.org/get-started/locally/) knows which there are. This says whether it knows your card, with `True` at the end:
 
-   ```sh
-   git clone https://github.com/EmbarkStudios/emote WalkTraining/learning/emote
-   git -C WalkTraining/learning/emote checkout 42316c2754384986a63a0f0c1cd6042def3458b9
-   pip install tensorboard psutil onnx atomicwrites cloudpickle
-   ```
+```sh
+WalkTraining/learning/venv/bin/python -c "import torch; print(torch.cuda.is_available())"
+```
 
-   Don't install Emote itself: it asks for versions of PyTorch that are years old, and works with this one from its folder.
+</details>
+
+AMD cards may print `(null): No such file or directory`, which means nothing.
 
 ### First the small test
 
 It learns to keep standing while it gets pushed, which shows whether everything works:
 
 ```sh
-python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-stand.json --data <folder>
+WalkTraining/learning/venv/bin/python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-stand.json --data <folder>
 ```
 
 `<folder>` is your game data. The first start also builds the C# part, which takes a minute. Then there is a line every 20 seconds.
@@ -108,29 +133,77 @@ When `fell` doesn't come down, or it stops with an error, something is wrong wit
 ### Then the walk
 
 ```sh
-python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-walk.json --data <folder> --targets WalkTraining/learning/recipes/leaper-aims.json
+WalkTraining/learning/venv/bin/python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-walk.json --data <folder> --targets WalkTraining/learning/recipes/leaper-aims.json
 ```
 
-It takes about 67 minutes here (22,000 decisions a second) and ends by itself after 90 million decisions. What you should see:
+It takes about 20 minutes here (22,000 decisions a second) and ends by itself after 25 million decisions. What you should see:
 
 | After | |
 | --- | --- |
 | 1 minute | It falls in every try (`fell 1.00`) |
-| 4 minutes | It walks about as fast as it is told (`253 of 250 cm/s`), and `fell` is below 0.05 |
-| 19 minutes | Hard ground begins at 25 million decisions. It measures the maps first, which takes a moment. It gets slower and falls again, as the ground gets harder for whoever gets along |
+| 6 minutes | It walks about as fast as it is told (`262 of 250 cm/s`), and `fell` is below 0.05 |
+| The rest | The numbers hardly change any more, but the walk does: it gets calmer, and puts its feet down softer |
 
-**How good is it?** A walk at 2.8 to 3 metres a second with full strides of 3.5 to 3.8 metres and with weight. The walks saved in the
-last quarter of an hour got over six of the ten levels of made-up ground on average (6.0 to 6.5), and arrived in 42 to 49 of 60 tries
-on the ten hardest stretches of the maps. It is not done. It lifts its front left leg too high and falls on ground that is really
-hard. Whether longer makes it better is open: a run of nearly the same recipe got worse after 100 million decisions. That is why this
-one ends where it does.
+**How good is it?** On level ground it is the best one so far: full strides of about 4 metres, a body that sways and has weight, and
+feet that are put down and not stabbed into the ground. Two runs came out alike: after 18 to 19 million decisions the front feet landed
+at 4.5 to 5.3 metres a second and the front left one went up by about 60 centimetres. Look at every walk it saved, as the best one
+need not be the last. It only ever saw level ground, so on anything harder it falls nearly every time.
+
+### And hard ground
+
+```sh
+WalkTraining/learning/venv/bin/python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-cross.json --data <folder>
+```
+
+This starts from nothing and takes about 70 minutes. After 25 million decisions it goes over slopes, ledges, boulders and the maps. It
+measures the maps first, which takes a moment. The ground gets harder for whoever gets along, so it falls more again from there on.
+
+**It gets over most of it, and doesn't look good.** Towards the end it got over 6 to 6.5 of the ten levels of made-up ground on average,
+and arrived in 39 to 49 of 60 tries on the hardest stretches of the maps. But it stabs its feet into the ground, and never walks calmly.
+A walk over hard ground that puts its feet down softer is what we would like help with.
+
+We tried to get both into one walk, three times: each time it lost the calm walk, or the hard ground. So they are two walks now, and this
+one doesn't need to look good on level ground.
 
 A third of its tries on hard ground are on the maps of your game data (`"maps"` among the `grounds` of a recipe), wherever spawners
 send it, but never on the stretches that `survey` picks. Without them it forgot the ground of the maps the longer it learned. They
 take about 3 GB of memory.
 
-Ctrl+C saves and ends a run, and the same command goes on with it. `--minutes` stops it by itself, `--threads` says how much of the
+### All recipes
+
+| Recipe | What it teaches | How far it is |
+| --- | --- | --- |
+| `leaper-stand` | To keep standing while it gets pushed | Works, 4 minutes. Made to test the setup, not to look good |
+| `leaper-walk` | The calm walk on level ground | Works, 20 minutes. The best one so far |
+| `leaper-cross` | To get over hard ground | Works, 70 minutes. It gets over most of it, but stabs its feet into the ground |
+| `leaper-run` | To run at 8 metres a second, as it does after somebody it chases | Only tried for 12 minutes, on level ground, and it runs: full strides of 6 metres, two feet at a time, without falling. Nobody worked on its look yet |
+| `leaper-turn` | To stand high and calm, and turn on the spot | Not tried yet |
+| `leaper-lost-leg` | To get along with one or two legs broken off, whole or from the knee on | Not tried yet |
+| `bastion-walk` | To walk on six legs, half of the time one way while it faces another | Only tried for 10 minutes: it walks at the speed it is told after 5, without falling, but it hops on two or three of its feet, lifts them up to 1.2 metres high, leans, and doesn't face what it should yet |
+
+Most of these are beginnings. Their numbers were set once by hand and hardly tuned, so there is a lot to gain: how long a step takes,
+when each foot steps, how high the body is, what costs how much.
+
+For another ARC a recipe names it in its `lesson` (`"arc": "Bastion"`), and its drives need to fit what it weighs (`stiffness`,
+`damping`, `mostForce`). With `"faces": true` it is also told what to face, and then `sideways` in an `exercise` says how often that is
+something else than its way. In the `style` there is one entry for each foot, first the left ones from front to back, then the right ones.
+With `maimed` in an `exercise` legs break off in that share of the tries, and `missing` in the `lesson` is what it then feels of them: give
+it a number that is never felt, such as -1.
+
+`pace` in the `lesson` is how fast it goes when it is measured and filmed, which a run needs to have. `aims` names the file in `recipes`
+that the walk is scored against when it is packed to be sent in. Leave it out where those aims don't fit: the ones of the Leaper are for
+its calm walk, and say nothing about a run.
+
+Hard ground is made for an ARC of the Leaper's size so far. The Bully doesn't work yet, because its head is built in another way.
+
+### Running it
+
+Ctrl+C saves and ends a run, and the same command goes on with it. `--from <folder of another run>` starts with what that one learned, as
+long as both networks have the same size. `--minutes` stops it by itself, `--threads` says how much of the
 processor it may use, and `--pause-for <programs>` makes it stand aside while one of these programs runs, such as a game.
+
+What each name in a recipe means is said where it is read: the rewards and costs in `learning/rewards.py`, the made-up walk and its
+judge in `learning/style.py`, and what the ARCs are told to do in `src/Ares.WalkTraining/Learning/WalkExercise.cs`.
 
 A run writes into `learning/runs/<recipe>`:
 
@@ -161,12 +234,44 @@ A recipe is all there is to a walk: the size of the network, what the Leapers ar
 the made-up walk it is to look like, and the seed. Copy one, change it and give the copy to `train.py`. The same recipe gives a
 similar walk again, though not the very same one, because graphics cards don't count alike.
 
-If yours walks better, or if anything here doesn't work, open an [issue](https://github.com/NobodyByName/ARES-Server/issues) with the
-recipe, the table `climb` prints and a video of made-up ground. Trained walks are not merged as files: we train again from the recipe.
-Never send `state.pt` or your game data to anybody, and don't use a `state.pt` from somebody else.
+If yours walks better, or if you learned what doesn't work, send it in. This packs everything for it into one file:
+
+```sh
+python3 WalkTraining/learning/report.py WalkTraining/learning/runs/<name of the recipe> --data <folder>
+```
+
+It takes the saved walk with the best score, or the last one of a run without scores; `--walk <number>` takes another. It measures that walk,
+lets it `climb`, and makes five videos of made-up ground if [Blender](https://www.blender.org/) 5 and ffmpeg are there, which takes some minutes
+each (`--clips flat-side rubble` makes only these, `--clips` alone none). On Windows, `--blender` and `--ffmpeg` say where the programs are.
+
+The `.zip` is in the folder of the run afterwards. It has the recipe, the tables, the videos and a text with what is different from the recipe
+here, how long it learned, and the models of your card and processor. The trained walk, `state.pt` and your game data are never in it, and it is
+not written when it would hold your user name, the name of your computer or one of its folders. Look into it all the same before you send it.
+
+Then open an [issue with the result](https://github.com/NobodyByName/ARES-Server/issues/new?template=walk-training-result.yml), paste the text
+and attach the file. If anything here doesn't work, open an [ordinary one](https://github.com/NobodyByName/ARES-Server/issues).
+
+Trained walks are not merged as files: we train again from the recipe. Never send `state.pt` or your game data to anybody, and don't use a
+`state.pt` from somebody else.
 
 The aims in the recipes and in `leaper-aims.json` are round numbers, set by hand from how a Leaper walks in the game. The rewards
 are the usual ones for robots with legs, and `rewards.py` and `style.py` name the papers.
+
+### Take a part of the work
+
+[Issue #987](https://github.com/NobodyByName/ARES-Server/issues/987) is the whole plan: which ARCs still need a walk of their own, and what each of
+them has to be able to do. Every recipe that is missing has an issue of its own there.
+
+**To start today,** take one of the experiments in [issue #990](https://github.com/NobodyByName/ARES-Server/issues/990): they are about the
+Leaper's calm walk on hard ground, and need nothing but the two recipes above.
+
+1. Pick an experiment, or an issue that is assigned to nobody, and comment there that you take it, and what you want to try, so that no two
+   people train the same thing. Some issues say that the trainer has to learn something else first; they can start once that is done.
+2. Say there how it goes, also when it doesn't get better: what didn't work saves the next one a night of learning.
+3. Send in what came of it, as above. If you stop, say so, and somebody else can go on.
+
+You don't have to write anything for it. Somebody who watches the videos and says what looks wrong helps too, and so does a run on a card nobody
+tried yet.
 
 ### Emote's licence
 

@@ -7,32 +7,37 @@ and dynamic motor skills for legged robots"; Rudin et al. 2021, "Learning to wal
 
 import torch
 
-from field import BEGAN, FELL, SPIN, TOUCHES, UP, VELOCITY, VELOCITY_UNIT
+from field import BEGAN, FELL, SPIN, UP, VELOCITY, VELOCITY_UNIT, touches_at
 
 
 class Rewards:
-    def __init__(self, names, seconds):
-        self._at, self._seconds, self._air, self._since = names, seconds, None, None
+    """Of an ARC with so many feet. The steps of a recipe say what counts as hurried: a foot that is in the air for less than "air" seconds,
+    or lands again less than "apart" seconds after it did before."""
+
+    def __init__(self, names, seconds, feet, steps):
+        self._at, self._seconds, self._feet, self._touches = names, seconds, feet, touches_at(feet)
+        self._least, self._apart = steps.get("air", 0.33), steps.get("apart", 1.2)
+        self._air, self._since = None, None
 
     def steps(self, felt, states, goes):
         """Two rewards for each foot that lands. They say nothing about which foot, how high or when.
 
-        The first one is for how much longer than a third of a second it was in the air, up to two thirds. The second one makes hurried
-        steps cost something: when it landed less than 1.2 seconds after it did before, however long of that it stood.
+        The first one is for how much longer than the least it was in the air, up to twice that. The second one makes hurried steps cost
+        something: when it landed sooner after it did before than a calm one, however long of that it stood.
         """
-        stands = felt[:, TOUCHES] > 0
+        stands = felt[:, self._touches] > 0
         if self._air is None:
-            self._air, self._since = torch.zeros_like(felt[:, TOUCHES]), torch.full_like(felt[:, TOUCHES], torch.nan)
+            self._air, self._since = torch.zeros(stands.shape, device=felt.device), torch.full(stands.shape, torch.nan, device=felt.device)
         landed = stands & (self._air > 0)
-        steps = torch.where(landed, (self._air - 0.33).clamp(max=0.33), 0)
+        steps = torch.where(landed, (self._air - self._least).clamp(max=self._least), 0)
         # Nobody knows when it landed before the first time.
-        calm = torch.where(landed & self._since.isfinite(), (self._since - 1.2).clamp(-0.6, 0), 0)
+        calm = torch.where(landed & self._since.isfinite(), (self._since - self._apart).clamp(-self._apart / 2, 0), 0)
         began = (states == BEGAN).unsqueeze(1)
         self._air = torch.where(stands | began, 0, self._air + self._seconds)
         self._since = torch.where(began, torch.nan, torch.where(landed, 0, self._since) + self._seconds)
         return {"steps": steps.sum(1) * goes, "calm": calm.sum(1) * goes}
 
-    def parts(self, reports, states, felt, actions, before):
+    def parts(self, reports, states, level, felt, actions, before):
         """Every kind of reward by its name, one value for each ARC, before it is weighted. Costs count from 0 on, with a minus."""
         def told(name):
             return reports[:, self._at[name]]
@@ -48,7 +53,7 @@ class Rewards:
             **self.steps(felt, states, goes),
             # How full the strides are that end now: nothing for less than six tenths of a full one, and a quarter for eight tenths. Otherwise
             # many short ones would be worth nearly as much as one that is full.
-            "stride": ((reports[:, self._at["firstStride"]:self._at["firstStride"] + 4] - 0.6).clamp(min=0) / 0.4).square().sum(1),
+            "stride": ((reports[:, self._at["firstStride"]:self._at["firstStride"] + self._feet] - 0.6).clamp(min=0) / 0.4).square().sum(1),
             "aside": -(aside / 100).square().clamp(max=9),
             "facing": told("facing"),
             "alive": torch.ones_like(wanted),
@@ -59,6 +64,12 @@ class Rewards:
             "jerk": -(actions - before).square().mean(1),
             "extreme": -(actions.abs() - 0.8).clamp(min=0).square().mean(1),
             "slide": -told("slide") / 100,
+            # Feet that swing higher than a metre over those that carry it, on level ground: elsewhere a ledge can need it.
+            "lift": torch.where(level, -told("lift").clamp(max=4), 0),
+            # Feet that come down faster than one that is dropped.
+            "stomp": -told("stomp").clamp(max=100),
+            # Legs that pull while their foot is in the air, the knees twice, instead of swinging by their weight.
+            "swing": -told("swing"),
             "scrape": -told("scrape"),
             "tilt": -felt[:, UP][:, :2].square().sum(1),
             "sway": -felt[:, SPIN].square().sum(1),

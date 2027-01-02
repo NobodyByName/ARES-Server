@@ -81,9 +81,6 @@ public static class WeaponProtocol
     /// <summary>InputSlot in the supported weapon protocol.</summary>
     public const int InputSlot = 3;
 
-    /// <summary>InvalidHandle in the supported weapon protocol.</summary>
-    public const int InvalidHandle = 255;
-
     /// <summary>InventoryCurrentField in the supported weapon protocol.</summary>
     public const int InventoryCurrentField = 50;
 

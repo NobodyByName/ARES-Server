@@ -173,6 +173,28 @@ public sealed class KnockoutTests
     }
 
     [Fact]
+    public void Making_a_downed_player_invulnerable_stops_knockout_from_starting_or_completing()
+    {
+        (ScriptedPlayer victim, ScriptedPlayer attacker, double at) = Downed();
+        ulong knockout = victim.Raid.State.DownedInteractionsOf(victim.Player).Knockout;
+        Vector3D there = victim.Member.Motion!.Motion.Position;
+        uint frame = attacker.Channels.InputFrame!.Value;
+
+        attacker.Input(frame, frame + 1, knockout, knockout, there);
+        frame++;
+        at = Hold(victim, attacker, ref frame, at, 2);
+        Assert.NotNull(victim.Member.Vitals.Knockout);
+
+        victim.Member.Vitals.Invulnerable = true;
+        Assert.False(victim.Member.Vitals.CompleteKnockout(attacker.Member.Id));
+        Hold(victim, attacker, ref frame, at, 40);
+
+        Assert.True(victim.Member.Vitals.IsDbno);
+        Assert.Null(victim.Member.Vitals.Death);
+        Assert.False(victim.Member.Vitals.StartKnockout(attacker.Member.Id));
+    }
+
+    [Fact]
     public void A_held_revive_by_a_squadmate_gets_the_downed_player_up_and_shows_it_ongoing()
     {
         (ScriptedPlayer leader, ScriptedPlayer mate, double at) = DownedSquadmate();

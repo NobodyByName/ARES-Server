@@ -11,6 +11,9 @@ internal sealed class WalkGuide
     /// <summary>A walk without a network goes toward the place this far ahead on its way, in centimetres, as in a raid.</summary>
     public const double LookAhead = 200;
 
+    // It is at the end this near to it, in centimetres: one that shoots stops far from its target in a raid, but the whole way is to be walked here.
+    private const double EndReach = 250;
+
     // The ground is looked for from this far above a place and so far down, in centimetres: from above the highest stones there are.
     private const double LookFrom = 800;
     private const double LookDown = 1800;
@@ -40,7 +43,7 @@ internal sealed class WalkGuide
     }
 
     /// <summary>Whether it got to the end of the way.</summary>
-    public bool Arrived => ((_rig.Ground - _way.End) with { Z = 0 }).Length() <= _subject.Profile.StopDistance;
+    public bool Arrived => ((_rig.Ground - _way.End) with { Z = 0 }).Length() <= Math.Min(_subject.Profile.StopDistance, EndReach);
 
     /// <summary>Where it is to go now.</summary>
     /// <param name="speed">How fast it is to walk, in centimetres per second.</param>
