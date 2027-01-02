@@ -7,15 +7,15 @@ and dynamic motor skills for legged robots"; Rudin et al. 2021, "Learning to wal
 
 import torch
 
-from field import BEGAN, FELL, SPIN, UP, VELOCITY, VELOCITY_UNIT, touches_at
+from field import BEGAN, FEET_UNIT, FELL, SPIN, UP, VELOCITY, VELOCITY_UNIT, feet_at, touches_at
 
 
 class Rewards:
     """Of an ARC with so many feet. The steps of a recipe say what counts as hurried: a foot that is in the air for less than "air" seconds,
-    or lands again less than "apart" seconds after it did before."""
+    or lands again less than "apart" seconds after it did before. Where its feet are at rest is told in centimetres from its body."""
 
-    def __init__(self, names, seconds, feet, steps):
-        self._at, self._seconds, self._feet, self._touches = names, seconds, feet, touches_at(feet)
+    def __init__(self, names, seconds, feet, steps, rest):
+        self._at, self._seconds, self._feet, self._touches, self._rest = names, seconds, feet, touches_at(feet), rest[:, :2] / 100
         self._least, self._apart = steps.get("air", 0.33), steps.get("apart", 1.2)
         self._air, self._since = None, None
 
@@ -37,6 +37,10 @@ class Rewards:
         self._since = torch.where(began, torch.nan, torch.where(landed, 0, self._since) + self._seconds)
         return {"steps": steps.sum(1) * goes, "calm": calm.sum(1) * goes}
 
+    def strayed(self, felt):
+        """How far its feet are from where they are at rest, seen from its body and along the ground, in metres."""
+        return (felt[:, feet_at(self._feet)].unflatten(1, (self._feet, 3))[:, :, :2] * (FEET_UNIT / 100) - self._rest).norm(dim=2).mean(1)
+
     def parts(self, reports, states, level, felt, actions, before):
         """Every kind of reward by its name, one value for each ARC, before it is weighted. Costs count from 0 on, with a minus."""
         def told(name):
@@ -56,6 +60,8 @@ class Rewards:
             "stride": ((reports[:, self._at["firstStride"]:self._at["firstStride"] + self._feet] - 0.6).clamp(min=0) / 0.4).square().sum(1),
             "aside": -(aside / 100).square().clamp(max=9),
             "facing": told("facing"),
+            # How far it is turned off what it should face, in radians. "facing" hardly tells the last 30 degrees apart; here each counts the same.
+            "aim": -told("facing").clamp(-1, 1).acos(),
             "alive": torch.ones_like(wanted),
             "fell": -(states == FELL).float(),
             "work": -told("work") / 100,
@@ -80,6 +86,9 @@ class Rewards:
             "height": -(1 - told("height")).square().clamp(max=1),
             # Standing on all feet, as they are at rest.
             "still": -torch.where(goes, 0.0, actions.square().mean(1)),
+            # How many metres its feet are from where they are at rest, on average, while it stands: who only twists its body to face something
+            # has to step until its legs are straight again. In metres and not squared, so that the last bit counts too.
+            "stance": -torch.where(goes, 0.0, self.strayed(felt)),
         }
 
     def total(self, parts, weights):

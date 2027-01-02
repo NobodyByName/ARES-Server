@@ -193,6 +193,12 @@ public sealed record LootTypePool(string Name, IReadOnlyList<string> Classes, IR
 /// <param name="Entries">What it draws from.</param>
 public sealed record LootExtraStack(double Chance, IReadOnlyList<LootTypeEntry> Entries);
 
+/// <summary>How often door keys drop in containers and on loose item sockets (<c>loot-contents.json</c>).</summary>
+/// <param name="DropTag">Drop tag prefix for keys; a map's keys carry <c>{DropTag}.{Map}</c>.</param>
+/// <param name="ContainerChance">Chance from 0 to 1 that a qualifying container adds a key of the raid's map.</param>
+/// <param name="LooseChance">Chance from 0 to 1 that a qualifying loose item socket holds a key of the raid's map.</param>
+public sealed record LootKeys(string DropTag, double ContainerChance, double LooseChance);
+
 /// <summary>
 /// What loot containers hold (<c>loot-contents.json</c>). A container class or tag with a type pool uses it, otherwise
 /// its tag's table pool: a number of stacks, the first from <see cref="FirstStackTier"/> when the pool has such an
@@ -209,6 +215,7 @@ public sealed record LootExtraStack(double Chance, IReadOnlyList<LootTypeEntry> 
 /// <param name="Profiles">Contents profiles by container or loose item socket type; the other members are the defaults they change.</param>
 /// <param name="LooseItems">What loose item sockets hold.</param>
 /// <param name="SingleItemShares">How often a table that gives one item gives a certain one, from 0 to 1, by table and the item's technical name.</param>
+/// <param name="Keys">How often door keys of the raid's map drop in qualifying containers and loose item sockets, or null for none.</param>
 public sealed record LootContentSettings(
     IReadOnlyList<string> ExcludedDropTags,
     IReadOnlyList<LootTier> Tiers,
@@ -219,7 +226,8 @@ public sealed record LootContentSettings(
     IReadOnlyList<LootTypePool> TypePools,
     IReadOnlyList<LootProfile> Profiles,
     LooseItemSettings LooseItems,
-    IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>> SingleItemShares);
+    IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>> SingleItemShares,
+    LootKeys? Keys = null);
 
 /// <summary>Items an entry of a profile or pool concerns: those carrying a drop tag (or one below it), or one item. Exactly one is set.</summary>
 /// <param name="DropTag">The drop tag, or null.</param>

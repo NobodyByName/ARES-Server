@@ -73,7 +73,7 @@ class Run:
         self.learner = Learner(recipe, self.field, self.device)
         if kept:
             self.learner.load(kept["learner"])
-        self.rewards = Rewards(self.field.report_names, self.field.seconds, self.field.feet, recipe.get("steps", {}))
+        self.rewards = Rewards(self.field.report_names, self.field.seconds, self.field.feet, recipe.get("steps", {}), self.field.resting_feet().to(self.device))
         self.sums, self.summed = {}, 0
         self.judging = None
         self.stopped = False

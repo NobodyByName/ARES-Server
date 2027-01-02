@@ -205,16 +205,25 @@ class Walk:
         self.moments = [(place(moment["place"]), turn(moment["turn"]),
                          [(place(leg["hip"]), place(leg["knee"]), turn(leg["upper"]), turn(leg["lower"])) for leg in moment["legs"]]) for moment in scene["moments"]]
         self.feet = [[place(leg["foot"]) for leg in moment["legs"]] for moment in scene["moments"]]
+        # Parts are drawn along X, but a knee or a foot can sit off that line: each part is turned to where its end is on it at first.
+        ends = [(self.along(upper, knee - hip), self.along(lower, foot - knee)) for (hip, knee, upper, lower), foot in zip(self.moments[0][2], self.feet[0])]
+        self.moments = [(body, rotation, [(hip, knee, upper @ to_knee, lower @ to_foot) for (hip, knee, upper, lower), (to_knee, to_foot) in zip(legs, ends)])
+                        for body, rotation, legs in self.moments]
         self.check()
+
+    @staticmethod
+    def along(part, way):
+        """The turn from X to a way in the world, in the space of a part."""
+        return Vector((1, 0, 0)).rotation_difference(part.inverted() @ way)
 
     def check(self):
         """The parts must meet when they are drawn: what is wrong here would look like a bad walk."""
         for (_, _, legs), feet in zip(self.moments, self.feet):
             for (hip, knee, upper, lower), foot in zip(legs, feet):
-                # A knee sits a little off the line of the upper part, well within the ball that is drawn there.
                 knee_apart = (hip + upper @ Vector(((knee - hip).length, 0, 0)) - knee).length
                 foot_apart = (knee + lower @ Vector(((foot - knee).length, 0, 0)) - foot).length
-                if knee_apart > 0.2 or foot_apart > 0.02:
+                # A knee gives up to 6 centimetres under a heavy ARC, also at first, well within the ball that is drawn there.
+                if knee_apart > 0.1 or foot_apart > 0.02:
                     raise ValueError(f"a leg is {knee_apart:.2f} m apart at the knee and {foot_apart:.2f} m at the foot")
 
     def at(self, moment):

@@ -3,8 +3,8 @@
 [Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTING.md)
 
 Teaches an ARC to walk, measures how it walks and makes videos of it. No server needs this: it is for whoever works on a way
-of walking and wants to know whether it got better. It works for the ARCs on legs: the Leaper on four, the Bastion and the Bombardier
-on six. Most of it was made with the Leaper's calm walk.
+of walking and wants to know whether it got better. It works for the ARCs on legs: the Leaper and the Bully on four, the Bastion and
+the Bombardier on six. Most of it was made with the Leaper's calm walk.
 
 It uses the physics, the senses and the networks of the raid itself (`Ares.Raid.World`), so what is learned and measured here is
 what a raid would show.
@@ -176,10 +176,13 @@ take about 3 GB of memory.
 | `leaper-stand` | To keep standing while it gets pushed | Works, 4 minutes. Made to test the setup, not to look good |
 | `leaper-walk` | The calm walk on level ground | Works, 20 minutes. The best one so far |
 | `leaper-cross` | To get over hard ground | Works, 70 minutes. It gets over most of it, but stabs its feet into the ground |
-| `leaper-run` | To run at 8 metres a second, as it does after somebody it chases | Only tried for 12 minutes, on level ground, and it runs: full strides of 6 metres, two feet at a time, without falling. Nobody worked on its look yet |
-| `leaper-turn` | To stand high and calm, and turn on the spot | Only tried for 10 minutes: it stands, never falls, and turns to what it is to face in a few seconds, but to the left it stops 10 to 25 degrees off |
+| `leaper-run` | To run at 8 metres a second, as it does after somebody it chases | Works on level ground, 27 minutes: full strides, two feet at a time. It learns to go fast first, and after 12 minutes it runs at 8.1 metres a second straight on, but falls in 16 of 100 tries with bends of up to 150 degrees. Then it learns to start and to turn: it falls in 2 of 100, and is down to 6.6 metres a second for it. So far that was tried as two runs, the second one with `--from`. Nobody worked on its look yet |
+| `leaper-turn` | To stand high and calm, and turn on the spot | Works, 16 minutes: it steps until its legs are straight again, both ways, and didn't fall once in 160 turns on level ground. But it stops short: 6 to 15 degrees in big turns, and 20 to 24 in a turn of 45, where some of its feet hardly move. So far that was tried as two runs, the second one with `--from` |
 | `leaper-lost-leg` | To get along with one or two legs broken off, whole or from the knee on | Only tried for 15 minutes, on level ground: with one leg lost it goes on at 2 metres a second and mostly stays up, but it always falls without its left front one |
 | `bastion-walk` | To walk on six legs, half of the time one way while it faces another | Only tried for 10 minutes: it walks at the speed it is told after 5, without falling, but it hops on two or three of its feet, lifts them up to 1.2 metres high, leans, and doesn't face what it should yet |
+| `bombardier-walk` | To walk on six legs, half of the time one way while it faces another | Only tried for 14 minutes, on level ground: it walks at the speed it is told with even steps, and stopped falling after 10. But it stays about 30 degrees off what it is to face. With a `facing` of 15 instead of 5 it does face that, but hops, leans and falls |
+| `bully-walk` | To walk on four heavy legs, as it does while it roams | Only tried for 14 minutes, on level ground: it walks at the speed it is told after 3, with even steps and without falling. It doesn't turn on the spot yet, drifts when it is to stand, and hardly lifts its feet |
+| `bully-run` | To run at 8 metres a second, half as fast as it is to charge in a raid | Only tried for 15 minutes, on level ground, and it runs: strides of 6 metres, two feet at a time, hardly ever falling. It is in the air too much for something that heavy, runs about 12 degrees off its way, and can't turn on the spot |
 
 Most of these are beginnings. Their numbers were set once by hand and hardly tuned, so there is a lot to gain: how long a step takes,
 when each foot steps, how high the body is, what costs how much.
@@ -187,6 +190,7 @@ when each foot steps, how high the body is, what costs how much.
 For another ARC a recipe names it in its `lesson` (`"arc": "Bastion"`), and its drives need to fit what it weighs (`stiffness`,
 `damping`, `mostForce`). With `"faces": true` it is also told what to face, and then `sideways` in an `exercise` says how often that is
 something else than its way. In the `style` there is one entry for each foot, first the left ones from front to back, then the right ones.
+The Bully's are in another order: front left, front right, back left, back right.
 With `maimed` in an `exercise` legs break off in that share of the tries, and `missing` in the `lesson` is what it then feels of them: give
 it a number that is never felt, such as -1.
 
@@ -194,7 +198,8 @@ it a number that is never felt, such as -1.
 that the walk is scored against when it is packed to be sent in. Leave it out where those aims don't fit: the ones of the Leaper are for
 its calm walk, and say nothing about a run.
 
-Hard ground is made for an ARC of the Leaper's size so far. The Bully doesn't work yet, because its head is built in another way.
+Hard ground is made for an ARC of the Leaper's size so far. The Bully is much heavier than the others, so its joints need
+more force: it stands with a `stiffness` of 60000, a `damping` of 5000 and a `mostForce` of 5e7.
 
 ### Running it
 

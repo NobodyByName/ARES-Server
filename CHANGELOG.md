@@ -28,9 +28,11 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
 - **The inside of the fallen Emperor** on Pendola Pass: a lift, doors and [containers with loot](docs/content-files/loot.md#containers-inside-the-fallen-emperor)
   behind the gate. Its traps, its cooling tower and its last fight are still missing, so in about half of the raids the way ends
   after the first rooms. It needs game data extracted with this version.
-- **Walks you trained yourself:** a Leaper, a Bastion or a Bombardier can walk as it learned to with [ARES's training](WalkTraining/README.md).
-  [One command](docs/content-files/arc-movement.md#walks-trained-with-ares) puts a walk into `my-changes/`. An ARES-Editor older than this
-  version doesn't open with one in there.
+- **Walks you trained yourself:** a Leaper, a Bastion, a Bombardier or a Bully can walk as it learned to with
+  [ARES's training](WalkTraining/README.md). [One command](docs/content-files/arc-movement.md#walks-trained-with-ares) puts a walk
+  into `my-changes/`. An ARES-Editor older than this version doesn't open with one in there.
+- **Four more hooks for [plugins](docs/plugins.md#what-a-plugins-code-can-do)** (level 3): whom ARCs notice, how much damage players
+  and ARCs take, and how much loot a raid has. A plugin can also mark a player for everybody else.
 
 ### Changed
 
@@ -42,9 +44,12 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   `RaiderWeapons` no longer reaches them: put it into `SecurityLockers` too.
 - A shield put on during a raid starts empty and climbs back to the charge it had, as in the official game. The one you start the
   raid with is full right away.
+- Squadmates no longer hurt each other with bullets, melee and explosions. Fire and Surge Coils still hurt the squad.
 - Weapons on the ground show the mods they carry.
 - Raids have raiders' medical bags, grenade crates, backpacks, ammo boxes and ordinary weapon cases, as many as the game sets. A
   `loot-spawn.json` of your own leaves them out until its `spawnerClasses` lists them.
+- Raiders find [door keys](docs/content-files/loot.md#door-keys) while looting, each on its own map. Blue Gate and Stella Montis have
+  none yet. A `loot-contents.json` of your own gets them with a `keys` section.
 
 ### Good to know
 

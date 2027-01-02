@@ -66,6 +66,26 @@ public sealed class PlayerTrapsTests
         Assert.NotEqual(ElectrifiedEffects.SurgeCoilStun, foe.Member.Electrification.Stun);
     }
 
+    [Theory]
+    [InlineData(TrapKind.SurgeCoil, true)]
+    [InlineData(TrapKind.Deadline, false)]
+    public void Only_the_shocks_of_a_surge_coil_hurt_the_squad(TrapKind kind, bool hurt)
+    {
+        RequireTraps();
+        ScriptedRaiders raid = new(new ScriptedPlayer(party: [Self, Other]));
+        ScriptedPlayer mate = raid.JoinParty(Other);
+        Vector3D spawn = raid.First.Member.Spawn.Location;
+
+        // The mate is the nearest to the trap.
+        raid.StandAt(mate, spawn with { X = spawn.X + Beside });
+        raid.Run(SpawnInEffect.Seconds);
+        _ = Place(raid, kind, Self, Beside * 1.5);
+        raid.Run(Deadlines.Fuse + 1);
+
+        Assert.True(raid.First.Member.Hits.End > 0 || kind == TrapKind.SurgeCoil);
+        Assert.Equal(hurt, mate.Member.Hits.End > 0);
+    }
+
     [Fact]
     public void A_surge_coil_hurts_and_stuns_an_arc_near_it_but_none_out_of_its_reach()
     {

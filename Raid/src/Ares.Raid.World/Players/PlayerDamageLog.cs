@@ -23,6 +23,9 @@ public sealed class PlayerDamageLog(RaidExperience experience, Func<long, RaidPl
     /// <summary>Called with every hit with damage, once it is applied.</summary>
     public Action<PlayerDamageTaken>? Taken { get; init; }
 
+    /// <summary>Multiplies incoming damage before shield mitigation and health loss; negative or non-finite values are ignored.</summary>
+    public Func<long?, RaidPlayer, double>? DamageMultiplier { get; init; }
+
     /// <summary>
     /// Applies a hit to a player's vitals (<see cref="PlayerVitals.ApplyDamage"/>); when it had damage, logs it and adds it to
     /// the player's <see cref="RaidPlayer.Hits"/> for the clients to show, and the attacker earns its experience. A
@@ -47,6 +50,12 @@ public sealed class PlayerDamageLog(RaidExperience experience, Func<long, RaidPl
         if (player.Sheltered || (player.Invulnerable && cause != PlayerDeathCause.Operator) || (attacker is { } byPlayer && canHurt?.Invoke(byPlayer, player) == false))
         {
             return player.Vitals.Unhurt(hit);
+        }
+
+        double multiplier = DamageMultiplier?.Invoke(attacker, player) ?? 1;
+        if (double.IsFinite(multiplier) && multiplier >= 0 && !multiplier.Equals(1))
+        {
+            hit = hit with { Damage = [.. hit.Damage.Select(part => part with { Amount = part.Amount * multiplier })] };
         }
 
         PlayerStateStatus before = player.Vitals.Status;

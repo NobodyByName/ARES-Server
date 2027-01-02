@@ -75,6 +75,7 @@ public sealed class LootCatalog
     private readonly LootData _loot;
     private readonly LootContentRolls _rolls;
     private readonly LootRules _lootRules;
+    private readonly string? _locationTag;
     private readonly double _cullDistance;
     private readonly NamedExports _classes = new(FirstClassGuid);
     private readonly ObjectExports _classExports;
@@ -124,6 +125,7 @@ public sealed class LootCatalog
         _loot = gameData.Data.Loot;
         _rolls = gameData.LootRolls;
         _lootRules = gameData.LootRules;
+        _locationTag = gameData.Data.RaidMaps.FirstOrDefault(known => known.World == gameData.Map.WorldName)?.LocationTag;
         _buriedClasses = gameData.Data.BuriedLoot?.Containers.ToDictionary(container => container.Class, StringComparer.Ordinal) ?? [];
         LootRules lootRules = _lootRules;
         _cullDistance = gameData.Settings.LootCullDistance;
@@ -543,7 +545,7 @@ public sealed class LootCatalog
     private LootContents Draw(string? id, string? tag, LootContainerClass type, PointOfInterestLootValue value) =>
         _lootRules.LootOf(id, tag) is { Loot: { } list } rule ? _rolls.Roll(rule.Name, list, type.SlotCount, _contents)
             : _buriedClasses.GetValueOrDefault(type.Container.Class)?.ItemTable is { } table ? _rolls.RollItem(table, _contents)
-            : _rolls.Roll(tag, type.Container.Class, type.SlotCount, value, _contents);
+            : _rolls.Roll(tag, type.Container.Class, type.SlotCount, value, _contents, _locationTag);
 
     // What the rules decide for each socket: the chance a rule sets, or 1 or 0 for the sockets of groups a rule's group
     // fill filled or left empty (each group draws its number, its weights scaled by the area multiplier of its first

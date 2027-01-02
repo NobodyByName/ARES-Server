@@ -430,6 +430,9 @@ it only counts while they turn on the spot. Lost legs slow an ARC down by
 themselves, and it stays where it is once the `speed` of `limps` is 0. Without the networks,
 or with `trained` set to `false`, all three walk by the numbers below.
 
+The Bully can do so too, but only with a walk trained with ARES: the game data holds no networks for it. Nobody has trained one yet, so it
+walks by the numbers below, and ARES-Raid's log says so at startup. With a `walk` but no `run` it charges only as fast as it walks.
+
 How the Leaper steps, stands and sways at a walk is measured on the original game's. Its steps at a run, how high it lifts
 its feet, slopes over 30 degrees and how it limps are guesses. The size of the Bastion's legs comes from the game. Its speed,
 its steps, how fast its head turns and how near it comes are measured on the original game's; how it walks up slopes and how
@@ -490,7 +493,7 @@ game's; the rest is the Queen's.
 
 ### Walks trained with ARES
 
-A Leaper, a Bastion or a Bombardier can also walk as it learned to with [ARES's own training](../../WalkTraining/README.md). ARES ships no
+A Leaper, a Bastion, a Bombardier or a Bully can also walk as it learned to with [ARES's own training](../../WalkTraining/README.md). ARES ships no
 such walk yet. Put yours into `walks/` of [`my-changes/`](my-changes.md): a folder for each ARC, and in it two files for each walk, the
 `.json` and the `.weights` the training wrote. What the files are called says what the walk is for:
 

@@ -41,7 +41,14 @@ internal sealed record LootContentsDocument(
     [property: JsonPropertyName("typePools")] IReadOnlyList<LootTypePoolDocument> TypePools,
     [property: JsonPropertyName("looseItems")] LooseItemsDocument LooseItems,
     [property: JsonPropertyName("profiles")] IReadOnlyList<LootProfileDocument>? Profiles = null,
-    [property: JsonPropertyName("singleItemShares")] IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>>? SingleItemShares = null);
+    [property: JsonPropertyName("singleItemShares")] IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>>? SingleItemShares = null,
+    [property: JsonPropertyName("keys")] LootKeysDocument? Keys = null);
+
+/// <summary>How often door keys of the raid's map drop, in <c>loot-contents.json</c>.</summary>
+internal sealed record LootKeysDocument(
+    [property: JsonPropertyName("dropTag")] string DropTag,
+    [property: JsonPropertyName("containerChance")] double ContainerChance,
+    [property: JsonPropertyName("looseChance")] double LooseChance);
 
 /// <summary>A weighted number of stacks, in <c>loot-contents.json</c>.</summary>
 internal sealed record LootTargetStacksDocument(
@@ -301,7 +308,25 @@ internal static class LootSettingsContent
         }
 
         return new LootContentSettings(document.ExcludedDropTags, tiers, document.FirstStackTier, TargetStacks(document.TargetStacks, names, invalid), tablePools, extra, typePools,
-            Profiles(document.Profiles ?? [], tiers, names, invalid), LooseItems(document.LooseItems, names, invalid), SingleItemShares(document.SingleItemShares, names, invalid));
+            Profiles(document.Profiles ?? [], tiers, names, invalid), LooseItems(document.LooseItems, names, invalid), SingleItemShares(document.SingleItemShares, names, invalid),
+            Keys(document.Keys, names, invalid));
+    }
+
+    private static LootKeys? Keys(LootKeysDocument? document, Names names, Func<string, AresContentException> invalid)
+    {
+        if (document is null)
+        {
+            return null;
+        }
+
+        if (string.IsNullOrWhiteSpace(document.DropTag))
+        {
+            throw invalid("keys: dropTag must not be empty");
+        }
+
+        names.Fraction(document.ContainerChance, "keys containerChance");
+        names.Fraction(document.LooseChance, "keys looseChance");
+        return new LootKeys(document.DropTag, document.ContainerChance, document.LooseChance);
     }
 
     private static FrozenDictionary<string, IReadOnlyDictionary<string, double>> SingleItemShares(

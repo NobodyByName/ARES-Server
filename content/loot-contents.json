@@ -2259,6 +2259,11 @@
       "DA_Item_Salvage_BlizzardKeyItem": 0.03
     }
   },
+  "keys": {
+    "dropTag": "Item.Drop.Type.Salvage.Key",
+    "containerChance": 0.015,
+    "looseChance": 0.01
+  },
   "looseItems": {
     "tables": [
       "StaticValueLootTable_ElectricalTechMixedMaterialsAll",

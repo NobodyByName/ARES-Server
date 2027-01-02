@@ -1,4 +1,5 @@
 using Ares.Raid.World.Collision;
+using Ares.Structs.Core.Geometry;
 
 namespace Ares.Raid.World.Enemies.Movement.Trained;
 
@@ -80,6 +81,22 @@ internal readonly record struct ArcMass(double Mass, Double3 Middle, SymmetricMa
 
     // A shape this flat against its size has no volume.
     private const double Flat = 1e-7;
+
+    /// <summary>Makes one body of two that are fixed to each other.</summary>
+    public static ArcMass operator +(ArcMass left, ArcMass right)
+    {
+        double mass = left.Mass + right.Mass;
+        Double3 middle = (left.Middle * (left.Mass / mass)) + (right.Middle * (right.Mass / mass));
+        return new ArcMass(mass, middle,
+            left.Inertia + SymmetricMatrix.Away(left.Mass, left.Middle - middle) + right.Inertia + SymmetricMatrix.Away(right.Mass, right.Middle - middle));
+    }
+
+    /// <summary>The same body as another one sees it that it is fixed to.</summary>
+    /// <param name="place">Where it is, in the other body's space.</param>
+    /// <param name="turn">How it is turned there.</param>
+    /// <returns>What it weighs, in the other body's space.</returns>
+    public ArcMass At(Double3 place, Quaternion turn) => new(Mass, place + ArcHoverMath.Rotate(turn, Middle), Inertia.Turned(
+        ArcHoverMath.Rotate(turn, new Double3(1, 0, 0)), ArcHoverMath.Rotate(turn, new Double3(0, 1, 0)), ArcHoverMath.Rotate(turn, new Double3(0, 0, 1))));
 
     /// <summary>A ball around the body's own place.</summary>
     /// <param name="mass">What it weighs, in kilograms.</param>

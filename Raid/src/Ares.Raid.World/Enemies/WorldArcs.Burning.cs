@@ -64,13 +64,13 @@ public sealed partial class WorldArcs
                 }
 
                 motion.Burn = burn with { NextAt = burn.NextAt + burn.Effect.Definition.Period };
-                Scorch(_arcs[index], motion, health, _damage, burn);
+                Scorch(_arcs[index], motion, health, burn);
             }
         }
     }
 
     // One execution of a burn.
-    private void Scorch(WorldArc arc, ArcMotion motion, ArcHealth health, ArcDamageRules rules, ArcBurn burn)
+    private void Scorch(WorldArc arc, ArcMotion motion, ArcHealth health, ArcBurn burn)
     {
         double[] shares = new double[health.Model.Parts.Count];
         SortedSet<int> burning = [];
@@ -81,7 +81,7 @@ public sealed partial class WorldArcs
             burning.Add(standing);
         }
 
-        ArcDamageOutcome outcome = ArcExplosionRules.Damage(rules, health.Model, health.Health, [new ArcAttackDamage(ArcDamageType.Thermal, burn.Effect.Damage)], shares);
+        ArcDamageOutcome outcome = Attack(arc, health, [new ArcAttackDamage(ArcDamageType.Thermal, burn.Effect.Damage)], shares, burn.Instigator);
         Apply(arc, motion, health, outcome, Pose(arc).Location, burn.Instigator, burn.NextAt,
             string.Create(CultureInfo.InvariantCulture, $"burned by 0x{burn.Instigator:x} part {string.Join(',', burning)}: taken {outcome.TakenDamage:0.0}"), ArcDeathCause.Burned, ArcDamageType.Thermal, burn.Item);
     }

@@ -1,9 +1,9 @@
 {
-  "about": "A Leaper that runs, as it does after somebody it chases, over level ground.",
+  "about": "A Leaper that runs, as it does after somebody it chases, over level ground. It learns to go fast first, and then to start from a stand and to turn while it runs.",
   "use": "run",
   "seed": 1,
   "pupils": 2048,
-  "decisions": 20,
+  "decisions": 33,
   "saveMinutes": 5,
   "lesson": { "pointLayers": [32, 64], "layers": [512, 256, 128], "points": 64, "rays": 3, "mostSpeed": 900, "pace": 800 },
   "steps": { "air": 0.25, "apart": 0.6 },
@@ -12,6 +12,17 @@
       "from": 0,
       "exercise": {
         "seconds": 20, "orderSeconds": 6, "standing": 0.06, "turning": 0.04, "slowest": 400, "fastest": 800, "bends": 45, "strideSeconds": 0.75,
+        "push": 150, "pushSeconds": 5, "lowest": 0.6, "steepest": 40
+      },
+      "rewards": {
+        "pace": 6, "speed": 2, "alive": 0.7, "steps": 3, "stride": 6, "calm": 8, "fell": 5, "facing": 0.3, "aside": 0.05, "height": 5, "tilt": 1,
+        "work": 0.05, "pull": 0.005, "landing": 0.05, "jerk": 0.1, "scrape": 0.5, "still": 0.3, "stomp": 0.05, "swing": 0.05
+      }
+    },
+    {
+      "from": 15.5,
+      "exercise": {
+        "seconds": 20, "orderSeconds": 4, "standing": 0.2, "turning": 0.04, "slowest": 400, "fastest": 800, "bends": 120, "strideSeconds": 0.75,
         "push": 150, "pushSeconds": 5, "lowest": 0.6, "steepest": 40
       },
       "rewards": {

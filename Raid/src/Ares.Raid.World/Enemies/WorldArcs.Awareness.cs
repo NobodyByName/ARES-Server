@@ -79,6 +79,9 @@ public sealed partial class WorldArcs
     /// <summary>The players ARCs perceive, read at each look; without, ARCs perceive only hits and shots.</summary>
     public Func<IReadOnlyList<ArcSensedPlayer>>? Players { get; init; }
 
+    /// <summary>Whether an ARC may sense, target, or be provoked by a player component; without, all players may be targeted.</summary>
+    public Func<WorldArc, ulong, bool>? CanTarget { get; init; }
+
     /// <summary>The bushes and tree canopies that conceal players from ARCs; without, none does.</summary>
     public VisibilityBlockerIndex? SightBlockers { get; init; }
 
@@ -237,7 +240,11 @@ public sealed partial class WorldArcs
 
         ForgetStates();
         ArcPose pose = Pose(arc);
-        senses.Provoke(shooter, from, pose, now);
+        if (CanTarget?.Invoke(arc, shooter) != false)
+        {
+            senses.Provoke(shooter, from, pose, now);
+        }
+
         RecordCombat(arc, motion);
         if (shooter == 0)
         {
@@ -248,7 +255,8 @@ public sealed partial class WorldArcs
         {
             WorldArc other = _arcs[index];
             if (index != arc.Index && !other.Destroyed && !IsWreck(other) && _motions[index].Senses is { } near
-                && ArcRoutes.Distance(Pose(other).Location, pose.Location) <= near.Profile.Distress.Range)
+                && ArcRoutes.Distance(Pose(other).Location, pose.Location) <= near.Profile.Distress.Range
+                && (CanTarget is null || CanTarget(other, shooter)))
             {
                 near.Distress(shooter, from ?? pose.Location, Pose(other), now);
             }
@@ -310,7 +318,7 @@ public sealed partial class WorldArcs
         for (int index = 0; index < _arcs.Count; index++)
         {
             WorldArc arc = _arcs[index];
-            if (arc.Destroyed || IsWreck(arc) || _motions[index].Senses is not { } senses)
+            if (arc.Destroyed || IsWreck(arc) || _motions[index].Senses is not { } senses || (CanTarget is not null && !CanTarget(arc, shooter)))
             {
                 continue;
             }
@@ -361,7 +369,8 @@ public sealed partial class WorldArcs
             }
 
             senses.Lures = lures;
-            senses.Look(pose, players, Lines, now, sightScale, hearingScale);
+            IReadOnlyList<ArcSensedPlayer> visible = CanTarget is null ? players : [.. players.Where(player => CanTarget(arc, player.Target))];
+            senses.Look(pose, visible, Lines, now, sightScale, hearingScale);
         }
 
         if (players is null)
