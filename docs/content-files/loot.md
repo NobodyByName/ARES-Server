@@ -157,7 +157,7 @@ ammunition comes with it. Legendary weapons are in neither.
 
 | Pool of `typePools` | Containers | Weapons | Durability |
 | --- | --- | --- | --- |
-| `RaiderWeapons` | Ordinary weapon cases, which ARES doesn't place by default | Not the high tier, nothing epic | 20 to 60 % |
+| `RaiderWeapons` | Ordinary weapon cases | Not the high tier, nothing epic | 20 to 60 % |
 | `RaiderWeaponsHigh` | The better weapon cases, and the buried ones | Not the low tier, nothing epic | 60 to 100 % |
 | `SecurityLockers` | Security lockers | Every tier; about one locker in 25 has an epic one | 60 to 100 % |
 

@@ -101,7 +101,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-86"></a>Android 01 Lid A | Present | Can be searched on Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-87"></a>Android 01 Lid B | Present | Can be searched on Blue Gate, Riven Tides and Stella Montis; not yet shown in a live run. Drop rates are provisional. |
 | <a id="content-root-14-0-88"></a>Wasabi Panel | Working | Drop rates are provisional. |
-| <a id="content-root-14-0-89"></a>Raider Weapon Case 01 Lid A | Working | The better weapon cases can be searched on every map; ordinary ones are left out by default. They hold weapons with their ammunition, mods and gun parts; the weapons are not yet shown in a live run, and what is in a case is a guess. |
+| <a id="content-root-14-0-89"></a>Raider Weapon Case 01 Lid A | Working | The better weapon cases can be searched on every map. The ordinary ones are there too, not yet shown in a live run. They hold weapons with their ammunition, mods and gun parts; the weapons are not yet shown in a live run, and what is in a case is a guess. |
 | <a id="content-root-14-0-90"></a>Rsr Cabinet M 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-91"></a>Rsr Cabinet S 01 | Working | Drop rates are provisional. |
 | <a id="content-root-14-0-92"></a>Rsr Cabinet S 02 | Working | Drop rates are provisional. |
@@ -176,9 +176,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-14-0-161"></a>ARC Frigate containers | Present | The 65 containers aboard the Frigate can be searched once it has come down. What they hold is a guess. Not yet shown in a live run. |
 | <a id="content-root-14-0-162"></a>Buried loot | Present | Ammo boxes, medical bags, weapon cases, suitcases and single items under the ground of every map but Stella Montis. Raiders find them with a metal detector and dig them up; some bring up a Tick or a mine that goes off under who steps off it. What a suitcase holds is a guess. Not yet shown in a live run. Waiting on: [Gadgets](core-mechanics.md#content-root-0-3-10). |
 | <a id="content-root-14-0-163"></a>Weapon racks | Present | Stand on every map, and only raiders with the skill that opens security lockers can search them. They hold weapons with their ammunition, gun parts and grenades, which is a guess. Not yet shown in a live run. |
-| <a id="content-root-14-0-164"></a>Raider medical bags | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
-| <a id="content-root-14-0-165"></a>Raider grenade crates | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
-| <a id="content-root-14-0-166"></a>Raider backpacks | Present | The server can place them, but the default loot settings leave them out. Not yet shown in a live run. |
+| <a id="content-root-14-0-164"></a>Raider medical bags | Present | Stand on every map, as many as the game files set. What is in them is a guess. Not yet shown in a live run. |
+| <a id="content-root-14-0-165"></a>Raider grenade crates | Present | Stand on every map, as many as the game files set. What is in them is a guess. Not yet shown in a live run. |
+| <a id="content-root-14-0-166"></a>Raider backpacks | Present | Stand on every map, as many as the game files set. What is in them is a guess. Not yet shown in a live run. |
 | <a id="content-root-14-0-167"></a>Raider ammo boxes | Present | Can be searched. Not yet shown in a live run. |
 
 <a id="content-root-14-1"></a>

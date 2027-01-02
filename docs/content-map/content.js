@@ -12832,7 +12832,7 @@ globalThis.AresContent = {
               "name": "Raider Weapon Case 01 Lid A",
               "technical": "DA_LootContainer_Raider_WeaponCase_01_Lid_A",
               "status": "working",
-              "note": "The better weapon cases can be searched on every map; ordinary ones are left out by default. They hold weapons with their ammunition, mods and gun parts; the weapons are not yet shown in a live run, and what is in a case is a guess."
+              "note": "The better weapon cases can be searched on every map. The ordinary ones are there too, not yet shown in a live run. They hold weapons with their ammunition, mods and gun parts; the weapons are not yet shown in a live run, and what is in a case is a guess."
             },
             {
               "name": "Rsr Cabinet M 01",
@@ -13285,19 +13285,19 @@ globalThis.AresContent = {
               "name": "Raider medical bags",
               "technical": "BP_SocketContainer_Raider_MedicalBag_01_Lid_A__Dynamic",
               "status": "present",
-              "note": "The server can place them, but the default loot settings leave them out. Not yet shown in a live run."
+              "note": "Stand on every map, as many as the game files set. What is in them is a guess. Not yet shown in a live run."
             },
             {
               "name": "Raider grenade crates",
               "technical": "BP_SocketContainer_Raider_GrenadeContainer_01_Lid_A_Dynamic",
               "status": "present",
-              "note": "The server can place them, but the default loot settings leave them out. Not yet shown in a live run."
+              "note": "Stand on every map, as many as the game files set. What is in them is a guess. Not yet shown in a live run."
             },
             {
               "name": "Raider backpacks",
               "technical": "BP_SocketContainer_Raider_Backpack_Dynamic",
               "status": "present",
-              "note": "The server can place them, but the default loot settings leave them out. Not yet shown in a live run."
+              "note": "Stand on every map, as many as the game files set. What is in them is a guess. Not yet shown in a live run."
             },
             {
               "name": "Raider ammo boxes",
