@@ -41,6 +41,8 @@ are in `quest-texts.json`, with [those of all others](quests.md#texts).
 The quests of a step belong to the player once they get to it, count in raids and complete themselves. An item in a reward that names another
 one in its `slots` is a weapon that wears that skin. Without room in the stash for a reward, the goal or step waits.
 
+When you take out the last steps of a project, players who finished all the others get its `rewards` the next time they sign in.
+
 This `my-changes/projects.json` makes the first goal of Trophy Display take one item instead of three:
 
 ```json
