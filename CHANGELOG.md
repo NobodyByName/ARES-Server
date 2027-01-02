@@ -42,6 +42,7 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   `RaiderWeapons` no longer reaches them: put it into `SecurityLockers` too.
 - A shield put on during a raid starts empty and climbs back to the charge it had, as in the official game. The one you start the
   raid with is full right away.
+- Squadmates no longer hurt each other with bullets, melee and explosions. Fire and Surge Coils still hurt the squad.
 - Weapons on the ground show the mods they carry.
 - Raids have raiders' medical bags, grenade crates, backpacks, ammo boxes and ordinary weapon cases, as many as the game sets. A
   `loot-spawn.json` of your own leaves them out until its `spawnerClasses` lists them.

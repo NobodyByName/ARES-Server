@@ -21,9 +21,9 @@ public sealed partial class RaidWorld
     /// Lands a player's bullet on another player's character (<see cref="BulletHitTarget.Player"/>): the damage of the
     /// shot over the distance from the shooter's character, on the zone and multiplier of the hit bone
     /// (<see cref="PlayerHitZones.ShotHit"/>), through the victim's shield and the player damage rules
-    /// (<see cref="PlayerDamage"/>). Bullets do not damage squadmates, though fire still burns them. A victim who left the raid, left it with an
-    /// elevator or vanished takes nothing, and neither does anyone from a shooter without a firearm or a gun that deals no
-    /// damage. A shot that hits the item in its victim's hands hurts nobody, and takes power from a Powered Descender in use
+    /// (<see cref="PlayerDamage"/>). A squadmate takes no damage, but a shot that sets its victim on fire burns them too. A victim
+    /// who left the raid, left it with an elevator or vanished takes nothing, and neither does anyone from a shooter without a
+    /// firearm or a gun that deals no damage. A shot that hits the item in its victim's hands hurts nobody, and takes power from a Powered Descender in use
     /// (<see cref="RaidWeapons.HitDescender"/>).
     /// </summary>
     /// <param name="hit">The accepted bullet hit on a player.</param>
@@ -37,14 +37,14 @@ public sealed partial class RaidWorld
             return null;
         }
 
-        bool friendly = hit.Shooter != victim.Id && AreFriends(hit.Shooter, victim.Id);
+        bool spared = SparesSquadmate(hit.Shooter, victim.Id);
         Vector3D origin = who.Location ?? hit.TraceStart;
         double distance = (Double3.From(hit.ImpactPoint) - Double3.From(origin)).Length();
         double falloff = ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, distance);
         if (IsItem(hit.Hit.BoneName.Text))
         {
             // On the shooter's screen the item may still be in use for a moment after it is not.
-            if (!friendly && victim is { Sheltered: false, Invulnerable: false } && CanHurt(hit.Shooter, victim))
+            if (!spared && victim is { Sheltered: false, Invulnerable: false } && CanHurt(hit.Shooter, victim))
             {
                 victim.Weapons.HitDescender(damage.Damage.Physical * falloff);
             }
@@ -55,13 +55,8 @@ public sealed partial class RaidWorld
         PlayerHit playerHit = GameData.PlayerHitZones.ShotHit(damage, hit.Hit.BoneName.Text, falloff);
         PlayerHitSource shown = new(who.Pawn, null, null, origin, hit.ImpactPoint, hit.Hit.ImpactNormal, GameData.Data.Names.BulletDamageTag) { Item = shot.Firearm };
         Ignite(victim, hit.Shooter, shot, shown);
-        if (friendly)
-        {
-            return null;
-        }
-
         MarkTagged(victim, hit.Shooter, shot, hit);
-        return PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
+        return spared ? null : PlayerDamage.Apply(victim, playerHit, string.Create(CultureInfo.InvariantCulture, $"player {hit.Shooter} ({shot.Firearm})"), shown,
             attacker: hit.Shooter, bone: hit.Hit.BoneName.Text);
     }
 
@@ -260,7 +255,7 @@ public sealed partial class RaidWorld
     // shooter's own explosion hurts them like anyone else, without counting as an attack; squadmates are unhurt.
     private void ApplyRound(RoundPlayerHit hit)
     {
-        if (PlayerOf(hit.Target) is not { } player || (hit.Shooter.Id != player.Id && AreFriends(hit.Shooter.Id, player.Id)))
+        if (PlayerOf(hit.Target) is not { } player || SparesSquadmate(hit.Shooter.Id, player.Id))
         {
             return;
         }

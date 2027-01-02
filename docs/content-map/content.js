@@ -326,7 +326,7 @@ globalThis.AresContent = {
               "name": "PvP damage",
               "id": "pvp",
               "status": "present",
-              "note": "Bullets hurt, down and kill other players, squadmates included; not yet shown in a live run."
+              "note": "Bullets hurt, down and kill players of other squads. Squadmates only hurt each other with fire and Surge Coils. Not yet shown in a live run."
             },
             {
               "name": "Melee",

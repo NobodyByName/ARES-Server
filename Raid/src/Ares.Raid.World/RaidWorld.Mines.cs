@@ -81,6 +81,10 @@ public sealed partial class RaidWorld
     internal bool AreFriends(long owner, long other) => owner == other
         || (State.FindPlayer(owner) is { } first && State.FindPlayer(other) is { } second && first.Squad == second.Squad);
 
+    // Whether what a raider does leaves another one unhurt because they are in one squad. Fire and the shocks of a Surge Coil ask
+    // nobody: they hurt the squad too. Nobody is spared from their own doing.
+    internal bool SparesSquadmate(long attacker, long victim) => attacker != victim && AreFriends(attacker, victim);
+
     // The middles of the characters that are not down.
     private IEnumerable<Vector3D> StandingRaiders() => SensedPlayers().Where(player => player.Status == PlayerStateStatus.Alive).Select(Middle);
 
@@ -209,14 +213,15 @@ public sealed partial class RaidWorld
     private RaidPlayer? Unsheltered(ulong target) => PlayerOf(target) is { Sheltered: false } player ? player : null;
 
     // The damage of something a raider put down, threw or called, such as a mine that bursts or a drop that lands. Raiders take more or
-    // less of it than ARCs by a factor. A throwable has a number, by which what a single one does is added up.
+    // less of it than ARCs by a factor. A throwable has a number, by which what a single one does is added up. Their squad takes none
+    // unless what hurts says so.
     private void Hurt(RoundShooter owner, string name, Vector3D place, BlastArea area, ArcAttackDamage damage, bool hurtsOwner, double raiderFactor = 1,
-        int? thrown = null)
+        int? thrown = null, bool hurtsSquad = false)
     {
         ArcExplosion explosion = new(0, name, [], 0, false, "", 0, 0, "", 0, "", [damage], area, []);
         foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in Arcs.Explode(explosion, place, owner, Clock(), thrown)?.Players ?? [])
         {
-            if (PlayerOf(target) is not { } player || (player.Id == owner.Id && !hurtsOwner) || (owner.Id != 0 && player.Id != owner.Id && AreFriends(owner.Id, player.Id)))
+            if (PlayerOf(target) is not { } player || (player.Id == owner.Id && !hurtsOwner) || (!hurtsSquad && SparesSquadmate(owner.Id, player.Id)))
             {
                 continue;
             }
