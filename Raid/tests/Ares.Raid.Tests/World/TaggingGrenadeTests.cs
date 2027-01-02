@@ -91,9 +91,9 @@ public sealed class TaggingGrenadeTests
         Vector3D origin = thrower.Member.Spawn.Location;
         double at = 100;
         (_, at) = thrower.Settle(30, at, origin);
-        (_, _) = squadmate.Settle(30, at, origin with { X = origin.X + 100 });
-        (_, _) = enemy.Settle(30, at, origin with { X = origin.X + 300 });
-        (_, _) = farEnemy.Settle(30, at, origin with { X = origin.X + 5000 });
+        _ = squadmate.Settle(30, at, origin with { X = origin.X + 100 });
+        _ = enemy.Settle(30, at, origin with { X = origin.X + 300 });
+        _ = farEnemy.Settle(30, at, origin with { X = origin.X + 5000 });
 
         ThrowableDefinition tagging = Definition(range: 1000, duration: 8);
         thrower.Raid.Grenades.Drop(new RoundShooter(thrower.Member.Id, 0, thrower.Player.Pawn, origin, Vanished: false), tagging, ItemName, origin, default, radius: 10, now: thrower.Raid.WorldSeconds(at));
