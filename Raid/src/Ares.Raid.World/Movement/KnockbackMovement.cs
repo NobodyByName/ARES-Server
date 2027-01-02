@@ -151,4 +151,24 @@ public static class KnockbackMovement
         double scale = push.Speed / Math.Sqrt((way.X * way.X) + (way.Y * way.Y) + (way.Z * way.Z));
         return new Vector3D(way.X * scale, way.Y * scale, way.Z * scale);
     }
+
+    /// <summary>
+    /// A pull push directed from <paramref name="target"/> toward <paramref name="anchor"/>, such as a Yank Grenade's rope pull.
+    /// Returns <see cref="Push.None"/> when the target is already at the anchor or the force class is <see cref="ForceMagnitude.None"/>.
+    /// </summary>
+    /// <param name="target">World location of the target being pulled, in centimetres.</param>
+    /// <param name="anchor">World location of the anchor end of the rope, in centimetres.</param>
+    /// <param name="strength">Pull force class.</param>
+    /// <returns>The pull push toward <paramref name="anchor"/>.</returns>
+    public static Push Pull(Vector3D target, Vector3D anchor, ForceMagnitude strength)
+    {
+        if (strength == ForceMagnitude.None)
+        {
+            return Push.None;
+        }
+
+        Vector3D toward = new(anchor.X - target.X, anchor.Y - target.Y, anchor.Z - target.Z);
+        double length = Math.Sqrt((toward.X * toward.X) + (toward.Y * toward.Y) + (toward.Z * toward.Z));
+        return length > 1e-6 ? new Push(strength, toward) : Push.None;
+    }
 }

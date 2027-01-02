@@ -1,5 +1,6 @@
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
@@ -188,6 +189,15 @@ public sealed class GrenadeBunches
     public ChannelBunch? EndBunch(RaidGrenade grenade, int channel)
     {
         ArgumentNullException.ThrowIfNull(grenade);
+        if (WorldGrenades.IsYank(grenade.Definition))
+        {
+            return Bunches.Actor(channel, _replication.Calls().Call(
+                ClassPaths.StickyTetherGrenadeWorldItem,
+                FunctionNames.MulticastOnLanded,
+                new Dictionary<string, object?> { ["Normal"] = new Vector3D(0, 0, 1) },
+                RpcDirection.Multicast));
+        }
+
         return ThrownItems.Of(grenade.Definition.TechnicalName) is not { } own ? ExplodeBunch(channel, grenade.DetonateOnImpact)
             : own.EndCall is { } call ? CallBunch(channel, own.ActorClass, call, own.EndReason)
             : null;

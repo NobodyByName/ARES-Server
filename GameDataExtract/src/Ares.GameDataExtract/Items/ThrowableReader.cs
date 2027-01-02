@@ -36,6 +36,7 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
     private const string SpawnComponent = "SpawnWorldItemComponent";
     private const string SpawnedItem = "Server_WorldItemToSpawn";
     private const string ShrapnelScriptClass = "/Script/Angelscript.ShrapnelGrenadeWorldItem";
+    private const string StickyTetherScriptClass = "/Script/Angelscript.StickyTetherGrenadeWorldItem";
 
     // UItemBase / UThrowableItem class defaults when the blueprint omits a property.
     internal const double DefaultChargeTimerDuration = 5;
@@ -91,6 +92,7 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
             Noise = Noise(actor),
         };
         return _blueprints.ScriptClass(actor) == ShrapnelScriptClass ? Shrapnel(read, actor)
+            : _blueprints.ScriptClass(actor) == StickyTetherScriptClass ? StickyTether(read, actor)
             : read.Missiles is { Sharing: null } ? SendsOne(read, actor)
             : read;
     }
@@ -142,6 +144,38 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
             Blast = new JumpMineBlast(_explosions.Area(area), true, [], new ArcAttackDamage(ArcDamageType.Explosive, sources.Number(values, Script, "DamageToActors", 40))),
             PlayerDamageFactor = sources.Number(values, Script, "PlayerDamageMultiplier", 1.5),
             Push = force is { } component ? PushOf(actor, component) : null,
+        };
+    }
+
+    // The Yank Grenade reads its tether reach, duration, and rope settings from AStickyTetherGrenadeWorldItem and UTetherWorldItemComponent.
+    private ThrowableDefinition StickyTether(ThrowableDefinition read, ExportRef actor)
+    {
+        const string Script = "AStickyTetherGrenadeWorldItem";
+        PropertyBag values = _blueprints.ScriptMembers(ArcBlueprints.ClassDefault(actor));
+        PropertyBag? config = Template(actor, "TetherWorldItemComponent") is { } component
+            ? _blueprints.ScriptMembers(component).Get<PropertyBag?>("Config", null)
+            : null;
+        double restLength = config?.Get("RestLength", 50.0) ?? 50.0;
+        double breakLength = config?.Get("BreakLength", 1010.0) ?? 1010.0;
+        double duration = config?.Get("TimeToLive", 1.0) ?? 1.0;
+        ForceMagnitude force = config is not null && config.Get<object?>("Force") is { } rawForce
+            ? (ForceMagnitude)Convert.ToByte(rawForce, System.Globalization.CultureInfo.InvariantCulture)
+            : ForceMagnitude.Medium;
+        if (!Enum.IsDefined(force))
+        {
+            throw new InvalidDataException($"{actor.Path}: Config.Force holds the unknown class {force}");
+        }
+
+        double forceScale = config?.Get("ForceScale", 1.0) ?? 1.0;
+        double springiness = config?.Get("Springiness", 0.75) ?? 0.75;
+        double nearbyRadius = sources.Number(values, Script, "NearbyRadius", 850);
+        double playerDuration = sources.Number(values, Script, "PlayerTetherDuration", duration);
+        double failDestroyDelay = sources.Number(values, Script, "FailDestroyDelay", 1);
+        return read with
+        {
+            TriggerType = TriggerTypeName(1),
+            FuseSeconds = null,
+            Tether = new ThrowableTether(nearbyRadius, restLength, breakLength, duration, playerDuration, failDestroyDelay, force, forceScale, springiness),
         };
     }
 
