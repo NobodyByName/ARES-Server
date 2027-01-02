@@ -218,15 +218,30 @@ public sealed class WorldGrenades(
             && (definition.Blast?.Damage is not null || definition.Push is not null);
     }
 
+    /// <summary>Whether a throwable definition is a supported light stick (glowstick).</summary>
+    /// <param name="definition">Extracted definition.</param>
+    /// <returns>True for the four extracted glowstick throwables.</returns>
+    public static bool IsGlowstick(ThrowableDefinition definition)
+    {
+        ArgumentNullException.ThrowIfNull(definition);
+        return !definition.RemoteTrigger
+            && definition.MaxLaunchVelocity > 0
+            && definition is { Blast: null, Push: null, Missiles: null }
+            && definition.TechnicalName is "DA_Item_Throwable_Glowstick_Blue"
+                or "DA_Item_Throwable_Glowstick_Green"
+                or "DA_Item_Throwable_Glowstick_Red"
+                or "DA_Item_Throwable_Glowstick_Yellow";
+    }
+
     /// <summary>Whether a throwable definition can be thrown and detonated by <see cref="WorldGrenades"/>.</summary>
     /// <param name="definition">Extracted definition.</param>
     /// <returns>
-    /// True for standard timed blast and impact throwables, the <see cref="Showstopper"/>, the Lure Grenade, those that go off by a touch
+    /// True for standard timed blast and impact throwables, the <see cref="Showstopper"/>, the Lure Grenade, glowsticks, those that go off by a touch
     /// (<see cref="ThrownItem.SecondsFromTouch"/>) and those that send missiles: the Seeker Grenade, the Wolfpack and the Comet Igniter.
     /// </returns>
     public static bool IsSupported(ThrowableDefinition definition) =>
         IsStandardTimed(definition) || IsImpact(definition) || IsShowstopper(definition) || IsLure(definition) || IsSeeker(definition) || IsTimedLauncher(definition)
-        || (SecondsFromTouch(definition) is not null && definition.MaxLaunchVelocity > 0);
+        || IsGlowstick(definition) || (SecondsFromTouch(definition) is not null && definition.MaxLaunchVelocity > 0);
 
     // How long after its first touch one goes off; null for one with a fuse from the throw.
     private static double? SecondsFromTouch(ThrowableDefinition definition) => IsImpact(definition) ? 0 : ThrownItems.Of(definition.TechnicalName)?.SecondsFromTouch;
@@ -307,9 +322,10 @@ public sealed class WorldGrenades(
         }
 
         bool lure = IsLure(definition);
+        bool glowstick = IsGlowstick(definition);
         double? fromTouch = SecondsFromTouch(definition);
         MissileSeeking? seeking = IsSeeker(definition) ? definition.Missiles!.Seeking : null;
-        double fuseSeconds = fromTouch is null && seeking is null ? definition.FuseSeconds!.Value : double.PositiveInfinity;
+        double fuseSeconds = !glowstick && fromTouch is null && seeking is null ? definition.FuseSeconds!.Value : double.PositiveInfinity;
         RaidGrenade grenade = new(_all.Count, owner, definition, now, fuseSeconds, origin, rotation, velocity)
         {
             Item = item,
