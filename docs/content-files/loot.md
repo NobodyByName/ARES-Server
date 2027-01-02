@@ -143,11 +143,27 @@ number is our guess, the game files don't say it.
 | `excludedDropTags` | Items that no container gets. |
 | `looseItems` | What loose item sockets hold, see below. |
 | `singleItemShares` | How often (0 to 1) a loot table that gives one item, such as those of buried single items, gives a certain one, by item name. The table's other items share the rest. |
+| `keys` | How often door keys of the raid's map appear in qualifying containers (`containerChance`) and on loose item sockets (`looseChance`). |
 
 An entry of `typePools`, `extraStack` or a loose item pool has a `dropTag` or an `item`, an `amount`, and optionally a
 `weight` and `excludedDropTags`. An `item` is the technical name of one item, which the entry gives even when it has no drop
 tag. In `typePools` and `extraStack` an entry can also set the `durability` of its items in percent (`min` and `max`, 100
 without it), and `ammo`: how many rounds of its own ammunition a weapon brings as a stack of its own.
+
+### Door keys
+
+Door keys drop in table-pool containers and on loose item sockets that their own `lootPlacements` accept (homes, offices,
+industrial lockers and crates, car trunks, and non-nature loose spots), excluding fridges, freezers, information terminals,
+and nature spots. Only keys carrying the raid's own map tag (`Item.Drop.Type.Salvage.Key.<Map>`) drop on that map.
+
+The game files don't say how often keys appear, so the shipped values in `keys` are guesses: `containerChance` is `0.015`
+(1.5% per qualifying container with a free slot) and `looseChance` is `0.01` (1% per qualifying loose item socket).
+
+Keys without `lootPlacements` in the game files (the Blue Gate utility keys, Stella Montis / Mountain Compound utility keys,
+the Patrol Car Key, and the Spaceport bunker event key) are left out of automatic placement-based drops because the game files
+don't say where they belong. The four Riven Tides hotel keys that carry only `Item.Drop.Type.Salvage.Key` without a map
+suffix are also skipped for the same reason. Operators can add any of those keys via `extraStack` or `profiles` in
+`my-changes/loot-contents.json`.
 
 ### Weapon cases and security lockers
 

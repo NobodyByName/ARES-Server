@@ -67,6 +67,7 @@ public sealed class LootContentRolls
     // What a raid's thousands of containers would each work out again: what each kind of container (tag and class) draws
     // from, and the items that never share a container with an item. Filled as they are needed.
     private readonly ConcurrentDictionary<(string? Tag, string Class), ContainerKind> _kinds = new();
+    private readonly ConcurrentDictionary<(string Tag, string Map), ItemDefinition[]> _keys = new();
     private readonly ConcurrentDictionary<ItemDefinition, HashSet<ItemDefinition>> _avoided = new(ReferenceEqualityComparer.Instance);
 
     /// <summary>Prepares the pools from the game data and the loot settings.</summary>
@@ -213,14 +214,48 @@ public sealed class LootContentRolls
         return items[^1];
     }
 
+    /// <summary>The drop tag a map's door keys carry, such as <c>Item.Drop.Type.Salvage.Key.TheDam</c>, or null.</summary>
+    /// <param name="keys">The key settings, or null.</param>
+    /// <param name="map">The raid's map name or location tag (e.g. <c>GameMode.Location.TheDam</c>).</param>
+    /// <returns>The map's key drop tag, or null when disabled or the map is empty.</returns>
+    public static string? MapKeyTag(LootKeys? keys, string? map)
+    {
+        if (keys is null || string.IsNullOrWhiteSpace(map))
+        {
+            return null;
+        }
+
+        int dot = map.LastIndexOf('.');
+        string name = dot >= 0 ? map[(dot + 1)..] : map;
+        return name.Length == 0 ? null : $"{keys.DropTag}.{name}";
+    }
+
+    /// <summary>The door keys of a map that a container tag's placement list accepts.</summary>
+    /// <param name="containerTag">The container's tag.</param>
+    /// <param name="map">The raid's map name or location tag.</param>
+    /// <returns>The matching keys; empty when key drops are disabled or none fit.</returns>
+    public IReadOnlyList<ItemDefinition> KeysFor(string containerTag, string map)
+    {
+        ArgumentNullException.ThrowIfNull(containerTag);
+        ArgumentNullException.ThrowIfNull(map);
+        return MatchingKeys(containerTag, map);
+    }
+
+    private ItemDefinition[] MatchingKeys(string containerTag, string map) =>
+        _keys.GetOrAdd((containerTag.ToUpperInvariant(), map.ToUpperInvariant()), _ =>
+            MapKeyTag(_settings.Keys, map) is not { } tag
+                ? []
+                : [.. _items.Where(item => item.DropTags.Any(drop => IsTagOrBelow(drop, tag)) && MatchesContainerTag(item, containerTag))]);
+
     /// <summary>Draws a container's contents.</summary>
     /// <param name="containerTag">The container's tag, or null when it has none.</param>
     /// <param name="containerClass">The container's class path.</param>
     /// <param name="slotCount">Slots of the container.</param>
     /// <param name="value">Loot value of the area around the container.</param>
     /// <param name="random">The raid's random numbers for contents.</param>
+    /// <param name="map">The raid's map name or location tag, used to add map-specific door keys; null adds no keys.</param>
     /// <returns>The contents.</returns>
-    public LootContents Roll(string? containerTag, string containerClass, int slotCount, PointOfInterestLootValue value, Random random)
+    public LootContents Roll(string? containerTag, string containerClass, int slotCount, PointOfInterestLootValue value, Random random, string? map = null)
     {
         ArgumentNullException.ThrowIfNull(containerClass);
         ArgumentNullException.ThrowIfNull(random);
@@ -266,6 +301,19 @@ public sealed class LootContentRolls
         if (pool.Pool.ExtraStack || profile.SetsExtraStack)
         {
             AddExtraStack(drawn, slotCount, kind, random);
+        }
+
+        if (map is not null && containerTag is not null && _settings.Keys is { ContainerChance: > 0 } keys && drawn.Count < slotCount)
+        {
+            ItemDefinition[] mapKeys = MatchingKeys(containerTag, map);
+            if (mapKeys.Length > 0 && random.NextDouble() < keys.ContainerChance)
+            {
+                ItemDefinition[] open = [.. mapKeys.Where(key => drawn.TrueForAll(stack => !ReferenceEquals(stack.Item, key)))];
+                if (open.Length > 0)
+                {
+                    drawn.Add(new LootStack(open[random.Next(open.Length)], 1, 1));
+                }
+            }
         }
 
         // Containers shuffle their contents on spawn.
