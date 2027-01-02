@@ -121,8 +121,12 @@ It takes about 34 minutes here (23,000 decisions a second) and ends by itself af
 
 **How good is it?** A walk at 2.9 metres a second with full strides of 3.5 metres and with weight, that gets over six of the ten levels of
 made-up ground on average. It is not done. It lifts its front left leg too high, puts more effort into slopes than it should, and
-falls on ground that is really hard. And longer is not better yet: with 35 million decisions more it forgot how to turn sharply on
-hard ground. That is why the recipe ends where it does.
+falls on ground that is really hard. And longer is not better yet: with 35 million decisions more it got over only half as many of
+the hardest stretches of the maps as before. That is why the recipe ends where it does.
+
+It learns on made-up ground. With `"maps"` among the `grounds` of a recipe it also learns on the maps of your game data, wherever
+spawners send it, but never on the stretches that `survey` picks. That helps it keep the real ground it has learned, and needs about
+3 GB more memory.
 
 Ctrl+C saves and ends a run, and the same command goes on with it. `--minutes` stops it by itself, `--threads` says how much of the
 processor it may use, and `--pause-for <programs>` makes it stand aside while one of these programs runs, such as a game.
