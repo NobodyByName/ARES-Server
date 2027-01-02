@@ -106,10 +106,11 @@ public static class PawnBlackboardFrames
     /// <param name="equipPending">Whether the inventory had an equip target on the previous tick (<see cref="PawnBlackboard.EquipPendingActionFlag"/>).</param>
     /// <param name="mood">The character's mood after the tick, or null to keep the initial one.</param>
     /// <param name="skills">The character's skills, or null for none.</param>
+    /// <param name="interactionCount">How many interactions the character had so far, for a state that shows none.</param>
     /// <returns>The slots by index.</returns>
     public static IReadOnlyDictionary<int, PendulumSlot> State(GameDataSet data, uint tick, PawnMotion motion, ulong focus, PendulumVariable? inventory = null,
         IReadOnlyList<PendulumVariable>? weapons = null, long timeOffset = 0, PawnInteraction? interaction = null, IReadOnlyList<PendulumSlot>? emptySlots = null,
-        bool equipPending = false, PawnMood? mood = null, PawnSkills? skills = null)
+        bool equipPending = false, PawnMood? mood = null, PawnSkills? skills = null, uint interactionCount = 0)
     {
         ArgumentNullException.ThrowIfNull(data);
         GraphStateFlags graphFlags = data.Names.GraphFlags;
@@ -306,7 +307,7 @@ public static class PawnBlackboardFrames
                     }
 
                     break;
-                case PawnBlackboard.InteractorSlot when focus != 0 || interaction is not null:
+                case PawnBlackboard.InteractorSlot when focus != 0 || interaction is not null || interactionCount != 0:
                     if (focus != 0)
                     {
                         values.Add(new PendulumIntegerValue(PawnBlackboard.FocusedInteractionField, focus));
@@ -335,6 +336,11 @@ public static class PawnBlackboardFrames
                         {
                             values.Add(new PendulumIntegerValue(PawnBlackboard.InteractionAnimationField, current.Animation));
                         }
+                    }
+                    else if (interactionCount != 0)
+                    {
+                        // The client numbers its next interaction from here.
+                        values.Add(new PendulumIntegerValue(PawnBlackboard.InteractionSequenceField, 0x80000000UL + interactionCount));
                     }
 
                     break;
