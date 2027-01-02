@@ -1,4 +1,5 @@
 using System.Collections;
+using System.Collections.Concurrent;
 using System.Reflection;
 using System.Text.Encodings.Web;
 using System.Text.Json;
@@ -166,6 +167,8 @@ internal static class AresContentReader
         AllowOutOfOrderMetadataProperties = true,
     };
 
+    private static readonly ConcurrentDictionary<Type, ContentMember[]> s_members = new();
+
     /// <summary>Reads a content file from a content folder.</summary>
     /// <param name="directory">The content folder.</param>
     /// <param name="file">The content file name.</param>
@@ -182,8 +185,7 @@ internal static class AresContentReader
         {
             using Stream stream = File.OpenRead(path);
             T value = JsonSerializer.Deserialize<T>(stream, s_options) ?? throw new AresContentException($"{path} is empty (null).");
-            CheckNullEntries(value, null, string.Empty, path, new NullabilityInfoContext(), new HashSet<object>(ReferenceEqualityComparer.Instance));
-            return value;
+            return MisplacedNull(value, null, mayBeNull: false) is { } place ? throw new AresContentException($"{path}: {place.TrimStart('.')} must not be null") : value;
         }
         catch (JsonException error)
         {
@@ -198,103 +200,61 @@ internal static class AresContentReader
     /// <summary>The error for a file whose content contradicts itself.</summary>
     public static AresContentException Invalid(string directory, string file, string problem) => new($"{Path.Combine(directory, file)}: {problem}");
 
-    // System.Text.Json's RespectNullableAnnotations does not check elements of lists or values of dictionaries.
-    private static void CheckNullEntries(object value, NullabilityInfo? nullability, string location, string path, NullabilityInfoContext context, HashSet<object> visited)
+    // Where a null stands that the types don't allow, such as .kits[0].backpack[0], or null when there is none. The JSON reader itself checks
+    // neither the entries of lists and named groups nor the members that a constructor doesn't take.
+    private static string? MisplacedNull(object? value, NullabilityInfo? type, bool mayBeNull)
     {
-        if (value is string)
-        {
-            return;
-        }
-
-        Type type = value.GetType();
-        if (type.IsPrimitive || type.IsEnum || type == typeof(decimal) || type == typeof(DateTime) || type == typeof(DateTimeOffset)
-            || type == typeof(TimeSpan) || type == typeof(Guid) || type == typeof(Uri) || type == typeof(JsonElement))
-        {
-            return;
-        }
-
-        if (!type.IsValueType && !visited.Add(value))
-        {
-            return;
-        }
-
         switch (value)
         {
-            case IDictionary dictionary:
-            {
-                NullabilityInfo? valueNullability = nullability is { GenericTypeArguments.Length: 2 } ? nullability.GenericTypeArguments[1] : null;
-                bool allowNull = valueNullability?.ReadState == NullabilityState.Nullable;
-                foreach (DictionaryEntry entry in dictionary)
+            case null:
+                return mayBeNull ? null : string.Empty;
+            case IDictionary group:
+                NullabilityInfo? entryType = type?.GenericTypeArguments is [_, { } second] ? second : null;
+                foreach (DictionaryEntry entry in group)
                 {
-                    string key = entry.Key?.ToString() ?? string.Empty;
-                    string entryLocation = string.IsNullOrEmpty(location) ? key : $"{location}.{key}";
-                    if (entry.Value is null)
+                    if (MisplacedNull(entry.Value, entryType, entryType?.ReadState == NullabilityState.Nullable) is { } place)
                     {
-                        if (!allowNull)
-                        {
-                            throw new AresContentException($"{path}: {entryLocation} must not be null");
-                        }
-
-                        continue;
+                        return $".{entry.Key}{place}";
                     }
-
-                    CheckNullEntries(entry.Value, valueNullability, entryLocation, path, context, visited);
                 }
 
-                return;
-            }
-
+                return null;
             case IList list:
-            {
-                NullabilityInfo? elementNullability = nullability switch
-                {
-                    { ElementType: { } element } => element,
-                    { GenericTypeArguments.Length: 1 } => nullability.GenericTypeArguments[0],
-                    _ => null,
-                };
-                bool allowNull = elementNullability?.ReadState == NullabilityState.Nullable;
+                NullabilityInfo? itemType = type?.ElementType ?? (type?.GenericTypeArguments is [{ } only] ? only : null);
                 for (int index = 0; index < list.Count; index++)
                 {
-                    string itemLocation = $"{location}[{index}]";
-                    object? item = list[index];
-                    if (item is null)
+                    if (MisplacedNull(list[index], itemType, itemType?.ReadState == NullabilityState.Nullable) is { } place)
                     {
-                        if (!allowNull)
-                        {
-                            throw new AresContentException($"{path}: {itemLocation} must not be null");
-                        }
-
-                        continue;
+                        return $"[{index}]{place}";
                     }
-
-                    CheckNullEntries(item, elementNullability, itemLocation, path, context, visited);
                 }
 
-                return;
-            }
-        }
+                return null;
+            default:
+                foreach (ContentMember member in s_members.GetOrAdd(value.GetType(), MembersOf))
+                {
+                    if (MisplacedNull(member.Property.GetValue(value), member.Type, member.Type.WriteState != NullabilityState.NotNull) is { } place)
+                    {
+                        return $".{member.Name}{place}";
+                    }
+                }
 
-        foreach (PropertyInfo property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public))
-        {
-            if (property.GetIndexParameters().Length > 0 || !property.CanRead)
-            {
-                continue;
-            }
-
-            if (property.GetCustomAttribute<JsonIgnoreAttribute>() is { Condition: JsonIgnoreCondition.Always })
-            {
-                continue;
-            }
-
-            object? propertyValue = property.GetValue(value);
-            if (propertyValue is null)
-            {
-                continue;
-            }
-
-            string name = property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? property.Name;
-            string propertyLocation = string.IsNullOrEmpty(location) ? name : $"{location}.{name}";
-            CheckNullEntries(propertyValue, context.Create(property), propertyLocation, path, context, visited);
+                return null;
         }
     }
+
+    // The members of a type that a file fills in and that can hold a null, or something with a null in it.
+    private static ContentMember[] MembersOf(Type type)
+    {
+        NullabilityInfoContext context = new();
+        return
+        [
+            .. type.GetProperties(BindingFlags.Instance | BindingFlags.Public)
+                .Where(property => property is { CanWrite: true, PropertyType: { IsPrimitive: false, IsEnum: false } } && property.GetIndexParameters().Length == 0
+                    && property.GetCustomAttribute<JsonIgnoreAttribute>() is not { Condition: JsonIgnoreCondition.Always })
+                .Select(property => new ContentMember(property.GetCustomAttribute<JsonPropertyNameAttribute>()?.Name ?? property.Name, property, context.Create(property))),
+        ];
+    }
+
+    private sealed record ContentMember(string Name, PropertyInfo Property, NullabilityInfo Type);
 }

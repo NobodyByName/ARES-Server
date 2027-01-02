@@ -233,6 +233,19 @@ public sealed partial class AresContentTests : IDisposable
         Assert.Contains($"{AresContent.CosmeticSeedFile}: look.{firstKey} must not be null", message, StringComparison.Ordinal);
     }
 
+    [Theory]
+    [InlineData("unlockObjective")]
+    [InlineData("unlockQuest")]
+    public void A_null_in_place_of_a_default_is_refused_with_the_file_and_path(string member)
+    {
+        JsonNode root = JsonNode.Parse(File.ReadAllText(Path.Combine(ShippedContent.Directory, AresContent.CodexFile)))!;
+        root["categories"]![0]!["subCategories"]![0]!["entries"]![0]!["blocks"]![0]!["textEntries"]![0]![member] = null;
+        Write(AresContent.CodexFile, root.ToJsonString());
+
+        string message = Assert.Throws<AresContentException>(() => AresContent.Load(_directory)).Message;
+        Assert.Contains($"{AresContent.CodexFile}: categories[0].subCategories[0].entries[0].blocks[0].textEntries[0].{member} must not be null", message, StringComparison.Ordinal);
+    }
+
     [Fact]
     public void Null_entries_in_lists_declared_nullable_still_load()
     {
