@@ -233,7 +233,7 @@ public sealed class MeleeHits(RaidWorld raid)
         }
 
         RaidPlayer? victim = raid.Players.FirstOrDefault(candidate => raid.State.FindPlayer(candidate.Id)?.AiTarget == touch.Player);
-        if (victim is null)
+        if (victim is null || (attacker.Id != victim.Id && raid.AreFriends(attacker.Id, victim.Id)))
         {
             return;
         }

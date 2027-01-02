@@ -216,7 +216,7 @@ public sealed partial class RaidWorld
         ArcExplosion explosion = new(0, name, [], 0, false, "", 0, 0, "", 0, "", [damage], area, []);
         foreach ((ulong target, _, PlayerHit hit, Vector3D toward) in Arcs.Explode(explosion, place, owner, Clock(), thrown)?.Players ?? [])
         {
-            if (PlayerOf(target) is not { } player || (player.Id == owner.Id && !hurtsOwner))
+            if (PlayerOf(target) is not { } player || (player.Id == owner.Id && !hurtsOwner) || (owner.Id != 0 && player.Id != owner.Id && AreFriends(owner.Id, player.Id)))
             {
                 continue;
             }
