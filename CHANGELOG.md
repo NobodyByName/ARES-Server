@@ -26,7 +26,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   extracted with this version. [`arcs/reclaimer.json`](docs/content-files/arc-movement.md#docking-at-the-frigate) sets how many come and
   how they fly.
 - **The inside of the fallen Emperor** on Pendola Pass: a lift, doors and [containers with loot](docs/content-files/loot.md#containers-inside-the-fallen-emperor)
-  behind the gate. Its traps and its last fight are still missing. It needs game data extracted with this version.
+  behind the gate. Its traps, its cooling tower and its last fight are still missing, so in about half of the raids the way ends
+  after the first rooms. It needs game data extracted with this version.
 
 ### Changed
 
