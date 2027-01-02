@@ -1526,6 +1526,15 @@
         "249183902": {"title": "Take a photo of any farmland house around the Ruined Homestead"}
       }
     },
+    "487490555": {
+      "title": "Honor The Fallen",
+      "description": "Honor the fallen by setting off fireworks.",
+      "goals": {
+        "313115968": {"title": "Lay an offering for fallen raiders"},
+        "495638317": {"title": "Deal Damage to ARCs in Santa Maria Houses", "description": "Deal Damage to ARCs in Santa Maria Houses"},
+        "379110819": {"title": "Set off Fireworks"}
+      }
+    },
     "942776424": {
       "title": "Clear The Way",
       "description": "Clear the way for Raiders to head to dinner.",
@@ -13506,6 +13515,15 @@
       "goals": {
         "591046550": {"title": "Estude postos avançados antigos", "description": "Para construir postos avançados duradouros, é recomendável se inspirar nas poucas estruturas que ainda resistem de pé. Fotografe estruturas sobreviventes."},
         "249183902": {"title": "Tire uma foto de qualquer casa de fazenda em torno da Propriedade em Ruínas"}
+      }
+    },
+    "487490555": {
+      "title": "Honrando os Mortos",
+      "description": "Lance fogos de artifício para honrar aqueles que se foram.",
+      "goals": {
+        "313115968": {"title": "Coloque uma oferenda para Raiders que se foram"},
+        "495638317": {"title": "Dano causado em ARCs nas Casas Santa Maria", "description": "Dano causado em ARCs nas Casas Santa Maria"},
+        "379110819": {"title": "Lançar Fogos de Artifício"}
       }
     },
     "942776424": {

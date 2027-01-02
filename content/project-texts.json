@@ -58,6 +58,35 @@
         }
       }
     },
+    "857515987": {
+      "title": "Soul's Offering",
+      "description": "The time has come to honor Toledo's fallen. Raiders from the different contradas of Toledo – the industrious Ferrovians, the sealed off Vaultons, and the willful Murtetans – celebrate Soul's Offering by building shrines to the Raiders who came before.",
+      "longDescription": "As the fight against ARC rages on the surface, some in Toledo have paused to grapple with the past. Raiders from the different contradas of Toledo – the industrious Ferrovians, the sealed off Vaultons, and the willful Murtetans – celebrate Soul's Offering by building shrines to the Raiders who came before.",
+      "completedTitle": "Offerings completed",
+      "completedDescription": "The offerings are now complete. Raiders from all over Toledo are excited to see what the different contradas have come up with to honor the fallen.",
+      "about": {
+        "title": "Soul's Offering",
+        "description": "The time has come to honor Toledo's fallen. Raiders from the different contradas of Toledo – the industrious Ferrovians, the sealed off Vaultons, and the willful Murtetans – celebrate Soul's Offering by building shrines to the Raiders who came before."
+      },
+      "steps": {
+        "219110613": {
+          "title": "Construct Vaulto's Offering",
+          "description": "Collect supplies to help the residents of Vaulto build their offering."
+        },
+        "328979854": {
+          "title": "Construct Ferrovia's Offering",
+          "description": "Collect supplies to help the residents of Ferrovia build their offering."
+        },
+        "953749499": {
+          "title": "Construct Murteta's Offering",
+          "description": "Collect supplies to help the residents of Murteta build their offering."
+        },
+        "860855686": {
+          "title": "Honor The Fallen",
+          "description": "Set off a firework on the rooftop of the Santa Maria Houses to honor the fallen."
+        }
+      }
+    },
     "847532373": {
       "title": "Flickering Flames",
       "description": "The candles are burning bright in Speranza. For the first time, Celeste is gathering members of all four contradas to join in on the celebration of light. As ARC grows more ferocious on the surface, maintaining light in the darkness matters now more than ever.",
@@ -273,6 +302,35 @@
         "902145888": {
           "title": "Proteja o local de obras",
           "description": "Distraia e destrua máquinas ARC para permitir que os esforços de construção prossigam sem perturbações."
+        }
+      }
+    },
+    "857515987": {
+      "title": "Oferenda Espiritual",
+      "description": "Chegou o momento de honrar os falecidos de Toledo. Raiders das diferentes contradas de Toledo - os industriosos ferrovianos, os isolados vaultonos e os geniosos murtetanos - celebram a Oferenda Espiritual construindo altares para os Raiders que vieram antes.",
+      "longDescription": "Enquanto a luta contra as ARCs continua na superfície, alguns em Toledo pararam para prestar homenagem ao passado. Raiders das diferentes contradas de Toledo - os industriosos ferrovianos, os isolados vaultonos e os geniosos murtetanos - celebram a Oferenda Espiritual construindo altares para os Raiders que vieram antes.",
+      "completedTitle": "Oferendas concluídas",
+      "completedDescription": "As oferendas foram concluídas. Raiders de toda a Toledo estão animados para ver o que as diferentes contradas prepararam para honrar os que se foram.",
+      "about": {
+        "title": "Oferenda Espiritual",
+        "description": "Chegou o momento de honrar os falecidos de Toledo. Raiders das diferentes contradas de Toledo - os industriosos ferrovianos, os isolados vaultonos e os geniosos murtetanos - celebram a Oferenda Espiritual construindo altares para os Raiders que vieram antes."
+      },
+      "steps": {
+        "219110613": {
+          "title": "Construa a Oferenda de Vaulto",
+          "description": "Colete suprimentos para ajudar os residentes de Vaulto a montar sua oferenda."
+        },
+        "328979854": {
+          "title": "Construa a Oferenda de Ferrovia",
+          "description": "Colete suprimentos para ajudar os residentes de Ferrovia a montar sua oferenda."
+        },
+        "953749499": {
+          "title": "Construa a Oferenda de Murteta",
+          "description": "Colete suprimentos para ajudar os residentes de Murteta a montar sua oferenda."
+        },
+        "860855686": {
+          "title": "Honrando os Mortos",
+          "description": "Lance fogos de artifício no telhado das Casas Santa Maria para honrar aqueles que se foram."
         }
       }
     },

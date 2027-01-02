@@ -108,6 +108,58 @@
       "rewards": {"rewardedItems": []}
     },
     {
+      "id": 857515987,
+      "dataAssetId": 297555991,
+      "projectType": "SEASONAL",
+      "startDate": 1790553600,
+      "endDate": 1794787200,
+      "phases": [
+        {
+          "id": 715779290,
+          "steps": [
+            {
+              "id": 219110613,
+              "goals": [
+                {"id": 332344877, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 1, "targetIds": [156650833], "rewardPackage": {"rewardedItems": []}},
+                {"id": 763217684, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 2, "targetIds": [972768070], "rewardPackage": {"rewardedItems": []}},
+                {"id": 894328212, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 15, "targetIds": [1370841463], "rewardPackage": {"rewardedItems": []}},
+                {"id": 211732640, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 1, "targetIds": [-632888435], "rewardPackage": {"rewardedItems": []}}
+              ],
+              "rewardPackage": {"rewardedItems": [{"gameAssetId": 2026040918, "amount": 1, "durability": 1, "slots": ["", "", "", "6502b7e0-7146-4b6f-9662-a0cc3c27e840"], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -977121851, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -1681246336, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 1287783108, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 1642478286, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "6502b7e0-7146-4b6f-9662-a0cc3c27e840", "maxAmount": 0, "hideInUi": false}]}
+            },
+            {
+              "id": 328979854,
+              "goals": [
+                {"id": 841925822, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 3, "targetIds": [156650833], "rewardPackage": {"rewardedItems": []}},
+                {"id": 556178957, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 2, "targetIds": [973960941], "rewardPackage": {"rewardedItems": []}},
+                {"id": 834601190, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 15, "targetIds": [246081482], "rewardPackage": {"rewardedItems": []}},
+                {"id": 439093189, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 10, "targetIds": [1117029558], "rewardPackage": {"rewardedItems": []}}
+              ],
+              "rewardPackage": {"rewardedItems": [{"gameAssetId": -595016198, "amount": 1, "durability": 1, "slots": ["", "", "", "4078beea-7ba2-4b55-83c9-b153e6ba41a2"], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 794012045, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "4078beea-7ba2-4b55-83c9-b153e6ba41a2", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -518509289, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 1670090314, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -123856886, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}]}
+            },
+            {
+              "id": 953749499,
+              "goals": [
+                {"id": 264751278, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 2, "targetIds": [776203914], "rewardPackage": {"rewardedItems": []}},
+                {"id": 452239500, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 1, "targetIds": [-1794703304], "rewardPackage": {"rewardedItems": []}},
+                {"id": 199590018, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 1, "targetIds": [1369039748], "rewardPackage": {"rewardedItems": []}},
+                {"id": 217069280, "goalType": "CONTRIBUTE_AMOUNT_OF_ITEMS", "amount": 5, "targetIds": [-894995539], "rewardPackage": {"rewardedItems": []}}
+              ],
+              "rewardPackage": {"rewardedItems": [{"gameAssetId": 1123609629, "amount": 1, "durability": 1, "slots": ["", "", "", "", "f681e5b7-c05d-40f3-b85c-8fbeeb966a1e"], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -1878378455, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "f681e5b7-c05d-40f3-b85c-8fbeeb966a1e", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -319966965, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": 922097959, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -1616698820, "amount": 3, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}]}
+            },
+            {
+              "id": 860855686,
+              "goals": [
+                {"id": 707860071, "goalType": "COMPLETE_QUESTS", "amount": 1, "targetIds": [487490555], "rewardPackage": {"rewardedItems": []}}
+              ],
+              "rewardPackage": {"rewardedItems": [{"gameAssetId": -118664812, "amount": 1, "durability": 1, "slots": ["e149d003-be77-499f-8b9e-71d03d559c1e", "9a377518-fd4e-4823-a8ee-c2345c762052"], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -442893912, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -1350402568, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "e149d003-be77-499f-8b9e-71d03d559c1e", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -1983038574, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "9a377518-fd4e-4823-a8ee-c2345c762052", "maxAmount": 0, "hideInUi": false}, {"gameAssetId": -118664812, "amount": 1, "durability": 1, "slots": ["4edbddd8-f99e-4f90-84f7-22b232d95a71", "7117a916-b752-43ce-9742-79c4b8dfa1b8"], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": true}, {"gameAssetId": -1350402568, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "4edbddd8-f99e-4f90-84f7-22b232d95a71", "maxAmount": 0, "hideInUi": true}, {"gameAssetId": 2029056632, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "7117a916-b752-43ce-9742-79c4b8dfa1b8", "maxAmount": 0, "hideInUi": true}]}
+            }
+          ]
+        }
+      ],
+      "rewards": {"rewardedItems": []}
+    },
+    {
       "id": 847532373,
       "dataAssetId": -1732630574,
       "projectType": "SEASONAL",
@@ -734,6 +786,22 @@
       "rootObjectiveGameAssetId": 493656975,
       "questObjectiveNodes": [
         {"gameAssetId": 493656975, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"type": "DamageInstance", "amount": 10, "mapIds": [], "parameters": [{"name": "EnemyTargetType", "value": "3"}, {"name": "Item", "value": "1958396827"}, {"name": "ExcludeSquadDamage", "value": "false"}]}}
+      ]
+    },
+    {
+      "gameAssetId": 487490555,
+      "ownerGameAssetId": 0,
+      "cadence": "PROJECT",
+      "autoAccept": true,
+      "mapIds": [-1973721684],
+      "questEdges": [],
+      "acceptRewardPackage": {"rewardedItems": []},
+      "completeRewardPackage": {"rewardedItems": [{"gameAssetId": 1672558715, "amount": 1, "durability": 1, "slots": [], "aliasInstanceId": "", "maxAmount": 0, "hideInUi": false}]},
+      "rootObjectiveGameAssetId": 313115968,
+      "questObjectiveNodes": [
+        {"gameAssetId": 313115968, "kind": "SEQUENCE", "childGameAssetIds": [495638317, 379110819]},
+        {"gameAssetId": 495638317, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"type": "Damage", "amount": 300, "mapIds": [], "parameters": [{"name": "Target", "value": "414712737"}, {"name": "EnemyTargetType", "value": "1"}, {"name": "POIVolume", "value": "-345760864"}, {"name": "ExcludeSquadDamage", "value": "false"}]}},
+        {"gameAssetId": 379110819, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"type": "Use", "amount": 1, "mapIds": [], "parameters": [{"name": "Item", "value": "-1616698820"}, {"name": "POIVolume", "value": "-345760864"}, {"name": "SecondaryUse", "value": "false"}]}}
       ]
     },
     {

@@ -23,9 +23,9 @@ public sealed class ProjectContentTests : IDisposable
     {
         AresContent content = ShippedContent.Value;
 
-        Assert.Equal([("Trophy Display", 5, 0), ("Sheltered Retreat", 3, 2), ("Flickering Flames", 3, 1), ("The Guests Have Arrived", 5, 3), .. Enumerable.Repeat(("Expedition", 6, 1), 5)],
+        Assert.Equal([("Trophy Display", 5, 0), ("Sheltered Retreat", 3, 2), ("Soul's Offering", 4, 1), ("Flickering Flames", 3, 1), ("The Guests Have Arrived", 5, 3), .. Enumerable.Repeat(("Expedition", 6, 1), 5)],
             content.Projects.All.Select(project => (content.ProjectTexts.Title(project.Id), project.Steps.Count, project.Goals.Count(goal => goal.GoalType == ProjectGoalTypes.CompleteQuests))));
-        Assert.Equal([content.Projects.All[2].Id], content.Projects.All[3].Prerequisites.Select(id => (int)id));
+        Assert.Equal([content.Projects.All[3].Id], content.Projects.All[4].Prerequisites.Select(id => (int)id));
         IReadOnlyList<(string Key, string English, string Text)> words = content.ProjectTexts.Of("pt-BR");
         ProjectDescription retreat = content.Projects.All[1].Description;
         Assert.Equal(("Sheltered Retreat", "Retiro Protegido"), words.Where(word => word.Key == retreat.Title).Select(word => (word.English, word.Text)).Single());

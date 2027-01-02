@@ -13,3 +13,4 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | Content | Status | Details |
 | --- | --- | --- |
 | <a id="content-root-11-0-0"></a>Flickering Flames | Working | The operator switches it on and off, by hand or by date, and its Reward Pass and its two projects open and close with it. A live run showed the banner of the main menu, the pass and the first project. Its own screen and currency are missing. |
+| <a id="content-root-11-0-1"></a>Soul's Offering | Present | Built, but not yet seen in a live run: the operator switches it on and off, and its project opens and closes with it. |

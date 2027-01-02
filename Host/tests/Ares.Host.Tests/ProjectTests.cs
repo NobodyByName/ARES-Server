@@ -266,9 +266,9 @@ public sealed class ProjectTests : IDisposable
 
         // Each by its own calls, with the items it asks for in the stash and its quests done in raids. The Expeditions have a test of their own.
         ProjectDefinition[] projects = [.. catalog.Projects.All.Where(project => !project.IsExpedition)];
-        DateTimeOffset open = DateTimeOffset.FromUnixTimeSeconds(projects.Max(project => project.Description.StartDate) + 1);
         foreach (ProjectDefinition project in projects)
         {
+            DateTimeOffset open = DateTimeOffset.FromUnixTimeSeconds(project.Description.StartDate + 1);
             string id = Done(store.StartProject(new ProjectRequest { ProjectAssetId = project.Id }, open)).Project!.ProjectId;
             foreach (ProjectStep step in project.Steps)
             {
@@ -296,7 +296,7 @@ public sealed class ProjectTests : IDisposable
         Assert.All(store.ProjectsResponse(s_now).Projects, project => Assert.Equal(ProjectStates.Completed, project.State));
         HashSet<long> had = [.. got.Select(item => catalog.AssetId(item.Type)), .. store.Inventory.Unlocks, .. store.Inventory.Cosmetics!.Owned, .. store.Inventory.Wallet.Select(item => catalog.AssetId(item.Type))];
         long[] promised = [.. projects.SelectMany(project => project.Rewards).SelectMany(package => package.RewardedItems ?? []).Select(reward => reward.GameAssetId).Distinct()];
-        Assert.Equal(5, got.Count(item => item.Skin is not null));
+        Assert.Equal(8, got.Count(item => item.Skin is not null));
         Assert.DoesNotContain(promised, asset => !had.Contains(asset) && !catalog.IsSkin(asset));
         Assert.DoesNotContain(store.Inventory.Unlocks, asset => store.Snapshot.Items.All(item => item.GameAssetId != asset));
         return;

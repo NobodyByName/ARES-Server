@@ -1,6 +1,12 @@
 {
   "events": [
     {
+      "name": "Soul's Offering",
+      "state": "dates",
+      "rewardPasses": [],
+      "projects": [857515987]
+    },
+    {
       "name": "Flickering Flames",
       "state": "dates",
       "rewardPasses": [105471473],

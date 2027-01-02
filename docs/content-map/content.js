@@ -539,7 +539,7 @@ globalThis.AresContent = {
               "name": "Projects",
               "id": "projects",
               "status": "working",
-              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The two projects of Flickering Flames are open while the event is on. A full stash takes rewards over its slots, like those of quests. The console finishes a project."
+              "note": "Players begin a project, give items away, finish its steps and get every reward; Trophy Display was shown in a live run, with its last three steps finished from the console. A project's quest shows in the menu, but doing one in a raid is not yet shown in a live run. The projects of Soul's Offering and Flickering Flames are open while their event is on. A full stash takes rewards over its slots, like those of quests. The console finishes a project."
             },
             {
               "name": "Trials",
@@ -9994,8 +9994,8 @@ globalThis.AresContent = {
         {
           "name": "Soul's Offering",
           "technical": "Project_SoulsOffering",
-          "status": "missing",
-          "note": "The project of an event in autumn 2026. Not among the projects ARES has."
+          "status": "present",
+          "note": "Built, but not yet seen in a live run: its four steps, their rewards and its quest at the Santa Maria Houses in Buried City, which ends with a Fireworks Box. It is open while the event is on."
         },
         {
           "name": "Expedition",
@@ -11607,6 +11607,11 @@ globalThis.AresContent = {
               "name": "Flickering Flames",
               "status": "working",
               "note": "The operator switches it on and off, by hand or by date, and its Reward Pass and its two projects open and close with it. A live run showed the banner of the main menu, the pass and the first project. Its own screen and currency are missing."
+            },
+            {
+              "name": "Soul's Offering",
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: the operator switches it on and off, and its project opens and closes with it."
             }
           ]
         }

@@ -31,6 +31,10 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
 - **Walks you trained yourself:** a Leaper, a Bastion, a Bombardier or a Bully can walk as it learned to with
   [ARES's training](WalkTraining/README.md). [One command](docs/content-files/arc-movement.md#walks-trained-with-ares) puts a walk
   into `my-changes/`. An ARES-Editor older than this version doesn't open with one in there.
+- **The event Soul's Offering** with its project for the fallen of Toledo: give items to build a shrine, then set off fireworks at the
+  Santa Maria Houses in Buried City. It is off, as the official one is over: `event on Soul's Offering` in the console opens it.
+- **Nine items of Pendola Pass**, such as the Insulation Roll and the Laser Level, lie there and in its containers. Before, they
+  dropped nowhere.
 - **Four more hooks for [plugins](docs/plugins.md#what-a-plugins-code-can-do)** (level 3): whom ARCs notice, how much damage players
   and ARCs take, and how much loot a raid has. A plugin can also mark a player for everybody else.
 

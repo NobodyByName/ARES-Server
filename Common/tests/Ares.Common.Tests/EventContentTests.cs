@@ -20,19 +20,17 @@ public sealed class EventContentTests : IDisposable
     }
 
     [Fact]
-    public void The_shipped_event_leaves_its_pass_and_projects_their_dates()
+    public void The_shipped_events_leave_their_pass_and_projects_their_dates()
     {
         AresContent content = ShippedContent.Value;
 
-        Assert.Equal(2, content.Events.All.Count);
-        LiveEvent live = content.Events.All[0];
-        LiveEvent expeditions = content.Events.All[1];
-
-        Assert.Equal(("Expeditions", LiveEventStates.Off), (expeditions.Name, expeditions.State));
-        Assert.Equal(expeditions.Projects, content.Projects.All.Where(project => project.IsExpedition).Select(project => project.Id));
-        Assert.Equal(("Flickering Flames", LiveEventStates.Dates, null, null), (live.Name, live.State, live.StartAt, live.EndAt));
-        Assert.Equal(["Flickering Flames"], content.RewardPasses.Passes.Where(pass => live.RewardPasses.Contains(pass.BattlePassId)).Select(pass => pass.Name));
-        Assert.Equal(live.Projects, content.Projects.All.Where(project => project.Description.ProjectType == "SEASONAL").Select(project => project.Id));
+        Assert.Equal(
+            [("Soul's Offering", LiveEventStates.Dates, null, null), ("Flickering Flames", LiveEventStates.Dates, null, null), ("Expeditions", LiveEventStates.Off, (long?)null, (long?)null)],
+            content.Events.All.Select(live => (live.Name, live.State, live.StartAt, live.EndAt)));
+        LiveEvent[] seasonal = [.. content.Events.All.Take(2)];
+        Assert.Equal(content.Events.All[2].Projects, content.Projects.All.Where(project => project.IsExpedition).Select(project => project.Id));
+        Assert.Equal(seasonal.SelectMany(live => live.Projects), content.Projects.All.Where(project => project.Description.ProjectType == "SEASONAL").Select(project => project.Id));
+        Assert.Equal(["Flickering Flames"], content.RewardPasses.Passes.Where(pass => seasonal.Any(live => live.RewardPasses.Contains(pass.BattlePassId))).Select(pass => pass.Name));
     }
 
     [Fact]
@@ -80,7 +78,7 @@ public sealed class EventContentTests : IDisposable
         ShippedContent.CopyTo(_directory);
         TestRewardPasses.Write(_directory, "points");
 
-        Assert.Equal([Pass], AresContent.Load(_directory).Events.All[0].RewardPasses);
+        Assert.Equal([Pass], AresContent.Load(_directory).Events.All.Single(live => live.Name == "Flickering Flames").RewardPasses);
     }
 
     private void Refused(string problem, params IReadOnlyList<LiveEvent> events)

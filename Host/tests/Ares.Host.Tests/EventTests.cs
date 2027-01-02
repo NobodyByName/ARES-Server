@@ -265,13 +265,30 @@ public sealed class EventTests : IDisposable
             Assert.InRange(project.GetProperty("endDate").GetInt64() - DateTimeOffset.UtcNow.ToUnixTimeSeconds(), (30 * 86_400) - 60, 31 * 86_400);
         });
 
-        host.Catalog.Events.Switch(host.Catalog.Events.All[0], LiveEventStates.Off);
+        host.Catalog.Events.Switch(flames, LiveEventStates.Off);
         Assert.False(await Open(host, bearer, pass));
         Assert.Equal(HttpStatusCode.BadRequest, (await host.Post(ProgressionPaths.StartProject, new { projectAssetId = flames.Projects[0] }, bearer)).StatusCode);
         return;
 
         static async Task<bool> Open(HostHarness host, string bearer, long pass) => (await HostHarness.Json(await host.Get(ProgressionPaths.BattlePasses, bearer)))
             .GetProperty("battlePassStates").EnumerateArray().Any(state => state.GetProperty("battlePassId").GetInt64() == pass);
+    }
+
+    [RealDataFact]
+    public async Task Souls_Offering_can_be_begun_while_its_event_is_on()
+    {
+        await using HostHarness host = new();
+        await host.InitializeAsync();
+        LiveEvent offering = host.Catalog.Events.All.Single(live => live.Name == "Soul's Offering");
+        string bearer = await host.SignIn();
+        Assert.Equal(HttpStatusCode.BadRequest, await Begin(host, bearer, offering));
+
+        host.Catalog.Events.Switch(offering, LiveEventStates.On);
+        Assert.Equal(HttpStatusCode.OK, await Begin(host, bearer, offering));
+        return;
+
+        static async Task<HttpStatusCode> Begin(HostHarness host, string bearer, LiveEvent live) =>
+            (await host.Post(ProgressionPaths.StartProject, new { projectAssetId = Assert.Single(live.Projects) }, bearer)).StatusCode;
     }
 
     private static IEnumerable<(long Pass, bool Active, int Claimed)> States(BattlePassReconcileResponse response) =>

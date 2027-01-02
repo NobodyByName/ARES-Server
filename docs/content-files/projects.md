@@ -85,4 +85,4 @@ the quests of the projects.
 
 ## Not like the official game
 
-- The two projects of Flickering Flames are open while [their event](events.md) is on.
+- The project of Soul's Offering and the two of Flickering Flames are open while [their event](events.md) is on.

@@ -10,7 +10,7 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | --- | --- | --- |
 | <a id="content-root-9-0"></a>Sheltered Retreat | Present | Every step can be done and gives its rewards. It leads to the Outpost. A live run began it; its raid quests are not yet shown in one. |
 | <a id="content-root-9-1"></a>Trophy Display | Working | Every step can be done and gives its rewards. A live run gave items for the first two steps and finished the others from the console. |
-| <a id="content-root-9-2"></a>Soul's Offering | Not implemented | The project of an event in autumn 2026. Not among the projects ARES has. |
+| <a id="content-root-9-2"></a>Soul's Offering | Present | Built, but not yet seen in a live run: its four steps, their rewards and its quest at the Santa Maria Houses in Buried City, which ends with a Fireworks Box. It is open while the event is on. |
 
 <a id="content-root-9-3"></a>
 

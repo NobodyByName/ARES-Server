@@ -1,8 +1,12 @@
+using Ares.Common.Game.Loot;
+using Ares.Common.Game.Projects;
 using Ares.Common.Game.Quests;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
+using Ares.Raid.World;
 using Ares.Raid.World.Actors;
 using Ares.Raid.World.Quests;
+using Ares.Structs.Backend.Progression;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
@@ -114,6 +118,30 @@ public sealed class ShippedQuestTests
         Assert.All(quests, quest => Assert.True(quest.Root.IsDone(goal => quest.Goals[goal].Action?.Amount ?? 0), quest.Description.Title));
     }
 
+    [RealDataFact]
+    public void Every_item_Souls_Offering_asks_for_is_on_a_map_or_in_ARCs_or_sold_by_a_trader()
+    {
+        GameDataSet data = RealGameData.Require();
+        Assert.SkipWhen(data.LeftOutMaps.Length > 0, "The game data has not every map.");
+        RaidGameData[] raids = [.. data.RaidMaps.Select(map => RealMaps.Game(map.World))];
+        IEnumerable<LootListItem> arcs = raids[0].ArcLoot.Arcs.Values.SelectMany(list => list.Guaranteed.Concat(list.Extra));
+        HashSet<long> found =
+        [
+            .. raids.SelectMany(raid => Distinct(raid.Map.LootSockets.Select(socket => socket.ContainerTag)).SelectMany(raid.LootRolls.Candidates)).Select(item => item.AssetId),
+            .. raids.SelectMany(raid => Distinct(raid.Map.LooseItemSockets.Select(socket => socket.Tag)).SelectMany(raid.LooseRolls.TableItems)).Select(item => item.AssetId),
+            .. arcs.Select(entry => entry.Item.AssetId),
+            .. ShippedContent.Value.TraderOffers.SelectMany(offer => offer.RewardPackage.RewardedItems).Select(item => item.GameAssetId),
+        ];
+
+        ProjectDefinition offering = ShippedContent.Value.Projects.All.Single(project => project.Id == 857515987);
+        Assert.Equal([], offering.Goals.Where(goal => goal.GoalType == ProjectGoalTypes.ContributeItems).SelectMany(goal => goal.TargetIds).Where(item => !found.Contains(item)));
+        QuestGoal light = ShippedContent.Value.Projects.Quests.Single(quest => quest.Id == 487490555).Goals.Values.Single(goal => goal.Action?.Type == QuestActionTypes.Use);
+        Assert.Contains(light.Action!.Number(QuestParameters.Item), found);
+        return;
+
+        static IEnumerable<string> Distinct(IEnumerable<string> tags) => tags.Distinct(StringComparer.OrdinalIgnoreCase);
+    }
+
     /// <summary>When this fails for a Trial raids count now, take it off the list.</summary>
     [RealDataFact]
     public void Every_Trial_can_be_done_on_a_map_but_those_known_to_be_missing()
@@ -205,6 +233,7 @@ public sealed class ShippedQuestTests
                 RaidGoalKind.Ping => Enemies(goal).Any() || Areas(goal.Target).Any(),
                 RaidGoalKind.Photo => _photos.Find(goal.Target).Any(target => goal.Place == 0 || _places.Contains(goal.Place, target.Location)),
                 RaidGoalKind.Own or RaidGoalKind.Heal => Has(goal.Item),
+                RaidGoalKind.UseItem => data.Items.DeployableTraps.Any(trap => DeployedTraps.KindOf(trap.ActorClass) is not null && data.QuestTargets.IsItem(goal.Item, data.Items.ByTechnicalName[trap.TechnicalName])),
                 RaidGoalKind.Extract => true,
                 _ => false,
             };
