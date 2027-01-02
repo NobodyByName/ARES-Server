@@ -53,7 +53,7 @@ except ImportError as problem:
 
 import torch  # noqa: E402
 
-from field import BEGAN, DONE, FELL, Field, Gone  # noqa: E402
+from field import BEGAN, DONE, FELL, Field, Gone, feet_at  # noqa: E402
 from learner import Learner  # noqa: E402
 from memory import Memory  # noqa: E402
 from pause import Pause  # noqa: E402
@@ -73,7 +73,7 @@ class Run:
         self.learner = Learner(recipe, self.field, self.device)
         if kept:
             self.learner.load(kept["learner"])
-        self.rewards = Rewards(self.field.report_names, self.field.seconds)
+        self.rewards = Rewards(self.field.report_names, self.field.seconds, self.field.feet, recipe.get("steps", {}))
         self.sums, self.summed = {}, 0
         self.judging = None
         self.stopped = False
@@ -110,7 +110,7 @@ class Run:
             state = states[:, 0]
             phase = self.phase_at(self.decisions)
             if actions is not None:
-                parts = self.rewards.parts(reports, state, felt, actions, before)
+                parts = self.rewards.parts(reports, state, states[:, 1] < 0, felt, actions, before)
                 counts = state != BEGAN
                 memory.end(actions, self.rewards.total(parts, phase["rewards"]), (state != FELL).float(), counts)
                 before = torch.where(counts.unsqueeze(1), actions, 0)
@@ -148,7 +148,7 @@ class Run:
                 field.start_step(None)
                 continue
 
-            memory.add(felt, seen, self.styled(reports, states))
+            memory.add(felt, seen, self.styled(reports, states, felt))
             learner.policy.scale.learn(felt)
             actions = learner.act(felt, seen)
             field.start_step(actions.cpu().numpy())
@@ -158,10 +158,13 @@ class Run:
                     yield learner.batch(memory)
                     learner.learned()
 
-    def styled(self, reports, states):
-        """How much each is to look like the made-up walk now: that one only walks, and only over level ground."""
+    def styled(self, reports, states, felt):
+        """How much each is to look like the made-up walk now: that one only walks, only over level ground, and has all of its legs."""
         elsewhere = self.recipe.get("style", {}).get("elsewhere", 0.3)
-        return torch.where(reports[:, self.field.report_names["wanted"]] > 0, torch.where(states[:, 1] < 0, 1.0, elsewhere), 0.0)
+        walks = reports[:, self.field.report_names["wanted"]] > 0
+        if missing := self.recipe.get("lesson", {}).get("missing", 0):
+            walks &= (felt[:, feet_at(self.field.feet)].unflatten(1, (-1, 3)) != missing).any(2).all(1)
+        return torch.where(walks, torch.where(states[:, 1] < 0, 1.0, elsewhere), 0.0)
 
     def upload(self, table):
         return torch.from_numpy(table).to(self.device)
@@ -216,6 +219,9 @@ class Run:
         file = (options.start if options.start and not (self.out / "state.pt").exists() else self.out) / "state.pt"
         self.until = options.minutes or 0
         if not file.exists():
+            # Otherwise it would quietly start with nothing.
+            if options.start:
+                sys.exit(f"There is no run to start from in {options.start.resolve()}: it has no state.pt.")
             return {}
         state = torch.load(file, map_location=self.device, weights_only=True)
         if file.parent == self.out:

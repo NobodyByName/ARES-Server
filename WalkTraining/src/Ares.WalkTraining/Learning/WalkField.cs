@@ -43,7 +43,7 @@ public sealed unsafe class WalkField : IDisposable
         _pupils = [.. Enumerable.Range(0, count).Select(index => new WalkPupil(subject, gaits, pool, exercise, unchecked(seed + (index * SeedStep))))];
         _parallel = new ParallelOptions { MaxDegreeOfParallelism = threads };
         Layout = new WalkFieldLayout(count, walk.Actions, walk.Features, walk.Sight.Points, ArcTrainedWalk.PointValues, Enum.GetValues<WalkPupilNumber>().ToDictionary(static number => number.ToString(), static number => (int)number),
-            WalkPupilReport.Count, lesson.DecisionsPerSecond, walk.WeightCount(), WalkGroundPool.Kinds);
+            WalkPupilReport.Count, lesson.DecisionsPerSecond, walk.WeightCount(), WalkGroundPool.Kinds, subject.Frame.Limbs.Length);
         using (FileStream made = File.Create(file))
         {
             made.SetLength(Layout.Bytes);
@@ -100,13 +100,15 @@ public sealed unsafe class WalkField : IDisposable
 /// <param name="Features">How many values it feels.</param>
 /// <param name="Points">How many points it sees.</param>
 /// <param name="PointValues">How many values a point has.</param>
-/// <param name="ReportNames">Where the reports say what, by name; the names that start with First are the first of four feet.</param>
+/// <param name="ReportNames">Where the reports say what, by name; the names that start with First are the first of its feet.</param>
 /// <param name="Reports">How many values a report has.</param>
 /// <param name="DecisionsPerSecond">How often each decides.</param>
 /// <param name="Weights">How many weights the network has.</param>
 /// <param name="GroundNames">The kinds of ground by name, in the order of their numbers.</param>
+/// <param name="Feet">How many feet each has.</param>
 public sealed record WalkFieldLayout(
-    int Count, int Actions, int Features, int Points, int PointValues, IReadOnlyDictionary<string, int> ReportNames, int Reports, double DecisionsPerSecond, int Weights, IReadOnlyList<string> GroundNames)
+    int Count, int Actions, int Features, int Points, int PointValues, IReadOnlyDictionary<string, int> ReportNames, int Reports, double DecisionsPerSecond, int Weights, IReadOnlyList<string> GroundNames,
+    int Feet)
 {
     /// <summary>How many whole numbers say how an ARC goes on: its state, the kind of ground it is on (-1 for level ground), the kind it learns on (-1 for none) and its level there.</summary>
     public const int States = 4;

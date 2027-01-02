@@ -60,8 +60,9 @@ class Learner:
 
         self.style = None
         if style := recipe.get("style"):
-            speeds = [recipe["phases"][-1]["exercise"][name] for name in ("slowest", "fastest")]
-            self.style = Style(style, MadeUpWalk(style, speeds, field.resting_feet(), field.seconds, device), device)
+            exercise = recipe["phases"][-1]["exercise"]
+            walk = MadeUpWalk(style, [exercise["slowest"], exercise["fastest"]], field.resting_feet(), field.seconds, device, exercise.get("sideways", 0))
+            self.style = Style(style, walk, device)
 
     def train(self, batches):
         judged = [self.style.reward, self.style.loss] if self.style else []

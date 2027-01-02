@@ -82,6 +82,21 @@ public sealed class QuickItemSwitchTests
         Assert.Equal(0, weapons.ShotsFired);
     }
 
+    /// <summary>Without a gun the client crashes when two stacks swap at once, so one is put away and the other drawn.</summary>
+    [Fact]
+    public void Another_stack_of_the_same_item_is_drawn_after_the_one_in_hand_is_put_away_without_a_gun()
+    {
+        HealingItemDefinition bandage = HealingItemUseTests.Bandage();
+        (RaidWeapons weapons, _, Dictionary<Guid, ulong> objects) = Carry(Asset(bandage), Asset(bandage), armed: false);
+        Assert.Null(Run(weapons, objects, Second, 2));
+        int from = Slot(weapons, Switched - 1, objects, bandage);
+        int to = Slot(weapons, Last, objects, bandage);
+
+        Assert.NotEqual(from, to);
+        AssertPutAwayThenDrawn(weapons, objects, Switched, from, to, bandage);
+        Assert.Equal((to, NoItem, from, WeaponProtocol.UnarmedHandle, WeaponProtocol.EquipPhaseIdle, 0UL, WeaponProtocol.UnarmedHandle), Fields(weapons, Last, objects));
+    }
+
     [Fact]
     public void The_offhand_ferro_is_drawn_back_over_its_offhand_draw_time_and_fires_only_once_idle()
     {
@@ -147,6 +162,27 @@ public sealed class QuickItemSwitchTests
         Assert.Equal((to, to, from, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Pressed, objects));
         Assert.Equal((to, NoItem, to, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Pressed + 1, objects));
         Assert.Single(Nodes(weapons, Pressed + 1, objects));
+    }
+
+    /// <summary>Without a gun the next stack is drawn once the used-up one is put away, and the used-up one's node is gone after that.</summary>
+    [Fact]
+    public void Another_stack_is_drawn_after_the_one_used_up_in_hand_is_put_away_without_a_gun()
+    {
+        HealingItemDefinition bandage = HealingItemUseTests.Bandage();
+        (RaidWeapons weapons, RaidInventory inventory, Dictionary<Guid, ulong> objects) = Carry(Asset(bandage), Asset(bandage), armed: false);
+        DrawFirst(weapons, objects);
+        int from = Slot(weapons, Pressed - 1, objects, bandage);
+        Assert.True(inventory.TakeFrom(inventory.Containers[inventory.Belt].Items[0]!.Id, 3));
+        for (uint frame = Pressed; frame <= Last; frame++)
+        {
+            weapons.Apply(new WeaponInput(frame, Allowed, First, 1), objects);
+        }
+
+        int to = Slot(weapons, Last, objects, bandage);
+        Assert.NotEqual(from, to);
+        AssertPutAwayThenDrawn(weapons, objects, Pressed, from, to, bandage);
+        Assert.Equal((to, NoItem, to, WeaponProtocol.UnarmedHandle, WeaponProtocol.EquipPhaseIdle, 0UL, WeaponProtocol.UnarmedHandle), Fields(weapons, Last, objects));
+        Assert.Single(Nodes(weapons, Last, objects));
     }
 
     /// <summary>
@@ -222,20 +258,24 @@ public sealed class QuickItemSwitchTests
         return (weapons, objects);
     }
 
-    // The Ferro is carried, with three of each item in the belt.
-    private static (RaidWeapons Weapons, RaidInventory Inventory, Dictionary<Guid, ulong> Objects) Carry(long first, long second)
+    // The Ferro is carried unless the raider is unarmed, with three of each item in the belt.
+    private static (RaidWeapons Weapons, RaidInventory Inventory, Dictionary<Guid, ulong> Objects) Carry(long first, long second, bool armed = true)
     {
         RaidInventory inventory = new(TestGameData.Items,
-            HealingItemUseTests.AddBeltItem(HealingItemUseTests.AddBeltItem(WeaponTests.WithWeapons(), 0, first, 3), 1, second, 3));
+            HealingItemUseTests.AddBeltItem(HealingItemUseTests.AddBeltItem(armed ? WeaponTests.WithWeapons() : InventoryTests.StandardLoadout(), 0, first, 3), 1, second, 3));
         ContainerItem?[] slots = [.. inventory.Containers[inventory.Loadout].Items];
         ContainerItem?[] belt = [.. inventory.Containers[inventory.Belt].Items];
         Dictionary<Guid, ulong> objects = new()
         {
-            [slots[InventoryBlackboard.Firearm1Slot]!.Id] = Ferro,
             [slots[InventoryBlackboard.UnarmedSlot]!.Id] = Unarmed,
             [belt[0]!.Id] = First,
             [belt[1]!.Id] = Second,
         };
+        if (slots[InventoryBlackboard.Firearm1Slot] is { } gun)
+        {
+            objects[gun.Id] = Ferro;
+        }
+
         return (new RaidWeapons(inventory, TestGameData.Data), inventory, objects);
     }
 
@@ -283,6 +323,19 @@ public sealed class QuickItemSwitchTests
             (int)Field(node, WeaponProtocol.InventoryUnequipFromField), (int)Field(node, WeaponProtocol.InventoryOffhandField),
             (int)Field(node, WeaponProtocol.InventoryEquipPhaseField), Field(node, WeaponProtocol.InventoryEquipTimerField) ^ 0x80000000U,
             (int)Field(node, WeaponProtocol.InventoryLastWantedField));
+    }
+
+    // A raider without a gun puts the item in hand away from the start frame on, then draws the other stack; empty hands stay the offhand.
+    private static void AssertPutAwayThenDrawn(RaidWeapons weapons, Dictionary<Guid, ulong> objects, uint start, int from, int to, HealingItemDefinition item)
+    {
+        ulong unequip = Units(Times(item).UnequipSeconds);
+        ulong equip = Units(Times(item).EquipSeconds);
+        uint drawn = start + Ticks(unequip);
+        Assert.All(Enumerable.Range((int)start, (int)(Ticks(unequip) + Ticks(equip))).Select(frame => (uint)frame), frame =>
+            Assert.Equal(frame < drawn
+                ? (from, to, from, WeaponProtocol.UnarmedHandle, WeaponProtocol.EquipPhaseUnequipping, unequip - Elapsed(frame - start), WeaponProtocol.UnarmedHandle)
+                : (to, NoItem, from, WeaponProtocol.UnarmedHandle, WeaponProtocol.EquipPhaseEquipping, equip - Elapsed(frame - drawn), WeaponProtocol.UnarmedHandle),
+                Fields(weapons, frame, objects)));
     }
 
     private static List<PendulumVariable> Nodes(RaidWeapons weapons, uint frame, Dictionary<Guid, ulong> objects) =>

@@ -2,4 +2,5 @@
 /runs/
 /emote/
 /venv/
+/downloads/
 __pycache__/

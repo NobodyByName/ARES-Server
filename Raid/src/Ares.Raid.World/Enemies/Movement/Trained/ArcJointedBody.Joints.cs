@@ -15,10 +15,13 @@ internal sealed partial class ArcJointedBody
 
     /// <summary>What the drives of a leg did during the last tick.</summary>
     /// <param name="limb">The leg.</param>
-    /// <returns>How hard they pulled all together (kg·cm²/s), and the work they did on the leg (kg·cm²/s²): below 0 when they braked it.</returns>
-    public (double Pull, double Work) Effort(int limb)
+    /// <returns>
+    /// How hard they pulled all together (kg·cm²/s), the work they did on the leg (kg·cm²/s²), below 0 when they braked it,
+    /// and how much of the pull was the knee's.
+    /// </returns>
+    public (double Pull, double Work, double Knee) Effort(int limb)
     {
-        (double pull, double work) = (0, 0);
+        (double pull, double work, double knee) = (0, 0, 0);
         foreach (ref readonly Joint joint in _joints.AsSpan(0, _jointCount))
         {
             if (ArcWalkerFrame.LimbOf(joint.Second) != limb)
@@ -35,12 +38,14 @@ internal sealed partial class ArcJointedBody
                     continue;
                 }
 
-                pull += Math.Abs(push.Strength) * push.SecondArm.Length();
+                double pulls = Math.Abs(push.Strength) * push.SecondArm.Length();
+                pull += pulls;
+                knee += joint.Second == ArcWalkerFrame.LowerOf(limb) ? pulls : 0;
                 work += push.Strength * (Vector3.Dot(push.SecondArm, second) - Vector3.Dot(push.FirstArm, first));
             }
         }
 
-        return (pull, work);
+        return (pull, work, knee);
     }
 
     // Every sweep goes from leg to leg, each from its foot up, and then to the head: the joint that pushes last is off by the least.

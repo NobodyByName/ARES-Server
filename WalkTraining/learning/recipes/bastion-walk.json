@@ -1,0 +1,38 @@
+{
+  "about": "A Bastion that walks on its six legs, half of the time one way while it faces another, over level ground.",
+  "seed": 1,
+  "pupils": 2048,
+  "decisions": 25,
+  "saveMinutes": 5,
+  "lesson": {
+    "arc": "Bastion", "faces": true, "pointLayers": [32, 64], "layers": [512, 256, 128], "points": 64, "rays": 3,
+    "stiffness": 60000, "damping": 5000, "mostForce": 1.5e7, "mostSpeed": 250
+  },
+  "steps": { "air": 0.25, "apart": 0.8 },
+  "phases": [
+    {
+      "from": 0,
+      "exercise": {
+        "seconds": 20, "orderSeconds": 6, "standing": 0.08, "turning": 0.08, "sideways": 0.5, "slowest": 100, "fastest": 220, "bends": 60, "strideSeconds": 1.1,
+        "push": 100, "pushSeconds": 5, "lowest": 0.5, "steepest": 40
+      },
+      "rewards": {
+        "pace": 3, "speed": 2, "alive": 0.7, "steps": 2, "stride": 6, "calm": 6, "fell": 5, "facing": 1, "aside": 0.1, "height": 5, "tilt": 1,
+        "work": 0.15, "pull": 0.01, "landing": 0.1, "jerk": 0.1, "scrape": 0.5, "still": 0.3, "stomp": 0.1, "swing": 0.15
+      }
+    }
+  ],
+  "learning": { "memory": 3, "batch": 4096, "updates": 3, "average": 0.9995, "gamma": 0.97, "tau": 0.01, "rate": 0.0003, "entropy": -0.4, "alpha": 0.01 },
+  "style": {
+    "weight": 4, "cycle": 1.1, "height": 127, "bob": 5, "surge": 10, "pitch": 0, "roll": 0, "rock": 1.5,
+    "feet": [
+      { "after": 0.0, "stands": 0.57, "lifts": 45 },
+      { "after": 0.3, "stands": 0.57, "lifts": 45 },
+      { "after": 0.6, "stands": 0.57, "lifts": 45 },
+      { "after": 0.5, "stands": 0.57, "lifts": 45 },
+      { "after": 0.8, "stands": 0.57, "lifts": 45 },
+      { "after": 0.1, "stands": 0.57, "lifts": 45 }
+    ],
+    "gradient": 1, "blur": 0.3, "rate": 5e-05
+  }
+}
