@@ -44,8 +44,8 @@ public sealed record ArcDamageProfile(
 /// as for those that fly. The game damages only the parts in the blast's reach; this estimate stands for them.
 /// </param>
 /// <param name="MeleeFrameShare">
-/// Share of a melee hit's damage the ARC's frame takes. The game damages the part the weapon struck; this estimate stands
-/// for it.
+/// Share of a melee hit's damage the ARC's frame takes when it is not known where its parts are, as for those that fly. The game
+/// damages the part the weapon struck; this estimate stands for it.
 /// </param>
 public sealed record ArcDamageRules(
     FrozenDictionary<ArcResistanceGroup, ArcResistances> Resistances,

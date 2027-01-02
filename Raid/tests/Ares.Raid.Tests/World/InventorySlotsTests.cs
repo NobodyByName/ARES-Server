@@ -12,30 +12,40 @@ public sealed class InventorySlotsTests
     private const int First = WeaponProtocol.FirstWeaponSlot;
     private const int Page = WeaponProtocol.FirstWeaponPosition;
 
+    private static readonly FirearmNodeLayout s_plain = FirearmNodes.Plain;
     private static readonly FirearmNodeLayout s_large = new(0, 4, []);
 
     [Fact]
-    public void A_large_gun_moves_what_follows_it()
-    {
-        InventorySlots slots = new();
-        slots.SetGun(0, FirearmNodes.Plain);
-        slots.SetGun(1, FirearmNodes.Plain);
-        int item = slots.Allocate(pages: 2, frame: 10, _ => false);
-        int other = slots.Allocate(pages: 1, frame: 10, slot => slot == item);
-        Assert.Equal((First + 2, First + 3), (item, other));
-        Assert.Equal((Page, Page + 1, Page + 2, Page + 4), (slots.GunPosition(0), slots.GunPosition(1), slots.ItemPosition(item), slots.ItemPosition(other)));
-
-        slots.SetGun(0, s_large);
-        Assert.Equal((Page, Page + 4, Page + 5, Page + 7), (slots.GunPosition(0), slots.GunPosition(1), slots.ItemPosition(item), slots.ItemPosition(other)));
-    }
-
-    [Fact]
-    public void Without_a_gun_an_item_leaves_the_page_of_the_first_weapon_slot_alone()
+    public void Without_a_gun_items_start_at_the_first_weapon_slot()
     {
         InventorySlots slots = new();
         int item = slots.Allocate(pages: 1, frame: 10, _ => false);
         int next = slots.Allocate(pages: 1, frame: 10, slot => slot == item);
-        Assert.Equal((First + 1, Page + 1, First + 2, Page + 2), (item, slots.ItemPosition(item), next, slots.ItemPosition(next)));
+        Assert.Equal((First, Page, First + 1, Page + 1), (item, slots.Position(item), next, slots.Position(next)));
+        Assert.Equal((null, null), Guns(slots));
+    }
+
+    [Fact]
+    public void A_gun_leaves_the_item_in_the_first_slot_alone()
+    {
+        InventorySlots slots = new();
+        int item = slots.Allocate(pages: 1, frame: 10, _ => false);
+        slots.SetGuns([s_large, null], slot => slot == item);
+        Assert.Equal((First + 1, null), Guns(slots));
+        Assert.Equal((Page, Page + 1), (slots.Position(item), slots.Position(First + 1)));
+
+        // The item is put away: the gun keeps its slot, and the next gun takes the item's.
+        slots.SetGuns([s_large, s_plain], _ => false);
+        Assert.Equal((First + 1, First), Guns(slots));
+        Assert.Empty(slots.Empty(10, _ => false));
+    }
+
+    [Fact]
+    public void A_gun_in_the_second_weapon_slot_only_takes_the_first_free_slot()
+    {
+        InventorySlots slots = new();
+        slots.SetGuns([null, s_plain], _ => false);
+        Assert.Equal((null, First), Guns(slots));
     }
 
     [Fact]
@@ -85,8 +95,9 @@ public sealed class InventorySlotsTests
                 emptySlots: weapons.EmptyItemSlots(frame)).Values];
             int[] pages = [.. slots.SelectMany(slot => Enumerable.Range(slot.Position, slot.Size))];
             Assert.Equal(pages.Distinct().Order(), pages.Order());
-            Assert.Contains(slots, slot => slot is { Slot: First, Position: Page, DescriptorId: WeaponProtocol.WeaponDescriptor });
-            bool holds = slots.Any(slot => slot is { Slot: > First, DescriptorId: QuickItemNodes.PlainItemNodeDescriptor });
+            Assert.DoesNotContain(slots, slot => slot.DescriptorId == WeaponProtocol.WeaponDescriptor);
+            bool holds = slots.Any(slot => slot.DescriptorId == QuickItemNodes.PlainItemNodeDescriptor);
+            Assert.Equal(holds, slots.Any(slot => slot is { Slot: First, Position: Page, DescriptorId: QuickItemNodes.PlainItemNodeDescriptor }));
             if (held.Count == 0 || held[^1] != holds)
             {
                 held.Add(holds);
@@ -98,42 +109,43 @@ public sealed class InventorySlotsTests
     }
 
     [Fact]
-    public void An_emptied_slot_keeps_its_pages()
+    public void A_dropped_guns_slot_keeps_its_pages_for_what_has_its_size()
     {
         InventorySlots slots = new();
-        slots.SetGun(0, s_large);
-        slots.SetGun(1, FirearmNodes.Plain);
-        slots.SetGun(0, null);
+        slots.SetGuns([s_large, s_plain], _ => false);
+        slots.SetGuns([null, s_plain], _ => false);
+        Assert.Equal((null, First + 1), Guns(slots));
+        PendulumSlot empty = Assert.Single(slots.Empty(10, _ => false));
+        Assert.Equal((First, Page, 4), (empty.Slot, empty.Position, empty.Size));
 
-        Assert.False(slots.HoldsGun(First));
-        Assert.Equal(Page + 4, slots.GunPosition(1));
         int item = slots.Allocate(pages: 1, frame: 10, _ => false);
-        Assert.Equal(Page + 5, slots.ItemPosition(item));
-        Assert.Equal((item, Page + 5, 1), Assert.Single(slots.Empty(10, _ => false)) is var empty ? (empty.Slot, empty.Position, empty.Size) : default);
-        Assert.Empty(slots.Empty(9, _ => false));
-        Assert.Empty(slots.Empty(10, slot => slot == item));
+        Assert.Equal((First + 2, Page + 5), (item, slots.Position(item)));
+        Assert.DoesNotContain(slots.Empty(9, _ => false), slot => slot.Slot == item);
+        Assert.Contains(slots.Empty(10, _ => false), slot => slot.Slot == item);
+        Assert.DoesNotContain(slots.Empty(10, slot => slot == item), slot => slot.Slot == item);
+
+        slots.SetGuns([null, null], slot => slot == item);
+        Assert.Equal(First + 1, slots.Allocate(pages: 1, frame: 20, slot => slot == item));
+        slots.SetGuns([s_large, null], _ => false);
+        Assert.Equal((First, null), Guns(slots));
     }
 
     [Fact]
-    public void A_gun_takes_the_slot_of_an_item_that_had_it()
+    public void A_gun_that_moves_to_the_other_weapon_slot_keeps_its_slot()
     {
         InventorySlots slots = new();
-        slots.SetGun(0, FirearmNodes.Plain);
-        int item = slots.Allocate(pages: 1, frame: 10, _ => false);
-        int next = slots.Allocate(pages: 1, frame: 10, slot => slot == item);
-        Assert.Equal((First + 1, First + 2), (item, next));
-
-        slots.SetGun(1, s_large);
-        Assert.True(slots.HoldsGun(item));
-        Assert.Equal(Page + 5, slots.ItemPosition(next));
-        Assert.Equal(next, Assert.Single(slots.Empty(10, _ => false)).Slot);
+        slots.SetGuns([s_plain, s_large], _ => false);
+        slots.SetGuns([s_large, s_plain], _ => false);
+        Assert.Equal((First + 1, First), Guns(slots));
+        slots.SetGuns([null, s_large], _ => false);
+        Assert.Equal((null, First + 1), Guns(slots));
     }
 
     [Fact]
     public void An_item_reuses_only_a_free_slot_of_its_size()
     {
         InventorySlots slots = new();
-        slots.SetGun(0, FirearmNodes.Plain);
+        slots.SetGuns([s_plain, null], _ => false);
         int large = slots.Allocate(pages: 2, frame: 10, _ => false);
         int small = slots.Allocate(pages: 1, frame: 20, _ => false);
 
@@ -141,4 +153,6 @@ public sealed class InventorySlotsTests
         Assert.Equal(large, slots.Allocate(pages: 2, frame: 30, _ => false));
         Assert.Equal(small, slots.Allocate(pages: 1, frame: 30, _ => false));
     }
+
+    private static (int? First, int? Second) Guns(InventorySlots slots) => (slots.Gun(0), slots.Gun(1));
 }

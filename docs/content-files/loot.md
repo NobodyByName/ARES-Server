@@ -157,7 +157,7 @@ ammunition comes with it. Legendary weapons are in neither.
 
 | Pool of `typePools` | Containers | Weapons | Durability |
 | --- | --- | --- | --- |
-| `RaiderWeapons` | Ordinary weapon cases, which ARES doesn't place by default | Not the high tier, nothing epic | 20 to 60 % |
+| `RaiderWeapons` | Ordinary weapon cases | Not the high tier, nothing epic | 20 to 60 % |
 | `RaiderWeaponsHigh` | The better weapon cases, and the buried ones | Not the low tier, nothing epic | 60 to 100 % |
 | `SecurityLockers` | Security lockers | Every tier; about one locker in 25 has an epic one | 60 to 100 % |
 
@@ -208,7 +208,7 @@ what doesn't fit stays for the next search. Fruit falls off its tree instead.
 - **Candleberries** grow in Cold Snap, and on Frozen Trail in every raid. A bush gives one to three, as the game files say.
   How many bushes there are is a guess. Picked berries disappear for everyone, and the bare bush stays.
 - **Torch ginger, agave, mushrooms, moss and resin** grow in every raid. A plant gives one, and is gone for everyone once it was
-  picked.
+  picked. Heaps of **fertilizer** in planters work the same way.
 - **Apricot, lemon and olive trees** stand on the Dam (apricots only), the Buried City, the Spaceport, the Blue Gate and Riven
   Tides (apricots only). Olives grow only at the Blue Gate. A raider kicks the tree, and the fruit falls to the ground, where
   anyone can pick it up. The game files say where on each tree it falls from, and that a tree bears nothing more in the raid. How

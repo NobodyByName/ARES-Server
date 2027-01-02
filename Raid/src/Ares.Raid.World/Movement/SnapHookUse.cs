@@ -174,7 +174,7 @@ public readonly record struct SnapHookUse(
             return [];
         }
 
-        NodeSlots after = NodeSlots.After(PawnBlackboard.InitialState.Concat(variables), []);
+        NodeSlots after = NodeSlots.After(PawnBlackboardFrames.Fixed(variables).Concat(variables), []);
         IReadOnlyList<PendulumField> fields = PendulumRegistry.Descriptors[QuickItemProtocol.MoveTargetDescriptor].Fields;
         double[] point = [target.Position.X, target.Position.Y, target.Position.Z];
         List<PendulumValue> values =

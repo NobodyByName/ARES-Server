@@ -49,22 +49,20 @@ public sealed class LootTests
     }
 
     [Fact]
-    public void Sockets_in_inactive_layers_without_a_type_or_without_a_servable_class_get_no_container()
+    public void Sockets_in_inactive_layers_or_without_a_type_get_no_container()
     {
         LootSocket cabinet = TestGameData.Dam.LootSockets.Single(socket => socket is { Actor: CabinetActor, Socket: CabinetSocket });
-        LootSocket unsupported = TestGameData.Dam.LootSockets.First(socket => socket is { DataLayer: null } && TestGameData.Candidates(socket).Count > 0 && TestGameData.Supported(socket).Count == 0);
         LootSocket[] sockets =
         [
             cabinet,
             cabinet with { DataLayer = "DataLayer_Inactive" },
             cabinet with { DataLayer = "DataLayer_Active" },
             cabinet with { ContainerTag = "Socket.LootContainer.Unknown" },
-            unsupported,
         ];
 
         LootCatalog catalog = new(TestGameData.Raid, new ScriptedPlayer().Worlds.Current!.State.Replication, sockets, TestGameData.Dam.LootSocketMeshes, TestGameData.Dam.Rounds[0].ContentQuery, ["DataLayer_Active"], 7, LootSpawnRules.EverySocket);
         LootSpawnCounts counts = catalog.Counts;
-        Assert.Equal((5, 2, 1, 1, 1, 1, 0, 0, 0), (counts.Sockets, counts.Spawned, counts.InactiveLayer, counts.NoContainerType, counts.Unsupported, counts.Classes, counts.SkippedByRoll, counts.SkippedByGroupCap, counts.SkippedByLimiter));
+        Assert.Equal((4, 2, 1, 1, 0, 1, 0, 0, 0), (counts.Sockets, counts.Spawned, counts.InactiveLayer, counts.NoContainerType, counts.Unsupported, counts.Classes, counts.SkippedByRoll, counts.SkippedByGroupCap, counts.SkippedByLimiter));
         Assert.Equal(2, counts.SpawnedByLootValue[PointOfInterestLootValue.Unknown]);
         Assert.Equal(0, counts.SpawnedByLootValue[PointOfInterestLootValue.High]);
         Assert.Equal([sockets[0], sockets[2]], catalog.Containers.Select(container => container.Socket));
@@ -337,7 +335,7 @@ public sealed class LootTests
         SkillRank skill = PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.LevelTwoBreach));
         ScriptedPlayer session = new(lootRules: LootSpawnRules.EverySocket with { FreeStanding = FreeStandingLoot.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn) },
             loadout: InventoryTests.StandardLoadout() with { Skills = [skill] });
-        LootContainer container = session.Raid.Loot.Containers.First(container => container is { Source: LootContainerSource.Spawner, Buried: null }
+        LootContainer container = session.Raid.Loot.Containers.First(container => container is { Source: LootContainerSource.Spawner, Contents.Pool: "SecurityLockers" }
             && session.Raid.Doors.Areas.Any(area => area.Contains(container.Prompt)));
         Assert.Null(container.Socket);
 
@@ -354,7 +352,6 @@ public sealed class LootTests
         session.Service(ready + container.Class.AlignmentSeconds + container.Class.HoldSeconds);
         Assert.Equal(1, session.Channels.LootOpens);
         Assert.NotNull(session.Member.Inventory.OpenLoot);
-        Assert.Equal("SecurityLockers", container.Contents.Pool);
         Assert.NotEmpty(container.Contents.Stacks);
         Assert.Equal(container.Contents.Stacks.Select(stack => ((ushort)stack.Item.UsableIndex, stack.Amount)),
             session.Member.Inventory.LootItems.OfType<ContainerItem>().Select(item => (item.AssetIndex, item.Amount)));
