@@ -55,7 +55,32 @@ public sealed record ThrowableDefinition(
     /// <summary>The noise it makes as it goes off, by the tag ARCs hear it with (<c>Sound</c>); null for none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Noise { get; init; }
+
+    /// <summary>The tether a sticky tether grenade (Yank Grenade) attaches when it lands; null for none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ThrowableTether? Tether { get; init; }
 }
+
+/// <summary>The tether a sticky tether grenade (Yank Grenade) attaches when it lands (<c>AStickyTetherGrenadeWorldItem</c> and <c>UTetherWorldItemComponent</c>).</summary>
+/// <param name="NearbyRadius">How far from the landing point it searches for the other end of the rope, in centimetres (<c>NearbyRadius</c>).</param>
+/// <param name="RestLength">Rope rest length in centimetres (<c>Config.RestLength</c>).</param>
+/// <param name="BreakLength">Distance at which the rope breaks in centimetres (<c>Config.BreakLength</c>).</param>
+/// <param name="Duration">Seconds the tether stays active (<c>Config.TimeToLive</c>).</param>
+/// <param name="PlayerDuration">Seconds the tether stays active when attached to a raider (<c>PlayerTetherDuration</c>).</param>
+/// <param name="FailDestroyDelay">Seconds before the grenade disappears if nothing was in range to tether (<c>FailDestroyDelay</c>).</param>
+/// <param name="Force">Pull force class (<c>Config.Force</c>).</param>
+/// <param name="ForceScale">Scale applied to the pull force (<c>Config.ForceScale</c>).</param>
+/// <param name="Springiness">Rope springiness (<c>Config.Springiness</c>).</param>
+public sealed record ThrowableTether(
+    double NearbyRadius,
+    double RestLength,
+    double BreakLength,
+    double Duration,
+    double PlayerDuration,
+    double FailDestroyDelay,
+    ForceMagnitude Force,
+    double ForceScale,
+    double Springiness);
 
 /// <summary>The missiles a throwable sends. Each flies at its target by itself; a Comet Igniter's has none.</summary>
 /// <param name="ActorClass">Class path of a missile.</param>

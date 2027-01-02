@@ -182,6 +182,11 @@ public sealed partial class RaidWorld
             Shove(grenade.Owner.Id, grenade.Location, push, throughWalls: grenade.Definition.Blast is { Area.Occluded: false });
         }
 
+        if (grenade.Definition.Tether is { } tether)
+        {
+            Yank(grenade, tether);
+        }
+
         // A grenade of gas or smoke turns into its cloud itself. Others leave something where they were, such as fire.
         if (GasClouds.Of(grenade.Definition.ThrowActorClass) is { } cloud)
         {
@@ -193,6 +198,64 @@ public sealed partial class RaidWorld
         }
 
         Launch(grenade);
+    }
+
+    // Pulls raiders and ARCs with a Yank Grenade's rope. When stuck to a body, pulls that body toward the thrower; when stuck
+    // to a surface, pulls nearby raiders and ARCs within NearbyRadius toward the landing point.
+    private void Yank(RaidGrenade grenade, ThrowableTether tether)
+    {
+        if (grenade.Holder is { } stuck)
+        {
+            Vector3D anchor = grenade.Owner.Location;
+            if (stuck.Arc is { } arcIndex)
+            {
+                WorldArc arc = Arcs.All[arcIndex];
+                Vector3D arcPos = Arcs.Pose(arc).Location;
+                Push pull = KnockbackMovement.Pull(arcPos, anchor, tether.Force);
+                if (pull.Counts)
+                {
+                    Arcs.ApplyBulletHit(arc, arcPos, pull.Direction, pull.Strength);
+                }
+            }
+            else if (Arcs.Around(grenade.Location, tether.NearbyRadius, throughWalls: false) is { } near)
+            {
+                foreach (ReachedPlayer reached in near.Players)
+                {
+                    if (Unsheltered(reached.Target) is not { } player || !CanHinder(grenade.Owner.Id, player))
+                    {
+                        continue;
+                    }
+
+                    Vector3D pos = player.Motion?.Motion.Position ?? grenade.Location;
+                    player.Shove(KnockbackMovement.Pull(pos, anchor, tether.Force));
+                }
+            }
+
+            return;
+        }
+
+        if (Arcs.Around(grenade.Location, tether.NearbyRadius, throughWalls: false) is not { } reach)
+        {
+            return;
+        }
+
+        foreach (ReachedPlayer reached in reach.Players)
+        {
+            if (Unsheltered(reached.Target) is not { } player || !CanHinder(grenade.Owner.Id, player))
+            {
+                continue;
+            }
+
+            Vector3D towardAnchor = new(-reached.Way.X, -reached.Way.Y, -reached.Way.Z);
+            player.Shove(new Push(tether.Force, towardAnchor));
+        }
+
+        foreach (ReachedArc reached in reach.Arcs)
+        {
+            Vector3D towardAnchor = new(-reached.Way.X, -reached.Way.Y, -reached.Way.Z);
+            Vector3D arcPoint = Sum(grenade.Location, reached.Way);
+            Arcs.ApplyBulletHit(Arcs.All[reached.Index], arcPoint, towardAnchor, tether.Force);
+        }
     }
 
     // ARCs near enough hear a throwable, or what came out of it, go off.
