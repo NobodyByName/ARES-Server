@@ -34,7 +34,7 @@ public sealed partial class WorldArcs
 
         WorldArc arc = _arcs[index];
         ArcDamageModel model = health.Model;
-        bool knownPart = partId is { } hit && hit >= 0 && hit < model.Parts.Count;
+        bool knownPart = partId >= 0 && partId < model.Parts.Count;
         int struck = knownPart ? StandingPart(health, partId!.Value) : model.FramePartId;
         double share = knownPart ? 1 : _damage.MeleeFrameShare;
         double[] shares = [.. health.Health.Select((_, part) => part == struck ? share : 0)];
