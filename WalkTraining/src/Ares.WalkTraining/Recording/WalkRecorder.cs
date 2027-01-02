@@ -69,7 +69,7 @@ internal sealed class WalkRecorder(WalkSubject subject)
                 next++;
             }
 
-            (ArcStrideOrder order, double off) = guide.Next(subject.Profile.IdleSpeed);
+            (ArcStrideOrder order, double off) = guide.Next(subject.Pace);
             rig.Step(StepSeconds, order);
             WalkMoment moment = new(rig.Location, rig.Turn, rig.Velocity, rig.Spin, off, [.. legs.Select((leg, index) => Leg(ground, rig.Poses[leg], _soles[index]))]);
             moments.Add(moment);

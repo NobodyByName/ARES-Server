@@ -56,7 +56,7 @@ public readonly record struct WalkSpeed(int Threads, double Steps, double Decisi
         // How many steps a second it does for so long.
         double Steps(IArcRig rig, double time)
         {
-            double speed = subject.Profile.IdleSpeed;
+            double speed = subject.Pace;
             double ahead = (rig as ArcTrainedRig)?.LookAhead(speed) ?? WalkGuide.LookAhead;
             long start = Stopwatch.GetTimestamp();
             int batches = 0;

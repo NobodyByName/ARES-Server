@@ -180,6 +180,9 @@ take about 3 GB of memory.
 | `leaper-stand` | To keep standing while it gets pushed | Works, 4 minutes. Made to test the setup, not to look good |
 | `leaper-walk` | The calm walk on level ground | Works, 20 minutes. The best one so far |
 | `leaper-walk-hard` | The same over hard ground, from `leaper-walk` on | Open: it gets over some, and loses the calm walk |
+| `leaper-run` | To run at 8 metres a second, as it does after somebody it chases | Only tried for 12 minutes, on level ground, and it runs: full strides of 6 metres, two feet at a time, without falling. Nobody worked on its look yet |
+| `leaper-turn` | To stand high and calm, and turn on the spot | Not tried yet |
+| `leaper-lost-leg` | To get along with one or two legs broken off, whole or from the knee on | Not tried yet |
 | `bastion-walk` | To walk on six legs, half of the time one way while it faces another | Only tried for 10 minutes: it walks at the speed it is told after 5, without falling, but it hops on two or three of its feet, lifts them up to 1.2 metres high, leans, and doesn't face what it should yet |
 
 Most of these are beginnings. Their numbers were set once by hand and hardly tuned, so there is a lot to gain: how long a step takes,
@@ -188,7 +191,9 @@ when each foot steps, how high the body is, what costs how much.
 For another ARC a recipe names it in its `lesson` (`"arc": "Bastion"`), and its drives need to fit what it weighs (`stiffness`,
 `damping`, `mostForce`). With `"faces": true` it is also told what to face, and then `sideways` in an `exercise` says how often that is
 something else than its way. In the `style` there is one entry for each foot, first the left ones from front to back, then the right ones.
-Hard ground is made for an ARC of the Leaper's size so far. The Bully doesn't work yet, because its head is built in another way.
+`pace` in the `lesson` is how fast it goes when it is measured and filmed, which a run needs to have. With `maimed` in an `exercise` legs
+break off in that share of the tries, and `missing` in the `lesson` is what it then feels of them: give it a number that is never felt,
+such as -1. Hard ground is made for an ARC of the Leaper's size so far. The Bully doesn't work yet, because its head is built in another way.
 
 ### Running it
 

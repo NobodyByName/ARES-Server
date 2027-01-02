@@ -20,6 +20,7 @@ const string Help = """
 
       --data      the folder ARES-GameDataExtract wrote from your copy of the game
       --arc       which ARC, such as Bastion (by default the one the walk or the lesson is for, or else the Leaper)
+      --pace      how fast it is told to go, in centimetres per second (by default what the walk says, or else the ARC's calm speed)
       --threads   how many threads it may use (all by default)
       --walk      a walk that was learned (its .json file), instead of the one a raid works out by itself
       --map       also measures stretches of this map's ground, such as TheDam_02_P
@@ -52,14 +53,15 @@ WalkData data = WalkData.Load(folder);
 
 // A walk or a lesson says who it is for.
 string? told = options.GetValueOrDefault("--lesson") ?? options.GetValueOrDefault("--walk");
-string who = options.GetValueOrDefault("--arc") ?? (told is null ? Arcs.Leaper.Name : WalkLesson.Parse(File.ReadAllText(told)).Arc);
+WalkLesson? lesson = told is null ? null : WalkLesson.Parse(File.ReadAllText(told));
+string who = options.GetValueOrDefault("--arc") ?? lesson?.Arc ?? Arcs.Leaper.Name;
 if (Arcs.Find(who) is not { } arc)
 {
     Console.WriteLine($"There is no ARC '{who}'.");
     return 2;
 }
 
-WalkSubject subject = WalkSubject.Of(arc, data.Game, data.Content);
+WalkSubject subject = WalkSubject.Of(arc, data.Game, data.Content).At(Number("--pace", (int)(lesson?.Pace ?? 0)));
 WalkCandidate walk = options.TryGetValue("--walk", out string? learned) ? WalkCandidate.Learned(Path.GetFileNameWithoutExtension(learned), WalkLesson.Load(subject, learned)) : WalkCandidate.Computed();
 switch (args[0])
 {
@@ -125,8 +127,8 @@ switch (args[0])
         Console.WriteLine(survey.Table());
         MapWalkPlaces.Save(kept, survey.Hardest(Number("--count", MapWalkPlaces.Measured)));
         return 0;
-    case "field" when options.TryGetValue("--share", out string? share) && options.TryGetValue("--lesson", out string? lesson) && options.TryGetValue("--exercise", out string? exercise):
-        using (WalkField field = new(subject, WalkLesson.Parse(File.ReadAllText(lesson)), WalkExercise.Parse(File.ReadAllText(exercise)), Number("--count", 512), threads, Number("--seed", 1), share, () => MapWalkPlaces.ToLearn(subject, data)))
+    case "field" when options.TryGetValue("--share", out string? share) && options.ContainsKey("--lesson") && options.TryGetValue("--exercise", out string? exercise):
+        using (WalkField field = new(subject, lesson!, WalkExercise.Parse(File.ReadAllText(exercise)), Number("--count", 512), threads, Number("--seed", 1), share, () => MapWalkPlaces.ToLearn(subject, data)))
         {
             // It answers each line with one, the first one with what is where in the file, and ends with the one who asks.
             Console.WriteLine(JsonSerializer.Serialize(field.Layout, JsonSerializerOptions.Web));

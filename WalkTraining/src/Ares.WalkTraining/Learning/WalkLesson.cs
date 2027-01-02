@@ -38,6 +38,9 @@ public sealed record WalkLesson
     /// <summary>Whether it is also told what to face while it walks, so that it can go one way and look another.</summary>
     public bool Faces { get; init; }
 
+    /// <summary>How fast it is told to go when the walk is measured or filmed, in centimetres per second; 0 for the ARC's calm speed. A run needs its own.</summary>
+    public double Pace { get; init; }
+
     /// <summary>What it feels of a part that broke off, in place of every number. With 0 it can't tell a lost foot from one in the air.</summary>
     public double Missing { get; init; }
 
