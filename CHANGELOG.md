@@ -20,6 +20,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   [the docs](docs/content-files/expeditions.md) say what a departure takes.
 - **Seeker Grenade, Wolfpack and Comet Igniter:** raiders can throw them, and their missiles fly. They need game data extracted
   with this version. [`thrown-missiles.json`](docs/content-files/players.md#missiles-of-throwables) sets what the game leaves open.
+- **The ARC Turbine** floats over five of the maps, lands, lays mines and throws lightning. It needs game data extracted with this
+  version; without, raids do without it. [`arcs/turbine.json`](docs/content-files/arc-movement.md#floating) sets how it moves.
 
 ### Changed
 

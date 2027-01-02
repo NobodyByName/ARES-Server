@@ -141,7 +141,6 @@ To change one line, name only that line in [my-changes](my-changes.md):
   - The Frigate's Hydras, power cores and cargo: "Boarding the Frigate" and "Disrupting the Frigate".
   - Scans of crashed ARCs, Supply Drops, armored patrol cars and Deforesters: "To The Skies", "A Better Use", "Armored
     Transports" and "A Prime Specimen".
-  - ARC Turbines: the research "High-Voltage Exposure".
 - Damage to raiders counts by the health and the shield it takes, as in the Codex. That the shield counts is a guess.
 - Photos count, but not yet shown in a live run. How much of its target a photo has to show may differ a little from the
   official game. Raid logs each photo as a `raid_photo` event, with how well it shows the targets of open goals.

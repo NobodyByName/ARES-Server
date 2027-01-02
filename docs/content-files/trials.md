@@ -102,5 +102,5 @@ The file has the official texts in English and Brazilian Portuguese. Other langu
   Only for ARCs destroyed with one throwable, such as a Wolfpack, the raid knows which one it was.
 - A raider rides an ARC when their game says that they stand on something that moves, and an ARC is right below them.
 - Some Trials can't be done yet, because raids don't have what they ask for: Trailblazers and most parts of ARCs that can be
-  thrown, such as Pop Triggers and Fireball Burners; ARC Turbines; searching destroyed ARCs, Supply Drops and Raider Caches; and disarming the mines of a Locked Gate.
+  thrown, such as Pop Triggers and Fireball Burners; searching destroyed ARCs, Supply Drops and Raider Caches; and disarming the mines of a Locked Gate.
   They stay in their weeks and count nothing.

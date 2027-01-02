@@ -15,6 +15,7 @@
 - [Shockwaves and long jumps](#shockwaves-and-long-jumps): how a Leaper attacks
 - [Lasers](#lasers): which laser a Queen or a Vaporizer fires, and when
 - [Shield](#shield): when a Matriarch or a Vaporizer puts up a dome
+- [Mines, lightning and a hot hull](#mines-lightning-and-a-hot-hull): what a Turbine does to players
 - [Stomping](#stomping): when a Queen or a Matriarch stomps at a player
 - [Trampling](#trampling): how the feet of a Queen and a Matriarch hurt
 - [Calling others in](#calling-others-in): how a Snitch scans, alerts and calls, how a Spotter alerts, and whom a Bombardier and a Matriarch call
@@ -29,8 +30,8 @@ a Comet [charges](#charging) first, a Surveyor only charges, a Shredder [throws 
 [calls others in](#calling-others-in) and a Spotter alerts them. A Queen and a Matriarch also [stomp](#stomping) at players and
 [trample](#trampling) whoever is near their feet, a Queen [lets out a shockwave](#shockwaves-and-long-jumps)
 and fires [lasers](#lasers), and a Matriarch [shields herself](#shield). Her gas, flashbangs and smoke are not in yet. A Vaporizer
-only fires [lasers](#lasers), and [shields itself](#shield) when it is hurt. The Frigate's cannon [shells the ground](#barrage)
-below the ship.
+only fires [lasers](#lasers), and [shields itself](#shield) when it is hurt. A Turbine [lays mines and throws lightning](#mines-lightning-and-a-hot-hull). The
+Frigate's cannon [shells the ground](#barrage) below the ship.
 
 ## Shooting
 
@@ -450,6 +451,37 @@ it doesn't go up during Dead Eye. So either wait for it to end, or break it with
 
 Raid logs each time it goes up or down as a `raid_arc_shield` event.
 
+## Mines, lightning and a hot hull
+
+A Turbine has no gun. It has these instead:
+
+- **Lightning.** At a target 15 to 150 metres away it throws a pod up from its head, after two seconds of warning. The pod bursts
+  into four seekers that fly to its target and around it. Each leaves a trail, and two and a half seconds later lightning runs along
+  all of it: 50 shock damage and a short stun, half as much again at its end. So don't stand still, and keep off the trails.
+- **Mines.** Before it lands it lays thirty around itself. A mine feels who moves fast within 11 metres and blows up a second after it
+  has had enough, so crouch past it, or shoot it. What is left blows up 20 to 40 seconds after the Turbine took off or died.
+- **Shock.** While it stands it pushes away everybody within 20 metres, every 21 seconds, after ten seconds of warning. That hurts no one.
+- **Hot hull.** Whoever stands on top of it burns after three seconds, for twenty seconds. It also takes off at once then.
+- **Alert.** It tells the ARCs within 250 metres whom it knows of.
+
+Damage, numbers, distances and times come from the game data. `hazards` in `arcs/turbine.json` sets the little that is left:
+
+| Field | Meaning |
+| --- | --- |
+| `strike.sensedSeconds` | It only throws a pod at a target it sensed at most this long ago. |
+| `strike.podRadius`, `strike.seekerRadius` | Size of the pod and the seekers when they hit something, in centimetres. A guess. |
+| `strike.avoidDistance` | A seeker steers around what is less than this ahead. |
+| `strike.reachedDistance`, `strike.stopDistance` | It only falls once it was this near to where it goes, and stays where it hits something this near to it. |
+| `strike.targetHeight` | How far above a target's feet it aims. |
+| `alert.againSeconds`, `alert.awareness` | It alerts others at most this often, and how much they then know, as in [ARC awareness](arc-awareness.md). |
+| `bulletEffectRange`, `impactEffectRange` | How far away players are sent the mines it throws and where they land, in centimetres. |
+
+Guesses are how sharply a seeker turns, how high a pod bounces, that the stun of the lightning lasts as long for other ARCs as that of a
+Jolt Mine, that walls stop the shock, and that other ARCs set the mines off when they touch them.
+
+Raid logs each pod as `raid_arc_strike`, each time it lays mines as `raid_arc_mines`, each mine that blows up and each trail as
+`raid_arc_hazard`, each shock as `raid_arc_thump`, each take-off as `raid_arc_takeoff`, and each alert as `raid_arc_network_alert`.
+
 ## Stomping
 
 A Queen or a Matriarch stops, raises the front foot nearest its target high up and brings it down on them. The foot follows
@@ -586,7 +618,7 @@ alert, call and arrival as a `raid_arc_call` event.
 | `preferParentPropagation` | The same, for parts the game marks as preferring their parent. Armor keeps its own values. |
 | `ineffectiveShare` | A hit counts as ineffective when at most this share of its damage gets through. |
 | `maxFalloff` | Highest multiplier a firearm's distance curve can give. |
-| `largeArcBlastShare` | Share of an explosion's damage that an ARC larger than the blast takes, on its frame. An estimate: at 0.7, a Rocketeer takes 10 Hullcracker rounds. Smaller ARCs take the full damage on every part. Large walking ARCs don't use it: see [Explosions on large walking ARCs](#explosions-on-large-walking-arcs). |
+| `largeArcBlastShare` | Share of an explosion's damage that an ARC larger than the blast takes, on its frame. An estimate: at 0.7, a Rocketeer takes 10 Hullcracker rounds. A Turbine counts as larger than every blast up to 9 m. Smaller ARCs take the full damage on every part. Large walking ARCs don't use it: see [Explosions on large walking ARCs](#explosions-on-large-walking-arcs). |
 | `meleeFrameShare` | Share of a melee hit's damage that an ARC's frame takes, before its `melee` resistance. An estimate: the server does not know which part the weapon struck. |
 
 Per ARC, `damage` in its own file:

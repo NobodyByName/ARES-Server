@@ -1553,7 +1553,8 @@ globalThis.AresContent = {
             {
               "name": "ARC Turbine",
               "technical": "DA_EnemyType_Monolith",
-              "status": "missing"
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: comes in high above five of the maps, drifts through the sky, lands on its four legs for three minutes and takes off again, early when it is hurt or touched. It throws pods whose seekers leave trails of lightning, lays thirty mines before it lands, pushes players away while it stands, burns who climbs on it and alerts other ARCs. Its parts break off, and its frame, head, spinner and eight plates can be searched. Its own way down from orbit is missing: it arrives with the smoke trail of other heavy ARCs. Guesses: how its seekers steer, how it sways, where it goes in a fight, what sets its mines off besides players, and what its parts hold."
             }
           ]
         },

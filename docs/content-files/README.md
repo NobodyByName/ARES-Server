@@ -102,7 +102,7 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 Each ARC has its own file in `content/arcs/`: `wasp.json`, `hornet.json`, `pop.json`, `firefly.json`,
 `rocketeer.json`, `snitch.json`, `turret.json`, `sentinel.json`, `fireball.json`, `tick.json`, `comet.json`, `surveyor.json`,
 `shredder.json`, `spotter.json`, `skulker.json`, `leaper.json`, `bastion.json`,
-`bombardier.json`, `queen.json`, `bully.json`, `matriarch.json`, `vaporizer.json` and `frigatecannon.json`.
+`bombardier.json`, `queen.json`, `bully.json`, `matriarch.json`, `vaporizer.json`, `turbine.json` and `frigatecannon.json`.
 
 Each map has its own folder in `content/maps/`, by its world name:
 
