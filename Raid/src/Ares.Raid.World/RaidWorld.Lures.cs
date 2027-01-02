@@ -24,9 +24,10 @@ public sealed partial class RaidWorld
     internal ulong? LureTargeted(ulong target) =>
         Grenades.Lures.FirstOrDefault(lure => GrenadeBunches.AiTarget(lure.Index) == target) is { } found ? GrenadeBunches.Guid(found.Index) : null;
 
-    // A lure calls, which ARCs hear. It also keeps them alert where it was for a while once it is gone.
-    private void Call(RaidGrenade lure) =>
-        Arcs.HearWorldNoise(ArcWorldNoise.Throwable, lure.Location, Clock(), GunshotLoudness.Reach(GameNames.DetonationTags.Lure));
+    // A lure calls, which ARCs hear. It also keeps them alert where it was for a while once it is gone. A light stick is as loud when it
+    // first hits something (AGlowstick.FirstHitNoiseEventTag).
+    private void Call(RaidGrenade thrown) =>
+        Arcs.HearWorldNoise(ArcWorldNoise.Throwable, thrown.Location, Clock(), GunshotLoudness.Reach(GameNames.DetonationTags.Lure));
 
     // Lands a raider's bullet on the lure it hit, if it did.
     private void HurtLure(BulletHit hit)

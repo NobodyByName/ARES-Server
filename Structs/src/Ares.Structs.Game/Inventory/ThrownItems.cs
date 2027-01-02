@@ -86,7 +86,19 @@ public static class ThrownItems
         MissileClass = ClassPaths.BpWItemCometPartMissileC,
     };
 
-    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel, Lure, Seeker, Wolfpack, CometIgniter];
+    /// <summary>The Blue Light Stick, which burns for 40 seconds from <c>RepSpawnTimestamp</c> and makes a quiet noise when it first hits something.</summary>
+    public static ThrownItem BlueGlowstick { get; } = new("DA_Item_Throwable_Glowstick_Blue", ClassPaths.Glowstick, null);
+
+    /// <summary>The Green Light Stick, as <see cref="BlueGlowstick"/>.</summary>
+    public static ThrownItem GreenGlowstick { get; } = BlueGlowstick with { TechnicalName = "DA_Item_Throwable_Glowstick_Green" };
+
+    /// <summary>The Red Light Stick, as <see cref="BlueGlowstick"/>.</summary>
+    public static ThrownItem RedGlowstick { get; } = BlueGlowstick with { TechnicalName = "DA_Item_Throwable_Glowstick_Red" };
+
+    /// <summary>The Yellow Light Stick, as <see cref="BlueGlowstick"/>.</summary>
+    public static ThrownItem YellowGlowstick { get; } = BlueGlowstick with { TechnicalName = "DA_Item_Throwable_Glowstick_Yellow" };
+
+    private static readonly ThrownItem[] s_all = [GasGrenade, Smoke, SmallSmoke, Blaze, SnapBlast, Shrapnel, Lure, Seeker, Wolfpack, CometIgniter, BlueGlowstick, GreenGlowstick, RedGlowstick, YellowGlowstick];
 
     /// <summary>The class and the end of a throwable.</summary>
     /// <param name="technicalName">Its item, by technical name.</param>

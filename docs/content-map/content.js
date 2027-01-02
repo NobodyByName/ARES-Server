@@ -3282,37 +3282,25 @@ globalThis.AresContent = {
               "name": "Blue Light Stick",
               "technical": "DA_Item_Throwable_Glowstick_Blue",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown, burns for 40 seconds from the throw, and makes a quiet noise when it hits something. Not yet shown in a live run."
             },
             {
               "name": "Green Light Stick",
               "technical": "DA_Item_Throwable_Glowstick_Green",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown, burns for 40 seconds from the throw, and makes a quiet noise when it hits something. Not yet shown in a live run."
             },
             {
               "name": "Red Light Stick",
               "technical": "DA_Item_Throwable_Glowstick_Red",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown, burns for 40 seconds from the throw, and makes a quiet noise when it hits something. Not yet shown in a live run."
             },
             {
               "name": "Yellow Light Stick",
               "technical": "DA_Item_Throwable_Glowstick_Yellow",
               "status": "present",
-              "note": "Can be carried, but not thrown yet.",
-              "waitingOn": [
-                "throwables"
-              ]
+              "note": "Can be thrown, burns for 40 seconds from the throw, and makes a quiet noise when it hits something. Not yet shown in a live run."
             },
             {
               "name": "Light Impact Grenade",
