@@ -728,12 +728,14 @@ public sealed class GrenadeTests
             return thrown;
         }
     }
+
+    /// <summary>A light stick tells clients when it was thrown, makes one noise at its first hit, and is gone without going off once it burned out.</summary>
     [Theory]
     [InlineData("DA_Item_Throwable_Glowstick_Blue", "Glowstick_Blue", -1411069838)]
     [InlineData("DA_Item_Throwable_Glowstick_Green", "Glowstick_Green", -1318412075)]
     [InlineData("DA_Item_Throwable_Glowstick_Red", "Glowstick_Red", 1967335777)]
     [InlineData("DA_Item_Throwable_Glowstick_Yellow", "Glowstick_Yellow", -237588358)]
-    public void Glowsticks_are_supported_thrown_and_stay_lit_without_detonating(string technicalName, string folder, int assetId)
+    public void Glowsticks_burn_from_the_throw_and_end_without_detonating(string technicalName, string folder, int assetId)
     {
         ThrowableDefinition glowstick = new(
             technicalName,
@@ -758,31 +760,27 @@ public sealed class GrenadeTests
         RaidGrenade thrown = grenades.Throw(s_owner, glowstick, new Vector3D(0, 0, 100), new Vector3D(1, 0, 0), radius: 5, now: 12.5);
 
         Assert.False(thrown.DetonateOnImpact);
-        Assert.Equal(double.PositiveInfinity, thrown.FuseSeconds);
+        Assert.Equal(WorldGrenades.GlowstickSeconds, thrown.FuseSeconds);
 
-        Assert.Equal(ClassPaths.Glowstick, ThrownItems.Of(technicalName)?.ActorClass);
         ReplicationContext replication = new ScriptedPlayer().Worlds.Current!.State.Replication;
-        GrenadeBunches bunches = new(replication, null, [glowstick]);
-        ChannelBunch open = bunches.OpenBunch(thrown, channel: 1, sequence: 1, named: false);
-        Assert.True(open.Opened);
-        Assert.True(open.PayloadBits > 0);
-        BitReader openReader = new(open.Payload, open.PayloadBits);
-        if (open.MustBeMapped)
+        ChannelBunch open = new GrenadeBunches(replication, null, [glowstick]).OpenBunch(thrown, channel: 1, sequence: 1, named: false);
+        Assert.Contains(Bits(BitConverter.GetBytes(thrown.ThrownAt)), Bits(open.Payload), StringComparison.Ordinal);
+
+        for (double now = 12.6; now < 52.4; now += 0.1)
         {
-            MustMapGuids.Read(openReader);
+            grenades.Tick(now);
         }
-        Assert.Equal(GrenadeBunches.Guid(thrown.Index), NetGuid.Read(openReader));
-        NetGuid.Read(openReader);
-        NetGuid.Read(openReader);
-        Assert.True(openReader.Position < open.PayloadBits);
 
-        grenades.Tick(42.5);
-
-        Assert.Empty(detonated);
-        Assert.Single(called);
-        Assert.True(thrown.Touched);
-        Assert.False(thrown.Detonated);
+        Assert.Same(thrown, Assert.Single(called));
         Assert.False(thrown.Expired);
         Assert.True(thrown.Location.X > 0);
+
+        grenades.Tick(52.5);
+        Assert.Empty(detonated);
+        Assert.Equal((false, true), (thrown.Detonated, thrown.Expired));
+        return;
+
+        // As a bunch holds them: the lowest bit of a byte comes first.
+        static string Bits(byte[] bytes) => string.Concat(bytes.Select(value => new string([.. Convert.ToString(value, 2).PadLeft(8, '0').Reverse()])));
     }
 }

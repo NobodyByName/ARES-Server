@@ -4,6 +4,7 @@ using Ares.Raid.World.Enemies.Movement;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game;
 using Ares.Structs.Game.Inventory;
+using Ares.Structs.Game.Replication;
 
 namespace Ares.Raid.World.Actors;
 
@@ -56,10 +57,10 @@ public sealed class RaidGrenade(
     /// <summary>Whether the grenade has detonated.</summary>
     public bool Detonated { get; internal set; }
 
-    /// <summary>Whether the grenade ended without detonating: after the longest flight time, or in the shield of an ARC.</summary>
+    /// <summary>Whether it ended without detonating: after the longest flight time, in the shield of an ARC, or a light stick that burned out.</summary>
     public bool Expired { get; internal set; }
 
-    /// <summary>Whether a glowstick has already hit something and made its quiet noise.</summary>
+    /// <summary>Whether a light stick has hit something, which makes a quiet noise the first time.</summary>
     public bool Touched { get; internal set; }
 
     /// <summary>Raid world time (seconds) when it detonated, or null while live.</summary>
@@ -145,7 +146,7 @@ public sealed record StuckTo(Vector3D Point, Func<Vector3D?> Follow)
 /// <param name="bodyHit">Optional callback returning the first raider or ARC it touches along an impact throwable's step.</param>
 /// <param name="foeNear">Optional callback telling whether an ARC or a raider of another squad was within a radius along a <see cref="Showstopper"/>'s step.</param>
 /// <param name="stick">Optional callback returning what a sticky throwable may stick to and meets first along its step: an ARC, or a raider of another squad.</param>
-/// <param name="call">Optional callback for each call of a lure.</param>
+/// <param name="call">Optional callback for each call of a lure, and for the first thing that a light stick hits.</param>
 /// <param name="stopped">Optional callback telling whether the shield of an ARC stops a throwable along its step, which is gone there without going off; asked with twice the same place, whether one came over it.</param>
 /// <param name="arcsNear">Optional callback returning the ARCs, by index, that reach within a distance of a place.</param>
 public sealed class WorldGrenades(
@@ -160,6 +161,9 @@ public sealed class WorldGrenades(
 {
     /// <summary>Longest time (seconds) an impact throwable may fly without hitting anything before ending without an explosion.</summary>
     public const double MaxFlightSeconds = 15;
+
+    /// <summary>How long (seconds) a light stick burns from the throw (<c>AGlowstick.LightLifetime</c>). It is taken away then, so that burned out ones don't add up.</summary>
+    public const double GlowstickSeconds = 40;
 
     // Of UThrowableItem: the upward speed added to every throw, in centimetres per second, how far ahead of the hand one starts and
     // how far below it when aiming straight down, in centimetres, and how many seconds of the raider's own way it starts ahead.
@@ -223,22 +227,11 @@ public sealed class WorldGrenades(
 
     /// <summary>Whether a throwable definition is a supported light stick (glowstick).</summary>
     /// <param name="definition">Extracted definition.</param>
-    /// <returns>True for the four extracted glowstick throwables.</returns>
+    /// <returns>True for the throwables whose actor is a light stick.</returns>
     public static bool IsGlowstick(ThrowableDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        return definition is
-        {
-            RemoteTrigger: false,
-            MaxLaunchVelocity: > 0,
-            Blast: null,
-            Push: null,
-            Missiles: null,
-            TechnicalName: "DA_Item_Throwable_Glowstick_Blue"
-                or "DA_Item_Throwable_Glowstick_Green"
-                or "DA_Item_Throwable_Glowstick_Red"
-                or "DA_Item_Throwable_Glowstick_Yellow",
-        };
+        return definition is { RemoteTrigger: false, MaxLaunchVelocity: > 0 } && ThrownItems.Of(definition.TechnicalName)?.ActorClass == ClassPaths.Glowstick;
     }
 
     /// <summary>Whether a throwable definition can be thrown and detonated by <see cref="WorldGrenades"/>.</summary>
@@ -333,7 +326,9 @@ public sealed class WorldGrenades(
         bool glowstick = IsGlowstick(definition);
         double? fromTouch = SecondsFromTouch(definition);
         MissileSeeking? seeking = IsSeeker(definition) ? definition.Missiles!.Seeking : null;
-        double fuseSeconds = !glowstick && fromTouch is null && seeking is null ? definition.FuseSeconds!.Value : double.PositiveInfinity;
+        double fuseSeconds = glowstick ? GlowstickSeconds
+            : fromTouch is null && seeking is null ? definition.FuseSeconds!.Value
+            : double.PositiveInfinity;
         RaidGrenade grenade = new(_all.Count, owner, definition, now, fuseSeconds, origin, rotation, velocity)
         {
             Item = item,
@@ -416,6 +411,7 @@ public sealed class WorldGrenades(
         foreach (RaidGrenade grenade in _all.Where(grenade => grenade is { Detonated: false, Expired: false }))
         {
             bool impacted = false;
+            bool bounced = false;
             Vector3D? bodyHitAt = null;
             if (grenade.Ball is { } ball)
             {
@@ -438,6 +434,7 @@ public sealed class WorldGrenades(
                             return null;
                         }
 
+                        bounced = true;
                         (Vector3D velocity, grenade.Spin) = Rolled(BouncingBall.Bounced(ball.Velocity, normal, Bounciness), grenade.Spin, normal, grenade.Radius);
                         return velocity;
                     });
@@ -476,10 +473,9 @@ public sealed class WorldGrenades(
                 }
 
                 grenade.Velocity = ball.Velocity;
-                if (impacted && !grenade.Touched && IsGlowstick(grenade.Definition))
+                if (bounced && !grenade.Touched && IsGlowstick(grenade.Definition))
                 {
                     grenade.Touched = true;
-                    impacted = false;
                     call?.Invoke(grenade);
                 }
 
@@ -526,6 +522,12 @@ public sealed class WorldGrenades(
                     Expire(grenade);
                 }
 
+                continue;
+            }
+
+            if (IsGlowstick(grenade.Definition))
+            {
+                Expire(grenade);
                 continue;
             }
 

@@ -111,10 +111,13 @@ public sealed class GrenadeBunches
             [PropertyNames.MyRepCollisionProfile] = new NetworkName(ArcGrenades.CollisionProfile, 0),
             [PropertyNames.MyRepSimulatePhysics] = grenade.StuckAt is null,
         };
+
+        // What a client counts the light's 40 seconds from. Without it the stick is dark from the start.
         if (WorldGrenades.IsGlowstick(grenade.Definition))
         {
             values[PropertyNames.RepSpawnTimestamp] = grenade.ThrownAt;
         }
+
         if (named && _state is not null)
         {
             values[PropertyNames.Instigator] = (ulong)grenade.Owner.Pawn;
