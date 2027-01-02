@@ -326,10 +326,7 @@ public sealed partial class WorldArcs
         double frameDamage = -outcome.Changes.Where(change => change.PartId == model.FramePartId && change.Reason != ArcDamageReason.GroupDestroyed).Sum(change => change.Change);
         motion.ThrowingOff?.Hurt(instigator, frameDamage);
         (motion.Shield as ArcReactiveShield)?.Hurt(now, frameDamage / model.Parts[model.FramePartId].MaxHealth);
-        if (motion.Ground is ArcWalking { Choice: { } choice })
-        {
-            choice.Hurt(now, -outcome.Changes.Where(static change => change.Reason != ArcDamageReason.GroupDestroyed).Sum(static change => change.Change));
-        }
+        motion.Ground?.Hurt(now, -outcome.Changes.Where(static change => change.Reason != ArcDamageReason.GroupDestroyed).Sum(static change => change.Change));
 
         Damaged?.Invoke(new ArcDamageTaken(arc, cause, instigator, frameDamage, killed, now)
         {
