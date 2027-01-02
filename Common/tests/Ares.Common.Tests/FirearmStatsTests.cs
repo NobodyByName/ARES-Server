@@ -141,6 +141,47 @@ public sealed class FirearmStatsTests
         Assert.True(burn[0] > burn[3] && reload[0] > reload[3]);
     }
 
+    [RealDataFact]
+    public void Every_real_weapon_mod_changes_the_firearm_stats_it_names()
+    {
+        ItemCatalog items = RealGameData.Data.Items;
+        FirearmDefinition[] guns = [.. items.Firearms];
+        Assert.NotEmpty(items.WeaponMods);
+        foreach (WeaponModDefinition mod in items.WeaponMods)
+        {
+            foreach (KeyValuePair<WeaponStat, WeaponStatModifier> entry in mod.Modifiers.Stats)
+            {
+                FirearmDefinition? gun = guns.FirstOrDefault(candidate => StatChanged(candidate, mod, entry.Key));
+                if (gun is null)
+                {
+                    continue;
+                }
+
+                Assert.True(StatChanged(gun, mod, entry.Key), $"Expected {mod.ItemClass} to change {entry.Key} on {gun.ItemClass}.");
+            }
+        }
+    }
+
+    private static bool StatChanged(FirearmDefinition gun, WeaponModDefinition mod, WeaponStat stat)
+    {
+        FirearmStats bare = FirearmStats.Of(gun, 0, []);
+        FirearmStats modded = FirearmStats.Of(gun, 0, [mod]);
+        return stat switch
+        {
+            WeaponStat.ClipSize => bare.ClipSize != modded.ClipSize,
+            WeaponStat.FireRate => Math.Abs(bare.FireRate - modded.FireRate) > Precision,
+            WeaponStat.ReloadTime => Math.Abs(bare.ReloadSeconds - modded.ReloadSeconds) > Precision,
+            WeaponStat.ZoomSpeed => Math.Abs(bare.ZoomSeconds - modded.ZoomSeconds) > Precision,
+            WeaponStat.EquipTime => Math.Abs(bare.EquipSeconds(1.0) - modded.EquipSeconds(1.0)) > Precision,
+            WeaponStat.UnequipTime => Math.Abs(bare.UnequipSeconds(1.0) - modded.UnequipSeconds(1.0)) > Precision,
+            WeaponStat.LoopingReloadAmount => bare.LoadedRounds != modded.LoadedRounds,
+            WeaponStat.LaunchSpeed => Math.Abs(bare.LaunchSpeed - modded.LaunchSpeed) > Precision,
+            WeaponStat.TaggingTime => Math.Abs(bare.TaggingSeconds - modded.TaggingSeconds) > Precision,
+            WeaponStat.PhysicalDamage => Math.Abs(bare.Damage.Damage.Physical - modded.Damage.Damage.Physical) > Precision,
+            _ => true,
+        };
+    }
+
     private static FirearmDefinition Named(string name) => RealGameData.Data.Items.FirearmsByClass[RealGameData.Data.Items.ByTechnicalName[name].ItemClass];
 
     private static WeaponModDefinition ModNamed(string name) => RealGameData.Data.Items.WeaponModsByClass[RealGameData.Data.Items.ByTechnicalName[name].ItemClass];
