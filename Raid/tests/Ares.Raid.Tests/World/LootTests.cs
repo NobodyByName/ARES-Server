@@ -337,7 +337,7 @@ public sealed class LootTests
         SkillRank skill = PlayerSkillTests.Highest(PlayerSkillTests.Skill(GameNames.SkillTags.LevelTwoBreach));
         ScriptedPlayer session = new(lootRules: LootSpawnRules.EverySocket with { FreeStanding = FreeStandingLoot.Of(TestGameData.Dam, TestGameData.Raid.LootSpawn) },
             loadout: InventoryTests.StandardLoadout() with { Skills = [skill] });
-        LootContainer container = session.Raid.Loot.Containers.First(container => container is { Source: LootContainerSource.Spawner, Buried: null }
+        LootContainer container = session.Raid.Loot.Containers.First(container => container is { Source: LootContainerSource.Spawner, Contents.Pool: "SecurityLockers" }
             && session.Raid.Doors.Areas.Any(area => area.Contains(container.Prompt)));
         Assert.Null(container.Socket);
 
@@ -354,7 +354,6 @@ public sealed class LootTests
         session.Service(ready + container.Class.AlignmentSeconds + container.Class.HoldSeconds);
         Assert.Equal(1, session.Channels.LootOpens);
         Assert.NotNull(session.Member.Inventory.OpenLoot);
-        Assert.Equal("SecurityLockers", container.Contents.Pool);
         Assert.NotEmpty(container.Contents.Stacks);
         Assert.Equal(container.Contents.Stacks.Select(stack => ((ushort)stack.Item.UsableIndex, stack.Amount)),
             session.Member.Inventory.LootItems.OfType<ContainerItem>().Select(item => (item.AssetIndex, item.Amount)));

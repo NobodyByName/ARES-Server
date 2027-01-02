@@ -40,6 +40,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
 - A shield put on during a raid starts empty and climbs back to the charge it had, as in the official game. The one you start the
   raid with is full right away.
 - Weapons on the ground show the mods they carry.
+- Raids have raiders' medical bags, grenade crates, backpacks, ammo boxes and ordinary weapon cases, as many as the game sets. A
+  `loot-spawn.json` of your own leaves them out until its `spawnerClasses` lists them.
 
 ### Good to know
 

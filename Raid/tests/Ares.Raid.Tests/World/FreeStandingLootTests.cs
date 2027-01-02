@@ -22,9 +22,9 @@ public sealed class FreeStandingLootTests
 
     private static readonly Lazy<string[]> s_spawnerClasses = new(() => [.. TestGameData.Dam.DynamicLootSpawners.SelectMany(spawner => spawner.Classes).Select(entry => entry.Class).Distinct()]);
 
-    // A class a spawner may place and the server serves; one it serves but ARES does not enable.
+    // Classes a spawner may place and the server serves; the test that draws the second one disables it.
     private static readonly Lazy<string> s_enabled = new(() => s_spawnerClasses.Value.First(path => TestGameData.Raid.LootSpawn.SpawnerClasses.Contains(path) && LootSocketClasses.Served(TestGameData.Loot, path) is not null));
-    private static readonly Lazy<string> s_disabled = new(() => s_spawnerClasses.Value.First(path => !TestGameData.Raid.LootSpawn.SpawnerClasses.Contains(path) && LootSocketClasses.Served(TestGameData.Loot, path) is not null));
+    private static readonly Lazy<string> s_disabled = new(() => s_spawnerClasses.Value.First(path => path != s_enabled.Value && LootSocketClasses.Served(TestGameData.Loot, path) is not null));
 
     [Fact]
     public void A_group_picks_between_its_min_and_max_spawners_the_same_way_for_a_seed()
@@ -118,7 +118,7 @@ public sealed class FreeStandingLootTests
     {
         DynamicLootSpawner[] spawners = [Spawner("Enabled", s_enabled.Value), Spawner("Disabled", s_disabled.Value), Spawner("Unsupported", Unsupported), Spawner("Layered", s_enabled.Value) with { DataLayer = "DataLayer_Inactive" }, Spawner("Elsewhere", s_enabled.Value)];
         DynamicLootGroup[] groups = [Group("All/0", ["Root"], 4, 4, spawners[..4]), Group("Other/0", ["Root"], 1, 1, spawners[4..], rounds: ["Coldsnap"])];
-        LootCatalog catalog = Catalog(new FreeStandingLoot(groups, [], path => path == Unsupported || TestGameData.Raid.LootSpawn.SpawnerClasses.Contains(path), TestGameData.Raid.LootSpawn.SpawnerCount), LootSpawnRules.EverySocket);
+        LootCatalog catalog = Catalog(new FreeStandingLoot(groups, [], path => path == Unsupported || path == s_enabled.Value, TestGameData.Raid.LootSpawn.SpawnerCount), LootSpawnRules.EverySocket);
 
         LootSpawnerCounts counts = catalog.Counts.Spawners;
         Assert.Equal(new LootSpawnerCounts(5, 3, 1, 1, 1, 1, 1, 0), counts);
