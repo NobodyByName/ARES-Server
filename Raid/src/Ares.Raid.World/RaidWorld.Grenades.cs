@@ -221,11 +221,13 @@ public sealed partial class RaidWorld
             {
                 foreach (ReachedPlayer reached in near.Players)
                 {
-                    if (Unsheltered(reached.Target) is { } player && CanHinder(grenade.Owner.Id, player))
+                    if (Unsheltered(reached.Target) is not { } player || !CanHinder(grenade.Owner.Id, player))
                     {
-                        Vector3D pos = player.Motion?.Motion.Position ?? grenade.Location;
-                        player.Shove(KnockbackMovement.Pull(pos, anchor, tether.Force));
+                        continue;
                     }
+
+                    Vector3D pos = player.Motion?.Motion.Position ?? grenade.Location;
+                    player.Shove(KnockbackMovement.Pull(pos, anchor, tether.Force));
                 }
             }
 
@@ -239,11 +241,13 @@ public sealed partial class RaidWorld
 
         foreach (ReachedPlayer reached in reach.Players)
         {
-            if (Unsheltered(reached.Target) is { } player && CanHinder(grenade.Owner.Id, player))
+            if (Unsheltered(reached.Target) is not { } player || !CanHinder(grenade.Owner.Id, player))
             {
-                Vector3D towardAnchor = new(-reached.Way.X, -reached.Way.Y, -reached.Way.Z);
-                player.Shove(new Push(tether.Force, towardAnchor));
+                continue;
             }
+
+            Vector3D towardAnchor = new(-reached.Way.X, -reached.Way.Y, -reached.Way.Z);
+            player.Shove(new Push(tether.Force, towardAnchor));
         }
 
         foreach (ReachedArc reached in reach.Arcs)

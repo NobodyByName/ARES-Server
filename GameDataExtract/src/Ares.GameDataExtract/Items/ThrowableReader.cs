@@ -158,7 +158,7 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
         double restLength = config?.Get("RestLength", 50.0) ?? 50.0;
         double breakLength = config?.Get("BreakLength", 1010.0) ?? 1010.0;
         double duration = config?.Get("TimeToLive", 1.0) ?? 1.0;
-        ForceMagnitude force = config is not null && config.Get<object?>("Force") is { } rawForce
+        ForceMagnitude force = config?.Get<object?>("Force") is { } rawForce
             ? (ForceMagnitude)Convert.ToByte(rawForce, System.Globalization.CultureInfo.InvariantCulture)
             : ForceMagnitude.Medium;
         if (!Enum.IsDefined(force))
