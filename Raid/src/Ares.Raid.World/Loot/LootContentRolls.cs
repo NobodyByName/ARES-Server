@@ -95,9 +95,9 @@ public sealed class LootContentRolls
         _firstTier = TierNamed(settings.FirstStackTier);
         _otherTier = settings.Tiers.ToList().FindIndex(tier => tier.DropTag is null);
         _plainItems = [.. items];
-        _items = [.. _plainItems.Where(MayDrop)];
+        _items = [.. _plainItems.Where(settings.MayDrop)];
         ItemDefinition[] withWeapons = containerItems is null ? _plainItems : [.. containerItems];
-        _singleItems = [.. withWeapons.Where(MayDrop)];
+        _singleItems = [.. withWeapons.Where(settings.MayDrop)];
         _ammunition = ammunition;
         _dropTagGroups = _plainItems.Union<ItemDefinition>(withWeapons, ReferenceEqualityComparer.Instance).ToDictionary<ItemDefinition, ItemDefinition, HashSet<string>>(item => item,
             item => new HashSet<string>(item.DropTags.SelectMany(TagAndParents), StringComparer.OrdinalIgnoreCase), ReferenceEqualityComparer.Instance);
@@ -109,9 +109,6 @@ public sealed class LootContentRolls
         _typeItems = settings.TypePools
             .SelectMany(pool => pool.Entries).Concat(settings.ExtraStack.Entries).Concat(settings.Profiles.SelectMany(profile => profile.ExtraStack?.Entries ?? [])).Distinct()
             .ToDictionary(entry => entry, entry => entry.Select(withWeapons, _singleItems));
-        return;
-
-        bool MayDrop(ItemDefinition item) => !item.DropTags.Any(tag => settings.ExcludedDropTags.Any(excluded => IsTagOrBelow(tag, excluded)));
     }
 
     /// <summary>Whether a gameplay tag is another tag or below it (<c>A.B.C</c> is below <c>A.B</c>), ignoring case.</summary>

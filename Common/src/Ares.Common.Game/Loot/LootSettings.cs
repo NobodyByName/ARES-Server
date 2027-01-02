@@ -227,7 +227,28 @@ public sealed record LootContentSettings(
     IReadOnlyList<LootProfile> Profiles,
     LooseItemSettings LooseItems,
     IReadOnlyDictionary<string, IReadOnlyDictionary<string, double>> SingleItemShares,
-    LootKeys? Keys = null);
+    LootKeys? Keys = null)
+{
+    // The drop tags of items that belong to one map start with this; the map's name follows.
+    private const string MapTags = "Item.Drop.Category.Map.";
+
+    /// <summary>The name of the raid's map, as the drop tags of items have it (<c>FrozenTrail</c>), or null for none.</summary>
+    public string? Map { get; init; }
+
+    /// <summary>
+    /// Whether an item can drop: it has no excluded drop tag. The tag of the raid's own map (<c>Item.Drop.Category.Map.FrozenTrail</c>)
+    /// counts only when it is excluded itself, not through a tag above it: the items of a map drop there and nowhere else.
+    /// </summary>
+    /// <param name="item">The item.</param>
+    /// <returns>True when containers and loose item sockets may hold it.</returns>
+    public bool MayDrop(ItemDefinition item)
+    {
+        ArgumentNullException.ThrowIfNull(item);
+        return !item.DropTags.Any(tag => ExcludedDropTags.Any(excluded => LootTags.IsTagOrBelow(tag, excluded) && !IsOfMap(tag, excluded)));
+    }
+
+    private bool IsOfMap(string tag, string excluded) => tag.Length > excluded.Length && !string.IsNullOrEmpty(Map) && tag.Equals(MapTags + Map, StringComparison.OrdinalIgnoreCase);
+}
 
 /// <summary>Items an entry of a profile or pool concerns: those carrying a drop tag (or one below it), or one item. Exactly one is set.</summary>
 /// <param name="DropTag">The drop tag, or null.</param>

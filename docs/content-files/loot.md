@@ -140,7 +140,7 @@ number is our guess, the game files don't say it.
 | `tablePools` | The loot tables each container category (`tag`) draws from. Can set its own `stacks`, or `extraStack: false`. |
 | `typePools` | Item lists for containers without loot tables, such as ammo boxes, by `classes` or `tags`. |
 | `extraStack` | The `chance` of an extra stack, and what it can be (`entries`). |
-| `excludedDropTags` | Items that no container gets. |
+| `excludedDropTags` | Items that no container and no loose item socket gets. The items of one map, like the Insulation Roll of Pendola Pass, have a drop tag below `Item.Drop.Category.Map`: they drop on that map only. To leave them out there too, list their own tag, `Item.Drop.Category.Map.FrozenTrail`. |
 | `looseItems` | What loose item sockets hold, see below. |
 | `singleItemShares` | How often (0 to 1) a loot table that gives one item, such as those of buried single items, gives a certain one, by item name. The table's other items share the rest. |
 | `keys` | How often door keys of the raid's map appear in qualifying containers (`containerChance`) and on loose item sockets (`looseChance`). |

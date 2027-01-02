@@ -38,7 +38,7 @@ public sealed class LooseItemRolls
         _settings = content.LooseItems;
         _given = [.. items];
         _pickups = new HashSet<string>(_given.Select(item => item.TechnicalName), StringComparer.Ordinal);
-        _allowed = [.. _given.Where(item => !item.DropTags.Any(tag => content.ExcludedDropTags.Any(excluded => LootTags.IsTagOrBelow(tag, excluded))))];
+        _allowed = [.. _given.Where(content.MayDrop)];
         StaticValueLootTableEntry[] entries = [.. loot.StaticValueTables
             .Where(table => _settings.Tables.Contains(table.Name, StringComparer.OrdinalIgnoreCase))
             .SelectMany(table => table.Entries)];
