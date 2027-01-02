@@ -62,6 +62,8 @@ internal sealed class WalkPupil
     private readonly double _load;
     private ArcTrainedRig _rig = null!;
     private WalkGuide _guide = null!;
+    private WalkPlace _place = null!;
+    private WalkPlace? _again;
     private WalkPupilState _state = WalkPupilState.Done;
     private bool _due;
     private double _time;
@@ -174,6 +176,21 @@ internal sealed class WalkPupil
     // Goes up a level after a try that got along, and down after one that did not.
     private void Grade()
     {
+        if (_again is { } rest)
+        {
+            if (_state == WalkPupilState.Done)
+            {
+                _pool.Passed(rest);
+            }
+
+            return;
+        }
+
+        if (_state == WalkPupilState.Fell && Exercise.Again > 0 && WalkGroundPool.IsMap(Kind))
+        {
+            _pool.Fell(_place, _rig.Location, _random);
+        }
+
         if (Kind < 0 || _tried != Level)
         {
             return;
@@ -201,7 +218,9 @@ internal sealed class WalkPupil
 
         Kind = WalkGroundPool.IsOpen(Exercise.Grounds, _random) ? -1 : Ground;
         _tried = Level > 0 && _random.NextDouble() < Exercise.Easier ? _random.Next(Level) : Level;
-        (WalkPlace place, CollisionWorld? world) = Kind < 0 ? (WalkGrounds.Open(Exercise.Bends, _random), null) : _pool.Get(Kind, _tried, _random);
+        _again = WalkGroundPool.IsMap(Kind) && Exercise.Again > 0 && _random.NextDouble() < Exercise.Again ? _pool.Again(_random) : null;
+        (WalkPlace place, CollisionWorld? world) = Kind < 0 ? (WalkGrounds.Open(Exercise.Bends, _random), null) : _again is { } rest ? (rest, rest.World) : _pool.Get(Kind, _tried, _random);
+        _place = place;
         _rig = new ArcTrainedRig(_subject.Profile, _gaits, _scratch, world, null, _random.Next())
         {
             Walker =

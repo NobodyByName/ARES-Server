@@ -4,6 +4,7 @@ using Ares.Common.Testing;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Enemies.Movement.Trained;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.WalkTraining.Learning;
 using Ares.WalkTraining.Places;
@@ -151,6 +152,24 @@ public sealed class WalkLearningTests : IDisposable
         Assert.Contains(WalkPupilState.Done, states);
         Assert.DoesNotContain(WalkPupilState.Fell, states);
         Assert.Equal(2, pupil.Level);
+    }
+
+    [Fact]
+    public void Where_somebody_fell_is_tried_again_from_ten_metres_before_until_one_gets_over_it()
+    {
+        WalkGroundPool pool = new(1, 1);
+        Random random = new(1);
+        Assert.Null(pool.Again(random));
+
+        WalkPlace stretch = new("stretch", [default, new Vector3D(1500, 0, 0), new Vector3D(1500, 3000, 0)], 20);
+        pool.Fell(stretch, new Double3(1600, 800, 100), random);
+        WalkPlace rest = Assert.IsType<WalkPlace>(pool.Again(random));
+        Assert.Equal([new Vector3D(1300, 0, 0), new Vector3D(1500, 0, 0), new Vector3D(1500, 3000, 0)], rest.Way);
+        pool.Passed(rest);
+        Assert.Null(pool.Again(random));
+
+        pool.Fell(stretch, new Double3(400, 0, 0), random);
+        Assert.Equal(stretch.Way, pool.Again(random)?.Way);
     }
 
     [RealDataTheory]
