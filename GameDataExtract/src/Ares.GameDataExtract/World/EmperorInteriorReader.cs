@@ -1,4 +1,3 @@
-using System.Collections.Immutable;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
@@ -46,14 +45,12 @@ internal sealed class EmperorInteriorReader(MapRuleSources sources, SceneResolve
     /// <exception cref="InvalidDataException">There are several fields, or what switches one does not decode.</exception>
     public EmperorInterior? Build()
     {
-        if (_fields.Count == 0)
+        switch (_fields.Count)
         {
-            return _platforms.Count == 0 ? null : throw new InvalidDataException($"{_platforms[0].Cell} has {_platforms[0].Actor} but no level has the electric field");
-        }
-
-        if (_fields.Count > 1)
-        {
-            throw new InvalidDataException($"{_fields[1].Path} is a second electric field");
+            case 0:
+                return _platforms.Count == 0 ? null : throw new InvalidDataException($"{_platforms[0].Cell} has {_platforms[0].Actor} but no level has the electric field");
+            case > 1:
+                throw new InvalidDataException($"{_fields[1].Path} is a second electric field");
         }
 
         sources.CheckEnum(MovableLiftClasses.StateEnum);

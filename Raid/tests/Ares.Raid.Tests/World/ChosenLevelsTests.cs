@@ -116,21 +116,16 @@ public sealed class ChosenLevelsTests
     private static List<(string Level, Vector3D Location, double Yaw, string Name)> LoadCalls(ScriptedPlayer session)
     {
         RpcCodec calls = session.Raid.State.Replication.Calls(session.Raid.State.Objects([session.Player.Controller, session.Player.Pawn, session.Player.PlayerState]));
-        List<(string, Vector3D, double, string)> found = [];
-        foreach (ActorContentBlock block in session.Sent.Where(bunch => bunch is { Channel: ChannelLayout.Controller, Opened: false, PackageExports: false })
-            .Select(bunch => ActorContentBlock.Read(new BitReader(bunch.Payload, bunch.PayloadBits))).Where(block => block is { HasRepLayout: false, PayloadBits: > 0 }))
-        {
-            if (calls.ReadFields(PlayerClasses.PlayerController.Class, block, RpcDirection.Client)[0].Field.Name != FunctionNames.LoadLevelInstanceBySoftObjectPtr)
-            {
-                continue;
-            }
-
-            Dictionary<string, object?> parameters = calls.ReadCall(PlayerClasses.PlayerController.Class, block, RpcDirection.Client).Parameters;
-            found.Add(((string)parameters[PropertyNames.InLevel]!, (Vector3D)parameters[PropertyNames.InLocation]!,
-                Math.Round(((Rotator)parameters[PropertyNames.Rotation]!).Yaw), (string)parameters[PropertyNames.InName]!));
-        }
-
-        return found;
+        return
+        [
+            .. session.Sent.Where(bunch => bunch is { Channel: ChannelLayout.Controller, Opened: false, PackageExports: false })
+                .Select(bunch => ActorContentBlock.Read(new BitReader(bunch.Payload, bunch.PayloadBits)))
+                .Where(block => block is { HasRepLayout: false, PayloadBits: > 0 }
+                    && calls.ReadFields(PlayerClasses.PlayerController.Class, block, RpcDirection.Client)[0].Field.Name == FunctionNames.LoadLevelInstanceBySoftObjectPtr)
+                .Select(block => calls.ReadCall(PlayerClasses.PlayerController.Class, block, RpcDirection.Client).Parameters)
+                .Select(parameters => ((string)parameters[PropertyNames.InLevel]!, (Vector3D)parameters[PropertyNames.InLocation]!,
+                    Math.Round(((Rotator)parameters[PropertyNames.Rotation]!).Yaw), (string)parameters[PropertyNames.InName]!)),
+        ];
     }
 
     private static ChosenLevel Level(string world) => new($"{Folder}/{world}", world, default, default);

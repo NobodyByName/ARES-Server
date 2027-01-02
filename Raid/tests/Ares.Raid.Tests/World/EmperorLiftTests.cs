@@ -75,17 +75,15 @@ public sealed class EmperorLiftTests
         (Vector3D Position, bool Rides, MovementButtons Buttons) Place(double since)
         {
             double disk = Disk(up, Foot, since);
-            if (since < 0)
+            switch (since)
             {
-                // Onto the disk in the last moment before it leaves.
-                double on = Math.Clamp(1 + (since / (up ? ClimbSeconds : StepSeconds)), 0, 1);
-                double from = up ? Magnet : Balcony;
-                return (At(Beside - (on * (Beside - OnDisk)), 0, from + (Math.Min(1, on * 2) * (disk - from)) + 1), false, MovementButtons.None);
-            }
-
-            if (since < Ride)
-            {
-                return OnTheDisk(riding, since, riding == Riding.Walking ? since : 0, disk);
+                case < 0:
+                    // Onto the disk in the last moment before it leaves.
+                    double on = Math.Clamp(1 + (since / (up ? ClimbSeconds : StepSeconds)), 0, 1);
+                    double from = up ? Magnet : Balcony;
+                    return (At(Beside - (on * (Beside - OnDisk)), 0, from + (Math.Min(1, on * 2) * (disk - from)) + 1), false, MovementButtons.None);
+                case < Ride:
+                    return OnTheDisk(riding, since, riding == Riding.Walking ? since : 0, disk);
             }
 
             double turned = riding == Riding.Walking ? Ride : 0;

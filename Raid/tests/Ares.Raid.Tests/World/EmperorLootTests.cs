@@ -100,7 +100,7 @@ public sealed class EmperorLootTests
         }
 
         // Three lie on a heap of payloads among the lasers, which raiders climb and the map's collision does not have.
-        Assert.Equal([new(-37114.93, -5829.25, -744.37), new(-36671.41, -5466.04, -672.79), new(-36627.77, -5761.08, -697.08)], unreachable.OrderBy(place => place.X));
+        Assert.Equal([new Vector3D(-37114.93, -5829.25, -744.37), new Vector3D(-36671.41, -5466.04, -672.79), new Vector3D(-36627.77, -5761.08, -697.08)], unreachable.OrderBy(place => place.X));
     }
 
     private static bool IsInside(PlacedLootContainer container) => container.Cell.Contains(Folder, StringComparison.Ordinal);

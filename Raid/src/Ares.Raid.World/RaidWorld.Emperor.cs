@@ -13,9 +13,9 @@ public sealed partial class RaidWorld
     public EmperorInteriorCatalog? EmperorCatalog { get; }
 
     /// <summary>The weak points inside the fallen Emperor, or null on a map without it.</summary>
-    internal WeakPointGroup? EmperorWeakPoints => field ??= Emperor is { } emperor && EmperorCatalog is { } catalog
-        ? new WeakPointGroup(Collision, emperor, emperor.WeakPoint(0), emperor.Places, catalog.WeakPoint, emperor.Vulnerable, emperor.Hurt)
-        : null;
+    private WeakPointGroup? EmperorWeakPoints => field ??= Emperor is null || EmperorCatalog is null
+        ? null
+        : new WeakPointGroup(Collision, Emperor, Emperor.WeakPoint(0), Emperor.Places, EmperorCatalog.WeakPoint, Emperor.Vulnerable, Emperor.Hurt);
 
     // The devices of a raid that begins. They wait for a raider to unlock the gate, one of the map's doors.
     private static EmperorInteriorStates? OpenEmperor(MapData map, DoorStates doors)

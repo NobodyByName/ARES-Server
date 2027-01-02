@@ -15,7 +15,7 @@ namespace Ares.GameDataExtract.World;
 internal sealed record LevelInstance(PlacedLevel Level, Transform Place, string? DataLayer = null)
 {
     /// <summary>The level as a cell of the map.</summary>
-    public MapCell Cell => new(Level.Package, DataLayer is { } layer ? [layer] : []);
+    public MapCell Cell => new(Level.Package, DataLayer is null ? [] : [DataLayer]);
 }
 
 /// <summary>

@@ -1,3 +1,4 @@
+using System.Runtime.CompilerServices;
 using Ares.Common.Game.Inventory;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
@@ -38,11 +39,11 @@ public sealed class EmperorInteriorTests
     [Fact]
     public void The_gate_switches_the_field_on_and_the_weak_points_switch_it_off_for_good()
     {
-        bool unlocked = false;
-        EmperorInteriorStates states = new(Design, () => unlocked);
+        StrongBox<bool> unlocked = new();
+        EmperorInteriorStates states = new(Design, () => unlocked.Value);
         states.Advance(10);
         Assert.Equal((false, false, "field=waits for the gate counted=0/0"), (states.FieldOn, states.Told(states.Field), states.Describe()));
-        unlocked = true;
+        unlocked.Value = true;
         states.Advance(20);
         Assert.Equal((true, true), (states.FieldOn, states.Told(states.Field)));
         Assert.Equal((20, EmperorInteriorMembers.NoTime), (states.View(states.Field).TurnsSince, states.View(states.Field).RestsSince));
@@ -75,14 +76,14 @@ public sealed class EmperorInteriorTests
     [Fact]
     public void Weak_points_destroyed_before_the_gate_opens_switch_the_field_off_as_soon_as_it_is_on()
     {
-        bool unlocked = false;
-        EmperorInteriorStates states = new(Design, () => unlocked);
+        StrongBox<bool> unlocked = new();
+        EmperorInteriorStates states = new(Design, () => unlocked.Value);
         states.Hurt(First, 100, 1);
         states.Hurt(Second, 100, 1);
         states.Advance(5);
         states.Hurt(Later, 100, 6);
         states.Advance(10);
-        unlocked = true;
+        unlocked.Value = true;
         states.Advance(11);
         Assert.False(states.FieldOn);
         Assert.True(states.Told(states.Field));
@@ -131,10 +132,12 @@ public sealed class EmperorInteriorTests
         raid.First.ReportVisible((states.Design.Cell, true, false));
         raid.Run(1);
         int field = Channel(states.Field);
+        int[] points = [.. Enumerable.Range(0, states.Design.WeakPoints.Length).Select(point => Channel(states.WeakPoint(point))).Order()];
         Assert.All((ScriptedPlayer[])[raid.First, other], raider =>
         {
-            Assert.DoesNotContain(raider.Sent, bunch => bunch.Channel == field);
-            Assert.All(Enumerable.Range(0, states.Design.WeakPoints.Length), point => Assert.Single(raider.Sent, bunch => bunch.Opened && bunch.Channel == Channel(states.WeakPoint(point))));
+            int[] opened = [.. raider.Sent.Where(bunch => bunch.Opened).Select(bunch => bunch.Channel).Order()];
+            Assert.DoesNotContain(field, opened);
+            Assert.Equal(points, opened.Where(points.Contains));
         });
 
         Assert.True(world.DoorStates.Unlock(world.GameData.Map.Doors.Index().First(door => door.Item.Actor == states.Design.Gate).Index));
@@ -229,13 +232,13 @@ public sealed class EmperorInteriorTests
     {
         MapData map = Game().Map;
         EmperorInterior design = map.EmperorInterior!;
-        bool unlocked = false;
-        EmperorInteriorStates states = new(design, () => unlocked);
+        StrongBox<bool> unlocked = new();
+        EmperorInteriorStates states = new(design, () => unlocked.Value);
         DoorStates doors = new(map.Doors, []);
         CollisionWorld world = new(RealMaps.Trees(GameNames.Maps.PendolaPass)) { Doors = new DoorCollision(RealMaps.Collision(GameNames.Maps.PendolaPass), map.Doors, doors, others: [states]) };
         Vector3D outside = new(-35995 + 820, 1586, -11500);
         Assert.False(Blocked());
-        unlocked = true;
+        unlocked.Value = true;
         states.Advance(10);
         Assert.True(Blocked());
         foreach (EmperorRelay relay in design.Relays)

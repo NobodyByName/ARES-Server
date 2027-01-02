@@ -77,9 +77,6 @@ public sealed class EmperorInteriorStates : IArrivalParts
     /// <summary>What works there.</summary>
     public EmperorInterior Design { get; }
 
-    /// <summary>Number of devices.</summary>
-    public int Count => WeakPoint(_health.Length);
-
     /// <summary>Device index of the electric field.</summary>
     public int Field => _platforms.Length;
 

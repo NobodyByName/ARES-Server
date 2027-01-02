@@ -16,8 +16,8 @@ public sealed partial class RaidWorld
     public FrigateWeakPointCatalog? FrigateWeakPointCatalog { get; }
 
     /// <summary>The weak points aboard the Frigate, or null in a raid without them. Nothing damages one before the ship has come down.</summary>
-    internal WeakPointGroup? ShipWeakPoints => field ??= Frigate is { WeakPoints: { } points } ship && FrigateWeakPointCatalog is { } catalog
-        ? new WeakPointGroup(Collision, points, 0, points.Places, catalog.Find, point => ship.Landed(WorldSeconds(Clock())) && points.Vulnerable(point), (point, damage, world) =>
+    internal WeakPointGroup? ShipWeakPoints => field ??= Frigate is { WeakPoints: { } points } ship && FrigateWeakPointCatalog is not null
+        ? new WeakPointGroup(Collision, points, 0, points.Places, FrigateWeakPointCatalog.Find, point => ship.Landed(WorldSeconds(Clock())) && points.Vulnerable(point), (point, damage, world) =>
         {
             // A sealed door can open once the last of its own is destroyed.
             if (ship.Landed(WorldSeconds(Clock())) && points.Hurt(point, damage, world))

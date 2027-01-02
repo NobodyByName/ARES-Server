@@ -1,4 +1,5 @@
 using System.Collections.Immutable;
+using System.Runtime.CompilerServices;
 using Ares.Common.GameData;
 using Ares.Common.Maps;
 using Ares.Common.Testing;
@@ -22,21 +23,21 @@ public sealed class SensorDoorTests
     [Fact]
     public void One_opens_for_the_first_raider_near_it_and_stays_open()
     {
-        bool near = false;
-        DoorStates doors = new([Door("One", s_near), Door("Other", s_far)], []) { RaiderIn = box => near && box == s_near };
+        StrongBox<bool> near = new();
+        DoorStates doors = new([Door("One", s_near), Door("Other", s_far)], []) { RaiderIn = box => near.Value && box == s_near };
         doors.Advance(10);
         Assert.Equal(DoorOpenState.Closed, doors.Get(0).State.Open);
         Assert.Equal(CurrentInteractionState.Disabled, doors.Buttons(0).OpenClose);
         Assert.False(doors.Press(0, 10));
 
-        near = true;
+        near.Value = true;
         doors.Advance(11);
         Assert.Equal(DoorOpenState.Opening, doors.Get(0).State.Open);
-        near = false;
+        near.Value = false;
         doors.Advance(11 + Seconds);
         Assert.Equal((DoorOpenState.Open, DoorOpenState.Closed), (doors.Get(0).State.Open, doors.Get(1).State.Open));
 
-        near = true;
+        near.Value = true;
         doors.Advance(600);
         Assert.Equal(DoorOpenState.Open, doors.Get(0).State.Open);
         Assert.Equal(CurrentInteractionState.Disabled, doors.Buttons(0).OpenClose);
@@ -77,8 +78,8 @@ public sealed class SensorDoorTests
         {
             string[] layers = layer is null ? [] : [layer];
             (DoorPlacement Door, int Index)[] here = [.. sensing.Where(door => door.Door.DataLayer == layer)];
-            bool open = false;
-            DoorStates states = new(map.Doors, layers) { RaiderIn = _ => open };
+            StrongBox<bool> open = new();
+            DoorStates states = new(map.Doors, layers) { RaiderIn = _ => open.Value };
             CollisionWorld world = new(trees, layers) { Doors = new DoorCollision(trees.Map, map.Doors, states) };
             states.Advance(10);
             Assert.All(here, door => Assert.False(Free(world, door.Door), $"{door.Door.Actor} shut"));
@@ -87,7 +88,7 @@ public sealed class SensorDoorTests
                 states.PowerFromRelay(index, opens: false);
             }
 
-            open = true;
+            open.Value = true;
             states.Advance(20);
             states.Advance(20 + Seconds);
             Assert.All(here, door => Assert.True(Free(world, door.Door), $"{door.Door.Actor} open"));
@@ -124,7 +125,7 @@ public sealed class SensorDoorTests
         Double3 middle = door.StopsClosing is { } stop ? Double3.From(stop.Box.Center)
             : Double3.From(door.ButtonPlaces!.Exterior) with { Z = door.Sensors!.Boxes[0].Center.Z };
         Double3 step = (Double3.From(door.Sensors!.Boxes[0].Center) - middle).Normalized() * 120;
-        return ((Double3[])[default, new(100, 0, 0), new(-100, 0, 0), new(0, 100, 0), new(0, -100, 0)]).Any(beside =>
+        return ((Double3[])[default, new Double3(100, 0, 0), new Double3(-100, 0, 0), new Double3(0, 100, 0), new Double3(0, -100, 0)]).Any(beside =>
             world.SweepSphere((middle + beside + step).ToVector3D(), (middle + beside - step).ToVector3D(), 30, PlacementFlags.BlocksPawn) is null);
     }
 

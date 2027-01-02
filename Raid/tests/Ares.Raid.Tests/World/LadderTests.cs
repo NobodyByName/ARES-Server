@@ -49,6 +49,7 @@ public sealed class LadderTests
 
         Assert.DoesNotContain(PropertyNames.AllowAutoClimbOffTop, Content(catalog.Ladders[0]));
         Assert.Equal(false, Content(catalog.Ladders[0] with { EndsAtWall = true })[PropertyNames.AllowAutoClimbOffTop]);
+        return;
 
         Dictionary<string, object?> Content(Ladder ladder)
         {
