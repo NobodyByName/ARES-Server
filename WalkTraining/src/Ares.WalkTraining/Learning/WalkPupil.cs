@@ -37,6 +37,9 @@ internal sealed class WalkPupil
     // A foot that was off the ground for less than this only trembled.
     private const double LeastAirSeconds = 0.1;
 
+    // No calm step needs a foot higher than this over the feet that carry it, in centimetres.
+    private const double CalmLift = 100;
+
     // It starts up to this far beside the way, in centimetres, and turned this far off it, in degrees.
     private const double StartAside = 60;
     private const double StartTurned = 30;
@@ -317,6 +320,30 @@ internal sealed class WalkPupil
         }
 
         report[WalkPupilNumber.Scrape] += scrapes ? 1 : 0;
+        Span<double> feet = stackalloc double[_feet.Length];
+        double highest = double.NegativeInfinity;
+        for (int limb = 0; limb < feet.Length; limb++)
+        {
+            feet[limb] = body.FootOf(limb).Z;
+            highest = body.Touches[ArcWalkerFrame.LowerOf(limb)].Touching ? Math.Max(highest, feet[limb]) : highest;
+        }
+
+        report[WalkPupilNumber.Lift] += double.IsFinite(highest) ? (float)Lifted(feet, highest) : 0;
+    }
+
+    /// <summary>How much higher feet are than a calm step needs.</summary>
+    /// <param name="feet">How high each foot is, in centimetres.</param>
+    /// <param name="carries">How high the highest one is that carries the body: on a slope or a ledge that is where it steps up from.</param>
+    /// <returns>For each foot the square of the metres beyond that, all together.</returns>
+    internal static double Lifted(ReadOnlySpan<double> feet, double carries)
+    {
+        double sum = 0;
+        foreach (double foot in feet)
+        {
+            sum += Math.Pow(Math.Max(0, foot - carries - CalmLift) / 100, 2);
+        }
+
+        return sum;
     }
 
     // Keeps where each foot left the ground, and how full its stride is once it lands.

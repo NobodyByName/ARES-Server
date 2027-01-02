@@ -204,6 +204,15 @@ public sealed class WalkLearningTests : IDisposable
         Assert.InRange(report[WalkPupilNumber.Pull], 0.01f, 2f);
         Assert.InRange(report[WalkPupilNumber.Work], 0f, 10f);
         Assert.Equal(0, report[WalkPupilNumber.Scrape]);
+        Assert.Equal(0, report[WalkPupilNumber.Lift]);
+    }
+
+    [Fact]
+    public void Only_what_a_foot_is_higher_than_a_metre_over_those_that_carry_counts_as_lifted()
+    {
+        Assert.Equal(0, WalkPupil.Lifted([0, 99, 40, -300], 0));
+        Assert.Equal(0.25 + 1, WalkPupil.Lifted([0, 150, 200, 20], 0), 9);
+        Assert.Equal(0, WalkPupil.Lifted([0, 150, 130, 20], 130));
     }
 
     [RealDataFact]

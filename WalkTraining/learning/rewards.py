@@ -59,6 +59,8 @@ class Rewards:
             "jerk": -(actions - before).square().mean(1),
             "extreme": -(actions.abs() - 0.8).clamp(min=0).square().mean(1),
             "slide": -told("slide") / 100,
+            # Feet that swing higher than a metre over those that carry it.
+            "lift": -told("lift").clamp(max=4),
             "scrape": -told("scrape"),
             "tilt": -felt[:, UP][:, :2].square().sum(1),
             "sway": -felt[:, SPIN].square().sum(1),
