@@ -46,8 +46,9 @@ class Rewards:
             # The share of the speed it was told that it has, so that the first slow steps already count.
             "pace": torch.where(goes, (along / wanted.clamp(min=1)).clamp(-1, 1), 0),
             **self.steps(felt, states, goes),
-            # How full the strides are that end now. Squared, so that one full stride is worth two that are seven tenths of it, and four halves.
-            "stride": reports[:, self._at["firstStride"]:self._at["firstStride"] + 4].square().sum(1),
+            # How full the strides are that end now: nothing for less than six tenths of a full one, and a quarter for eight tenths. Otherwise
+            # many short ones would be worth nearly as much as one that is full.
+            "stride": ((reports[:, self._at["firstStride"]:self._at["firstStride"] + 4] - 0.6).clamp(min=0) / 0.4).square().sum(1),
             "aside": -(aside / 100).square().clamp(max=9),
             "facing": told("facing"),
             "alive": torch.ones_like(wanted),
