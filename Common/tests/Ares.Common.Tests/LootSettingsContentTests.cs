@@ -39,6 +39,26 @@ public sealed class LootSettingsContentTests : IDisposable
                 .Concat(OnboardingClasses.LootTypes).Concat(EmperorInteriorMembers.LootTypes).ToHashSet(StringComparer.Ordinal));
     }
 
+    /// <summary>Server owners extract the game data again after they update, not before.</summary>
+    [Fact]
+    public void Game_data_older_than_the_inside_of_the_Emperor_still_takes_the_shipped_payload()
+    {
+        GameDataSet older = SyntheticGameData.Create();
+        Assert.All(older.Maps, map => Assert.Null(map.EmperorInterior));
+        ShippedContent.CopyTo(_directory);
+        string file = Path.Combine(_directory, AresContent.LootSpawnFile);
+        JsonObject spawn = JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        string payload = spawn["spawnerClasses"]!.AsArray().Select(path => path!.GetValue<string>()).Single(EmperorInteriorMembers.IsPayloadToSearch);
+        spawn["chances"] = new JsonObject { ["Loot.Activity.Collector.Payload"] = 1 };
+        spawn["conditionChances"] = new JsonObject();
+        spawn["looseChances"] = new JsonObject();
+        spawn["allBuriedLoot"] = new JsonArray();
+        spawn["spawnerClasses"] = new JsonArray(payload);
+        File.WriteAllText(file, spawn.ToJsonString());
+
+        Assert.Equal([payload], AresContent.Load(_directory).LootSpawn(older).SpawnerClasses);
+    }
+
     [RealDataFact]
     public void The_shipped_loot_settings_resolve_against_the_game_data()
     {

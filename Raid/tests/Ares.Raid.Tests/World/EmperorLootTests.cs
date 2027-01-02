@@ -1,3 +1,4 @@
+using Ares.Common.Game.Content;
 using Ares.Common.Maps;
 using Ares.Common.Testing;
 using Ares.Raid.World;
@@ -52,6 +53,28 @@ public sealed class EmperorLootTests
             Assert.NotEmpty(container.Contents.Stacks);
             raid.CloseMenu(raid.First);
             raid.Run(0.5);
+        }
+    }
+
+    /// <summary>A rule for the payloads also holds for those a spawner draws.</summary>
+    [RealDataFact]
+    public void A_rule_by_loot_type_keeps_every_payload_away()
+    {
+        RaidGameData game = RealMaps.Game(GameNames.Maps.PendolaPass);
+        Assert.SkipUnless(game.Map.PlacedLoot.Any(IsInside), "the game data is older than the containers inside the Emperor");
+        string directory = Path.Combine(Path.GetTempPath(), "ares-emperor-loot-" + Guid.NewGuid().ToString("N"));
+        try
+        {
+            ShippedContent.CopyTo(directory);
+            File.WriteAllText(Path.Combine(directory, AresContent.LootRulesFile), """{ "rules": [{ "name": "none", "tags": ["Loot.Activity.Collector.Payload"], "spawnChance": 0 }] }""");
+            RaidGameData without = new(game.Data, game.Map, AresContent.Load(directory));
+            LootContainer[] containers = [.. new ScriptedPlayer(gameData: without, lootRules: LootSpawnRules.Of(without.Map, without.LootSpawn)).Raid.Loot.Containers];
+            Assert.DoesNotContain(containers, container => container.ClassName.Contains("WalkerPayload", StringComparison.Ordinal));
+            Assert.Contains(containers, container => container.Tag == EmperorInteriorMembers.LootTypes[0]);
+        }
+        finally
+        {
+            Directory.Delete(directory, recursive: true);
         }
     }
 

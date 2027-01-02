@@ -1275,7 +1275,7 @@ globalThis.AresContent = {
               "name": "Inside the fallen Emperor",
               "technical": "LI_Walker_01_Int_04",
               "status": "present",
-              "note": "Built, but not yet seen in a live run: an Emperor Gateway Conduit opens the gate. Shooting two rounds of weak points at the end of the corridor switches off the field below the lift, which takes raiders up to three halls and back. Each raid has one of six ways on from there. Doors open for raiders near them, and hatches and payloads hold loot. Missing are the traps, the payloads that explode, the ARCs that wait inside, and the fight in the last hall with the three doors it opens. What the containers hold and that the lift never rests are guesses."
+              "note": "Built, but not yet seen in a live run: an Emperor Gateway Conduit opens the gate. Shooting two rounds of weak points at the end of the corridor switches off the field below the lift, which takes raiders up to three halls and back. Each raid has one of six ways on from there, except with the ARC Frigate, which has none. Doors open for raiders near them, hatches and payloads hold loot, and Turrets, Pops, Fireballs and Shredders wait inside. Missing are the traps, the payloads that explode, the Hydras, and the fight in the last hall with the three doors it opens. What the containers hold and that the lift never rests are guesses."
             },
             {
               "name": "Ice blockers",

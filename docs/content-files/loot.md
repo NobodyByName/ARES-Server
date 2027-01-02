@@ -292,7 +292,7 @@ the Frigate.
 ### Containers inside the fallen Emperor
 
 The inside of the fallen Emperor on Pendola Pass has 30 hatches in its walls and 14 payloads in every raid. The way through it,
-which each raid picks, adds three to nine payloads. At another 41 to 58 places, a payload to search, one that explodes or none
+which each raid picks unless the ARC Frigate comes, adds three to nine payloads. At another 41 to 58 places, a payload to search, one that explodes or none
 is drawn. ARES has no payloads that explode yet, so nothing is at their places. In raids with a blizzard, 20 more payloads,
 of either kind, lie in the snow around the wreck. The game files split the containers in three kinds, each with a pool of `typePools`:
 
@@ -305,7 +305,8 @@ of either kind, lie in the snow around the wreck. The game files split the conta
 The game files don't say what is in them, so the pools are a guess, made like those of the Frigate: ARC parts, and now and
 then an item the game files tie to the Emperor. Nor do they say whether all hatches are there in every raid. They are in ARES,
 by their chance in `loot-spawn.json`. Loot files of your own need that chance and a pool for each tag, and the payload's class
-(`BP_WalkerPayload_Dynamic_01`) in `spawnerClasses`. Without a chance, the containers stay away.
+(`BP_WalkerPayload_Dynamic_01`) in `spawnerClasses`. Without a chance, the hatches and fixed payloads stay away; without the
+class, the drawn ones do.
 
 ### Loose items
 

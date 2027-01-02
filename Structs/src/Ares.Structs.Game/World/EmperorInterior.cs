@@ -76,7 +76,14 @@ public static class EmperorInteriorMembers
     /// <summary>Whether a class is one of <see cref="OtherPayloads"/>.</summary>
     /// <param name="path">Path of the class.</param>
     /// <returns>True for a payload nobody can search.</returns>
-    public static bool IsOtherPayload(string path) => OtherPayloads.Any(blueprint => path.StartsWith(blueprint + ".", StringComparison.Ordinal));
+    public static bool IsOtherPayload(string path) =>
+        OtherPayloads.Any(blueprint => path.StartsWith(blueprint + ".", StringComparison.Ordinal));
+
+    /// <summary>Whether a class is the payload that spawners place and raiders search.</summary>
+    /// <param name="path">Path of the class.</param>
+    /// <returns>True for that payload.</returns>
+    public static bool IsPayloadToSearch(string path) =>
+        path.StartsWith("/Game/Pioneer/Environment/POI/FrozenTrail/Walker_01/WalkerInterior/BP_WalkerPayload_Dynamic_01.", StringComparison.Ordinal);
 
     /// <summary>Packages of the Blueprint of the field.</summary>
     public static IReadOnlyList<string> FieldBlueprints { get; } = ["/Game/Pioneer/Interactables/MovingPlatforms/Collector/BP_Collector_Electrofield_01"];

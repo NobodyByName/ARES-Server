@@ -1,6 +1,7 @@
 using System.Collections.Immutable;
 using Ares.Common.Testing;
 using Ares.Raid.World;
+using Ares.Raid.World.Enemies;
 using Ares.Raid.World.Onboarding;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -89,14 +90,22 @@ public sealed class ChosenLevelsTests
     public void The_ARCs_that_wait_inside_the_Emperor_are_those_of_its_way()
     {
         RaidGameData game = RealMaps.Game(GameNames.Maps.PendolaPass);
+        Assert.SkipWhen(game.Map.LevelChoices.IsDefaultOrEmpty, "the game data is older than the ways through the Emperor");
+        IReadOnlyList<ArcSpawnNode> nodes = game.Map.ArcSpawnNodes;
+        Dictionary<string, HashSet<string>> waiting = nodes.Single(node => node.Title == "CollectorRoutes").Subnodes.ToDictionary(way => nodes[way].Title, way => Below(way).ToHashSet(StringComparer.Ordinal));
+        HashSet<string> inside = [.. waiting.Values.SelectMany(spawners => spawners)];
         foreach (int seed in Enumerable.Range(0, 12))
         {
             ChosenLevels picked = ChosenLevels.Of(game.Map.LevelChoices, s_standard, seed);
-            string route = picked.Levels[0].Level.WorldName["LI_Walker_Route_".Length..];
-            IReadOnlySet<string> titles = Assert.Single(picked.Branches).Value;
-            Assert.Contains(route, titles);
-            Assert.Single(titles, title => title is "1A" or "1B" or "2A" or "2B" or "3A" or "3B");
+            string way = picked.Levels[0].Level.WorldName["LI_Walker_Route_".Length..];
+            string[] chosen = [.. ArcSpawnSelection.Pick(nodes, s_standard, new Random(seed), picked.Branches).Select(pick => pick.Spawner).Where(inside.Contains)];
+            Assert.NotEmpty(chosen);
+            Assert.Subset(waiting[way], chosen.ToHashSet(StringComparer.Ordinal));
         }
+
+        return;
+
+        IEnumerable<string> Below(int node) => nodes[node].Containers.SelectMany(container => container.Spawners).Concat(nodes[node].Subnodes.SelectMany(Below));
     }
 
     private static void AssertLoads(ImmutableArray<PickedLevel> picked, ScriptedPlayer session) => Assert.Equal(
