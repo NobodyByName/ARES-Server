@@ -3,7 +3,7 @@
   "use": "walk",
   "seed": 1,
   "pupils": 2048,
-  "decisions": 25,
+  "decisions": 40,
   "saveMinutes": 4,
   "lesson": {
     "arc": "Bombardier", "faces": true, "pointLayers": [32, 64], "layers": [512, 256, 128], "points": 64, "rays": 3,
@@ -18,7 +18,7 @@
         "push": 100, "pushSeconds": 5, "lowest": 0.5, "steepest": 40
       },
       "rewards": {
-        "pace": 3, "speed": 2, "alive": 0.7, "steps": 1, "stride": 1, "calm": 4, "fell": 5, "facing": 5, "aside": 0.1, "height": 20, "tilt": 4,
+        "pace": 3, "speed": 2, "alive": 0.7, "steps": 1, "stride": 1, "calm": 4, "fell": 5, "facing": 5, "aim": 2, "aside": 0.1, "height": 20, "tilt": 4,
         "work": 0.15, "pull": 0.01, "landing": 0.1, "jerk": 0.1, "scrape": 0.5, "still": 0.3, "lift": 2, "stomp": 0.2, "swing": 0.15
       }
     }
