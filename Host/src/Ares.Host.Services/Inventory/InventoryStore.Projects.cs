@@ -17,13 +17,15 @@ public sealed partial class InventoryStore
         lock (_lock)
         {
             Refresh();
-            if (_state.RaidTicketId is null)
+            if (_state.RaidTicketId is not null)
             {
-                PlayerInventory finished = _rules.WithFinishedProjects(_state, NextETag(), now.ToUnixTimeMilliseconds());
-                if (!ReferenceEquals(finished, _state))
-                {
-                    _ = SaveItems(finished, overflow: true);
-                }
+                return new ProjectsResponse(Catalog.ProjectBook.States(_userId, Catalog.ExpeditionBook.Shown(_state.Projects, now.ToUnixTimeSeconds())));
+            }
+
+            PlayerInventory finished = _rules.WithFinishedProjects(_state, NextETag(), now.ToUnixTimeMilliseconds());
+            if (!ReferenceEquals(finished, _state))
+            {
+                _ = SaveItems(finished, overflow: true);
             }
 
             return new ProjectsResponse(Catalog.ProjectBook.States(_userId, Catalog.ExpeditionBook.Shown(_state.Projects, now.ToUnixTimeSeconds())));
@@ -31,26 +33,26 @@ public sealed partial class InventoryStore
     }
 
     /// <summary>Begins a project (<c>POST /v1/pioneer/projects/start</c>). Beginning one again changes nothing.</summary>
-    public ServiceReply StartProject(ProjectRequest request, DateTimeOffset now) => ChangeProject(request, now, (project, etag, updatedAt) =>
-        (_rules.StartProject(project.IsExpedition ? WithShownExpeditions(_state, now.ToUnixTimeSeconds()) : _state, project, etag, updatedAt), ""));
+    public ServiceReply StartProject(ProjectRequest request, DateTimeOffset now) => ChangeProject(request, now, (state, project, etag, updatedAt) =>
+        (_rules.StartProject(project.IsExpedition ? WithShownExpeditions(state, now.ToUnixTimeSeconds()) : state, project, etag, updatedAt), ""));
 
     /// <summary>Gives items away for a goal of a project (<c>POST /v1/pioneer/projects/commit-items</c>).</summary>
-    public ServiceReply GiveToProject(ProjectRequest request, DateTimeOffset now) => ChangeProject(request, now, (project, etag, updatedAt) =>
-        (_rules.GiveToProject(_state, project, request, etag, updatedAt, out string rejection), rejection));
+    public ServiceReply GiveToProject(ProjectRequest request, DateTimeOffset now) => ChangeProject(request, now, (state, project, etag, updatedAt) =>
+        (_rules.GiveToProject(state, project, request, etag, updatedAt, out string rejection), rejection));
 
     /// <summary>
     /// Finishes a step of a project (<c>POST /v1/pioneer/projects/complete-step</c>). Finishing a finished one changes nothing. The last step of an
     /// Expedition signs the player up for the departure.
     /// </summary>
-    public ServiceReply FinishProjectStep(ProjectRequest request, DateTimeOffset now) => ChangeProject(request, now, (project, etag, updatedAt) =>
+    public ServiceReply FinishProjectStep(ProjectRequest request, DateTimeOffset now) => ChangeProject(request, now, (state, project, etag, updatedAt) =>
     {
-        if (_state.Projects?.Of(project.Id)?.Steps.Contains(request.StepAssetId) == true)
+        if (state.Projects?.Of(project.Id)?.Steps.Contains(request.StepAssetId) == true)
         {
-            return (_state, "");
+            return (state, "");
         }
 
-        PlayerInventory? finished = project.IsExpedition && request.StepAssetId == project.Steps[^1].Id ? SignUp(_state, project, now.ToUnixTimeSeconds(), out string rejection)
-            : _rules.FinishProjectStep(_state, project, etag, updatedAt, out rejection);
+        PlayerInventory? finished = project.IsExpedition && request.StepAssetId == project.Steps[^1].Id ? SignUp(state, project, now.ToUnixTimeSeconds(), out string rejection)
+            : _rules.FinishProjectStep(state, project, etag, updatedAt, out rejection);
         return (finished, rejection);
     });
 
@@ -94,7 +96,7 @@ public sealed partial class InventoryStore
         }
     }
 
-    private ServiceReply ChangeProject(ProjectRequest request, DateTimeOffset now, Func<ProjectDefinition, string, long, (PlayerInventory? Changed, string Rejection)> change)
+    private ServiceReply ChangeProject(ProjectRequest request, DateTimeOffset now, Func<PlayerInventory, ProjectDefinition, string, long, (PlayerInventory? Changed, string Rejection)> change)
     {
         lock (_lock)
         {
@@ -112,7 +114,7 @@ public sealed partial class InventoryStore
                 return ServiceReply.Error(400, "project_not_open");
             }
 
-            (PlayerInventory? changed, string rejection) = change(project, NextETag(), now.ToUnixTimeMilliseconds());
+            (PlayerInventory? changed, string rejection) = change(_state, project, NextETag(), now.ToUnixTimeMilliseconds());
             if (changed is null)
             {
                 return ServiceReply.Error(400, rejection);
