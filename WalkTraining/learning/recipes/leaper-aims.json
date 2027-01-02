@@ -95,6 +95,19 @@
    },
    {
     "measure": {
+     "name": "front left foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "front left",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
+   },
+   {
+    "measure": {
      "name": "front left foot stands",
      "unit": "share",
      "topic": "Feet",
@@ -118,6 +131,19 @@
     },
     "value": 85,
     "spread": 8
+   },
+   {
+    "measure": {
+     "name": "back left foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "back left",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
    },
    {
     "measure": {
@@ -147,6 +173,19 @@
    },
    {
     "measure": {
+     "name": "front right foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "front right",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
+   },
+   {
+    "measure": {
      "name": "front right foot stands",
      "unit": "share",
      "topic": "Feet",
@@ -170,6 +209,19 @@
     },
     "value": 50,
     "spread": 8
+   },
+   {
+    "measure": {
+     "name": "back right foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "back right",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
    },
    {
     "measure": {
@@ -357,6 +409,19 @@
    },
    {
     "measure": {
+     "name": "front left foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "front left",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
+   },
+   {
+    "measure": {
      "name": "front left foot stands",
      "unit": "share",
      "topic": "Feet",
@@ -380,6 +445,19 @@
     },
     "value": 85,
     "spread": 8
+   },
+   {
+    "measure": {
+     "name": "back left foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "back left",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
    },
    {
     "measure": {
@@ -409,6 +487,19 @@
    },
    {
     "measure": {
+     "name": "front right foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "front right",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
+   },
+   {
+    "measure": {
      "name": "front right foot stands",
      "unit": "share",
      "topic": "Feet",
@@ -432,6 +523,19 @@
     },
     "value": 50,
     "spread": 8
+   },
+   {
+    "measure": {
+     "name": "back right foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "back right",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
    },
    {
     "measure": {
@@ -619,6 +723,19 @@
    },
    {
     "measure": {
+     "name": "front left foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "front left",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
+   },
+   {
+    "measure": {
      "name": "front left foot stands",
      "unit": "share",
      "topic": "Feet",
@@ -642,6 +759,19 @@
     },
     "value": 85,
     "spread": 8
+   },
+   {
+    "measure": {
+     "name": "back left foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "back left",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
    },
    {
     "measure": {
@@ -671,6 +801,19 @@
    },
    {
     "measure": {
+     "name": "front right foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "front right",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
+   },
+   {
+    "measure": {
      "name": "front right foot stands",
      "unit": "share",
      "topic": "Feet",
@@ -694,6 +837,19 @@
     },
     "value": 50,
     "spread": 8
+   },
+   {
+    "measure": {
+     "name": "back right foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "back right",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
    },
    {
     "measure": {
@@ -1250,6 +1406,19 @@
    },
    {
     "measure": {
+     "name": "front left foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "front left",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
+   },
+   {
+    "measure": {
      "name": "front left foot stands",
      "unit": "share",
      "topic": "Feet",
@@ -1273,6 +1442,19 @@
     },
     "value": 85,
     "spread": 8
+   },
+   {
+    "measure": {
+     "name": "back left foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "back left",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
    },
    {
     "measure": {
@@ -1302,6 +1484,19 @@
    },
    {
     "measure": {
+     "name": "front right foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "front right",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
+   },
+   {
+    "measure": {
      "name": "front right foot stands",
      "unit": "share",
      "topic": "Feet",
@@ -1325,6 +1520,19 @@
     },
     "value": 50,
     "spread": 8
+   },
+   {
+    "measure": {
+     "name": "back right foot strides",
+     "unit": "cm",
+     "topic": "Feet",
+     "fine": 20,
+     "fineShare": 0.05,
+     "leg": "back right",
+     "cyclic": false
+    },
+    "value": 390,
+    "spread": 20
    },
    {
     "measure": {

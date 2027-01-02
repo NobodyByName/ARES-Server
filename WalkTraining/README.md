@@ -174,7 +174,7 @@ Emote is by Embark Studios. Its repository has an Apache 2.0 and an MIT licence,
 | --- | --- |
 | `Places` | Where it walks: level ground, curves, slopes, steps, rubble, a push from the side, ten minutes without a stop, made-up ground with levels, and stretches of a map |
 | `Recording` | Lets a way of walking walk over a place and keeps where every part was. The same seed gives the same walk |
-| `Measuring` | Turns that into numbers: speed, step cycle, order of the feet, how they stand, lift and slide, body, joints, effort, falls |
+| `Measuring` | Turns that into numbers: speed, step cycle, order of the feet, how they stand, lift, slide and stride, body, joints, effort, falls |
 | `Scoring` | Compares numbers with what they should be |
 | `Videos` | Cuts clips out of walks, drawn by `video/render_walk.py` from plain shapes |
 | `Learning` | Many ARCs that learn at once. `learning/` has the part in Python, which shares a file in memory with it |
