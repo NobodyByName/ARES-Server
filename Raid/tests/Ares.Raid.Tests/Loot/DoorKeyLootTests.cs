@@ -79,13 +79,15 @@ public sealed class DoorKeyLootTests
             }
 
             LootStack? loose = looseRolls.Roll(LooseTableTag, PointOfInterestLootValue.Medium, random, "GameMode.Location.TheDam");
-            if (loose is not null)
+            if (loose is null)
             {
-                Assert.DoesNotContain(loose.Item, cityKeys);
-                if (damKeys.Contains(loose.Item))
-                {
-                    looseKeys++;
-                }
+                continue;
+            }
+
+            Assert.DoesNotContain(loose.Item, cityKeys);
+            if (damKeys.Contains(loose.Item))
+            {
+                looseKeys++;
             }
         }
 
