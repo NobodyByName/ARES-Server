@@ -624,7 +624,7 @@ alert, call and arrival as a `raid_arc_call` event.
 | `ineffectiveShare` | A hit counts as ineffective when at most this share of its damage gets through. |
 | `maxFalloff` | Highest multiplier a firearm's distance curve can give. |
 | `largeArcBlastShare` | Share of an explosion's damage that an ARC larger than the blast takes, on its frame. An estimate: at 0.7, a Rocketeer takes 10 Hullcracker rounds. A Turbine counts as larger than every blast up to 9 m. Smaller ARCs take the full damage on every part. Large walking ARCs don't use it: see [Explosions on large walking ARCs](#explosions-on-large-walking-arcs). |
-| `meleeFrameShare` | Share of a melee hit's damage that an ARC's frame takes, before its `melee` resistance. An estimate: the server does not know which part the weapon struck. |
+| `meleeFrameShare` | Share of a melee hit's damage that an ARC's frame takes, before its `melee` resistance, when the server does not know where the ARC's parts are, as for those that fly. An estimate. On large walking ARCs the part the weapon struck takes all of it. |
 
 Per ARC, `damage` in its own file:
 
