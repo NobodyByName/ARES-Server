@@ -224,13 +224,18 @@ public sealed class WorldGrenades(
     public static bool IsGlowstick(ThrowableDefinition definition)
     {
         ArgumentNullException.ThrowIfNull(definition);
-        return !definition.RemoteTrigger
-            && definition.MaxLaunchVelocity > 0
-            && definition is { Blast: null, Push: null, Missiles: null }
-            && definition.TechnicalName is "DA_Item_Throwable_Glowstick_Blue"
+        return definition is
+        {
+            RemoteTrigger: false,
+            MaxLaunchVelocity: > 0,
+            Blast: null,
+            Push: null,
+            Missiles: null,
+            TechnicalName: "DA_Item_Throwable_Glowstick_Blue"
                 or "DA_Item_Throwable_Glowstick_Green"
                 or "DA_Item_Throwable_Glowstick_Red"
-                or "DA_Item_Throwable_Glowstick_Yellow";
+                or "DA_Item_Throwable_Glowstick_Yellow",
+        };
     }
 
     /// <summary>Whether a throwable definition can be thrown and detonated by <see cref="WorldGrenades"/>.</summary>
