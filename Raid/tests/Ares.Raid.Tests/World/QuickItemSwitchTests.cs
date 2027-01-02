@@ -59,27 +59,34 @@ public sealed class QuickItemSwitchTests
     }
 
     [Fact]
-    public void Another_stack_of_the_same_item_is_in_hand_at_once()
+    public void Another_stack_of_the_same_item_uses_the_full_unequip_and_equip_transition()
     {
         HealingItemDefinition bandage = HealingItemUseTests.Bandage();
         (RaidWeapons weapons, Dictionary<Guid, ulong> objects) = Prepare(bandage, bandage);
         Assert.Null(Run(weapons, objects, Second, 2));
         int from = Slot(weapons, Switched - 1, objects, bandage);
-        int to = Slot(weapons, Switched + 1, objects, bandage);
+        int to = Slot(weapons, Last, objects, bandage);
+        uint unequip = Ticks(Units(Times(bandage).UnequipSeconds));
+        uint equip = Ticks(Units(Times(bandage).EquipSeconds));
 
-        // On the request frame the new stack is in hand and still the target, the old one the item put away; from the next
-        // frame the new one is also the item put away and the old node is gone.
+        // Same-asset switches go through the normal put-away and draw transition instead of swapping both nodes live in place.
         Assert.NotEqual(from, to);
-        Assert.Equal((to, to, from, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, Switched, objects));
-        Assert.Equal(2, Nodes(weapons, Switched, objects).Count);
-        Assert.True(weapons.EquipTargetSet(Switched));
-        Assert.All(Enumerable.Range((int)Switched + 1, (int)(Last - Switched)), frame =>
+        List<(int, int, int, int, int, ulong, int)> expected = [];
+        List<(int, int, int, int, int, ulong, int)> seen = [];
+        for (uint frame = Switched; frame <= Last; frame++)
         {
-            Assert.Equal((to, NoItem, to, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0UL, FerroHandle), Fields(weapons, (uint)frame, objects));
-            Assert.Single(Nodes(weapons, (uint)frame, objects));
-            Assert.False(weapons.EquipTargetSet((uint)frame));
-        });
+            expected.Add(frame < Switched + unequip
+                ? (from, to, from, FerroHandle, WeaponProtocol.EquipPhaseUnequipping, Units(Times(bandage).UnequipSeconds) - Elapsed(frame - Switched), FerroHandle)
+                : frame < Switched + unequip + equip
+                    ? (to, NoItem, from, FerroHandle, WeaponProtocol.EquipPhaseEquipping, Units(Times(bandage).EquipSeconds) - Elapsed(frame - Switched - unequip),
+                        FerroHandle)
+                    : (to, NoItem, from, FerroHandle, WeaponProtocol.EquipPhaseIdle, 0, FerroHandle));
+            seen.Add(Fields(weapons, frame, objects));
+        }
+
+        Assert.Equal(expected, seen);
         Assert.Equal(0, weapons.ShotsFired);
+        Assert.Null(weapons.Firearm);
     }
 
     [Fact]

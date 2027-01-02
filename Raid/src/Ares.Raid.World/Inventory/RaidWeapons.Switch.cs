@@ -187,8 +187,8 @@ public sealed partial class RaidWeapons
 
     /// <summary>
     /// Plans a switch from the settled state at <paramref name="start"/>. A firearm or hand item stays the offhand while a
-    /// quick-use item is in hand. Another quick-use item replaces it directly and the offhand stays (another of the same item
-    /// at once); for anything else, putting the quick-use item away draws the offhand back first, then switches on.
+    /// quick-use item is in hand. Another quick-use item replaces it through its unequip and equip transition and the offhand
+    /// stays; for anything else, putting the quick-use item away draws the offhand back first, then switches on.
     /// </summary>
     private void Plan(HandState now, Guid wanted, uint start)
     {
@@ -214,12 +214,6 @@ public sealed partial class RaidWeapons
         {
             case { } from when now.Offhand is not null && Belt(wanted) is { } quick && QuickUseOf(quick.AssetIndex) is { } times:
             {
-                if (quick.AssetIndex == from.Asset)
-                {
-                    Swap(now, from, new Held(wanted, Allocate(wanted, quick.AssetIndex, start)), start);
-                    return;
-                }
-
                 // The item in hand is put away over its own put-away time, then the next one is drawn over its draw time.
                 Held drawn = new(wanted, Allocate(wanted, quick.AssetIndex, start));
                 legs.Add(new Leg(start, now.Current, drawn, drawn, Units(QuickUse(from.Asset).UnequipSeconds), Units(times.EquipSeconds), now.Offhand,
