@@ -55,7 +55,16 @@ public sealed record ThrowableDefinition(
     /// <summary>The noise it makes as it goes off, by the tag ARCs hear it with (<c>Sound</c>); null for none.</summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? Noise { get; init; }
+
+    /// <summary>The marks it applies where it goes off (<c>ATaggingGrenadeWorldItem</c>); null for none.</summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public ThrowableTagging? Tagging { get; init; }
 }
+
+/// <summary>How a tagging grenade marks caught ARCs and raiders (<c>ATaggingGrenadeWorldItem</c>).</summary>
+/// <param name="Range">How far from the detonation targets are marked, in centimetres (<c>TagRange</c>).</param>
+/// <param name="Duration">How long the marks last, in seconds (<c>TagDuration</c>).</param>
+public sealed record ThrowableTagging(double Range, double Duration);
 
 /// <summary>The missiles a throwable sends. Each flies at its target by itself; a Comet Igniter's has none.</summary>
 /// <param name="ActorClass">Class path of a missile.</param>

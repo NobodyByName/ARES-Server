@@ -182,6 +182,11 @@ public sealed partial class RaidWorld
             Shove(grenade.Owner.Id, grenade.Location, push, throughWalls: grenade.Definition.Blast is { Area.Occluded: false });
         }
 
+        if (grenade.Definition.Tagging is { Range: > 0, Duration: > 0 } tagging)
+        {
+            TagCaught(grenade.Owner.Id, grenade.Location, tagging, WorldSeconds(Clock()));
+        }
+
         // A grenade of gas or smoke turns into its cloud itself. Others leave something where they were, such as fire.
         if (GasClouds.Of(grenade.Definition.ThrowActorClass) is { } cloud)
         {
@@ -193,6 +198,52 @@ public sealed partial class RaidWorld
         }
 
         Launch(grenade);
+    }
+
+    // Marks every live ARC and opposing raider within the grenade's tag range for the thrower's squad only.
+    private void TagCaught(long throwerId, Vector3D location, ThrowableTagging tagging, double worldNow)
+    {
+        List<RaidPlayer> squad = [.. Players.Where(member => member.Id == throwerId || AreFriends(throwerId, member.Id))];
+        if (squad.Count == 0)
+        {
+            return;
+        }
+
+        foreach (WorldArc arc in Arcs.All)
+        {
+            ArcPose pose = Arcs.ShownPose(arc);
+            if (ArcRoutes.Distance(pose.Location, location) > tagging.Range || !Arcs.Tag(arc, tagging.Duration, worldNow))
+            {
+                continue;
+            }
+
+            foreach (RaidPlayer recipient in squad)
+            {
+                recipient.MarkTargetTagged(arc.Guid, victimPlayerId: 0, arc, default, pose.Location, tagging.Duration, worldNow);
+            }
+        }
+
+        foreach (ArcSensedPlayer target in SensedPlayers())
+        {
+            if (target.Status is not (PlayerStateStatus.Alive or PlayerStateStatus.Dbno)
+                || PlayerOf(target.Target) is not { } foe
+                || foe.Id == throwerId || AreFriends(throwerId, foe.Id)
+                || ArcRoutes.Distance(target.Location, location) > tagging.Range)
+            {
+                continue;
+            }
+
+            _ = foe.MarkTagged(tagging.Duration, worldNow);
+            if (State.FindPlayer(foe.Id) is not { } foeWorld)
+            {
+                continue;
+            }
+
+            foreach (RaidPlayer recipient in squad)
+            {
+                recipient.MarkTargetTagged(foeWorld.Pawn, foe.Id, arc: null, default, target.Location, tagging.Duration, worldNow);
+            }
+        }
     }
 
     // ARCs near enough hear a throwable, or what came out of it, go off.

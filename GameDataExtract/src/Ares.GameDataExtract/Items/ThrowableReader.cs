@@ -36,6 +36,7 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
     private const string SpawnComponent = "SpawnWorldItemComponent";
     private const string SpawnedItem = "Server_WorldItemToSpawn";
     private const string ShrapnelScriptClass = "/Script/Angelscript.ShrapnelGrenadeWorldItem";
+    private const string TaggingScriptClass = "/Script/Angelscript.TaggingGrenadeWorldItem";
 
     // UItemBase / UThrowableItem class defaults when the blueprint omits a property.
     internal const double DefaultChargeTimerDuration = 5;
@@ -91,8 +92,19 @@ internal sealed class ThrowableReader(ItemSources sources, ItemClasses classes)
             Noise = Noise(actor),
         };
         return _blueprints.ScriptClass(actor) == ShrapnelScriptClass ? Shrapnel(read, actor)
+            : _blueprints.ScriptClass(actor) == TaggingScriptClass ? Tagging(read, actor)
             : read.Missiles is { Sharing: null } ? SendsOne(read, actor)
             : read;
+    }
+
+    // The Tagging Grenade keeps its mark range and duration directly on the class.
+    private ThrowableDefinition Tagging(ThrowableDefinition read, ExportRef actor)
+    {
+        const string Script = "ATaggingGrenadeWorldItem";
+        PropertyBag values = _blueprints.ScriptMembers(ArcBlueprints.ClassDefault(actor));
+        double range = sources.Number(values, Script, "TagRange", 0);
+        double duration = sources.Number(values, Script, "TagDuration", 0);
+        return range > 0 && duration > 0 ? read with { Tagging = new ThrowableTagging(range, duration) } : read;
     }
 
     // One that sends a single missile does so a while after the throw, or after it found an ARC.
