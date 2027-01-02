@@ -1,4 +1,5 @@
 using Ares.Common.Testing;
+using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
 using Ares.WalkTraining.Learning;
 using Ares.WalkTraining.Places;
@@ -104,6 +105,24 @@ public sealed class WalkSuiteTests
         return;
 
         double Aside(WalkCandidate candidate, WalkPlace place) => recorder.Record(candidate, place, 1).Moments[^1].Place.Y;
+    }
+
+    [RealDataFact]
+    public void Nobody_learns_on_the_stretches_of_the_maps_that_walks_are_measured_at()
+    {
+        WalkSubject leaper = Leaper();
+        WalkData data = new(RealGameData.Directory!, RealGameData.Data, ShippedContent.Value);
+        IReadOnlyList<IReadOnlyList<WalkPlace>> levels = MapWalkPlaces.ToLearn(leaper, data);
+        (string Map, IReadOnlyList<Vector3D> Way)[] measured =
+        [
+            .. Survey.Of(leaper, data).Hardest(MapWalkPlaces.Measured).Select(static one => (one.Stretch.Map, one.Stretch.Way)),
+            .. data.Game.Maps.SelectMany(map => MapWalkPlaces.Of(leaper, data, map.WorldName).Select(place => (map.WorldName, place.Way))),
+        ];
+
+        Assert.Equal(WalkGrounds.Levels, levels.Count);
+        Assert.All(levels, static level => Assert.NotEmpty(level));
+        Assert.All(levels.SelectMany(static level => level), place =>
+            Assert.DoesNotContain(measured, one => one.Map == place.Name && one.Way.Any(corner => place.Way.Any(other => Math.Abs(other.X - corner.X) < 1000 && Math.Abs(other.Y - corner.Y) < 1000))));
     }
 
     private static WalkSubject Leaper()

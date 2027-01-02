@@ -109,10 +109,10 @@ switch (args[0])
     case "survey" when options.TryGetValue("--save", out string? kept):
         Survey survey = Survey.Of(leaper, data);
         Console.WriteLine(survey.Table());
-        MapWalkPlaces.Save(kept, survey.Hardest(Number("--count", 10)));
+        MapWalkPlaces.Save(kept, survey.Hardest(Number("--count", MapWalkPlaces.Measured)));
         return 0;
     case "field" when options.TryGetValue("--share", out string? share) && options.TryGetValue("--lesson", out string? lesson) && options.TryGetValue("--exercise", out string? exercise):
-        using (WalkField field = new(leaper, WalkLesson.Parse(File.ReadAllText(lesson)), WalkExercise.Parse(File.ReadAllText(exercise)), Number("--count", 512), threads, Number("--seed", 1), share))
+        using (WalkField field = new(leaper, WalkLesson.Parse(File.ReadAllText(lesson)), WalkExercise.Parse(File.ReadAllText(exercise)), Number("--count", 512), threads, Number("--seed", 1), share, () => MapWalkPlaces.ToLearn(leaper, data)))
         {
             // It answers each line with one, the first one with what is where in the file, and ends with the one who asks.
             Console.WriteLine(JsonSerializer.Serialize(field.Layout, JsonSerializerOptions.Web));

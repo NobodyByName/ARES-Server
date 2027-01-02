@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using Ares.Common.GameData;
+using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
 
 namespace Ares.WalkTraining.Places;
@@ -16,6 +17,9 @@ public sealed class Survey
 
     // A wall hundreds of metres away is no harder than one at the end of what was looked at: only what is nearer than this counts, in centimetres.
     private const double Roomy = 3000;
+
+    // How far ground to learn on is from ground walks are measured at, in centimetres.
+    private const double Apart = 1500;
 
     private Survey(IReadOnlyList<MapStretch> stretches, IReadOnlyList<(string Map, IReadOnlyList<double> Slopes, double Step)> allowed) => (_stretches, _allowed) = (stretches, allowed);
 
@@ -81,8 +85,7 @@ public sealed class Survey
     /// <returns>Them, with names.</returns>
     public IReadOnlyList<(string Name, MapStretch Stretch)> Hardest(int count)
     {
-        double[] worst = [.. Enum.GetValues<GroundMeasure>().Select(measure => Math.Max(At(Sorted(_stretches, measure), 0.99), 1e-9))];
-        MapStretch[] ordered = [.. _stretches.Where(static stretch => stretch.Spots.Count > 0).OrderByDescending(Hardness)];
+        MapStretch[] ordered = [.. _stretches.Where(static stretch => stretch.Spots.Count > 0).OrderByDescending(Hardness())];
         List<(string, MapStretch)> hardest = [];
         Dictionary<string, int> taken = [];
         foreach (MapStretch stretch in ordered)
@@ -99,10 +102,50 @@ public sealed class Survey
         }
 
         return hardest;
+    }
 
-        // The worst tenth of each number of the stretch, against the worst hundredth of all ground. Gaps count by their depth alone.
-        double Hardness(MapStretch stretch) => Enum.GetValues<GroundMeasure>().Where(static measure => measure != GroundMeasure.Gap)
+    // The worst tenth of each number of a stretch, against the worst hundredth of all ground. Gaps count by their depth alone.
+    private Func<MapStretch, double> Hardness()
+    {
+        double[] worst = [.. Enum.GetValues<GroundMeasure>().Select(measure => Math.Max(At(Sorted(_stretches, measure), 0.99), 1e-9))];
+        return stretch => Enum.GetValues<GroundMeasure>().Where(static measure => measure != GroundMeasure.Gap)
             .Average(measure => Math.Min(1.5, Math.Max(0, At(Sorted([stretch], measure), 0.9)) / worst[(int)measure]));
+    }
+
+    /// <summary>All stretches to learn on, there and back, from the easiest to the hardest. None touches the ground walks are measured at.</summary>
+    /// <param name="measured">How many of the hardest stretches walks are measured at.</param>
+    /// <param name="others">Other ways walks are measured at, by their map.</param>
+    /// <returns>Them.</returns>
+    public IReadOnlyList<MapStretch> ToLearn(int measured, IReadOnlyList<(string Map, IReadOnlyList<Vector3D> Way)> others)
+    {
+        ArgumentNullException.ThrowIfNull(others);
+        (string Map, IReadOnlyList<Vector3D> Way)[] taken = [.. Hardest(measured).Select(static one => (one.Stretch.Map, one.Stretch.Way)), .. others];
+        Func<MapStretch, double> hardness = Hardness();
+        return
+        [
+            .. _stretches.Where(stretch => stretch.Spots.Count > 0 && !taken.Any(one => one.Map == stretch.Map && Touch(one.Way, stretch.Way))).OrderBy(hardness)
+                .SelectMany(static stretch => (MapStretch[])[stretch, stretch with { Way = [.. stretch.Way.Reverse()] }]),
+        ];
+    }
+
+    private static bool Touch(IReadOnlyList<Vector3D> one, IReadOnlyList<Vector3D> other)
+    {
+        Vector3D[] spots = [.. Spots(other)];
+        return Spots(one).Any(here => spots.Any(there => Math.Pow(here.X - there.X, 2) + Math.Pow(here.Y - there.Y, 2) < Apart * Apart));
+    }
+
+    // Places along a way, no further from each other than half of what has to be between two ways.
+    private static IEnumerable<Vector3D> Spots(IReadOnlyList<Vector3D> way)
+    {
+        foreach ((Vector3D from, Vector3D to) in way.Zip(way.Skip(1)))
+        {
+            Double3 along = Double3.From(to) - Double3.From(from);
+            int parts = 1 + (int)(along.Length() / (Apart / 2));
+            for (int part = 0; part <= parts; part++)
+            {
+                yield return (Double3.From(from) + (along * ((double)part / parts))).ToVector3D();
+            }
+        }
     }
 
     private static bool Near(MapStretch one, MapStretch other)

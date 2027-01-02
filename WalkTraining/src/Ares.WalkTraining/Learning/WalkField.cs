@@ -32,17 +32,18 @@ public sealed unsafe class WalkField : IDisposable
     /// <param name="threads">How many threads move them.</param>
     /// <param name="seed">Seed of everything random.</param>
     /// <param name="file">The file to share, which is made anew.</param>
-    public WalkField(WalkSubject subject, WalkLesson lesson, WalkExercise exercise, int count, int threads, int seed, string file)
+    /// <param name="maps">Finds the ground of the maps for each level, if they may learn there.</param>
+    public WalkField(WalkSubject subject, WalkLesson lesson, WalkExercise exercise, int count, int threads, int seed, string file, Func<IReadOnlyList<IReadOnlyList<WalkPlace>>>? maps = null)
     {
         ArgumentNullException.ThrowIfNull(subject);
         ArgumentNullException.ThrowIfNull(lesson);
         ArcTrainedWalk walk = lesson.Walk(subject, ArcTrainedGait.Walk);
         ArcTrainedGaits gaits = lesson.Unlearned(subject);
-        WalkGroundPool pool = new(GroundVariants, seed);
+        WalkGroundPool pool = new(GroundVariants, seed, maps);
         _pupils = [.. Enumerable.Range(0, count).Select(index => new WalkPupil(subject, gaits, pool, exercise, unchecked(seed + (index * SeedStep))))];
         _parallel = new ParallelOptions { MaxDegreeOfParallelism = threads };
         Layout = new WalkFieldLayout(count, walk.Actions, walk.Features, walk.Sight.Points, ArcTrainedWalk.PointValues, Enum.GetValues<WalkPupilNumber>().ToDictionary(static number => number.ToString(), static number => (int)number),
-            WalkPupilReport.Count, lesson.DecisionsPerSecond, walk.WeightCount(), WalkGrounds.Kinds);
+            WalkPupilReport.Count, lesson.DecisionsPerSecond, walk.WeightCount(), WalkGroundPool.Kinds);
         using (FileStream made = File.Create(file))
         {
             made.SetLength(Layout.Bytes);

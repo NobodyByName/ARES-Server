@@ -191,10 +191,10 @@ internal sealed class WalkPupil
 
     private void Begin()
     {
-        if (Ground < 0 || Exercise.Grounds.GetValueOrDefault(WalkGrounds.Kinds[Ground]) <= 0)
+        if (Ground < 0 || Exercise.Grounds.GetValueOrDefault(WalkGroundPool.Kinds[Ground]) <= 0)
         {
             Ground = WalkGroundPool.Pick(Exercise.Grounds, _random);
-            Level = Ground >= 0 && Exercise.Levels.GetValueOrDefault(WalkGrounds.Kinds[Ground]) is { IsDefaultOrEmpty: false } levels
+            Level = Ground >= 0 && Exercise.Levels.GetValueOrDefault(WalkGroundPool.Kinds[Ground]) is { IsDefaultOrEmpty: false } levels
                 ? Math.Clamp(levels[_random.Next(levels.Length)], 0, WalkGrounds.Levels - 1)
                 : 0;
         }

@@ -23,6 +23,9 @@ public static class MapWalkPlaces
     private const double Shortest = 6000;
     private const double Longest = 15000;
 
+    /// <summary>How many of the hardest stretches walks are measured at.</summary>
+    public const int Measured = 10;
+
     // How long the stretches are that are surveyed, and the shortest rest that counts as one, in centimetres.
     private const double Surveyed = 6000;
     private const double LeastSurveyed = 3000;
@@ -155,6 +158,20 @@ public static class MapWalkPlaces
             CollisionWorld world = World(data, map.Key);
             return map.Select(one => Place(one.Name, one.Way, world));
         })];
+    }
+
+    /// <summary>The ground of all maps to learn on, by how hard it is. None of it touches the stretches walks are measured at.</summary>
+    /// <param name="subject">The ARC.</param>
+    /// <param name="data">The game data, and the spawners.</param>
+    /// <returns>The stretches of each level, from the easiest to the hardest.</returns>
+    public static IReadOnlyList<IReadOnlyList<WalkPlace>> ToLearn(WalkSubject subject, WalkData data)
+    {
+        ArgumentNullException.ThrowIfNull(data);
+        IReadOnlyList<MapStretch> stretches = Places.Survey.Of(subject, data)
+            .ToLearn(Measured, [.. data.Game.Maps.SelectMany(map => Of(subject, data, map.WorldName).Select(place => (map.WorldName, place.Way)))]);
+        Dictionary<string, CollisionWorld> worlds = stretches.Select(static stretch => stretch.Map).Distinct().ToDictionary(static map => map, map => World(data, map));
+        WalkPlace[] places = [.. stretches.Select(stretch => Place(stretch.Map, stretch.Way, worlds[stretch.Map]))];
+        return [.. Enumerable.Range(0, WalkGrounds.Levels).Select(level => places[(level * places.Length / WalkGrounds.Levels)..((level + 1) * places.Length / WalkGrounds.Levels)])];
     }
 
     private static WalkPlace Place(string name, IReadOnlyList<Vector3D> way, CollisionWorld world) => new(name, way, StartSeconds + (Length(way) / LeastSpeed)) { World = world, Ends = true };
