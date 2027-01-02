@@ -658,18 +658,18 @@ public sealed class WorldPickups
         };
     }
 
-    // Installed weapon mod visual indices per mod slot, or null when the item has no installed mods.
+    // Installed weapon mod visual indices per mod slot, or null when no slot has one to draw.
     private byte[]? ModVisualIndices(ContainerItem item)
     {
-        if (item.Mods is not { Count: > 0 } mods || !mods.Any(static mod => mod is not null)
-            || !_items.Firearms.TryGetValue(item.AssetIndex, out FirearmDefinition? firearm) || firearm.ModSlots.Count == 0)
+        if (item.Mods is not { Count: > 0 } mods || !_items.Firearms.TryGetValue(item.AssetIndex, out FirearmDefinition? firearm))
         {
             return null;
         }
 
-        return [.. Enumerable.Range(0, firearm.ModSlots.Count).Select(slot => slot < mods.Count && mods[slot] is { } mod
+        byte[] indices = [.. Enumerable.Range(0, firearm.ModSlots.Count).Select(slot => slot < mods.Count && mods[slot] is { } mod
             ? _items.ModPositions.GetValueOrDefault(mod.AssetIndex, (byte)WeaponProtocol.EmptyModSlot)
             : (byte)WeaponProtocol.EmptyModSlot)];
+        return Array.TrueForAll(indices, static index => index == WeaponProtocol.EmptyModSlot) ? null : indices;
     }
 
     private static CurrentInteractionState InteractionState(WorldPickup pickup) =>
