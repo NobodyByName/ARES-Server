@@ -28,6 +28,9 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
 - **The inside of the fallen Emperor** on Pendola Pass: a lift, doors and [containers with loot](docs/content-files/loot.md#containers-inside-the-fallen-emperor)
   behind the gate. Its traps, its cooling tower and its last fight are still missing, so in about half of the raids the way ends
   after the first rooms. It needs game data extracted with this version.
+- **Walks you trained yourself:** a Leaper, a Bastion or a Bombardier can walk as it learned to with [ARES's training](WalkTraining/README.md).
+  [One command](docs/content-files/arc-movement.md#walks-trained-with-ares) puts a walk into `my-changes/`. An ARES-Editor older than this
+  version doesn't open with one in there.
 
 ### Changed
 

@@ -1,4 +1,5 @@
 using System.Runtime.InteropServices;
+using Ares.Common.Game.Content;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Raid.World.Collision;
@@ -17,7 +18,7 @@ public sealed class WalkLearningTests : IDisposable
 {
     private const double StepSeconds = ArcWalking.StepSeconds;
 
-    private static readonly WalkLesson s_small = new() { PointLayers = [8], Layers = [16], Points = 8, Rays = 2 };
+    private static readonly ArcWalkLesson s_small = new() { PointLayers = [8], Layers = [16], Points = 8, Rays = 2 };
 
     private readonly string _folder = Directory.CreateTempSubdirectory("ares-walk-").FullName;
 
@@ -30,7 +31,7 @@ public sealed class WalkLearningTests : IDisposable
     {
         // The same network once in the body a raid moves, and once beside one that is told what was decided.
         WalkSubject leaper = Leaper();
-        ArcTrainedGaits gaits = WalkLesson.Load(leaper, Twitching(leaper));
+        ArcTrainedGaits gaits = WalkLessons.Load(leaper, Twitching(leaper));
         ArcWalkNetwork network = gaits.Choose(ArcTrainedGait.Walk, maimed: false).Network;
         ArcWalkScratch scratch = new();
         WalkPlace place = WalkPlaces.Find(name);
@@ -193,7 +194,7 @@ public sealed class WalkLearningTests : IDisposable
     [InlineData("""{"arc": "Bombardier", "pointLayers": [8], "layers": [16], "points": 8, "rays": 2, "stiffness": 60000, "damping": 5000, "mostForce": 1.5e7}""", 6)]
     public void Who_stands_carries_its_weight_on_its_feet(string json, int feet)
     {
-        WalkLesson lesson = WalkLesson.Parse(json);
+        ArcWalkLesson lesson = ArcWalkLesson.Parse(json);
         WalkSubject subject = Subject(Arcs.Find(lesson.Arc)!);
         WalkPupil pupil = new(subject, lesson.Unlearned(subject), new WalkGroundPool(1, 1), new WalkExercise { Standing = 1 }, 1);
         WalkPupilReport report = default;
@@ -221,7 +222,7 @@ public sealed class WalkLearningTests : IDisposable
     [RealDataFact]
     public void Who_lost_a_leg_is_told_so_and_carries_nothing_on_it()
     {
-        WalkLesson lesson = s_small with { Missing = -1 };
+        ArcWalkLesson lesson = s_small with { Missing = -1 };
         WalkSubject leaper = Leaper();
         WalkGroundPool pool = new(1, 1);
         WalkExercise exercise = new() { Seconds = 4, Standing = 1, Maimed = 1, Lowest = 0 };
@@ -253,7 +254,7 @@ public sealed class WalkLearningTests : IDisposable
     [InlineData(1, -1f, 0.8f)]
     public void Who_is_told_to_walk_sideways_faces_something_else_than_its_way(double sideways, float least, float most)
     {
-        WalkLesson lesson = s_small with { Faces = true };
+        ArcWalkLesson lesson = s_small with { Faces = true };
         WalkSubject leaper = Leaper();
         WalkGroundPool pool = new(1, 1);
         float[] facing =
@@ -296,11 +297,11 @@ public sealed class WalkLearningTests : IDisposable
         byte[] good = File.ReadAllBytes(weights);
 
         File.WriteAllBytes(weights, good[4..]);
-        Assert.Throws<ArgumentException>(() => WalkLesson.Load(leaper, file));
+        Assert.Throws<ArgumentException>(() => WalkLessons.Load(leaper, file));
         File.WriteAllBytes(weights, [.. good[4..], .. BitConverter.GetBytes(float.NaN)]);
-        Assert.Throws<ArgumentException>(() => WalkLesson.Load(leaper, file));
-        Assert.Throws<ArgumentException>(static () => WalkLesson.Parse("""{"points": 100000000}"""));
-        Assert.Throws<ArgumentException>(static () => WalkLesson.Parse("""{"stiffness": -1}"""));
+        Assert.Throws<ArgumentException>(() => WalkLessons.Load(leaper, file));
+        Assert.Throws<ArgumentException>(static () => ArcWalkLesson.Parse("""{"points": 100000000}"""));
+        Assert.Throws<ArgumentException>(static () => ArcWalkLesson.Parse("""{"stiffness": -1}"""));
     }
 
     // A walk nobody learned: its weights are random, so that it twitches.
@@ -309,7 +310,7 @@ public sealed class WalkLearningTests : IDisposable
         string file = Path.Combine(_folder, "walk.json");
         File.WriteAllText(file, """{"pointLayers": [8], "layers": [16], "points": 8, "rays": 2}""");
         Random random = new(3);
-        float[] weights = [.. Enumerable.Range(0, s_small.Walk(leaper, ArcTrainedGait.Walk).WeightCount()).Select(_ => (float)(random.NextDouble() - 0.5) * 0.4f)];
+        float[] weights = [.. Enumerable.Range(0, s_small.Walk(leaper).WeightCount()).Select(_ => (float)(random.NextDouble() - 0.5) * 0.4f)];
         File.WriteAllBytes(Path.ChangeExtension(file, ".weights"), [.. MemoryMarshal.AsBytes(weights.AsSpan())]);
         return file;
     }

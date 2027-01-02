@@ -1,3 +1,4 @@
+using Ares.Common.Game.Enemies;
 using Ares.Common.GameData;
 using Ares.Raid.World.Collision;
 using Ares.Structs.Core.Geometry;
@@ -24,9 +25,13 @@ internal sealed class ArcTrainedWalker
     private readonly ArcWalkSenses _senses;
     private readonly ArcWalkScratch _scratch;
     private readonly float[] _actions;
+    private readonly float[] _second;
     private readonly Glide[] _joints;
     private ArcTrainedStep _step;
     private double _sinceDecision;
+
+    // How much of each decision its network for rough ground makes, from 0 to 1.
+    private double _rough;
 
     /// <summary>Makes an ARC that stands.</summary>
     /// <param name="gaits">The ways it learned to walk.</param>
@@ -39,6 +44,7 @@ internal sealed class ArcTrainedWalker
         _scratch = scratch;
         _step = gaits.Choose(ArcTrainedGait.Stand, maimed: false);
         _actions = new float[gaits.Walks.Max(walk => walk.Actions)];
+        _second = gaits.RoughGround is null ? [] : new float[_actions.Length];
         _joints = new Glide[gaits.Frame.Limbs.Length * ArcLimb.Speeds];
         Body = new ArcJointedBody(gaits.Frame, surroundings) { Drives = DrivesOf(_step.Walk) };
         _senses = new ArcWalkSenses(Body, surroundings, gaits.Walks, random);
@@ -55,6 +61,12 @@ internal sealed class ArcTrainedWalker
 
     /// <summary>Gets what it sees and feels instead of its network, for an ARC that is still learning: who teaches it sets its <see cref="Actions"/> before the next step.</summary>
     public ArcWalkLearning? Learns { get; set; }
+
+    /// <summary>Whether it went over to its walk for rough ground and is not all the way back yet. Never for an ARC without one.</summary>
+    public bool OnRoughGround { get; private set; }
+
+    /// <summary>The fastest it can be told to go as it walks now, in centimetres per second.</summary>
+    public double Fastest => _step.Fastest;
 
     /// <summary>What it decided last.</summary>
     public Span<float> Actions => _actions;
@@ -86,7 +98,7 @@ internal sealed class ArcTrainedWalker
         Body.Reset(place, turn);
         Array.Clear(_actions);
         Array.Clear(_joints);
-        _sinceDecision = 0;
+        (_sinceDecision, _rough, OnRoughGround) = (0, 0, false);
         _senses.Forget();
     }
 
@@ -117,10 +129,44 @@ internal sealed class ArcTrainedWalker
             return;
         }
 
-        _step.Network.Decide(points.Span, features.Span, actions, _scratch);
+        if (_gaits.RoughGround is { } ground)
+        {
+            Feel(ground, ArcUnevenness.Of(points.Span, walk.BodyLength * walk.Sight.Lengths, ground.Reach), 1 / walk.DecisionsPerSecond);
+        }
+
+        // Only while it goes over from one to the other both networks decide, and then each has its share.
+        double share = _step.Rough is null ? 0 : _rough;
+        if (share < 1)
+        {
+            _step.Network.Decide(points.Span, features.Span, actions, _scratch);
+        }
+
+        if (share <= 0)
+        {
+            return;
+        }
+
+        Span<float> there = share < 1 ? _second.AsSpan(0, walk.Actions) : actions;
+        _step.Rough!.Decide(points.Span, features.Span, there, _scratch);
+        for (int action = 0; share < 1 && action < actions.Length; action++)
+        {
+            actions[action] += (float)share * (there[action] - actions[action]);
+        }
     }
 
-    private ArcTrainedStep Choose(ArcTrainedGait gait) => _gaits.Choose(gait, maimed: Body.Limbs.Any(static limb => !limb.HasLower));
+    // It is quick to go over to its walk for rough ground and slow to come back, so that it doesn't change with every stone.
+    private void Feel(ArcRoughGround ground, double uneven, double seconds)
+    {
+        double wanted = Math.Clamp((uneven - ground.From) / (ground.To - ground.From), 0, 1);
+        _rough = wanted > _rough ? Math.Min(wanted, _rough + (seconds / ground.OverSeconds)) : Math.Max(wanted, _rough - (seconds / ground.BackSeconds));
+        OnRoughGround = _rough >= 1 || (OnRoughGround && _rough > 0);
+    }
+
+    private ArcTrainedStep Choose(ArcTrainedGait gait)
+    {
+        ArcTrainedStep step = _gaits.Choose(gait, maimed: Body.Limbs.Any(static limb => !limb.HasLower));
+        return OnRoughGround && step.OnRough is { } there ? there : step;
+    }
 
     private static ArcJointDrives DrivesOf(ArcTrainedWalk walk) => new(walk.Drives.Stiffness, walk.Drives.Damping, walk.Drives.MostForce);
 

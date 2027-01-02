@@ -110,7 +110,8 @@ turn. Older builds of the game held these networks; the supported build does not
 holds them, name its folder with `--older-game` and its keys file with `--older-keys`. ARES-GameDataExtract then takes the
 networks from it, and nothing else, into your own game data (`arc-trained-walks.json` and the folder `arc-trained-walks/`).
 
-Without it, everything works: these ARCs walk the way ARES computes, and ARES-Raid's log says at startup which ones do.
+Without it, everything works: these ARCs walk the way ARES computes, or as they learned to with
+[ARES's own training](content-files/arc-movement.md#walks-trained-with-ares), and ARES-Raid's log says at startup which ones do.
 ARES contains none of these networks. They are part of the game, so do not share the game data that holds them.
 
 **Point Host at it:** Host looks in the folder `gamedata` next to `ares-host.conf`. For another one, set `game-data-dir` there (relative paths are

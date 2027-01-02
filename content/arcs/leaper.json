@@ -1,6 +1,7 @@
 {
   "walking": {
     "trained": true,
+    "rough": { "from": 3, "to": 5, "reach": 500, "overSeconds": 0.2, "backSeconds": 1.7 },
     "bodyRadius": 150,
     "mass": 1000,
     "height": 145,

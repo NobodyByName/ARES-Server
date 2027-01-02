@@ -290,6 +290,7 @@ public sealed class AresContent
         ArcPopulation = ArcPopulationContent.Settings(Read<ArcPopulationDocument>(ArcPopulationFile), problem => Invalid(ArcPopulationFile, problem));
         BulletImpacts = ArcContent.Impacts(Read<BulletImpactsDocument>(BulletImpactsFile), problem => Invalid(BulletImpactsFile, problem));
         ArcProfiles = Arcs.All.ToDictionary(arc => arc, arc => ArcProfileContent.Profile(arc, Read<ArcDocument>(ArcFile(arc)), problem => Invalid(ArcFile(arc), problem))).AsReadOnly();
+        OwnWalks = ArcOwnWalks.Read(directory, ArcProfiles, Invalid).ToLookup(walk => walk.Arc);
         ArcDamage = ArcDamageContent.Rules(Read<ArcDamageDocument>(ArcDamageFile), problem => Invalid(ArcDamageFile, problem));
         PlayerDamageDocument playerDamage = Read<PlayerDamageDocument>(PlayerDamageFile);
         PlayerDamage = PlayerDamageContent.Rules(playerDamage, problem => Invalid(PlayerDamageFile, problem));
@@ -569,6 +570,9 @@ public sealed class AresContent
 
     /// <summary>How each ARC the servers spawn moves, perceives, takes damage and fights, in the order of <see cref="Arcs.All"/>.</summary>
     public IReadOnlyDictionary<ArcClass, ArcProfile> ArcProfiles { get; }
+
+    /// <summary>The walks ARCs learned with ARES's own training, by the ARC; empty for a content folder without any.</summary>
+    public ILookup<ArcClass, ArcOwnWalk> OwnWalks { get; }
 
     /// <summary>How a breach gives a raider with the skill for it items.</summary>
     public BreachItemSettings BreachItems { get; }

@@ -374,14 +374,15 @@ internal sealed class ArcTrainedRig : IArcJumper
             _body.Has(feeler.Body) && ArcSliding.LayOn(_collision, gone, _body.PlaceOf(feeler.Body, feeler.From), _body.PlaceOf(feeler.Body, feeler.To), feeler.Radius);
     }
 
-    private ArcTrainedGait GaitAt(double speed) => Math.Min(speed, _mostSpeed) > _walkSpeed ? ArcTrainedGait.Sprint : ArcTrainedGait.Walk;
+    // Whoever has a walk for rough ground never learned to run there.
+    private ArcTrainedGait GaitAt(double speed) => Math.Min(speed, _mostSpeed) > _walkSpeed && !Walker.OnRoughGround ? ArcTrainedGait.Sprint : ArcTrainedGait.Walk;
 
     private ArcWalkGoal Go(Double3 place, double speed, Double3? face)
     {
         _turning = false;
         Walker.Change(GaitAt(speed));
         Double3 middle = place + (ArcHoverMath.Up * _profile.Height);
-        return new ArcWalkGoal(middle, face ?? middle, Math.Min(speed, _mostSpeed), _profile.TurnRate, false);
+        return new ArcWalkGoal(middle, face ?? middle, Math.Min(Math.Min(speed, _mostSpeed), Walker.Fastest), _profile.TurnRate, false);
     }
 
     private ArcWalkGoal Stand(Double3? face)

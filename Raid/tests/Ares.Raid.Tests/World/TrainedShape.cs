@@ -39,7 +39,7 @@ internal static class TrainedShape
                 new ArcBehaviorSense([ArcBehaviorSense.Turning, ArcBehaviorSense.Standing]), new ArcGoalSense(4, 1, true, true), new ArcDriveSense(), new ArcActionSense(),
             ],
             new ArcWalkSight(gait == ArcTrainedGait.Sprint ? 20 : 30, 3, 2000, 4, 0, [new ArcWalkCone(default, default, -180, 180, 90, 170)]), new ArcWalkDrives(120000, 35000, 7e6, 1.3, true, 0.13, 8000));
-        return walk with { Features = ArcWalkSenses.Count(walk, Frame.Limbs.Length) };
+        return walk with { Features = walk.FeaturesFor(Frame.Limbs.Length) };
     }
 
     private static ArcTrainedStep Step(ArcTrainedGait gait, float[] actions)
