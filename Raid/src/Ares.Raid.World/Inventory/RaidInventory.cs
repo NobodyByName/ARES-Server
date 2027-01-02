@@ -102,6 +102,7 @@ public sealed partial class RaidInventory
         }
 
         Containers = containers.AsReadOnly();
+        InitializeActiveShield();
         try
         {
             // Loadout guns are stored unloaded; a raid starts with each equipped gun loaded from carried ammo. A gun whose
@@ -295,8 +296,21 @@ public sealed partial class RaidInventory
     /// <summary>Auxiliary container handle.</summary>
     public int Auxiliary => _handles[nameof(Auxiliary)];
 
+    private IReadOnlyList<ItemContainerState> _containers = [];
+
     /// <summary>The current containers; previous snapshots are never changed.</summary>
-    public IReadOnlyList<ItemContainerState> Containers { get; private set; }
+    public IReadOnlyList<ItemContainerState> Containers
+    {
+        get => _containers;
+        private set
+        {
+            _containers = value;
+            if (_shieldInitialized)
+            {
+                SyncActiveShield();
+            }
+        }
+    }
 
     /// <summary>The current container state carried in each pawn frame.</summary>
     public PendulumVariable Blackboard { get; private set; }

@@ -89,18 +89,21 @@ public sealed partial class WorldState
 
     /// <summary>
     /// The health component's healing fields: the health a running heal over time heads for
-    /// (<c>OngoingHealOverTimeTargetValue</c>) and the shield repair over time (<c>RepairOverTimeState</c>), each only
-    /// when given. A started repair sends that it runs and the members that differ from the repair the client had before
-    /// (or from their defaults before any); an ended one sends only that it no longer runs. The repair's owner is the
-    /// character, which the client sets itself.
+    /// (<c>OngoingHealOverTimeTargetValue</c>), the shield repair over time (<c>RepairOverTimeState</c>), and the shield
+    /// equip charge-up (<c>EquipChargeUpState</c>), each only when given. A started state sends that it runs and the
+    /// members that differ from what the client had before (or from their defaults before any); an ended one sends only
+    /// that it no longer runs. The state's owner is the character, which the client sets itself.
     /// </summary>
     /// <param name="healOverTimeTarget">The heal over time's target health, 0 once none runs; null leaves it unsent.</param>
     /// <param name="repair">The started repair; null leaves it unsent.</param>
     /// <param name="before">The repair the client had before, whose members it keeps; null before any.</param>
     /// <param name="repairEnded">Whether the repair ended.</param>
+    /// <param name="chargeUp">The started equip charge-up; null leaves it unsent.</param>
+    /// <param name="chargeUpBefore">The equip charge-up the client had before; null before any.</param>
+    /// <param name="chargeUpEnded">Whether the equip charge-up ended.</param>
     /// <returns>The values by member path.</returns>
     public static Dictionary<string, object?> HealingHealthValues(double? healOverTimeTarget, ShieldRepairShown? repair, ShieldRepairShown? before,
-        bool repairEnded)
+        bool repairEnded, ShieldRepairShown? chargeUp = null, ShieldRepairShown? chargeUpBefore = null, bool chargeUpEnded = false)
     {
         Dictionary<string, object?> values = [];
         if (healOverTimeTarget is { } target)
@@ -108,29 +111,33 @@ public sealed partial class WorldState
             values[PropertyNames.OngoingHealOverTimeTargetValue] = target;
         }
 
-        const string RepairState = PropertyNames.RepairOverTimeState;
-        if (repair is not null)
-        {
-            values[$"{RepairState}.{PropertyNames.IsActive}"] = true;
-            Changed(PropertyNames.ArmorHealTargetValue, repair.TargetValue, before?.TargetValue ?? 0);
-            Changed(PropertyNames.UsedItemAssetId, repair.UsedItemAssetId, before?.UsedItemAssetId ?? 0);
-            Changed(PropertyNames.StartingArmorHealth, repair.StartingArmorHealth, before?.StartingArmorHealth ?? 0);
-            Changed(PropertyNames.MaxArmorHealth, repair.MaxArmorHealth, before?.MaxArmorHealth ?? 0);
-            Changed(PropertyNames.StartDateTime, repair.StartedAt, before?.StartedAt ?? default);
-        }
-        else if (repairEnded)
-        {
-            values[$"{RepairState}.{PropertyNames.IsActive}"] = false;
-        }
-
+        WriteArmorOverTime(PropertyNames.RepairOverTimeState, repair, before, repairEnded);
+        WriteArmorOverTime(PropertyNames.EquipChargeUpState, chargeUp, chargeUpBefore, chargeUpEnded);
         return values;
 
-        void Changed<T>(string member, T value, T previous)
+        void WriteArmorOverTime(string state, ShieldRepairShown? current, ShieldRepairShown? previous, bool ended)
+        {
+            if (current is not null)
+            {
+                values[$"{state}.{PropertyNames.IsActive}"] = true;
+                Changed(state, PropertyNames.ArmorHealTargetValue, current.TargetValue, previous?.TargetValue ?? 0);
+                Changed(state, PropertyNames.UsedItemAssetId, current.UsedItemAssetId, previous?.UsedItemAssetId ?? 0);
+                Changed(state, PropertyNames.StartingArmorHealth, current.StartingArmorHealth, previous?.StartingArmorHealth ?? 0);
+                Changed(state, PropertyNames.MaxArmorHealth, current.MaxArmorHealth, previous?.MaxArmorHealth ?? 0);
+                Changed(state, PropertyNames.StartDateTime, current.StartedAt, previous?.StartedAt ?? default);
+            }
+            else if (ended)
+            {
+                values[$"{state}.{PropertyNames.IsActive}"] = false;
+            }
+        }
+
+        void Changed<T>(string state, string member, T value, T previous)
             where T : IEquatable<T>
         {
             if (!value.Equals(previous))
             {
-                values[$"{RepairState}.{member}"] = value;
+                values[$"{state}.{member}"] = value;
             }
         }
     }
@@ -141,13 +148,16 @@ public sealed partial class WorldState
     /// <param name="repair">The started repair; null leaves it unsent.</param>
     /// <param name="before">The repair the client had before; null before any.</param>
     /// <param name="repairEnded">Whether the repair ended.</param>
+    /// <param name="chargeUp">The started equip charge-up; null leaves it unsent.</param>
+    /// <param name="chargeUpBefore">The equip charge-up the client had before; null before any.</param>
+    /// <param name="chargeUpEnded">Whether the equip charge-up ended.</param>
     /// <returns>The health component's content.</returns>
     public StableSubobjectContent HealingHealthContent(WorldPlayer player, double? healOverTimeTarget, ShieldRepairShown? repair, ShieldRepairShown? before,
-        bool repairEnded)
+        bool repairEnded, ShieldRepairShown? chargeUp = null, ShieldRepairShown? chargeUpBefore = null, bool chargeUpEnded = false)
     {
         ArgumentNullException.ThrowIfNull(player);
         return new StableSubobjectContent(player.Health, Replication.Encode(ClassPaths.HealthComponent,
-            HealingHealthValues(healOverTimeTarget, repair, before, repairEnded), Objects([])));
+            HealingHealthValues(healOverTimeTarget, repair, before, repairEnded, chargeUp, chargeUpBefore, chargeUpEnded), Objects([])));
     }
 
     /// <summary>

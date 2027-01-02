@@ -112,7 +112,9 @@ public sealed class ShieldTests
         session.Input(start + 1, start + 2, position: session.Member.Spawn.Location);
         session.Service(at);
         Assert.Equal(2, ShieldDeliveries(session).Count);
-        Assert.Equal(40.0, ShieldProperties(session, ShieldDeliveries(session)[^1].Content)[$"{PropertyNames.Armor}.{PropertyNames.Health}"]);
+        Dictionary<string, object?> equipped = ShieldProperties(session, ShieldDeliveries(session)[^1].Content);
+        Assert.Equal(0.0, equipped[$"{PropertyNames.Armor}.{PropertyNames.Health}"]);
+        Assert.Equal(40.0, equipped[$"{PropertyNames.Armor}.{PropertyNames.CurrentMaxArmor}"]);
         session.Input(start + 2, start + 3, position: session.Member.Spawn.Location, inventory: Swap(session.Member.Inventory.Loadout, InventoryBlackboard.ArmorSlot, session.Member.Inventory.Backpack, 5));
         session.Input(start + 3, start + 4, position: session.Member.Spawn.Location);
         session.Service(at + 0.1);
