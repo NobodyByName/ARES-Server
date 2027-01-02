@@ -47,7 +47,7 @@ public sealed class PlacedLevelDoorTests
     {
         MapData map = Game.Map;
         PlacedLevel level = Assert.Single(map.PlacedLevels.Values);
-        DoorPlacement gate = Assert.Single(map.Doors, door => door.Cell == level.Package);
+        DoorPlacement gate = Assert.Single(map.Doors, door => door.Cell == level.Package && !door.UnlockItems.IsDefaultOrEmpty);
 
         Assert.True(gate is { StartAsLocked: true, StartAsPowered: true, StartAsSealed: false, StartAsOpened: false, OpensForGood: true, DataLayer: null });
         Assert.Equal(new DoorUnlockItem("/Game/Pioneer/Items/Salvage/CollectorKey_01/BP_Item_Salvage_CollectorKey_01.BP_Item_Salvage_CollectorKey_01_C", 1, true), Assert.Single(gate.UnlockItems));
@@ -243,7 +243,8 @@ public sealed class PlacedLevelDoorTests
         return at;
     }
 
-    private static Door Gate(RaidWorld raid) => raid.Doors.Doors.Single(door => raid.GameData.Map.PlacedLevels.ContainsKey(door.Cell));
+    // The one door of the level that takes an item.
+    private static Door Gate(RaidWorld raid) => raid.Doors.Doors.Single(door => raid.GameData.Map.PlacedLevels.ContainsKey(door.Cell) && door.Unlock is not null);
 
     private static int Channel(RaidWorld raid, Door door) => raid.Channels.Doors.Channel(door.Index);
 
