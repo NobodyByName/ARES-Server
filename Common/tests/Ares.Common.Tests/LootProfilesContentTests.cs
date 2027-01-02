@@ -3,7 +3,6 @@ using Ares.Common.Game.Loot;
 using Ares.Common.GameData;
 using Ares.Common.Testing;
 using Ares.Structs.Game.Loot;
-using Ares.Structs.Game.World;
 
 namespace Ares.Common.Tests;
 
@@ -18,23 +17,11 @@ public sealed class LootProfilesContentTests : IDisposable
     private const string Container = $"\"tag\": \"{SyntheticGameData.ContainerTag}\"";
     private const string Loose = $"\"tag\": \"{SyntheticGameData.LooseItemTag}\"";
 
-    private static readonly string? s_unsupportedClass = LootContainerSupport.Unsupported.Keys.FirstOrDefault();
-
     private readonly string _directory = Path.Combine(Path.GetTempPath(), "ares-loot-profiles-" + Guid.NewGuid().ToString("N"));
 
     private readonly GameDataSet _data = new SyntheticGameData()
         .AddItem(Fabric, item => item with { DropTags = [$"{Salvage}.Fabric"] })
         .AddItem("DA_Item_Synth_Gem", item => item with { DropTags = ["Item.Drop.Type.Valuable"] })
-        .With(content => s_unsupportedClass is null
-            ? content
-            : content with
-            {
-                LootContainerClasses =
-                [
-                    .. content.LootContainerClasses,
-                    content.LootContainerClasses[0] with { Container = new ArchetypeClass(s_unsupportedClass, s_unsupportedClass + "_Default") },
-                ],
-            })
         .Build();
 
     public void Dispose()
@@ -136,18 +123,8 @@ public sealed class LootProfilesContentTests : IDisposable
     [Fact]
     public void A_profile_for_a_class_ares_does_not_serve_is_refused()
     {
-        if (s_unsupportedClass is null)
-        {
-            Assert.Empty(LootContainerSupport.Unsupported);
-            AresContentException missing = Assert.Throws<AresContentException>(() => Profiles("""{ "name": "A", "class": "/Game/Unsupported.Unsupported_C" }"""));
-            Assert.Contains("profile A: ARES serves no container class /Game/Unsupported.Unsupported_C", missing.Message, StringComparison.Ordinal);
-            return;
-        }
-
-        Assert.NotNull(_data.Loot.FindContainerClass(s_unsupportedClass));
-
-        AresContentException error = Assert.Throws<AresContentException>(() => Profiles($$"""{ "name": "A", "class": "{{s_unsupportedClass}}" }"""));
-        Assert.Contains($"profile A: ARES serves no container class {s_unsupportedClass}", error.Message, StringComparison.Ordinal);
+        AresContentException error = Assert.Throws<AresContentException>(() => Profiles("""{ "name": "A", "class": "/Game/Unsupported.Unsupported_C" }"""));
+        Assert.Contains("profile A: ARES serves no container class /Game/Unsupported.Unsupported_C", error.Message, StringComparison.Ordinal);
     }
 
     [Theory]

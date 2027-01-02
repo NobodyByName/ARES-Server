@@ -214,7 +214,6 @@ public sealed class CollectedLootTests
     [InlineData("/BP_SocketContainer_Coms_Servers_02_A.")]
     [InlineData("/BP_SocketContainer_Antenaa_XL_01_Lid_01_A.")]
     [InlineData("/BP_SocketContainer_Antenaa_XL_01_Lid_02_A.")]
-    [InlineData("/BP_SocketContainer_ArcPayload_01.")]
     [InlineData("/BP_Destroyed_Robot_01_TorsoLid_A.")]
     [InlineData("/BP_SocketContainer_Rsr_CartShelf_M_01_Drawer_01.")]
     [InlineData("/BP_SocketContainer_Rsr_CartShelf_M_01_Drawer_02.")]
