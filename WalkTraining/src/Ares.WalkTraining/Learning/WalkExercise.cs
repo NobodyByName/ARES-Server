@@ -20,6 +20,9 @@ public sealed record WalkExercise
     /// <summary>The share of orders to turn on the spot.</summary>
     public double Turning { get; init; }
 
+    /// <summary>The share of orders to go that also name something else to face, in any direction. Only for a lesson that <see cref="WalkLesson.Faces"/>: others can't tell.</summary>
+    public double Sideways { get; init; }
+
     /// <summary>The slowest they are told to go, in centimetres per second.</summary>
     public double Slowest { get; init; } = 200;
 
@@ -43,6 +46,12 @@ public sealed record WalkExercise
 
     /// <summary>A try also ends as a fall when it got nowhere for about so many seconds though it was told to go; 0 for never. Otherwise who meets something hard learns that standing there is safe.</summary>
     public double Patience { get; init; }
+
+    /// <summary>The share of tries in which legs break off: half of them have lost them from the start, the others lose them on the way.</summary>
+    public double Maimed { get; init; }
+
+    /// <summary>How many legs break off at most, each either whole or from the knee on.</summary>
+    public int MostLost { get; init; } = 1;
 
     /// <summary>How long a cycle of calm steps takes, in seconds: a stride is full when it gets a foot as far as the body is told to go in that time.</summary>
     public double StrideSeconds { get; init; } = 1.3;

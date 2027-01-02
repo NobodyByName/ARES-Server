@@ -78,6 +78,7 @@ internal sealed class WalkPupil
     private double _time;
     private double _orderEnds;
     private double _pushAt;
+    private double _breaksAt;
     private double _speed;
     private Double3? _face;
     private double _lay;
@@ -85,12 +86,12 @@ internal sealed class WalkPupil
     private double _toWalk;
     private double _stuck;
     private int _tried;
-    private readonly Double3[] _left = new Double3[4];
-    private readonly double[] _air = new double[4];
-    private readonly double[] _strides = new double[4];
+    private readonly Double3[] _left;
+    private readonly double[] _air;
+    private readonly double[] _strides;
 
     // How fast each foot came down in its last ticks, in centimetres per second, and how hard the ones were stabbed in that just landed.
-    private readonly double[,] _falls = new double[4, FallTicks];
+    private readonly double[,] _falls;
     private double _stomps;
 
     /// <summary>Makes an ARC that learns.</summary>
@@ -103,7 +104,8 @@ internal sealed class WalkPupil
     {
         (_subject, _gaits, _pool, _random, Exercise) = (subject, gaits, pool, new Random(seed), exercise);
         _load = subject.Frame.Masses.Sum(static mass => mass.Mass) * ArcJointedBody.Gravity;
-        _feet = new Double3[subject.Frame.Limbs.Length];
+        int limbs = subject.Frame.Limbs.Length;
+        (_feet, _left, _air, _strides, _falls) = (new Double3[limbs], new Double3[limbs], new double[limbs], new double[limbs], new double[limbs, FallTicks]);
         ArcWalkNetwork network = gaits.Choose(ArcTrainedGait.Walk, maimed: false).Network;
         (_seen, _felt) = (new float[network.Points * ArcTrainedWalk.PointValues], new float[network.Features]);
     }
@@ -158,7 +160,7 @@ internal sealed class WalkPupil
             report[WalkPupilNumber.FirstStride + limb] = (float)_strides[limb];
         }
 
-        double height = _rig.Location.Z - _rig.Poses.Min(static pose => pose.Foot.Z);
+        double height = _rig.Location.Z - Lowest();
         report[WalkPupilNumber.Height] = (float)((_rig.Location.Z - Footing()) / _subject.Profile.Height);
         bool lies = WalkRecorder.Lies(_subject, _rig.Turn, height) || height < _subject.Profile.Height * Exercise.Lowest || _rig.Tilt > Exercise.Steepest;
         _lay = lies ? _lay + (steps * StepSeconds) : 0;
@@ -185,7 +187,7 @@ internal sealed class WalkPupil
             }
         }
 
-        return count > 0 ? sum / count : _rig.Poses.Min(static pose => pose.Foot.Z);
+        return count > 0 ? sum / count : Lowest();
     }
 
     // Goes up a level after a try that got along, and down after one that did not.
@@ -251,6 +253,7 @@ internal sealed class WalkPupil
         _guide = new WalkGuide(_subject, _rig, new ArcSurroundings(world, 0), place, Around(StartAside), Around(StartAside), Around(StartTurned));
         (_time, _orderEnds, _lay, _walked, _toWalk, _stuck) = (0, 0, 0, 0, 0, 0);
         _pushAt = After(Exercise.PushSeconds);
+        _breaksAt = Exercise.Maimed <= 0 || _random.NextDouble() >= Exercise.Maimed ? double.PositiveInfinity : _random.Next(2) == 0 ? 0 : _random.NextDouble() * Exercise.Seconds;
         KeepFeet();
         _feet.CopyTo(_left, 0);
         Array.Clear(_air);
@@ -269,8 +272,31 @@ internal sealed class WalkPupil
         else if (what >= Exercise.Turning + Exercise.Standing)
         {
             _speed = Exercise.Slowest + ((Exercise.Fastest - Exercise.Slowest) * _random.NextDouble());
+            _face = _random.NextDouble() < Exercise.Sideways ? _rig.Location + (AnyWay() * FaceDistance) : null;
         }
     }
+
+    private void Break()
+    {
+        ArcLimbFrame[] limbs = [.. _subject.Frame.Limbs];
+        _random.Shuffle(limbs);
+        HashSet<int> gone = [.. limbs.Take(_random.Next(1, Math.Min(Exercise.MostLost, limbs.Length) + 1)).Select(limb => _random.Next(2) == 0 ? limb.Upper : limb.Lower)];
+        _rig.Break(part => !gone.Contains(part));
+    }
+
+    // The lowest foot it still has, or its body once it has none.
+    private double Lowest()
+    {
+        double lowest = double.PositiveInfinity;
+        for (int limb = 0; limb < _feet.Length; limb++)
+        {
+            lowest = HasFoot(limb) ? Math.Min(lowest, _rig.Walker.Body.FootOf(limb).Z) : lowest;
+        }
+
+        return double.IsFinite(lowest) ? lowest : _rig.Location.Z;
+    }
+
+    private bool HasFoot(int limb) => _rig.Walker.Body.Has(ArcWalkerFrame.LowerOf(limb));
 
     private void Move(ref WalkPupilReport report)
     {
@@ -285,9 +311,15 @@ internal sealed class WalkPupil
             _pushAt = After(Exercise.PushSeconds);
         }
 
+        if (_time >= _breaksAt)
+        {
+            Break();
+            _breaksAt = double.PositiveInfinity;
+        }
+
         (ArcStrideOrder order, double off) = _speed > 0 ? _guide.Next(_speed) : (ArcStrideOrder.Stand(_face), 0);
         Double3 before = _rig.Location;
-        _rig.Step(StepSeconds, order);
+        _rig.Step(StepSeconds, order with { Face = _face });
         _time += StepSeconds;
         Measure(ref report, order.Place ?? _face, (_rig.Location - before) * (1 / StepSeconds), off);
         KeepFeet();
@@ -302,7 +334,8 @@ internal sealed class WalkPupil
         report[WalkPupilNumber.Along] += (float)along;
         report[WalkPupilNumber.Aside] += (float)(_speed > 0 ? Double3.Dot(velocity, Double3.Cross(ArcHoverMath.Up, way)) : 0);
         report[WalkPupilNumber.Rise] += (float)velocity.Z;
-        report[WalkPupilNumber.Facing] += (float)(way == default ? 1 : Double3.Dot(_rig.Ahead, way));
+        Double3 toward = _face is { } face ? ArcHoverMath.SafeNormal2D(face - _rig.Location) : way;
+        report[WalkPupilNumber.Facing] += (float)(toward == default ? 1 : Double3.Dot(_rig.Ahead, toward));
         report[WalkPupilNumber.Turn] += (float)_rig.Spin.Z;
         report[WalkPupilNumber.Sway] += (float)(_rig.Spin with { Z = 0 }).Length();
         report[WalkPupilNumber.Off] += (float)off;
@@ -315,6 +348,12 @@ internal sealed class WalkPupil
         bool scrapes = body.Touches[0].Touching;
         for (int limb = 0; limb < _feet.Length; limb++)
         {
+            if (!HasFoot(limb))
+            {
+                // What is left of a leg may drag.
+                continue;
+            }
+
             (double pull, double work, double knee) = body.Effort(limb);
             report[WalkPupilNumber.Pull] += (float)(pull / (StepSeconds * _load * _subject.Profile.Height));
             report[WalkPupilNumber.Work] += (float)(Math.Abs(work) / (StepSeconds * _load));
@@ -338,7 +377,7 @@ internal sealed class WalkPupil
         double highest = double.NegativeInfinity;
         for (int limb = 0; limb < feet.Length; limb++)
         {
-            feet[limb] = body.FootOf(limb).Z;
+            feet[limb] = HasFoot(limb) ? body.FootOf(limb).Z : double.NegativeInfinity;
             highest = body.Touches[ArcWalkerFrame.LowerOf(limb)].Touching ? Math.Max(highest, feet[limb]) : highest;
         }
 

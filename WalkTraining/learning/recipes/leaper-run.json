@@ -1,0 +1,33 @@
+{
+  "about": "A Leaper that runs, as it does after somebody it chases, over level ground.",
+  "seed": 1,
+  "pupils": 2048,
+  "decisions": 20,
+  "saveMinutes": 5,
+  "lesson": { "pointLayers": [32, 64], "layers": [512, 256, 128], "points": 64, "rays": 3, "mostSpeed": 900, "pace": 800 },
+  "steps": { "air": 0.25, "apart": 0.6 },
+  "phases": [
+    {
+      "from": 0,
+      "exercise": {
+        "seconds": 20, "orderSeconds": 6, "standing": 0.06, "turning": 0.04, "slowest": 400, "fastest": 800, "bends": 45, "strideSeconds": 0.75,
+        "push": 150, "pushSeconds": 5, "lowest": 0.6, "steepest": 40
+      },
+      "rewards": {
+        "pace": 6, "speed": 2, "alive": 0.7, "steps": 3, "stride": 6, "calm": 8, "fell": 5, "facing": 0.3, "aside": 0.05, "height": 5, "tilt": 1,
+        "work": 0.05, "pull": 0.005, "landing": 0.05, "jerk": 0.1, "scrape": 0.5, "still": 0.3, "stomp": 0.05, "swing": 0.05
+      }
+    }
+  ],
+  "learning": { "memory": 3, "batch": 4096, "updates": 3, "average": 0.9995, "gamma": 0.97, "tau": 0.01, "rate": 0.0003, "entropy": -0.4, "alpha": 0.01 },
+  "style": {
+    "weight": 4, "cycle": 0.75, "height": 145, "bob": 12, "surge": 30, "pitch": -5, "roll": 0, "rock": 3,
+    "feet": [
+      { "after": 0.0, "stands": 0.36, "lifts": 70 },
+      { "after": 0.5, "stands": 0.36, "lifts": 40 },
+      { "after": 0.5, "stands": 0.36, "lifts": 60 },
+      { "after": 0.0, "stands": 0.36, "lifts": 40 }
+    ],
+    "sideways": false, "gradient": 1, "blur": 0.3, "rate": 5e-05
+  }
+}

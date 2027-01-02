@@ -77,6 +77,16 @@ public sealed class WalkSuiteTests
     }
 
     [RealDataFact]
+    public void A_run_is_measured_at_the_speed_it_is_for()
+    {
+        WalkSubject leaper = Leaper();
+        WalkRun run = new WalkSuite(leaper.At(700), 1).Run(WalkCandidate.Computed(), [WalkPlaces.Find("flat")], [1])[0];
+
+        Assert.Equal(700, run.Numbers.Single(static number => number.Key.Name == "speed").Value, 10.0);
+        Assert.Equal(leaper.Profile.IdleSpeed, leaper.At(0).Pace);
+    }
+
+    [RealDataFact]
     public void Feet_that_stand_are_on_the_ground_everywhere()
     {
         WalkRecorder recorder = new(Leaper());
