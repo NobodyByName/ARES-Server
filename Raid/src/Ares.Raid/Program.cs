@@ -321,6 +321,15 @@ if (raidData.LacksFrigateCannon(condition))
     });
 }
 
+if (raidData.LacksReclaimers(condition))
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "no Reclaimers come to the Frigate: the game data does not hold them; extract the game data again",
+        ["file"] = GameTables.MapConditions,
+    });
+}
+
 if (raidData.LacksFrigateDevices(condition))
 {
     log.Write(new JsonObject

@@ -65,9 +65,9 @@ public sealed class RaidGameData
         QuestPlaces = QuestPlaces.Of(QuestTargets, map);
         PhotoTargets = PhotoTargets.Of(QuestTargets, map);
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
-        // Game data from before ARES read the Frigate's cannon or the Turbine does not know that ARC. Raids do without it.
-        IEnumerable<KeyValuePair<ArcClass, ArcProfile>> known = content.ArcProfiles
-            .Where(pair => (pair.Key != FrigateCannonArc.Class && pair.Key != TurbineArc.Class) || data.ArcDamage.ByClass.ContainsKey(pair.Key.Class.Class));
+        // Game data from before ARES read the Frigate's cannon, the Turbine or the Reclaimer does not know that ARC. Raids do without it.
+        ArcClass[] later = [FrigateCannonArc.Class, TurbineArc.Class, ReclaimerArc.Class];
+        IEnumerable<KeyValuePair<ArcClass, ArcProfile>> known = content.ArcProfiles.Where(pair => !later.Contains(pair.Key) || data.ArcDamage.ByClass.ContainsKey(pair.Key.Class.Class));
         Dictionary<ArcClass, ArcProfile> arcs = known.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
         OnboardingArcs.Adapt(map.Onboarding, data.EnemyTables, arcs);
@@ -224,6 +224,11 @@ public sealed class RaidGameData
     /// <returns>True when the cannon is missing.</returns>
     public bool LacksFrigateCannon(RoundConfiguration? condition) => condition?.Frigate is { } ship && !Map.FrigatePoses.IsEmpty
         && (ship.CannonMount is null || ArcBuilds.GetValueOrDefault(FrigateCannonArc.Class)?.Barrage is null);
+
+    /// <summary>Whether raids under a map condition have a Frigate but no Reclaimers that dock at it, because the game data is older than those.</summary>
+    /// <param name="condition">The map condition, or null for regular raids.</param>
+    /// <returns>True when they are missing.</returns>
+    public bool LacksReclaimers(RoundConfiguration? condition) => condition?.Frigate is { } ship && !Map.FrigatePoses.IsEmpty && (ship.Docks is null || !ArcBuilds.ContainsKey(ReclaimerArc.Class));
 
     /// <summary>Whether the map is the one with flash freezes and the operator wants them, but the game data is older than those.</summary>
     public bool LacksFlashFreezes => FlashFreezes.Enabled && Map is { WorldName: GameNames.Maps.PendolaPass, FlashFreezes: null };
