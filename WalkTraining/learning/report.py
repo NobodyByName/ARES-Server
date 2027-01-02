@@ -57,8 +57,8 @@ def rows(file):
         return list(csv.DictReader(opened))
 
 
-def chosen(run, number):
-    """The saved walk to send, and why that one."""
+def chosen(run, number, scored):
+    """The saved walk to send, and why that one. Its scores only count when there are aims for this kind of walk."""
     walks = {file.stem: file for file in sorted((run / "walks").glob("*.json")) if file.with_suffix(".weights").exists()}
     if not walks:
         sys.exit(f"{run} holds no saved walk.")
@@ -67,7 +67,7 @@ def chosen(run, number):
         if not found:
             sys.exit(f"There is no walk {number}. There are: {' '.join(walks)}")
         return walks[found[0]], "chosen by hand"
-    scores = {row["walk"]: float(row["score"]) for row in rows(run / "scores.csv") if row["walk"] in walks}
+    scores = {row["walk"]: float(row["score"]) for row in rows(run / "scores.csv") if scored and row["walk"] in walks}
     if scores:
         return walks[min(scores, key=scores.get)], f"the best score of {len(scores)}"
     return walks[max(walks)], "the last one"
@@ -245,7 +245,9 @@ def main():
         sys.exit(f"{options.data} is no folder.")
     recipe = json.loads((run / "recipe.json").read_text(encoding="utf-8"))
     arc = recipe.get("lesson", {}).get("arc", "Leaper")
-    walk, reason = chosen(run, options.walk)
+    # A score only says something for the kind of walk the aims were set for, so the recipe has to name them.
+    aims = RECIPES / Path(recipe["aims"]).name if recipe.get("aims") else None
+    walk, reason = chosen(run, options.walk, scored=aims is not None)
     print(f"{arc}, walk {walk.stem} ({reason})")
     if options.check:
         print(f"It would pack {', '.join(name for name in TEXTS if name not in ('log.csv', 'scores.csv') or (run / name).exists())} and the videos {' '.join(options.clips) or '(none)'}.")
@@ -256,8 +258,9 @@ def main():
         project = HERE.parent / "src/Ares.WalkTraining.Tool"
         subprocess.run(["dotnet", "build", "-c", "Release", "-v", "q", "-nologo", str(project)], check=True)
         tool = ["dotnet", str(project / "bin/Release/net10.0/ARES-WalkTraining.dll")]
-    aims = RECIPES / f"{arc.lower()}-aims.json"
-    tables = {"measure.txt": measured(tool, "measure", walk, options, *(["--targets", str(aims)] if aims.exists() else [])), "climb.txt": measured(tool, "climb", walk, options)}
+    if aims and not aims.exists():
+        sys.exit(f"The recipe names {aims.name} as its aims, but {RECIPES} has no such file.")
+    tables = {"measure.txt": measured(tool, "measure", walk, options, *(["--targets", str(aims)] if aims else [])), "climb.txt": measured(tool, "climb", walk, options)}
     # The pictures of a video take a lot of room for a moment, so they don't go into the system's folder for that, which often is in memory.
     with tempfile.TemporaryDirectory(prefix="report-", dir=run) as folder:
         made, why = videos(tool, walk, options, Path(folder)) if options.clips else ({}, "left out")

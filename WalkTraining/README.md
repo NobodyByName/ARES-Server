@@ -149,25 +149,21 @@ feet that are put down and not stabbed into the ground. Two runs came out alike:
 at 4.5 to 5.3 metres a second and the front left one went up by about 60 centimetres. Look at every walk it saved, as the best one
 need not be the last. It only ever saw level ground, so on anything harder it falls nearly every time.
 
-### And hard ground, which is open
+### And hard ground
 
 ```sh
-WalkTraining/learning/venv/bin/python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-walk-hard.json --data <folder> --from WalkTraining/learning/runs/leaper-walk --targets WalkTraining/learning/recipes/leaper-aims.json
+WalkTraining/learning/venv/bin/python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-cross.json --data <folder>
 ```
 
-This goes on from the walk you just made (`--from`, with the folder of its run), over slopes, ledges, boulders and the maps. It takes
-about 50 minutes more. It measures the maps first, which takes a moment. The ground gets harder for whoever gets along, so it falls
-more again.
+This starts from nothing and takes about 70 minutes. After 25 million decisions it goes over slopes, ledges, boulders and the maps. It
+measures the maps first, which takes a moment. The ground gets harder for whoever gets along, so it falls more again from there on.
 
-**It doesn't work well yet.** It learns to get over some of it, but the calm walk gets lost on the way, on level ground too. We only
-let it go on for 29 million decisions: it then got over 1.5 to 3 of the ten levels of made-up ground on average and arrived in 9 to 14
-of 60 tries on the hardest stretches of the maps, while its front left leg went up twice as high and its feet hit the ground nearly
-twice as fast as before. Whether the rest of the recipe makes up for that, nobody tried.
+**It gets over most of it, and doesn't look good.** Towards the end it got over 6 to 6.5 of the ten levels of made-up ground on average,
+and arrived in 39 to 49 of 60 tries on the hardest stretches of the maps. But it stabs its feet into the ground, and never walks calmly.
+A walk over hard ground that puts its feet down softer is what we would like help with.
 
-Getting over hard ground can be learned: without the costs on stabbing feet (`stomp`) and on force in swinging legs (`swing`), and with
-a judge that also looks sideways, a Leaper got over 6 to 6.5 levels and arrived in 42 to 49 of 60 tries after 65 million decisions of
-hard ground. But that one stabs its feet into the ground and never walked calmly. Both in one walk is what is missing, and what we
-would like help with.
+We tried to get both into one walk, three times: each time it lost the calm walk, or the hard ground. So they are two walks now, and this
+one doesn't need to look good on level ground.
 
 A third of its tries on hard ground are on the maps of your game data (`"maps"` among the `grounds` of a recipe), wherever spawners
 send it, but never on the stretches that `survey` picks. Without them it forgot the ground of the maps the longer it learned. They
@@ -179,7 +175,7 @@ take about 3 GB of memory.
 | --- | --- | --- |
 | `leaper-stand` | To keep standing while it gets pushed | Works, 4 minutes. Made to test the setup, not to look good |
 | `leaper-walk` | The calm walk on level ground | Works, 20 minutes. The best one so far |
-| `leaper-walk-hard` | The same over hard ground, from `leaper-walk` on | Open: it gets over some, and loses the calm walk |
+| `leaper-cross` | To get over hard ground | Works, 70 minutes. It gets over most of it, but stabs its feet into the ground |
 | `leaper-run` | To run at 8 metres a second, as it does after somebody it chases | Only tried for 12 minutes, on level ground, and it runs: full strides of 6 metres, two feet at a time, without falling. Nobody worked on its look yet |
 | `leaper-turn` | To stand high and calm, and turn on the spot | Not tried yet |
 | `leaper-lost-leg` | To get along with one or two legs broken off, whole or from the knee on | Not tried yet |
@@ -191,13 +187,19 @@ when each foot steps, how high the body is, what costs how much.
 For another ARC a recipe names it in its `lesson` (`"arc": "Bastion"`), and its drives need to fit what it weighs (`stiffness`,
 `damping`, `mostForce`). With `"faces": true` it is also told what to face, and then `sideways` in an `exercise` says how often that is
 something else than its way. In the `style` there is one entry for each foot, first the left ones from front to back, then the right ones.
-`pace` in the `lesson` is how fast it goes when it is measured and filmed, which a run needs to have. With `maimed` in an `exercise` legs
-break off in that share of the tries, and `missing` in the `lesson` is what it then feels of them: give it a number that is never felt,
-such as -1. Hard ground is made for an ARC of the Leaper's size so far. The Bully doesn't work yet, because its head is built in another way.
+With `maimed` in an `exercise` legs break off in that share of the tries, and `missing` in the `lesson` is what it then feels of them: give
+it a number that is never felt, such as -1.
+
+`pace` in the `lesson` is how fast it goes when it is measured and filmed, which a run needs to have. `aims` names the file in `recipes`
+that the walk is scored against when it is packed to be sent in. Leave it out where those aims don't fit: the ones of the Leaper are for
+its calm walk, and say nothing about a run.
+
+Hard ground is made for an ARC of the Leaper's size so far. The Bully doesn't work yet, because its head is built in another way.
 
 ### Running it
 
-Ctrl+C saves and ends a run, and the same command goes on with it. `--minutes` stops it by itself, `--threads` says how much of the
+Ctrl+C saves and ends a run, and the same command goes on with it. `--from <folder of another run>` starts with what that one learned, as
+long as both networks have the same size. `--minutes` stops it by itself, `--threads` says how much of the
 processor it may use, and `--pause-for <programs>` makes it stand aside while one of these programs runs, such as a game.
 
 What each name in a recipe means is said where it is read: the rewards and costs in `learning/rewards.py`, the made-up walk and its

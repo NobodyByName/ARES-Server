@@ -1,5 +1,6 @@
 {
-  "about": "A Leaper that walks calmly over level ground, with weight and with feet that are put down softly. It falls on hard ground: leaper-walk-hard goes on from here.",
+  "about": "A Leaper that walks calmly over level ground, with weight and with feet that are put down softly. It falls on hard ground: leaper-cross is for that.",
+  "aims": "leaper-aims.json",
   "seed": 1,
   "pupils": 2048,
   "decisions": 25,
