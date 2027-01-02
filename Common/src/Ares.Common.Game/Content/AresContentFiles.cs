@@ -218,57 +218,60 @@ internal static class AresContentReader
             return;
         }
 
-        if (value is IDictionary dictionary)
+        switch (value)
         {
-            NullabilityInfo? valueNullability = nullability is { GenericTypeArguments.Length: 2 } ? nullability.GenericTypeArguments[1] : null;
-            bool allowNull = valueNullability?.ReadState == NullabilityState.Nullable;
-            foreach (DictionaryEntry entry in dictionary)
+            case IDictionary dictionary:
             {
-                string key = entry.Key?.ToString() ?? string.Empty;
-                string entryLocation = string.IsNullOrEmpty(location) ? key : $"{location}.{key}";
-                if (entry.Value is null)
+                NullabilityInfo? valueNullability = nullability is { GenericTypeArguments.Length: 2 } ? nullability.GenericTypeArguments[1] : null;
+                bool allowNull = valueNullability?.ReadState == NullabilityState.Nullable;
+                foreach (DictionaryEntry entry in dictionary)
                 {
-                    if (!allowNull)
+                    string key = entry.Key?.ToString() ?? string.Empty;
+                    string entryLocation = string.IsNullOrEmpty(location) ? key : $"{location}.{key}";
+                    if (entry.Value is null)
                     {
-                        throw new AresContentException($"{path}: {entryLocation} must not be null");
+                        if (!allowNull)
+                        {
+                            throw new AresContentException($"{path}: {entryLocation} must not be null");
+                        }
+
+                        continue;
                     }
 
-                    continue;
+                    CheckNullEntries(entry.Value, valueNullability, entryLocation, path, context, visited);
                 }
 
-                CheckNullEntries(entry.Value, valueNullability, entryLocation, path, context, visited);
+                return;
             }
 
-            return;
-        }
-
-        if (value is IList list)
-        {
-            NullabilityInfo? elementNullability = nullability switch
+            case IList list:
             {
-                { ElementType: { } element } => element,
-                { GenericTypeArguments.Length: 1 } => nullability.GenericTypeArguments[0],
-                _ => null,
-            };
-            bool allowNull = elementNullability?.ReadState == NullabilityState.Nullable;
-            for (int index = 0; index < list.Count; index++)
-            {
-                string itemLocation = $"{location}[{index}]";
-                object? item = list[index];
-                if (item is null)
+                NullabilityInfo? elementNullability = nullability switch
                 {
-                    if (!allowNull)
+                    { ElementType: { } element } => element,
+                    { GenericTypeArguments.Length: 1 } => nullability.GenericTypeArguments[0],
+                    _ => null,
+                };
+                bool allowNull = elementNullability?.ReadState == NullabilityState.Nullable;
+                for (int index = 0; index < list.Count; index++)
+                {
+                    string itemLocation = $"{location}[{index}]";
+                    object? item = list[index];
+                    if (item is null)
                     {
-                        throw new AresContentException($"{path}: {itemLocation} must not be null");
+                        if (!allowNull)
+                        {
+                            throw new AresContentException($"{path}: {itemLocation} must not be null");
+                        }
+
+                        continue;
                     }
 
-                    continue;
+                    CheckNullEntries(item, elementNullability, itemLocation, path, context, visited);
                 }
 
-                CheckNullEntries(item, elementNullability, itemLocation, path, context, visited);
+                return;
             }
-
-            return;
         }
 
         foreach (PropertyInfo property in type.GetProperties(BindingFlags.Instance | BindingFlags.Public))
