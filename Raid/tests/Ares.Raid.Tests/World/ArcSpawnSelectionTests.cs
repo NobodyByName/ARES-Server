@@ -60,6 +60,14 @@ public sealed class ArcSpawnSelectionTests
     }
 
     [Fact]
+    public void A_node_the_raid_has_already_decided_on_follows_that()
+    {
+        ArcSpawnNode[] nodes = [Node("Root", [1, 2, 3], min: 1), Node("A", spawners: ["a"]), Node("B", spawners: ["b"]), Node("C", spawners: ["c"])];
+        Dictionary<string, IReadOnlySet<string>> branches = new() { ["Root"] = new HashSet<string> { nodes[2].Title } };
+        Assert.All(Enumerable.Range(0, 20), seed => Assert.Equal("b", Assert.Single(ArcSpawnSelection.Pick(nodes, Standard, new Random(seed), branches)).Spawner));
+    }
+
+    [Fact]
     public void Spawners_wait_for_the_event_of_the_nearest_node_that_names_one_unless_active_at_once()
     {
         ArcSpawnNode[] nodes =

@@ -1274,8 +1274,9 @@ globalThis.AresContent = {
             {
               "name": "Inside the fallen Emperor",
               "technical": "LI_Walker_01_Int_04",
-              "status": "missing",
-              "note": "Its gate opens with an Emperor Gateway Conduit, but only the corridor behind it can be walked: the lift at its end, the rooms after it, their traps and their loot are missing."            },
+              "status": "present",
+              "note": "Built, but not yet seen in a live run: an Emperor Gateway Conduit opens the gate. Shooting two rounds of weak points at the end of the corridor switches off the field below the lift, which takes raiders up to three halls and back. Each raid has one of six ways on from there, except with the ARC Frigate, which has none. Doors open for raiders near them, hatches and payloads hold loot, and Turrets, Pops, Fireballs and Shredders wait inside. Missing are the traps, the payloads that explode, the Hydras, the cooling tower that two of the six ways have as a lift, the compactors, and the fight in the last hall with the three doors it opens. So three of the six ways end after the first rooms, where raiders turn back to the lift, and on the other three about half of the containers can be reached. What the containers hold and that the lift never rests are guesses."
+            },
             {
               "name": "Ice blockers",
               "technical": "IceBlockerActor",
@@ -2860,7 +2861,7 @@ globalThis.AresContent = {
               "name": "Heavy Shield",
               "technical": "DA_Item_Armor_HeavyBody",
               "status": "present",
-              "note": "No equip charge-up. Slows running and sprinting by 10%; not yet shown in a live run.",
+              "note": "Put on during a raid, it charges up from 0; a hit meanwhile stops that, which is a guess. Slows running and sprinting by 10%. Neither shown in a live run yet.",
               "waitingOn": [
                 "durability"
               ]
@@ -2869,7 +2870,7 @@ globalThis.AresContent = {
               "name": "Light Shield",
               "technical": "DA_Item_Armor_LightBody",
               "status": "working",
-              "note": "No equip charge-up.",
+              "note": "Put on during a raid, it charges up from 0, which no live run has shown yet; a hit meanwhile stops that, which is a guess.",
               "waitingOn": [
                 "durability"
               ]
@@ -2878,7 +2879,7 @@ globalThis.AresContent = {
               "name": "Medium Shield",
               "technical": "DA_Item_Armor_MediumBody",
               "status": "working",
-              "note": "No equip charge-up. Slows running and sprinting by 5%, which no live run has shown yet.",
+              "note": "Put on during a raid, it charges up from 0; a hit meanwhile stops that, which is a guess. Slows running and sprinting by 5%. Neither shown in a live run yet.",
               "waitingOn": [
                 "durability"
               ]

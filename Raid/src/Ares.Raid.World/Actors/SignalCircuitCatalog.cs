@@ -169,7 +169,13 @@ public sealed class SignalCircuitCatalog : IPlacedDevices<SignalDevice>
 
     private static ulong ButtonGuid(int device) => FirstButtonGuid + (ButtonGuidStride * (ulong)device);
 
-    private ActorContentBlock Signal(SignalDevice state) => _replication.Encode(SignalCircuitClasses.SignalComponentClass, new Dictionary<string, object?>
+    private ActorContentBlock Signal(SignalDevice state) => Signal(_replication, state);
+
+    /// <summary>What clients get of the signal component of a device.</summary>
+    /// <param name="replication">Replication context.</param>
+    /// <param name="state">The device.</param>
+    /// <returns>The members of the component.</returns>
+    internal static ActorContentBlock Signal(ReplicationContext replication, SignalDevice state) => replication.Encode(SignalCircuitClasses.SignalComponentClass, new Dictionary<string, object?>
     {
         [$"{PropertyNames.Progress}.{PropertyNames.Current}"] = state.Progress,
         [$"{PropertyNames.Progress}.{PropertyNames.Required}"] = state.Required,

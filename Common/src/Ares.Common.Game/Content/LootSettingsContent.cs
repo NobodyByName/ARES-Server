@@ -662,8 +662,10 @@ internal static class LootSettingsContent
 
         public void ContainerClass(string path, string where)
         {
-            // Game data of an older ARES has no buried containers at all.
-            if (data.OtherMaps.IsEmpty && data.Loot.FindContainerClass(path) is null && !(data.BuriedLoot is null && BuriedLootClasses.IsContainer(path)))
+            // Game data of an older ARES has no buried containers at all, or none from inside the Emperor.
+            bool older = (data.BuriedLoot is null && BuriedLootClasses.IsContainer(path))
+                || (EmperorInteriorMembers.IsPayloadToSearch(path) && data.Maps.All(map => map.EmperorInterior is null));
+            if (data.OtherMaps.IsEmpty && data.Loot.FindContainerClass(path) is null && !older)
             {
                 throw invalid($"{where}: the game data has no container class {path}");
             }

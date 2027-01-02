@@ -11,10 +11,11 @@ namespace Ares.GameDataExtract.World;
 /// <summary>A level the map places as a whole.</summary>
 /// <param name="Level">The level, as the tables name it.</param>
 /// <param name="Place">Where the map puts it: what is at the level's origin is there.</param>
-internal sealed record LevelInstance(PlacedLevel Level, Transform Place)
+/// <param name="DataLayer">The data layer that stands for the level in raids that pick it (<see cref="ChosenLevel"/>), or null for a level every raid has.</param>
+internal sealed record LevelInstance(PlacedLevel Level, Transform Place, string? DataLayer = null)
 {
-    /// <summary>The level as a cell of the base map: every raid has it.</summary>
-    public MapCell Cell => new(Level.Package, []);
+    /// <summary>The level as a cell of the map.</summary>
+    public MapCell Cell => new(Level.Package, DataLayer is null ? [] : [DataLayer]);
 }
 
 /// <summary>

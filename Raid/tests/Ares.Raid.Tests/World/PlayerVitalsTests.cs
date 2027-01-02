@@ -150,14 +150,16 @@ public sealed class PlayerVitalsTests
         Assert.False(vitals.SetShieldHealth(5));
 
         Assert.True(inventory.Apply(ShieldTests.Swap(inventory.Backpack, 5, inventory.Loadout, InventoryBlackboard.ArmorSlot)));
-        Assert.Equal(40, vitals.Shield.Health);
+        Assert.Equal(0, vitals.Shield.Health);
+        Assert.Equal(40, vitals.StoredShieldHealth);
         Assert.True(vitals.SetShieldHealth(15));
         Assert.True(inventory.Apply(ShieldTests.Swap(inventory.Loadout, InventoryBlackboard.ArmorSlot, inventory.Backpack, 5)));
         Assert.Null(vitals.ShieldItem);
         Assert.Equal(default, vitals.Shield);
 
         Assert.True(inventory.Apply(ShieldTests.Swap(inventory.Backpack, 5, inventory.Loadout, InventoryBlackboard.ArmorSlot)));
-        Assert.Equal(new ShieldVitals(15, 40, TestGameData.Items.Shields[vitals.ShieldItem!.AssetIndex].DamageMitigationPerPlate), vitals.Shield);
+        Assert.Equal(new ShieldVitals(0, 40, TestGameData.Items.Shields[vitals.ShieldItem!.AssetIndex].DamageMitigationPerPlate), vitals.Shield);
+        Assert.Equal(15, vitals.StoredShieldHealth);
     }
 
     [Fact]

@@ -230,6 +230,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     {
         ServiceAppearance(io.Sender);
         ServiceLevelCopies(io.Sender, now);
+        ServiceChosenLevels(io.Sender);
         if (Phase != DeliveryPhase.Possessed)
         {
             // Map actors (doors, loot, other players...) replicate while the client loads,
@@ -509,7 +510,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 _raid.ThrowGrenade(_member, thrown, _input.View(thrown.Frame), now);
             }
 
-            _member.Healing.Advance(latest - 1);
+            _member.Healing.Advance(latest - 1, DateTime.UtcNow);
             UpdateDefibTarget();
             FollowReportedMoves(now);
         }
@@ -930,33 +931,25 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     // standing or no such player is in range.
     private RaidPlayer? DefibTarget(HealingItemDefinition item)
     {
-        if (_member.Vitals.Status != PlayerStateStatus.Alive)
+        if (_member.Vitals.Status != PlayerStateStatus.Alive || _member.Motion?.Motion.Position is not { } a)
         {
             return null;
         }
 
-        Vector3D? from = _member.Motion?.Motion.Position;
         double reach = item.UseDistance + InteractionMovementParameters.DistanceLeeway;
         RaidPlayer? nearest = null;
         double bestDistance = double.PositiveInfinity;
         foreach (RaidPlayer other in _raid.Players)
         {
-            if (other.Id == _member.Id || other.Vitals is not { IsDbno: true, Knockout: null })
+            if (other.Id == _member.Id || other.Left || other.Departed || other.Vanished
+                || other.Vitals is not { IsDbno: true, Knockout: null }
+                || other.Motion?.Motion.Position is not { } b)
             {
                 continue;
             }
 
-            double distance = 0;
-            if (from is { } a && other.Motion?.Motion.Position is { } b)
-            {
-                distance = Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)) + ((a.Z - b.Z) * (a.Z - b.Z)));
-                if (distance > reach)
-                {
-                    continue;
-                }
-            }
-
-            if (distance >= bestDistance)
+            double distance = Math.Sqrt(((a.X - b.X) * (a.X - b.X)) + ((a.Y - b.Y) * (a.Y - b.Y)) + ((a.Z - b.Z) * (a.Z - b.Z)));
+            if (distance > reach || distance >= bestDistance)
             {
                 continue;
             }

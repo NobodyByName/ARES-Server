@@ -75,23 +75,23 @@ public sealed partial class RaidWorld
         static double Past(double from, double half) => Math.Max(0, Math.Abs(from) - half);
     }
 
-    // Lands an ARC's bullet that hit the world on the wall of ice, the barricade, or the Frigate's shield or weak point there.
+    // Lands an ARC's bullet that hit the world on the wall of ice, the barricade, the Frigate's shield or the weak point there.
     private void HurtObjects(ArcWeapon weapon, ArcBulletImpact impact)
     {
         HurtWall(weapon, impact);
         HurtBarricade(weapon, impact);
         HurtShield(weapon, impact);
-        HurtShipWeakPoint(weapon, impact);
+        HurtLevelWeakPoint(weapon, impact);
     }
 
-    // Deals the damage of an explosion to the walls of ice, the barricades, the lures, and the Frigate's shields and weak points it reaches.
+    // Deals the damage of an explosion to the walls of ice, the barricades, the lures, the Frigate's shields and the weak points it reaches.
     private void BlastObjects(ArcExplosion explosion, Vector3D origin)
     {
         BlastWalls(explosion, origin);
         BlastBarricades(explosion, origin);
         BlastLures(explosion, origin);
         BlastShields(explosion, origin);
-        BlastShipWeakPoints(explosion, origin);
+        BlastLevelWeakPoints(explosion, origin);
     }
 
     // Lands a raider's bullet on the barricade their client says it hit, if it landed there.

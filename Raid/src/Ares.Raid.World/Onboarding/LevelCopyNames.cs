@@ -15,7 +15,16 @@ public static class LevelCopyNames
     public static string Package(LevelCopy copy)
     {
         ArgumentNullException.ThrowIfNull(copy);
-        return $"{copy.Package[..copy.Package.LastIndexOf('/')]}/{copy.InstanceName}";
+        return Package(copy.Package, copy.InstanceName);
+    }
+
+    /// <summary>The package of a level the raid picked, by the same rule.</summary>
+    /// <param name="picked">The level.</param>
+    /// <returns>The package path.</returns>
+    public static string Package(PickedLevel picked)
+    {
+        ArgumentNullException.ThrowIfNull(picked);
+        return Package(picked.Level.Package, picked.InstanceName);
     }
 
     /// <summary>
@@ -48,4 +57,6 @@ public static class LevelCopyNames
         ArgumentNullException.ThrowIfNull(map);
         return map.LevelCopies.FirstOrDefault(copy => copy.Package == level);
     }
+
+    private static string Package(string level, string instanceName) => $"{level[..level.LastIndexOf('/')]}/{instanceName}";
 }

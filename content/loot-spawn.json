@@ -5,6 +5,9 @@
     "Socket.LootContainer.Nature.Candleberries": 0.25,
     "Socket.LootContainer.Nature.Lemon": 0.25,
     "Socket.LootContainer.Nature.Olive": 0.25,
+    "Loot.Activity.Collector.Hatch": 1,
+    "Loot.Activity.Collector.HatchLow": 1,
+    "Loot.Activity.Collector.Payload": 1,
     "Loot.Container.CodePrinter": 1,
     "Loot.Container.OnboardingBackpack": 1,
     "Loot.Container.OnboardingDownedRaider": 1,
@@ -34,6 +37,7 @@
     "limit": 0
   },
   "spawnerClasses": [
+    "/Game/Pioneer/Environment/POI/FrozenTrail/Walker_01/WalkerInterior/BP_WalkerPayload_Dynamic_01.BP_WalkerPayload_Dynamic_01_C",
     "/Game/Pioneer/Environment/Props/Raider/AmmoBox_01/BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier.BP_SocketContainer_Raider_AmmoBox_01_Lid_A_DynamicHighTier_C",
     "/Game/Pioneer/Environment/Props/Raider/WeaponCase_01/BP_SocketContainer_Raider_WeaponCase_01_Lid_A_01_DynamicHigh.BP_SocketContainer_Raider_WeaponCase_01_Lid_A_01_DynamicHigh_C",
     "/Game/Pioneer/Environment/Props/Research/WeaponsRack_01/BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic.BP_SocketContainer_Rsr_WeaponsRack_01_Dynamic_C",

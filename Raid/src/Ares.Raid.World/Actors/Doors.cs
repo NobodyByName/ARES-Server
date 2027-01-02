@@ -418,12 +418,12 @@ public sealed partial class DoorStates
 
     /// <summary>
     /// Whether a door's open/close buttons work: not barricaded, locked, without power or a raised barrier. Those of a door
-    /// that opens for good when it is unlocked never do.
+    /// that opens for good when it is unlocked never do, nor those of one that opens by itself for raiders.
     /// </summary>
     /// <param name="index">Door index.</param>
     /// <returns>True when a press can open or close it.</returns>
     public bool Usable(int index) =>
-        Present(index) && !_raised.Contains(index) && _placements[index] is not { StartAsLocked: true, OpensForGood: true }
+        Present(index) && !_raised.Contains(index) && _placements[index] is not ({ StartAsLocked: true, OpensForGood: true } or { Sensors: not null })
         && _states[index].State is { Seal: not (DoorSealState.Sealed or DoorSealState.SealedWithDoorBlocker), Lock: not DoorLockState.Locked, Power: not DoorPowerState.Unpowered };
 
     /// <summary>
@@ -807,6 +807,7 @@ public sealed partial class DoorStates
     /// <param name="now">Current time in seconds.</param>
     public void Advance(double now)
     {
+        Sense();
         if (_watched.Count > 0)
         {
             Stop(now);

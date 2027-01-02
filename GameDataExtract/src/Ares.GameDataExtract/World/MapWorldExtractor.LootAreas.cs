@@ -57,11 +57,16 @@ internal static partial class MapWorldExtractor
             cells.Add(package);
         }
 
+        foreach (MapCell cell in levels.Whole.Select(level => level.Cell))
+        {
+            spawners.ReadLevel(cell, packages.Load(cell.PackageName) ?? throw new InvalidDataException($"{cell.PackageName} is not in the game archives"));
+        }
+
         ImmutableArray<DynamicLootSpawner> spawnerRows = spawners.Build(buried.Rows);
         ImmutableArray<DynamicLootSpawner> carryableRows = spawners.BuildCarryables();
         ImmutableArray<DynamicLootSpawner> crashedArcRows = spawners.BuildCrashedArcs();
         ActivityTreeLoot groups = new ActivityTreeReader(layouts, levels.MapPackage).Read(cells, spawnerRows, carryableRows, crashedArcRows, areas.LootValueOf);
-        return new MapLootAreaData(areas.Build(), limiters.Build(packages), spawnerRows, groups.Spawners, carryableRows, groups.Carryables, crashedArcRows, groups.CrashedArcs,
+        return new MapLootAreaData(areas.Build(), limiters.Build(packages), [.. spawnerRows, .. spawners.BuildLevels()], groups.Spawners, carryableRows, groups.Carryables, crashedArcRows, groups.CrashedArcs,
             groups.LootValues);
     }
 }

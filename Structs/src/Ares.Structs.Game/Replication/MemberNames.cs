@@ -1057,6 +1057,8 @@ public static class PropertyNames
     public const string SpecialAccessInteractionsInner = "SpecialAccessInteractions_Inner";
     public const string SpectatorClass = "SpectatorClass";
     public const string Speed = "Speed";
+    public const string SpinStart = "SpinStart";
+    public const string SpinTiming = "SpinTiming";
     public const string SpottingDistance = "SpottingDistance";
     public const string Springiness = "Springiness";
     public const string SprintSpeedModifier = "SprintSpeedModifier";
@@ -1211,6 +1213,7 @@ public static class PropertyNames
     public const string Weapon0Index = "Weapon0Index";
     public const string Weapon1Index = "Weapon1Index";
     public const string Weight = "Weight";
+    public const string WindDownStart = "WindDownStart";
     public const string WorldGravityZ = "WorldGravityZ";
     public const string WorldPackageName = "WorldPackageName";
     public const string WrapPathServer = "WrapPath_Server";
@@ -1270,6 +1273,7 @@ public static class PropertyNames
     public const string EndAHasComponent = "bEndAHasComponent";
     public const string EndBHasComponent = "bEndBHasComponent";
     public const string EquipRaiderToolDuringInitialization = "bEquipRaiderToolDuringInitialization";
+    public const string Exposed = "bExposed";
     public const string FadeAudio = "bFadeAudio";
     public const string FinishedRound = "bFinishedRound";
     public const string First = "bFirst";

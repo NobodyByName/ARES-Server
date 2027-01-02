@@ -16,7 +16,8 @@ namespace Ares.Raid.World.Actors;
 /// <param name="Interactions">Its climb interactions (dynamic ids), in <see cref="LadderLogic.InteractionComponents"/> order.</param>
 /// <param name="Height">Its replicated climb height.</param>
 /// <param name="Archetype">The class default the climbable actor is spawned from (static id).</param>
-public sealed record Ladder(int Index, string Cell, ulong Parent, ulong Guid, IReadOnlyList<ulong> Interactions, double Height, ulong Archetype);
+/// <param name="EndsAtWall">Whether nobody climbs over its top (<see cref="LadderPlacement.EndsAtWall"/>).</param>
+public sealed record Ladder(int Index, string Cell, ulong Parent, ulong Guid, IReadOnlyList<ulong> Interactions, double Height, ulong Archetype, bool EndsAtWall = false);
 
 /// <summary>
 /// The map's ladders. A placed ladder is only meshes; the game's server spawns a climbable actor for each one (of the
@@ -54,7 +55,7 @@ public sealed class LadderCatalog
             ulong[] components = [.. LadderLogic.InteractionComponents.Select((_, index) => guid + (2 * (ulong)(index + 1)))];
             double height = LadderLogic.LadderHeight(placement.SplineTop, LadderLogic.CycleHeight, LadderLogic.EndInteractionDistance);
             ladders.Add(new Ladder(ladders.Count, placement.Cell, paths.MapObject(paths.Level(placement.Cell), placement.Actor), guid, components, height,
-                placement.Logic is { } own ? Archetype(paths, own) : shared));
+                placement.Logic is { } own ? Archetype(paths, own) : shared, placement.EndsAtWall));
             interactions.Add(new DynamicActorExport(guid));
             interactions.AddRange(components.Select((component, index) => new StableSubobjectExport(component, guid, LadderLogic.InteractionComponents[index], 0)));
         }
@@ -86,7 +87,7 @@ public sealed class LadderCatalog
     {
         ArgumentNullException.ThrowIfNull(ladder);
         const string Attachment = PropertyNames.AttachmentReplication;
-        ActorContentBlock actor = _replication.Encode(LadderLogic.ActorClass, new Dictionary<string, object?>
+        Dictionary<string, object?> values = new()
         {
             [PropertyNames.Role] = (ulong)NetRole.Authority,
             [PropertyNames.RemoteRole] = (ulong)NetRole.SimulatedProxy,
@@ -95,7 +96,14 @@ public sealed class LadderCatalog
             // The client applies the whole attachment; the default scale would be zero.
             [$"{Attachment}.{PropertyNames.RelativeScale3D}"] = Vector3D.One,
             [PropertyNames.LadderHeight] = ladder.Height,
-        }, new Dictionary<ulong, string> { [ladder.Parent] = ClassPaths.Actor });
+        };
+        if (ladder.EndsAtWall)
+        {
+            // Every other ladder keeps what the class has.
+            values[PropertyNames.AllowAutoClimbOffTop] = false;
+        }
+
+        ActorContentBlock actor = _replication.Encode(LadderLogic.ActorClass, values, new Dictionary<ulong, string> { [ladder.Parent] = ClassPaths.Actor });
         return new ActorInitialization(new ActorSpawn(ladder.Guid, ladder.Archetype, 0, default), null, [actor]).ToBunch(channel, sequence, [ladder.Parent]);
     }
 

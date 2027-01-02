@@ -107,7 +107,19 @@ public readonly record struct DoorPlacement(string Cell, string Actor)
     /// </summary>
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public StormHut? Hut { get; init; }
+
+    /// <summary>
+    /// Where the door reacts to raiders: it opens by itself for the first who comes there and stays open, and its buttons never
+    /// work. <see langword="null"/> (left out of the table) for any other door, and in game data older than this.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public DoorSensors? Sensors { get; init; }
 }
+
+/// <summary>The sensors of a door that opens by itself (<c>AMotionSensorDoor</c>, <c>AMotionSensorDoorPowerEnabled</c>).</summary>
+/// <param name="Boxes">The boxes on the sides where it reacts, at least one.</param>
+/// <param name="NeedPower">Whether they do nothing while the door has no power.</param>
+public sealed record DoorSensors(ImmutableArray<TriggerBox> Boxes, bool NeedPower);
 
 /// <summary>The two places a Door Blocker can hang on a door: the one nearer to who puts it up is taken.</summary>
 /// <param name="First">On one side (<c>DoorBlockerSpot1Transform</c>).</param>

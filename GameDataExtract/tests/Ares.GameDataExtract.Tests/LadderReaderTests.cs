@@ -92,13 +92,20 @@ public sealed class LadderReaderTests
             .. Header(Curves, Scene + SceneComponentMembers.AttachParent, Scene + SceneComponentMembers.RelativeLocation), .. s_straight, .. ExportReference(FirstExport + 2),
             .. Vector(10, 20, 30), .. new byte[ComponentNativeData.HeadSize],
         ];
-        byte[] stopsAtTheTop = [.. Fragment(1, 1, zeroes: true, last: true), 1];
 
         Assert.Throws<InvalidDataException>(() => Read(Spline(tangents, null)));
         Assert.Throws<InvalidDataException>(() => Read(Spline(otherLength, null)));
         Assert.Throws<InvalidDataException>(() => Read(scaled));
         Assert.Throws<InvalidDataException>(() => Read(attached));
-        Assert.Throws<InvalidDataException>(() => Read(Spline(s_straight, null), stopsAtTheTop));
+    }
+
+    [Fact]
+    public void A_ladder_nobody_climbs_over_the_top_of_ends_at_a_wall()
+    {
+        byte[] stopsAtTheTop = [.. Fragment(1, 1, zeroes: true, last: true), 1];
+
+        Assert.True(Assert.Single(Read(Spline(s_straight, null), stopsAtTheTop).Ladders).EndsAtWall);
+        Assert.False(Assert.Single(Read(Spline(s_straight, null)).Ladders).EndsAtWall);
     }
 
     /// <summary>

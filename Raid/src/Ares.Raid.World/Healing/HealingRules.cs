@@ -117,6 +117,26 @@ public static class HealingRules
     }
 
     /// <summary>
+    /// The charge-up a newly equipped shield (<see cref="ShieldDefinition.EquipChargeUp"/>) starts from
+    /// <paramref name="shieldHealth"/> up to <paramref name="targetHealth"/> (capped at
+    /// <see cref="ShieldDefinition.MaxArmorHealth"/>): the missing charge in steps of <c>ArmorPerSecond × ReceivePeriod</c>
+    /// every <c>ReceivePeriod</c> seconds after <c>InitialExtraDelay</c>.
+    /// </summary>
+    public static ShieldRepair StartShieldChargeUp(ShieldDefinition shield, double shieldHealth, double targetHealth)
+    {
+        ArgumentNullException.ThrowIfNull(shield);
+        double target = Math.Clamp(targetHealth, 0, shield.MaxArmorHealth);
+        double missing = Math.Max(0, target - shieldHealth);
+        ShieldChargeUp config = shield.EquipChargeUp;
+        return new ShieldRepair(
+            missing,
+            config.ArmorPerSecond * config.ReceivePeriod,
+            config.ReceivePeriod,
+            config.InitialExtraDelay,
+            target);
+    }
+
+    /// <summary>
     /// Health of a downed raider at <paramref name="health"/> once a revive item's use completes: raised by
     /// <c>ReviveWithHealth</c> when below it, unchanged otherwise.
     /// </summary>

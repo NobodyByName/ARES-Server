@@ -92,7 +92,8 @@ public sealed class ShieldTests
         Assert.False(inventory.Apply(Swap(inventory.Backpack, 3, inventory.Loadout, InventoryBlackboard.ArmorSlot)));
         Assert.True(inventory.Apply(Swap(inventory.Backpack, 5, inventory.Loadout, InventoryBlackboard.ArmorSlot)));
         Assert.Equal(shield, inventory.Shield);
-        Assert.Equal(40, inventory.ShieldHealth);
+        Assert.Equal(0, inventory.ShieldHealth);
+        Assert.Equal(40, inventory.StoredShieldHealth);
         Assert.False(inventory.Apply(Swap(inventory.Backpack, 3, inventory.Loadout, InventoryBlackboard.ArmorSlot)));
         Assert.True(inventory.Apply(Swap(inventory.Loadout, InventoryBlackboard.ArmorSlot, inventory.Backpack, 5)));
         Assert.Equal(shield, inventory.Containers[inventory.Backpack].Items[5]);
@@ -111,13 +112,24 @@ public sealed class ShieldTests
         session.Input(start, start + 1, position: session.Member.Spawn.Location, inventory: Swap(session.Member.Inventory.Backpack, 5, session.Member.Inventory.Loadout, InventoryBlackboard.ArmorSlot));
         session.Input(start + 1, start + 2, position: session.Member.Spawn.Location);
         session.Service(at);
-        Assert.Equal(2, ShieldDeliveries(session).Count);
-        Assert.Equal(40.0, ShieldProperties(session, ShieldDeliveries(session)[^1].Content)[$"{PropertyNames.Armor}.{PropertyNames.Health}"]);
+
+        // The shield, empty at first, and the charge-up that fills it.
+        List<Dictionary<string, object?>> equipped = [.. ShieldDeliveries(session).Skip(1).Select(delivery => ShieldProperties(session, delivery.Content))];
+        Assert.Equal(2, equipped.Count);
+        Assert.Equal(0.0, equipped[0][$"{PropertyNames.Armor}.{PropertyNames.Health}"]);
+        Assert.Equal(40.0, equipped[0][$"{PropertyNames.Armor}.{PropertyNames.CurrentMaxArmor}"]);
+        Assert.Equal(3, equipped[1].Count);
+        Assert.Equal(true, equipped[1][$"{PropertyNames.EquipChargeUpState}.{PropertyNames.IsActive}"]);
+        Assert.Equal(40.0, equipped[1][$"{PropertyNames.EquipChargeUpState}.{PropertyNames.ArmorHealTargetValue}"]);
+        Assert.Contains($"{PropertyNames.EquipChargeUpState}.{PropertyNames.StartDateTime}", equipped[1].Keys);
         session.Input(start + 2, start + 3, position: session.Member.Spawn.Location, inventory: Swap(session.Member.Inventory.Loadout, InventoryBlackboard.ArmorSlot, session.Member.Inventory.Backpack, 5));
         session.Input(start + 3, start + 4, position: session.Member.Spawn.Location);
         session.Service(at + 0.1);
-        Assert.Equal(3, ShieldDeliveries(session).Count);
-        Assert.Equal(0.0, ShieldProperties(session, ShieldDeliveries(session)[^1].Content)[$"{PropertyNames.Armor}.{PropertyNames.CurrentMaxArmor}"]);
+
+        List<Dictionary<string, object?>> removed = [.. ShieldDeliveries(session).Skip(3).Select(delivery => ShieldProperties(session, delivery.Content))];
+        Assert.Equal(2, removed.Count);
+        Assert.Equal(0.0, removed[0][$"{PropertyNames.Armor}.{PropertyNames.CurrentMaxArmor}"]);
+        Assert.Equal(false, removed[1][$"{PropertyNames.EquipChargeUpState}.{PropertyNames.IsActive}"]);
     }
 
     [Theory]

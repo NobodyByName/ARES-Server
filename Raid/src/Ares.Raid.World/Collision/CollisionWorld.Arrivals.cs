@@ -125,13 +125,16 @@ public sealed partial class CollisionWorld
     public (string Actor, DoorPartKind Kind)? ArrivalPart(CollisionHit hit) =>
         PlacementOf(hit) is { } index && index >= Map.Placements.Length && index < FirstRaised ? _arrivals!.PartAt(index - Map.Placements.Length) : null;
 
-    /// <summary>The placed bodies of something aboard what comes down during the raid, whether they are in the way now or not.</summary>
-    /// <param name="parts">What it is one of (<see cref="Arrival.Parts"/>).</param>
+    /// <summary>The placed bodies of something that knows itself which of them are there, whether they are in the way now or not.</summary>
+    /// <param name="parts">What it is one of: of what is aboard something that comes down (<see cref="Arrival.Parts"/>), or of what the map has.</param>
     /// <param name="index">Its index there.</param>
     /// <param name="kind">Which part of it.</param>
     /// <returns>Its placements, as <see cref="Touches"/> takes them; empty when its shapes are not known.</returns>
     public IReadOnlyList<int> PartsOf(IArrivalParts parts, int index, DoorPartKind kind) =>
-        _arrivals is null ? [] : [.. _arrivals.PlacementsOf(parts, index, kind).Select(placement => Map.Placements.Length + placement)];
+    [
+        .. Doors?.PlacementsOf(parts, index, kind) ?? [],
+        .. _arrivals?.PlacementsOf(parts, index, kind).Select(placement => Map.Placements.Length + placement) ?? [],
+    ];
 
     // Index of the first placement of what raiders put up.
     private int FirstRaised => Map.Placements.Length + (_arrivals?.Placed.Placements.Length ?? 0);

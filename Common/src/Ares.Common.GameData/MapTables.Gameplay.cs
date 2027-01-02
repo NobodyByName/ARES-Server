@@ -190,6 +190,10 @@ public static partial class MapTables
     /// <param name="mapName">The map's world name.</param>
     public static string Lifts(string mapName) => GameDataFiles.MapFile(mapName, "lifts.json");
 
+    /// <summary>What works inside the fallen Emperor (<see cref="Structs.Game.World.EmperorInterior"/>), one row; missing on a map without it.</summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string EmperorInterior(string mapName) => GameDataFiles.MapFile(mapName, "emperor-interior.json");
+
     /// <summary>The flocks of birds the map places (<see cref="BirdFlock"/>), ordered by level and actor name (ordinal); missing on a map without any.</summary>
     /// <param name="mapName">The map's world name.</param>
     public static string BirdFlocks(string mapName) => GameDataFiles.MapFile(mapName, "bird-flocks.json");

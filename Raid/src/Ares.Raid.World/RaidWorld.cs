@@ -72,8 +72,10 @@ public sealed partial class RaidWorld
         Welcome = new ControlWelcome(map.MapPackage, map.GameMode.GameModeClass, "");
         Frigate = RoundFrigate.Of(round, map.FrigatePoses, map.CellLevels, seed, map.LightingScenarios.SingleOrDefault(row => row.Tag == lighting)?.CloudBottom);
         LevelPackages = new HashSet<string>([map.MapPackage, .. map.StreamingCells, .. Frigate is null ? Array.Empty<string>() : [Frigate.LevelPackage]], StringComparer.Ordinal);
-        (ActiveDataLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
-        DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay };
+        (IReadOnlyList<string> mapLayers, IReadOnlyList<string> loadedLayers) = DataLayerNames(map, lighting, round);
+        Levels = ChosenLevels.Of(map.LevelChoices, round.ContentQuery, seed);
+        ActiveDataLayers = [.. mapLayers, .. Levels.Levels.Select(picked => picked.Level.Package)];
+        DoorStates = new DoorStates(map.Doors, ActiveDataLayers) { InTheWay = InTheWay, RaiderIn = RaiderIn };
         Ambush = OnboardingAmbush.Of(map, DoorStates);
         RoofRaider = map.Onboarding is { Raider: { } onRoof } ? new RoofRaider(onRoof, GameData.Onboarding.RaiderShotSeconds, seed) : null;
         RoofRaiderCatalog = worlds.RoofRaider;
@@ -113,6 +115,7 @@ public sealed partial class RaidWorld
         Lifts = LiftStates.Of(map.Lifts, ActiveDataLayers);
         (FrigateCatalog, FrigateWeakPointCatalog) = Frigate is null ? default : (worlds.FrigateDevices, worlds.FrigateWeakPoints);
         FrigateDoors = HangDoors(round.Frigate?.Doors);
+        (Emperor, EmperorCatalog) = (OpenEmperor(map, DoorStates), worlds.EmperorInterior);
         IceBlockerCatalog = worlds.IceBlockers;
         IceBlockers = IceBlockerCatalog is null ? null : new IceBlockerStates(map.IceBlockers, place => FlashFreezes?.Over(place) == true);
         Extraction = worlds.Extraction;
@@ -194,7 +197,7 @@ public sealed partial class RaidWorld
             {
                 Air = GameData.AirNavigation,
                 Blockers = SightBlockers,
-                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges, IceBlockers, Lifts, Ambush?.Design),
+                Doors = new DoorCollision(trees.Map, map.Doors, DoorStates, Bridges, IceBlockers, Lifts, Ambush?.Design, Emperor is null ? null : [Emperor]),
             }
             : null;
         Loot = new LootCatalog(GameData, replication, round.ContentQuery, ActiveDataLayers, seed, lootRules,
@@ -247,7 +250,7 @@ public sealed partial class RaidWorld
         };
         SightLines sight = new(Collision, SightBlockers);
         Population = new ArcPopulation(GameData.ArcPopulation.WithBudget(round.ArcBudgetFactor), round.ContentQuery, seed, Arcs, Collision,
-            (place, player) => sight.Clearness(player with { Z = player.Z + EyeHeight }, place, 0) > 0);
+            (place, player) => sight.Clearness(player with { Z = player.Z + EyeHeight }, place, 0) > 0, Levels.Branches);
         PrepareOnboardingArcs();
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
         ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports, GameData.Data.ArcShrapnel, GameData.Data.ArcHazards);
@@ -288,7 +291,7 @@ public sealed partial class RaidWorld
             Bridges?.Devices.Bridges.Length ?? 0, Bridges?.Devices.Levers.Length ?? 0, SupplyDepots?.Count ?? 0, BirdFlocks?.Count ?? 0,
             CrashedArcs?.States.Count ?? 0, LandedProbes?.States.Count ?? 0, IceBlockers?.Count ?? 0, PowerStations?.Count ?? 0, SignalCircuits?.Count ?? 0, Lifts?.Lifts.Length ?? 0,
             Frigate?.CloudHole is null ? 0 : 1, FrigateCatalog?.Count ?? 0, FrigateContainers?.Count ?? 0, FrigateWeakPointCatalog?.Count ?? 0,
-            RoofRaider is null ? 0 : 1, StormHuts?.Count ?? 0);
+            RoofRaider is null ? 0 : 1, StormHuts?.Count ?? 0, EmperorCatalog?.Count ?? 0);
         CloudHoleBunches = Frigate?.CloudHole is { } hole ? new CloudHoleBunches(replication, hole) : null;
         Debris = new FallingDebris(Beacons, Collision, Channels.BeaconDebris.Count, GameData.EmperorBeacons.DebrisHeight, seed, (debris, place, random) =>
             debris.Container is { } container ? FillHatch(container.LootType, debris.ActorClass, container.SlotCount, lootValues.At(place), random) : []);
@@ -305,7 +308,7 @@ public sealed partial class RaidWorld
         StaticActors =
         [
             LevelScript(replication, map, Imports.LevelScriptGuid, lighting),
-            .. (StaticWorldActor[])(Imports.DataLayersGuid == 0 ? [] : [DataLayers(replication, Imports.DataLayersGuid, ActiveDataLayers, loadedLayers)]),
+            .. (StaticWorldActor[])(Imports.DataLayersGuid == 0 ? [] : [DataLayers(replication, Imports.DataLayersGuid, mapLayers, loadedLayers)]),
 
             // One in a cell opens for each player once their client has loaded the cell.
             .. (StaticWorldActor[])(Imports.PlayableArea.Level == map.MapPackage ? [PlayableArea] : []),
@@ -450,8 +453,11 @@ public sealed partial class RaidWorld
     /// <summary>Lighting tag, or null on a map that has a single lighting of its own.</summary>
     public string? Lighting { get; }
 
-    /// <summary>Names of the active data layers: lighting, game mode, round content and those active from the start.</summary>
+    /// <summary>Names of the active data layers: lighting, game mode, round content, those active from the start and those of <see cref="Levels"/>.</summary>
     public IReadOnlyList<string> ActiveDataLayers { get; }
+
+    /// <summary>The levels the raid picked, which clients load only when they are told to.</summary>
+    public ChosenLevels Levels { get; }
 
     /// <summary>The world's static exports.</summary>
     public WorldImports Imports { get; }
@@ -861,6 +867,7 @@ public sealed partial class RaidWorld
             Launchers?.Advance(world);
             Bridges?.Advance(world);
             Lifts?.Advance(world);
+            Emperor?.Advance(world);
             FlashFreezes?.Advance(world, Timer.Elapsed(now));
             IceBlockers?.Advance(world);
             Lockers?.Advance(world);

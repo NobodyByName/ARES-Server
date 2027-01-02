@@ -1,0 +1,4 @@
+# PyTorch for AMD cards, only for Linux.
+--index-url https://download.pytorch.org/whl/rocm7.2
+torch==2.14.1+rocm7.2
+triton-rocm==3.8.0; python_version < "3.15"

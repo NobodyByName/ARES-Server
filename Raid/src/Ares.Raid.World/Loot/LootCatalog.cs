@@ -227,7 +227,7 @@ public sealed class LootCatalog
             IReadOnlyList<DynamicLootSpawner> atStart = free.AtStart ?? [];
             IReadOnlyList<DynamicLootSpawner> picked = [.. atStart.Concat(DynamicLootRuns.Pick(free.Groups, round, random)).Distinct()];
             Dictionary<DynamicLootSpawner, double?> set = all.ToDictionary(spawner => spawner, spawner => lootRules.SpawnChance(LootContainerIds.Of(spawner),
-                [.. spawner.Classes.Select(entry => LootSocketClasses.ContainerTag(loot, entry.Class)).OfType<string>()]));
+                [.. spawner.Classes.Select(entry => LootSocketClasses.TagOf(loot, entry.Class)).OfType<string>()]));
             HashSet<DynamicLootSpawner> inRound = [.. atStart, .. free.Groups.Where(group => DynamicLootRuns.InRound(group.Rounds, round)).SelectMany(group => group.Spawners)];
             List<DynamicLootSpawner> runs = [.. picked.Where(spawner => set.GetValueOrDefault(spawner) is null),
                 .. all.Where(spawner => inRound.Contains(spawner) && set[spawner] is { } chance && random.NextDouble() < chance)];
@@ -493,14 +493,15 @@ public sealed class LootCatalog
     }
 
     // Gives a container the next ids, draws its contents (from the operator rule that sets them, else the default roll)
-    // and indexes it by its interaction and its place. Its own loot type is its tag when no container type lists its class.
+    // and indexes it by its interaction and its place. Its own loot type is its tag when no container type
+    // lists its class, and comes before that of its class.
     private LootContainer Place(LootContainerSource source, Vector3D location, Rotator rotation, LootSocket? socket, LootContainerClass type, ulong archetype, ulong animation,
         string? id, string? lootType = null)
     {
         ulong guid = _nextGuid;
         ulong[] parts = [.. type.Components.Select((_, index) => guid + (2 * (ulong)(index + 1)))];
         _nextGuid = guid + (2 * (ulong)(type.Components.Count + 1));
-        string? tag = socket?.ContainerTag ?? LootSocketClasses.ContainerTag(_loot, type.Container.Class) ?? lootType;
+        string? tag = socket?.ContainerTag ?? LootSocketClasses.ContainerTag(_loot, type.Container.Class) ?? lootType ?? LootSocketClasses.TagOf(_loot, type.Container.Class);
         PointOfInterestLootValue value = _areas.At(location);
         LootContents contents = Draw(id, tag, type, value);
         LootContainer container = new(_containers.Count, source, location, rotation, socket, type, guid, archetype, animation, parts, tag, value, contents, id)

@@ -3,6 +3,7 @@ using Ares.Common.Maps;
 using Ares.GameDataExtract.Cells;
 using Ares.GameDataExtract.Components;
 using Ares.GameDataExtract.Packages;
+using Ares.GameDataExtract.Scripts;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.World;
 
@@ -34,8 +35,19 @@ internal sealed record MapLevels(
     /// <summary>The levels those copies place as a whole; <see cref="Cells"/> has them too.</summary>
     public ImmutableArray<LevelInstance> PlacedInCopies { get; private init; } = [];
 
+    /// <summary>The choices between levels a raid makes.</summary>
+    public ImmutableArray<LevelChoice> Choices { get; private init; } = [];
+
+    /// <summary>The levels every raid has whole or can pick, in this order; <see cref="Cells"/> has none of them.</summary>
+    public ImmutableArray<LevelInstance> Whole =>
+    [
+        .. Placed,
+        .. Choices.SelectMany(choice => choice.Levels).DistinctBy(level => level.Package, StringComparer.Ordinal).OrderBy(level => level.Package, StringComparer.Ordinal)
+            .Select(level => new LevelInstance(new PlacedLevel(level.Package, level.WorldName), TransformMath.FromParts(level.Location, level.Rotation, Vector3D.One), level.Package)),
+    ];
+
     /// <summary>Every level that is not at the world's origin, with its place.</summary>
-    public ImmutableArray<LevelInstance> Places => [.. Placed, .. Copies.Select(Instance), .. PlacedInCopies];
+    public ImmutableArray<LevelInstance> Places => [.. Whole, .. Copies.Select(Instance), .. PlacedInCopies];
 
     /// <summary>The map package's name.</summary>
     public string MapPackage => Persistent.Name;
@@ -47,16 +59,20 @@ internal sealed record MapLevels(
     public IEnumerable<string> Packages => Cells.Select(cell => cell.PackageName);
 
     /// <summary>The levels of the World Partition map <paramref name="mapPackage"/> with the generated cells <paramref name="streamingCells"/>.</summary>
-    /// <param name="packages">The game's packages.</param>
+    /// <param name="sources">The game's packages and script layouts.</param>
+    /// <param name="layouts">The script layouts.</param>
     /// <param name="mapPackage">The map package.</param>
     /// <param name="streamingCells">The map's generated cell packages, in ordinal order.</param>
-    /// <exception cref="InvalidDataException">The map is not in the game archives, or its data layers, its cells or the levels it places do not decode.</exception>
-    public static MapLevels Read(PackageCache packages, string mapPackage, IReadOnlyList<string> streamingCells)
+    /// <exception cref="InvalidDataException">The map is not in the game archives, or its data layers, its cells or the levels it places or picks do not decode.</exception>
+    public static MapLevels Read(MapRuleSources sources, ScriptLayouts layouts, string mapPackage, IReadOnlyList<string> streamingCells)
     {
-        CookedPackage persistent = packages.Load(mapPackage) ?? throw new InvalidDataException($"The map package {mapPackage} is not in the game archives");
-        ImmutableArray<DataLayer> dataLayers = DataLayerReader.Read(packages, persistent);
-        return new MapLevels(persistent, [.. streamingCells], dataLayers, PlacedLevelReader.Read(packages, persistent),
-            [.. MapCellReader.ReadCells(persistent, [mapPackage, .. streamingCells], dataLayers)]);
+        CookedPackage persistent = sources.Load(mapPackage);
+        ImmutableArray<DataLayer> dataLayers = DataLayerReader.Read(sources.Packages, persistent);
+        return new MapLevels(persistent, [.. streamingCells], dataLayers, PlacedLevelReader.Read(sources.Packages, persistent),
+            [.. MapCellReader.ReadCells(persistent, [mapPackage, .. streamingCells], dataLayers)])
+        {
+            Choices = new LevelChoiceReader(sources, layouts, mapPackage).Read(streamingCells.Select(sources.Load).Prepend(persistent)),
+        };
     }
 
     /// <summary>The levels of the map <paramref name="mapPackage"/>, which has no streaming cells: its persistent level and copies of others.</summary>

@@ -102,5 +102,12 @@ public static class LootSocketClasses
             .Any(candidate => string.Equals(candidate.Class, classPath, StringComparison.Ordinal)))?.Tag;
     }
 
+    /// <summary>The tag rules and pools know a container class by: its socket tag, or the loot type of one inside the fallen Emperor.</summary>
+    /// <param name="loot">The loot definitions.</param>
+    /// <param name="classPath">The container's class path.</param>
+    /// <returns>The tag, or null when the class has neither.</returns>
+    public static string? TagOf(LootData loot, string classPath) => ContainerTag(loot, classPath)
+        ?? (loot.FindContainerClass(classPath)?.LootType is { } type && EmperorInteriorMembers.LootTypes.Contains(type) ? type : null);
+
     private static bool IsServed(LootContainerClass type) => LootContainerSupport.IsSupported(type.Container.Class) && !LacksPlaces(type);
 }

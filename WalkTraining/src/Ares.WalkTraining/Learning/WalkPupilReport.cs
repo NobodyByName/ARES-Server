@@ -47,14 +47,26 @@ internal enum WalkPupilNumber
     /// <summary>How high its body is over the feet that carry it, as a share of how high it stands.</summary>
     Height = 13,
 
+    /// <summary>How much higher than a metre its feet are over the highest one that carries it: for each foot the square of the metres beyond that.</summary>
+    Lift = 14,
+
+    /// <summary>How hard the drives pull in the legs whose feet are in the air, as <see cref="Pull"/>, with the knees counted twice: a leg that swings by its weight needs little.</summary>
+    Swing = 15,
+
+    /// <summary>
+    /// How hard the feet were stabbed into the ground that just landed: for each the square of how much faster than a dropped one it came down
+    /// right before, in metres per second. 0 while none lands.
+    /// </summary>
+    Stomp = 16,
+
     /// <summary>What the first foot carries, one being its whole weight. The other three follow.</summary>
-    FirstFoot = 14,
+    FirstFoot = 17,
 
     /// <summary>
     /// How much of a full stride the first foot made that it just landed from: what it got on through the air the way it is to go,
     /// as a share of the way at the speed it was told in <see cref="WalkExercise.StrideSeconds"/>. 0 while it lands from none. The other three follow.
     /// </summary>
-    FirstStride = 18,
+    FirstStride = 21,
 }
 
 /// <summary>The numbers by <see cref="WalkPupilNumber"/>.</summary>

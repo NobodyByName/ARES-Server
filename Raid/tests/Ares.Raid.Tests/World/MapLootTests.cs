@@ -63,7 +63,7 @@ public sealed class MapLootTests
         RaidGameData data = Load(name);
 
         Assert.All(data.Map.DynamicLootSpawners.SelectMany(spawner => spawner.Classes.Concat((spawner.RoundOptions ?? []).SelectMany(option => option.Classes))),
-            type => Assert.NotNull(data.Data.Loot.FindContainerClass(type.Class)));
+            type => Assert.NotEqual(EmperorInteriorMembers.IsOtherPayload(type.Class), data.Data.Loot.FindContainerClass(type.Class) is not null));
         Assert.All(data.Map.PlacedLoot, placed => Assert.NotNull(data.Data.Loot.FindContainerClass(placed.Class)));
     }
 

@@ -202,6 +202,14 @@ public sealed partial class PlayerChannels
         ? string.Create(CultureInfo.InvariantCulture, $"ready={_families.Of<PlayerFrigateWeakPoints>().Ready} {points.Describe()}")
         : "";
 
+    /// <summary>
+    /// What works inside the fallen Emperor: the devices this client has, whether the electric field is on, and how many weak
+    /// points each relay counted; empty on a map without it.
+    /// </summary>
+    public string EmperorInterior => _raid.Emperor is { } emperor
+        ? string.Create(CultureInfo.InvariantCulture, $"ready={_families.Of<PlayerEmperorInterior>().Ready} {emperor.Describe()}")
+        : "";
+
     /// <summary>The raider on the roof: whether this client has them and what they did so far; empty in a raid without them.</summary>
     public string RoofRaider => _raid.RoofRaider is { } raider ? $"ready={_families.Of<PlayerRoofRaider>().Ready} {raider.Describe()}" : "";
 

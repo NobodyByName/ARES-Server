@@ -69,10 +69,11 @@ internal sealed partial class PlayerPawnFrames
     private HealthAttributes _health;
     private ItemUseState? _itemUse;
 
-    // The healing the client's health component shows: the heal over time target and the running shield repair; and the
-    // latest repair it got, whose members it keeps once the repair ends.
-    private (double HealOverTimeTarget, ShieldRepairShown? Repair) _healing;
+    // The healing the client's health component shows: the heal over time target, the running shield repair, and the
+    // running shield equip charge-up; and the latest repair/charge-up it got, whose members it keeps once ended.
+    private (double HealOverTimeTarget, ShieldRepairShown? Repair, ShieldRepairShown? ChargeUp) _healing;
     private ShieldRepairShown? _repairSent;
+    private ShieldRepairShown? _chargeUpSent;
 
     // Completion effects of healing items waiting for the client (in order), the effect exports it has and the one under way.
     private HealingItemDefinition[] _finishEffects = [];
@@ -616,7 +617,8 @@ internal sealed partial class PlayerPawnFrames
 
         if (healing is { } separate)
         {
-            Queue(sender, keys, raid.State.HealingHealthContent(actors, separate.HealOverTimeTarget, separate.Repair, separate.Before, separate.RepairEnded).Write);
+            Queue(sender, keys, raid.State.HealingHealthContent(actors, separate.HealOverTimeTarget, separate.Repair, separate.Before, separate.RepairEnded,
+                separate.ChargeUp, separate.ChargeUpBefore, separate.ChargeUpEnded).Write);
         }
 
         QueueArmorItem(actors, member.Vitals, sender, keys);
@@ -640,29 +642,44 @@ internal sealed partial class PlayerPawnFrames
     /// <param name="Repair">The started shield repair, or null.</param>
     /// <param name="Before">The repair the client had before, or null.</param>
     /// <param name="RepairEnded">Whether the shield repair ended.</param>
-    private readonly record struct HealingChange(double? HealOverTimeTarget, ShieldRepairShown? Repair, ShieldRepairShown? Before, bool RepairEnded)
+    /// <param name="ChargeUp">The started shield equip charge-up, or null.</param>
+    /// <param name="ChargeUpBefore">The equip charge-up the client had before, or null.</param>
+    /// <param name="ChargeUpEnded">Whether the shield equip charge-up ended.</param>
+    private readonly record struct HealingChange(double? HealOverTimeTarget, ShieldRepairShown? Repair, ShieldRepairShown? Before, bool RepairEnded,
+        ShieldRepairShown? ChargeUp, ShieldRepairShown? ChargeUpBefore, bool ChargeUpEnded)
     {
         /// <summary>The changed fields by member path.</summary>
-        public Dictionary<string, object?> Values => WorldState.HealingHealthValues(HealOverTimeTarget, Repair, Before, RepairEnded);
+        public Dictionary<string, object?> Values => WorldState.HealingHealthValues(HealOverTimeTarget, Repair, Before, RepairEnded,
+            ChargeUp, ChargeUpBefore, ChargeUpEnded);
     }
 
     /// <summary>
     /// The health component's healing fields when they differ from what the client has: the heal over time target (0 once
-    /// none runs) and a started or ended shield repair. The client is taken to have them from then on.
+    /// none runs), a started or ended shield repair, and a started or ended shield equip charge-up. The client is taken
+    /// to have them from then on.
     /// </summary>
     private HealingChange? TakeHealingChange(PlayerHealing healing)
     {
-        (double HealOverTimeTarget, ShieldRepairShown? Repair) shown = (healing.HealOverTimeTarget, healing.ShieldRepair?.Shown);
+        (double HealOverTimeTarget, ShieldRepairShown? Repair, ShieldRepairShown? ChargeUp) shown =
+            (healing.HealOverTimeTarget, healing.ShieldRepair?.Shown, healing.EquipChargeUp?.Shown);
         if (shown == _healing)
         {
             return null;
         }
 
         bool repairChanged = shown.Repair != _healing.Repair;
-        HealingChange change = new(shown.HealOverTimeTarget.Equals(_healing.HealOverTimeTarget) ? null : shown.HealOverTimeTarget,
-            repairChanged ? shown.Repair : null, _repairSent, repairChanged && shown.Repair is null);
+        bool chargeUpChanged = shown.ChargeUp != _healing.ChargeUp;
+        HealingChange change = new(
+            shown.HealOverTimeTarget.Equals(_healing.HealOverTimeTarget) ? null : shown.HealOverTimeTarget,
+            repairChanged ? shown.Repair : null,
+            _repairSent,
+            repairChanged && shown.Repair is null,
+            chargeUpChanged ? shown.ChargeUp : null,
+            _chargeUpSent,
+            chargeUpChanged && shown.ChargeUp is null);
         _healing = shown;
         _repairSent = shown.Repair ?? _repairSent;
+        _chargeUpSent = shown.ChargeUp ?? _chargeUpSent;
         return change;
     }
 

@@ -21,6 +21,7 @@ namespace Ares.GameDataExtract.World;
 /// <param name="PowerCircuits">The switches placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="Bridges">The bridges that move placed in the persistent level and the cells, with their levers.</param>
 /// <param name="Lifts">The lifts placed in the persistent level and the cells, with their buttons.</param>
+/// <param name="EmperorInterior">What works inside the fallen Emperor, or null on a map without it.</param>
 /// <param name="PowerGenerators">The generators placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="PowerStations">The power stations placed in the persistent level and the cells, with the doors they power.</param>
 /// <param name="SignalCircuits">The signal circuits placed in the persistent level and the cells.</param>
@@ -59,6 +60,7 @@ internal sealed record MapRulesData(
     ImmutableArray<PowerCircuit> PowerCircuits,
     ImmutableArray<BridgeGroup> Bridges,
     MovableLiftData Lifts,
+    EmperorInterior? EmperorInterior,
     ImmutableArray<PowerGenerator> PowerGenerators,
     ImmutableArray<PowerStation> PowerStations,
     ImmutableArray<SignalCircuit> SignalCircuits,
@@ -94,7 +96,7 @@ internal static class MapRulesExtractor
     /// <summary>A map's gameplay tables.</summary>
     /// <param name="packages">The game's packages.</param>
     /// <param name="layouts">The script layouts.</param>
-    /// <param name="levels">The map's levels: of those it places as a whole, the doors, exploit prevention areas, indoor volumes and what quests refer to are read like those of the cells.</param>
+    /// <param name="levels">The map's levels: of those it places or picks as a whole, the doors, exploit prevention areas, indoor volumes and what quests refer to are read like those of the cells.</param>
     /// <param name="world">The map's persistent world objects.</param>
     /// <param name="rounds">The map's round configuration packages, in table order.</param>
     /// <exception cref="InvalidDataException">An object the tables need does not decode.</exception>
@@ -116,6 +118,7 @@ internal static class MapRulesExtractor
         PowerCircuitReader circuits = new(sources, scenes);
         MovableBridgeReader bridges = new(sources, scenes);
         MovableLiftReader lifts = new(sources, scenes);
+        EmperorInteriorReader emperor = new(sources, scenes);
         PowerGeneratorReader generators = new(sources, scenes);
         PowerStationReader powerStations = new(sources, scenes);
         SignalCircuitReader signalCircuits = new(sources, scenes);
@@ -135,12 +138,13 @@ internal static class MapRulesExtractor
         ExtractionReader extraction = new(sources, scenes);
         HatchReader hatches = new(sources, scenes);
         MultiProbeReader multiProbes = new(sources, components);
-        foreach (LevelInstance level in levels.Placed)
+        foreach (LevelInstance level in levels.Whole)
         {
             CookedPackage package = sources.Load(level.Cell.PackageName);
             doors.ReadLevel(level.Cell, package);
             areas.ReadCell(level.Cell, package);
             indoor.ReadLevel(level.Cell, package);
+            emperor.ReadLevel(package);
             questObjects.ReadLevel(level.Cell.PackageName, package);
             questPlaces.ReadLevel(level.Cell.PackageName, package);
         }
@@ -204,6 +208,7 @@ internal static class MapRulesExtractor
             placedCircuits,
             bridges.Build(),
             lifts.Build(),
+            emperor.Build(),
             placedGenerators,
             placedStations,
             placedSignals,

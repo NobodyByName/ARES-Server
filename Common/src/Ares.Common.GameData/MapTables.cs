@@ -36,6 +36,13 @@ public static partial class MapTables
     public static string PlacedLevels(string mapName) => GameDataFiles.MapFile(mapName, "placed-levels.json");
 
     /// <summary>
+    /// The choices between levels a raid makes (<see cref="LevelChoice"/>), in the order of the map's activity trees; missing on
+    /// a map without any.
+    /// </summary>
+    /// <param name="mapName">The map's world name.</param>
+    public static string LevelChoices(string mapName) => GameDataFiles.MapFile(mapName, "level-choices.json");
+
+    /// <summary>
     /// The levels the map's cells place as a whole (<see cref="PlacedLevel"/>), each once, ordered by package (ordinal): the
     /// Frigate, in the data layer of its map condition. Missing on a map without any.
     /// </summary>

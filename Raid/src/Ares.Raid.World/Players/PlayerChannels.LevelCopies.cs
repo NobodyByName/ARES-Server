@@ -9,7 +9,8 @@ namespace Ares.Raid.World.Players;
 
 /// <summary>
 /// The copies of levels a client loads only when the server tells it to. The character waits for them, or it would fall through the
-/// world. The log says whether the client finds the objects in them under the server's names.
+/// world. The log says whether the client finds the objects in them under the server's names. And the levels a raid picks, which are
+/// loaded the same way (<see cref="ChosenLevels"/>).
 /// </summary>
 public sealed partial class PlayerChannels
 {
@@ -20,6 +21,7 @@ public sealed partial class PlayerChannels
     private const double AreaFoundSeconds = 5;
 
     private double? _levelCopiesSentAt;
+    private bool _chosenLevelsSent;
     private bool _levelCopiesLate;
     private bool _levelCopiesSeen;
     private bool _areaNotFound;
@@ -39,17 +41,9 @@ public sealed partial class PlayerChannels
 
         if (_levelCopiesSentAt is not { } sentAt)
         {
-            IPlayerChannelsContext context = this;
             foreach (LevelCopy copy in map.LevelCopies)
             {
-                context.QueueControllerCall(sender, FunctionNames.LoadLevelInstanceBySoftObjectPtr, new Dictionary<string, object?>
-                {
-                    [PropertyNames.InLevel] = LevelCopyNames.Source(copy),
-                    [PropertyNames.InLocation] = copy.Location,
-                    [PropertyNames.Rotation] = default(Rotator),
-                    [PropertyNames.InName] = copy.InstanceName,
-                }, reliable: true);
-                NoteLevelCopy($"told to load {LevelCopyNames.Source(copy)} as {copy.InstanceName}");
+                TellToLoad(sender, LevelCopyNames.Source(copy), copy.Location, default, copy.InstanceName);
             }
 
             _levelCopiesSentAt = now;
@@ -69,6 +63,34 @@ public sealed partial class PlayerChannels
         }
 
         NoteAreaAnswer(now);
+    }
+
+    // The levels the raid picked, once for each connection. Nobody starts inside one, so the character does not wait for them.
+    private void ServiceChosenLevels(ReliableSender sender)
+    {
+        if (_chosenLevelsSent || _raid.Levels.Levels.IsEmpty || Phase < DeliveryPhase.InitialLevelsPending)
+        {
+            return;
+        }
+
+        foreach ((ChosenLevel level, string name) in _raid.Levels.Levels)
+        {
+            TellToLoad(sender, $"{level.Package}.{level.WorldName}", level.Location, level.Rotation, name);
+        }
+
+        _chosenLevelsSent = true;
+    }
+
+    private void TellToLoad(ReliableSender sender, string level, Vector3D location, Rotator rotation, string name)
+    {
+        ((IPlayerChannelsContext)this).QueueControllerCall(sender, FunctionNames.LoadLevelInstanceBySoftObjectPtr, new Dictionary<string, object?>
+        {
+            [PropertyNames.InLevel] = level,
+            [PropertyNames.InLocation] = location,
+            [PropertyNames.Rotation] = rotation,
+            [PropertyNames.InName] = name,
+        }, reliable: true);
+        NoteLevelCopy($"told to load {level} as {name}");
     }
 
     // The playable area is the first object of a copy the server names, so its channel tells whether the names are right.

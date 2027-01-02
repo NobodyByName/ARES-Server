@@ -1171,7 +1171,8 @@ public sealed class GameDataRealTests
     public void Everything_of_a_door_is_in_a_level_its_clients_load()
     {
         Assert.All(Data.Maps, map => Assert.All(map.Doors.Select(door => door.Cell).Concat(map.ExploitPreventionAreas.Select(area => area.Cell)).Distinct(),
-            cell => Assert.True(cell == map.MapPackage || map.StreamingCells.Contains(cell) || map.PlacedLevels.ContainsKey(cell), cell)));
+            cell => Assert.True(cell == map.MapPackage || map.StreamingCells.Contains(cell) || map.PlacedLevels.ContainsKey(cell)
+                || map.LevelChoices.Any(choice => choice.Levels.Any(level => level.Package == cell)), cell)));
     }
 
     [RealDataFact]

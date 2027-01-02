@@ -5,6 +5,7 @@ using Ares.GameDataExtract.Items;
 using Ares.GameDataExtract.Packages;
 using Ares.GameDataExtract.Properties;
 using Ares.GameDataExtract.Scripts;
+using Ares.GameDataExtract.World;
 using Ares.Structs.Core.Assets;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Collision;
@@ -255,6 +256,9 @@ internal sealed class LootContainerClassReader
             },
             HiddenOnceCollected = Value(templates.Actor, B.InstantLoot, false),
             TakeOnly = !Value(templates.Actor, B.PlayersCanDepositItems, LootInteractionDefaults.PlayersCanDepositItems),
+            LootType = templates.Container.GetValueOrDefault(ItemContainerComponentMembers.LootType) is PropertyBag own && MapRuleSources.Tag(own) is var tag && tag != CookedPackage.NoneName
+                ? tag
+                : null,
         };
     }
 

@@ -20,7 +20,10 @@ public sealed record Arrival(string Package, Vector3D Location, Rotator Rotation
     public IReadOnlyList<IArrivalParts> Parts { get; init; } = [];
 }
 
-/// <summary>Things aboard an <see cref="Arrival"/> whose bodies come, go or move while it stands: doors, hatches, shields.</summary>
+/// <summary>
+/// Things aboard an <see cref="Arrival"/> whose bodies come, go or move while it stands, such as doors, hatches and shields, or
+/// things the map itself has and that know the same of themselves (<see cref="DoorCollision"/>).
+/// </summary>
 public interface IArrivalParts
 {
     /// <summary>Finds one of them.</summary>

@@ -25,6 +25,9 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
 - **The ARC Reclaimer** comes with the ARC Frigate, flies between the ground and the ship and takes raiders along. It needs game data
   extracted with this version. [`arcs/reclaimer.json`](docs/content-files/arc-movement.md#docking-at-the-frigate) sets how many come and
   how they fly.
+- **The inside of the fallen Emperor** on Pendola Pass: a lift, doors and [containers with loot](docs/content-files/loot.md#containers-inside-the-fallen-emperor)
+  behind the gate. Its traps, its cooling tower and its last fight are still missing, so in about half of the raids the way ends
+  after the first rooms. It needs game data extracted with this version.
 
 ### Changed
 
@@ -34,6 +37,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   wasn't running.
 - Security lockers have a [loot pool](docs/content-files/loot.md) of their own, `SecurityLockers`. What you changed in
   `RaiderWeapons` no longer reaches them: put it into `SecurityLockers` too.
+- A shield put on during a raid starts empty and climbs back to the charge it had, as in the official game. The one you start the
+  raid with is full right away.
 
 ### Good to know
 

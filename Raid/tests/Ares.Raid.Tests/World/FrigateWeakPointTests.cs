@@ -63,10 +63,10 @@ public sealed class FrigateWeakPointTests
     {
         ScriptedRaiders raid = new(Player());
         RaidWorld world = raid.First.Raid;
-        world.HurtShipWeakPoint(Points.Lid, Points.Health, raid.World);
+        world.ShipWeakPoints!.Hurt(Points.Lid, Points.Health, raid.World);
         Assert.Equal(Points.Health, world.Frigate!.WeakPoints!.Health(Points.Lid));
         raid.RunTo(world.Frigate.LandsAt!.Value + 0.5);
-        world.HurtShipWeakPoint(Points.Lid, Points.Health, raid.World);
+        world.ShipWeakPoints!.Hurt(Points.Lid, Points.Health, raid.World);
         Assert.Equal(0, world.Frigate.WeakPoints.Health(Points.Lid));
     }
 
@@ -243,7 +243,7 @@ public sealed class FrigateWeakPointTests
         ScriptedPlayer player = Deck();
         Assert.Equal((true, true, false), Blocked());
         double now = player.Raid.Clock();
-        player.Raid.HurtShipWeakPoint(Points.Lid, Points.Health, player.Raid.WorldSeconds(now));
+        player.Raid.ShipWeakPoints!.Hurt(Points.Lid, Points.Health, player.Raid.WorldSeconds(now));
         Assert.Equal((false, true, false), Blocked());
         player.Service(now + Points.Seconds);
         player.Service(now + Points.Seconds + 0.1);
@@ -301,7 +301,7 @@ public sealed class FrigateWeakPointTests
         player.ReportOwnCopy(frigate.LevelFile, frigate.Placed ? frigate.LevelFile + "_LevelInstance_0123456789abcdef_1" : frigate.LevelPackage);
     }
 
-    private static void Destroy(ScriptedRaiders raid, int point) => raid.First.Raid.HurtShipWeakPoint(point, Points.Health, raid.World);
+    private static void Destroy(ScriptedRaiders raid, int point) => raid.First.Raid.ShipWeakPoints!.Hurt(point, Points.Health, raid.World);
 
     // A raid whose ship has come down and is nothing but its weak points, and the panel of one of them.
     private static ScriptedPlayer Deck(PlayerLoadout? loadout = null)

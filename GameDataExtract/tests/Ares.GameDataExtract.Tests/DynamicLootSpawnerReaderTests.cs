@@ -31,6 +31,7 @@ public sealed class DynamicLootSpawnerReaderTests
     private const int EnemyClass = -3;
     private const int FieldCrateClass = -4;
     private const int WreckClass = -5;
+    private const int UnstablePayloadClass = -6;
     private const byte Volumes = 2;
 
     private static readonly string[] s_names = [Cell, "Map", "PersistentLevel", "Spawner", "Root", "ActorSpawnerComponent", Tag];
@@ -150,6 +151,25 @@ public sealed class DynamicLootSpawnerReaderTests
             Assert.Throws<InvalidDataException>(() => ReadAll("/Script/Angelscript.PoweredActorSpawner", [("WeightedActorTypes", s_crate)])).Message, StringComparison.Ordinal);
     }
 
+    [Fact]
+    public void A_payload_that_explodes_can_take_the_place_of_a_container()
+    {
+        DynamicLootSpawner spawner = Read([("WeightedActorTypes", List(Weighted(CrateClass, 2), Weighted(UnstablePayloadClass)))]);
+
+        Assert.Equal([2, 1], spawner.Classes.Select(type => type.Weight));
+        Assert.StartsWith(EmperorInteriorMembers.OtherPayloads[0] + ".", spawner.Classes[1].Class, StringComparison.Ordinal);
+    }
+
+    [Fact]
+    public void Spawners_of_whole_levels_stay_apart_from_those_activities_name()
+    {
+        DynamicLootSpawnerReader reader = ReaderOf(SpawnerScript, [("WeightedActorTypes", s_crate)], levels: 2);
+
+        Assert.Equal("Spawner", Assert.Single(reader.Build()).Actor);
+        Assert.Equal(["Spawner", "Spawner"], reader.BuildLevels().Select(spawner => spawner.Actor));
+        Assert.Empty(ReaderOf(SpawnerScript, [("WeightedActorTypes", List(Weighted(WreckClass)))], levels: 2).BuildLevels());
+    }
+
     private static void Refused(string reason, (string Member, byte[] Value)[] members, byte placement = 0) =>
         Assert.Contains(reason, Assert.Throws<InvalidDataException>(() => Read(members, placement)).Message, StringComparison.Ordinal);
 
@@ -159,7 +179,8 @@ public sealed class DynamicLootSpawnerReaderTests
     private static ImmutableArray<DynamicLootSpawner> ReadAll(string script, (string Member, byte[] Value)[] members, byte placement = 0, byte[]? points = null) =>
         ReaderOf(script, members, placement, points).Build();
 
-    private static DynamicLootSpawnerReader ReaderOf(string script, (string Member, byte[] Value)[] members, byte placement = 0, byte[]? points = null)
+    // Reads the package once as a cell, and again as each of a number of whole levels.
+    private static DynamicLootSpawnerReader ReaderOf(string script, (string Member, byte[] Value)[] members, byte placement = 0, byte[]? points = null, int levels = 0)
     {
         byte[] component = points is null
             ? [.. PropertyBlocks.Header(0), placement, .. s_nativeData]
@@ -173,9 +194,9 @@ public sealed class DynamicLootSpawnerReaderTests
                     [.. PropertyBlocks.Header(SceneComponentMembers.ScenePart + SceneComponentMembers.RelativeLocation), .. PropertyBlocks.Vector(100, 200, 300), .. s_nativeData]),
                 Export("ActorSpawnerComponent", PackageObjectIndex.FromExport(2), "/Script/Angelscript.ActorSpawnerComponent", component),
             ],
-            importedPackages: [Crate, Basket, Enemy, FieldCrate, CrashedArcClasses.Courier],
-            importedHashes: [1, 2, 3, 4, 5],
-            imports: [Import(0), Import(1), Import(2), Import(3), Import(4)],
+            importedPackages: [Crate, Basket, Enemy, FieldCrate, CrashedArcClasses.Courier, EmperorInteriorMembers.OtherPayloads[0]],
+            importedHashes: [1, 2, 3, 4, 5, 6],
+            imports: [Import(0), Import(1), Import(2), Import(3), Import(4), Import(5)],
             extraNames: [Tag]));
         CookedPackage fieldCrate = CookedPackage.Parse(SyntheticArchives.Package(FieldCrate,
             [Export("BP_FieldCrate_C", PackageObjectIndex.Null, "/Script/Engine.BlueprintGeneratedClass", [])],
@@ -183,6 +204,11 @@ public sealed class DynamicLootSpawnerReaderTests
         PackageCache packages = new(path => path == FieldCrate ? fieldCrate : null, index => index == PackageObjectIndex.FromScriptPath(CarryableScript) ? CarryableScript : null);
         DynamicLootSpawnerReader reader = new(new SceneResolver(packages, (_, _) => null), new CarryableClasses(packages, ScriptLayouts.Current), ScriptLayouts.Current, Map);
         reader.ReadCell(new MapCell(Cell, []), cell);
+        for (int level = 0; level < levels; level++)
+        {
+            reader.ReadLevel(new MapCell(Cell, []), cell);
+        }
+
         return reader;
     }
 

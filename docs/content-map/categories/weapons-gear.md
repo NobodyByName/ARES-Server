@@ -298,9 +298,9 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-3-3-0"></a>Heavy Shield | Present | No equip charge-up. Slows running and sprinting by 10%; not yet shown in a live run. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-13). |
-| <a id="content-root-3-3-1"></a>Light Shield | Working | No equip charge-up. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-13). |
-| <a id="content-root-3-3-2"></a>Medium Shield | Working | No equip charge-up. Slows running and sprinting by 5%, which no live run has shown yet. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-13). |
+| <a id="content-root-3-3-0"></a>Heavy Shield | Present | Put on during a raid, it charges up from 0; a hit meanwhile stops that, which is a guess. Slows running and sprinting by 10%. Neither shown in a live run yet. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-13). |
+| <a id="content-root-3-3-1"></a>Light Shield | Working | Put on during a raid, it charges up from 0, which no live run has shown yet; a hit meanwhile stops that, which is a guess. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-13). |
+| <a id="content-root-3-3-2"></a>Medium Shield | Working | Put on during a raid, it charges up from 0; a hit meanwhile stops that, which is a guess. Slows running and sprinting by 5%. Neither shown in a live run yet. Waiting on: [Durability and repair](core-mechanics.md#content-root-0-3-13). |
 
 <a id="content-root-3-4"></a>
 

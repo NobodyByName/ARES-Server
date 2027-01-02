@@ -43,6 +43,26 @@ public sealed class LadderTests
     }
 
     [Fact]
+    public void Only_a_ladder_that_ends_at_a_wall_tells_that_nobody_climbs_over_its_top()
+    {
+        LadderCatalog catalog = new ScriptedPlayer().Raid.Ladders;
+
+        Assert.DoesNotContain(PropertyNames.AllowAutoClimbOffTop, Content(catalog.Ladders[0]));
+        Assert.Equal(false, Content(catalog.Ladders[0] with { EndsAtWall = true })[PropertyNames.AllowAutoClimbOffTop]);
+        return;
+
+        Dictionary<string, object?> Content(Ladder ladder)
+        {
+            ChannelBunch bunch = catalog.OpenBunch(ladder, 300, 1);
+            BitReader reader = new(bunch.Payload, bunch.PayloadBits);
+            _ = MustMapGuids.Read(reader);
+            _ = (NetGuid.Read(reader), NetGuid.Read(reader), NetGuid.Read(reader), reader.ReadBits(4));
+            ValueCodec values = new(GameReplication.Catalog, [KnownEnums.NetRole], new Dictionary<ulong, string> { [ladder.Parent] = ClassPaths.Actor });
+            return new PropertyCodec(values).Decode(new PropertyLayout(GameReplication.Catalog, LadderLogic.ActorClass), ActorContentBlock.Read(reader), swapActorRoles: false);
+        }
+    }
+
+    [Fact]
     public void Ladder_exports_never_ask_the_client_to_load()
     {
         // A load during play blocks the client's packet processing and it drops the packets meanwhile.

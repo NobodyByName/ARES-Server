@@ -66,6 +66,13 @@ internal static partial class MapWorldExtractor
             starts.AddRange(PlayerStartReader.Read(cell, package, components.Scenes));
         }
 
+        foreach (MapCell cell in levels.Whole.Select(level => level.Cell))
+        {
+            CookedPackage package = packages.Load(cell.PackageName) ?? throw new InvalidDataException($"{cell.PackageName} is not in the game archives");
+            placed.ReadCell(cell, package);
+            ladders.ReadCell(cell, package);
+        }
+
         (ImmutableArray<LootSocketMesh> meshes, ImmutableArray<LootSocket> socketRows, ImmutableArray<LooseItemSocket> looseRows) = sockets.Build();
         (ImmutableArray<LadderPlacement> ladderRows, ArchetypeClass? ladderLogic) = ladders.Build();
         (ImmutableArray<ZiplinePlacement> lines, ImmutableArray<ActivatableZiplinePlacement> launchers) = ziplines.Build();

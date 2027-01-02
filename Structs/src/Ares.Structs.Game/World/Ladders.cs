@@ -33,6 +33,13 @@ public readonly record struct LadderPlacement(string Cell, string Actor, double 
     [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
     public string? DataLayer { get; init; }
 
+    /// <summary>
+    /// Whether the ladder ends at a wall (the spawning component's <c>bAllowAutoClimbOffTop</c> is off): a climb stops at its top, and
+    /// the raider jumps off or climbs down. Stored only then; any other ladder is climbed over its top.
+    /// </summary>
+    [JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]
+    public bool EndsAtWall { get; init; }
+
     /// <summary>World rotation of the ladder (and of its climbable actor).</summary>
     public Rotator Rotation => new(Pitch, Yaw, Roll);
 }

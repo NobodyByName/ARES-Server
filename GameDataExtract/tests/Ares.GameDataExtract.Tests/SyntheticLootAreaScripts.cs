@@ -39,6 +39,9 @@ internal static class SyntheticLootAreaScripts
             "Activities");
         Class(types, "UActorSpawnerActivityContainer", "UObject", "SpawnersMin", "SpawnersMax", "SpawnerConfigs");
         Class(types, "FActorSpawnerContainerConfig", null, "Spawner");
+        Class(types, "ULevelInstanceSpawnerActivityContainer", "UObject", "SpawnersMin", "SpawnersMax", "SpawnerConfigs");
+        Class(types, "FLevelInstanceSpawnerContainerConfig", null, "Spawner");
+        Class(types, "ALevelInstanceSpawner", "AActor", "Root", "LevelInstance");
         SyntheticLootScripts.Enum(enums, "EPointOfInterestEnemyThreatLevel", "Unknown", "Low", "Medium", "High");
         SyntheticLootScripts.Enum(enums, "EEnvironmentalLootSocketGatheringMethod", "None", "WithinSphere", "WithinBox", "WithinVolume");
         SyntheticLootScripts.Enum(enums, "EActorSpawnerPlacementMethod", "SpawnerLocation", "PointList", "Volumes");

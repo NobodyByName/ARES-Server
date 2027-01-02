@@ -112,7 +112,8 @@ internal class ScriptedRaiders
     {
         uint frame = _frames[player];
         player.Input(frame, frame + 3, 0, position: _places[player], request: PendulumInput.LootingMenuClosedRequest | PendulumInput.LastInteractionSuccessfulFlag);
-        _frames[player] = frame + 3;
+        player.Input(frame, frame + 6, position: _places[player]);
+        _frames[player] = frame + 6;
     }
 
     public void Move(ScriptedPlayer player)

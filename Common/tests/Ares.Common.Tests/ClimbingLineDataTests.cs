@@ -32,7 +32,7 @@ public sealed class ClimbingLineDataTests
     {
         Assert.All(RealGameData.Require().Maps, map =>
         {
-            HashSet<string> levels = [map.MapPackage, .. map.StreamingCells];
+            HashSet<string> levels = [map.MapPackage, .. map.StreamingCells, .. map.PlacedLevels.Keys, .. map.LevelChoices.SelectMany(choice => choice.Levels).Select(level => level.Package)];
             Assert.All(map.Ladders, ladder =>
             {
                 Assert.Contains(ladder.Cell, levels);

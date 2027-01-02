@@ -46,6 +46,9 @@ internal sealed record MapExtraction
     /// <summary>The levels the map, or a level it gets a copy of, places as a whole.</summary>
     public required ImmutableArray<PlacedLevel> PlacedLevels { get; init; }
 
+    /// <summary>The choices between levels a raid makes.</summary>
+    public required ImmutableArray<LevelChoice> LevelChoices { get; init; }
+
     /// <summary>The levels the map's cells place as a whole.</summary>
     public required ImmutableArray<PlacedLevel> CellLevels { get; init; }
 
@@ -84,7 +87,7 @@ internal sealed record MapExtraction
         string mapPackage = archive.MapPackage(name);
         IReadOnlyList<string> streamingCells = archive.PackagePathsUnder($"{mapPackage}/{RuntimeCellMembers.GeneratedFolder}");
         MapLevels levels = streamingCells.Count > 0
-            ? MapLevels.Read(packages, mapPackage, streamingCells)
+            ? MapLevels.Read(new MapRuleSources(packages, layouts), layouts, mapPackage, streamingCells)
             : MapLevels.ReadCopies(new MapRuleSources(packages, layouts), mapPackage);
         long collisionStart = Stopwatch.GetTimestamp();
         (MapCollision collision, CollisionSummary summary) = CollisionExtractor.Extract(packages, profiles, layouts, levels);
@@ -93,7 +96,7 @@ internal sealed record MapExtraction
         return new MapExtraction
         {
             Name = name,
-            ContainerClasses = [.. LootDefinitionExtractor.MapContainerClasses(packages, levels.Packages)],
+            ContainerClasses = [.. LootDefinitionExtractor.MapContainerClasses(packages, levels.Packages.Concat(levels.Whole.Select(level => level.Cell.PackageName)))],
             Collision = collision,
             Summary = summary,
             World = world,
@@ -104,6 +107,7 @@ internal sealed record MapExtraction
             LootAreas = MapWorldExtractor.ExtractLootAreas(packages, layouts, levels),
             Rules = gameplay ? MapRulesExtractor.Extract(packages, layouts, levels, world.World, levels.Copies.IsEmpty ? RoundConfigurationAssets.Regular : RoundConfigurationAssets.Onboarding) : null,
             Copies = levels.Copies,
+            LevelChoices = levels.Choices,
             PlacedLevels = [.. levels.Placed.Concat(levels.PlacedInCopies).Select(level => level.Level).OrderBy(level => level.Package, StringComparer.Ordinal)],
             CellLevels = PlacedLevelReader.ReadCells(packages, levels.StreamingCells),
             CollisionTime = collisionTime,
@@ -169,6 +173,11 @@ internal sealed record MapExtraction
         if (!PlacedLevels.IsEmpty)
         {
             writer.WriteTable(MapTables.PlacedLevels(Name), PlacedLevels, json.PlacedLevel);
+        }
+
+        if (!LevelChoices.IsEmpty)
+        {
+            writer.WriteTable(MapTables.LevelChoices(Name), LevelChoices, json.LevelChoice);
         }
 
         if (!CellLevels.IsEmpty)
@@ -290,6 +299,11 @@ internal sealed record MapExtraction
         if (!rules.Lifts.Lifts.IsEmpty)
         {
             writer.WriteTable(MapTables.Lifts(Name), rules.Lifts.Lifts, json.MovableLift);
+        }
+
+        if (rules.EmperorInterior is { } emperor)
+        {
+            writer.WriteTable(MapTables.EmperorInterior(Name), [emperor], json.EmperorInterior);
         }
 
         writer.WriteTable(MapTables.PowerCircuits(Name), rules.PowerCircuits, json.PowerCircuit);

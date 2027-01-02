@@ -158,6 +158,7 @@ internal static class GameDataReader
             StreamingCells = directory.ReadTable(MapTables.StreamingCells(map), s_json.String),
             LevelCopies = directory.Contains(MapTables.LevelCopies(map)) ? directory.ReadTable(MapTables.LevelCopies(map), s_json.LevelCopy) : [],
             PlacedLevels = directory.Contains(MapTables.PlacedLevels(map)) ? directory.ReadTable(MapTables.PlacedLevels(map), s_json.PlacedLevel) : [],
+            LevelChoices = directory.Contains(MapTables.LevelChoices(map)) ? directory.ReadTable(MapTables.LevelChoices(map), s_json.LevelChoice) : [],
             CellLevels = directory.Contains(MapTables.CellLevels(map)) ? directory.ReadTable(MapTables.CellLevels(map), s_json.PlacedLevel) : [],
             DataLayers = directory.ReadTable(MapTables.DataLayers(map), s_json.DataLayer),
             LootSocketMeshes = directory.ReadTable(MapTables.LootSocketMeshes(map), s_json.LootSocketMesh),
@@ -249,6 +250,7 @@ internal static class GameDataReader
                 : [],
             Bridges = directory.Contains(MapTables.Bridges(map)) ? directory.ReadTable(MapTables.Bridges(map), s_json.BridgeGroup) : [],
             Lifts = directory.Contains(MapTables.Lifts(map)) ? directory.ReadTable(MapTables.Lifts(map), s_json.MovableLift) : [],
+            EmperorInterior = directory.Contains(MapTables.EmperorInterior(map)) ? Single(directory, MapTables.EmperorInterior(map), s_json.EmperorInterior) : null,
             BirdFlocks = directory.Contains(MapTables.BirdFlocks(map)) ? directory.ReadTable(MapTables.BirdFlocks(map), s_json.BirdFlock) : [],
             MultiProbeModel = directory.Contains(MapTables.MultiProbeModel(map))
                 ? Single(directory, MapTables.MultiProbeModel(map), s_json.MultiProbeModel)

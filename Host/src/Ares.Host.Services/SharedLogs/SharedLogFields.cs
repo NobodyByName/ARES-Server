@@ -55,7 +55,7 @@ internal static class SharedLogFields
         class classes clearness client_ui_event clock collisions completed_descents connections containers content_changes content_layer count crashed_arcs crowded_out csrc_count cursor deaths
         decided_by_rule declared_bytes delivered delivery departure descents distance_m door_breaches door_presses door_unlocks doors_held_open dtls_role
         dtls_started elevator_calls elevator_changes elevator_departures elevator_descents elevator_requests elevator_states elevators_ready
-        emote_activations engaged error_code error_view experience explore extension_profile extraction_calls extraction_departures
+        emote_activations emperor_interior engaged error_code error_view experience explore extension_profile extraction_calls extraction_departures
         extraction_point_changes extraction_point_states extraction_points_ready extraction_requests extractor_version file fill_seconds finds
         expedition expedition_worth expeditions_departed quests_reset
         fingerprint_matches first_byte flash_freezes food forced free_standing frigate_containers frigate_cores frigate_weak_points from from_target game_build game_data game_sign_in

@@ -30,13 +30,33 @@ public sealed class LootSettingsContentTests : IDisposable
 
     /// <summary>The shipped file names them, so a server whose data has no wrecks or depots yet, or that leaves out the first raid's map, would not start otherwise.</summary>
     [Fact]
-    public void The_loot_types_of_wrecks_supply_depots_and_the_first_raid_are_known_without_a_map_that_places_any()
+    public void The_loot_types_of_wrecks_supply_depots_the_Emperor_and_the_first_raid_are_known_without_a_map_that_places_any()
     {
         GameDataSet data = SyntheticGameData.Create();
         Assert.All(data.Maps, map => Assert.Equal((null, null), (map.Husks, map.SupplyDepots)));
         Assert.Subset(LootTags.OfContainers(data).ToHashSet(StringComparer.Ordinal),
             HuskClasses.LootTypes.Concat(CrashedArcClasses.LootTypes).Concat(FrigateContainerClasses.LootTypes).Append(SupplyDepotClasses.LootType)
-                .Concat(OnboardingClasses.LootTypes).ToHashSet(StringComparer.Ordinal));
+                .Concat(OnboardingClasses.LootTypes).Concat(EmperorInteriorMembers.LootTypes).ToHashSet(StringComparer.Ordinal));
+    }
+
+    /// <summary>Server owners extract the game data again after they update, not before.</summary>
+    [Fact]
+    public void Game_data_older_than_the_inside_of_the_Emperor_still_takes_the_shipped_payload()
+    {
+        GameDataSet older = SyntheticGameData.Create();
+        Assert.All(older.Maps, map => Assert.Null(map.EmperorInterior));
+        ShippedContent.CopyTo(_directory);
+        string file = Path.Combine(_directory, AresContent.LootSpawnFile);
+        JsonObject spawn = JsonNode.Parse(File.ReadAllText(file))!.AsObject();
+        string payload = spawn["spawnerClasses"]!.AsArray().Select(path => path!.GetValue<string>()).Single(EmperorInteriorMembers.IsPayloadToSearch);
+        spawn["chances"] = new JsonObject { ["Loot.Activity.Collector.Payload"] = 1 };
+        spawn["conditionChances"] = new JsonObject();
+        spawn["looseChances"] = new JsonObject();
+        spawn["allBuriedLoot"] = new JsonArray();
+        spawn["spawnerClasses"] = new JsonArray(payload);
+        File.WriteAllText(file, spawn.ToJsonString());
+
+        Assert.Equal([payload], AresContent.Load(_directory).LootSpawn(older).SpawnerClasses);
     }
 
     [RealDataFact]
@@ -82,13 +102,14 @@ public sealed class LootSettingsContentTests : IDisposable
     }
 
     [RealDataFact]
-    public void The_shipped_spawner_classes_are_classes_the_dam_spawners_draw_or_buried_ones_of_any_map()
+    public void The_shipped_spawner_classes_are_classes_the_spawners_draw_or_buried_ones_of_any_map()
     {
-        HashSet<string> drawn = [.. RealGameData.Dam.DynamicLootSpawners.SelectMany(spawner => spawner.Classes).Select(entry => entry.Class)];
+        HashSet<string> drawn = [.. Data.Maps.SelectMany(map => map.DynamicLootSpawners).SelectMany(spawner => spawner.Classes).Select(entry => entry.Class)];
         HashSet<string> buried = [.. Data.BuriedLoot?.Containers.Select(container => container.Class) ?? []];
         ILookup<bool, string> enabled = ShippedContent.Value.LootSpawn(Data).SpawnerClasses.ToLookup(BuriedLootClasses.IsContainer);
 
         Assert.NotEmpty(enabled[false]);
+        Assert.SkipUnless(drawn.Any(EmperorInteriorMembers.IsOtherPayload), "the game data is older than the payloads inside the Emperor");
         Assert.All(enabled[false], path => Assert.Contains(path, drawn));
         Assert.SkipWhen(buried.Count == 0, "the game data is older than the buried loot");
         Assert.Equal(buried.Order(StringComparer.Ordinal), enabled[true].Order(StringComparer.Ordinal));
