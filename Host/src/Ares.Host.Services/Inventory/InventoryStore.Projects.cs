@@ -12,7 +12,23 @@ public sealed record PlayerProjectLine(ProjectDefinition Project, string Title, 
 public sealed partial class InventoryStore
 {
     /// <summary>The projects the player began (<c>POST /v1/pioneer/projects/list</c>).</summary>
-    public ProjectsResponse ProjectsResponse(DateTimeOffset now) => new(Catalog.ProjectBook.States(_userId, Catalog.ExpeditionBook.Shown(Inventory.Projects, now.ToUnixTimeSeconds())));
+    public ProjectsResponse ProjectsResponse(DateTimeOffset now)
+    {
+        lock (_lock)
+        {
+            Refresh();
+            if (_state.RaidTicketId is null)
+            {
+                PlayerInventory finished = _rules.WithFinishedProjects(_state, NextETag(), now.ToUnixTimeMilliseconds());
+                if (!ReferenceEquals(finished, _state))
+                {
+                    _ = SaveItems(finished, overflow: true);
+                }
+            }
+
+            return new ProjectsResponse(Catalog.ProjectBook.States(_userId, Catalog.ExpeditionBook.Shown(_state.Projects, now.ToUnixTimeSeconds())));
+        }
+    }
 
     /// <summary>Begins a project (<c>POST /v1/pioneer/projects/start</c>). Beginning one again changes nothing.</summary>
     public ServiceReply StartProject(ProjectRequest request, DateTimeOffset now) => ChangeProject(request, now, (project, etag, updatedAt) =>

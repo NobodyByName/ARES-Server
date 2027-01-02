@@ -145,7 +145,18 @@ internal sealed partial class InventoryRules
                 return current;
             }
 
-            foreach (ProjectGoal goal in ProjectBook.Step(project, state)!.Goals.Where(goal => !IsReached(state, goal)))
+            if (ProjectBook.Step(project, state) is not { } step)
+            {
+                if (GiveQuestReward(current, project.Description.Rewards, etag, updatedAt, overflow: true) is not { } rewarded)
+                {
+                    return null;
+                }
+
+                current = rewarded with { Projects = rewarded.Projects!.With(state with { Completed = true }) };
+                break;
+            }
+
+            foreach (ProjectGoal goal in step.Goals.Where(goal => !IsReached(state, goal)))
             {
                 if (GiveQuestReward(current, goal.RewardPackage, etag, updatedAt, overflow: true) is not { } given)
                 {
@@ -185,12 +196,29 @@ internal sealed partial class InventoryRules
             .Aggregate(counted, (current, project) => MoveProjectOn(current, project, etag, updatedAt));
     }
 
+    /// <summary>Finishes any non-expedition project that has no step left (for example after steps were removed from content).</summary>
+    internal PlayerInventory WithFinishedProjects(PlayerInventory inventory, string etag, long updatedAt)
+    {
+        if (inventory.Projects is not { } projects)
+        {
+            return inventory;
+        }
+
+        return projects.Projects.Select(state => catalog.ProjectBook.Definition(state.ProjectId)).OfType<ProjectDefinition>()
+            .Aggregate(inventory, (current, project) => CompleteWhenOutOfSteps(current, project, etag, updatedAt));
+    }
+
     // Accepts the quests of the step the player is at, completes those that are done, and moves the goals on that ask for them. A quest or
-    // goal whose reward has no room in the wallet stays as it is until the next time.
+    // goal whose reward has no room in the wallet stays as it is until the next time. A project with no step left finishes with its reward.
     private PlayerInventory MoveProjectOn(PlayerInventory inventory, ProjectDefinition project, string etag, long updatedAt)
     {
         PlayerProjectState state = inventory.Projects!.Of(project.Id)!;
-        foreach (ProjectGoal goal in ProjectBook.Step(project, state)?.Goals ?? [])
+        if (ProjectBook.Step(project, state) is not { } step)
+        {
+            return CompleteWhenOutOfSteps(inventory, project, etag, updatedAt);
+        }
+
+        foreach (ProjectGoal goal in step.Goals)
         {
             if (goal.GoalType != ProjectGoalTypes.CompleteQuests || IsReached(state, goal))
             {
@@ -215,6 +243,18 @@ internal sealed partial class InventoryRules
         }
 
         return inventory;
+    }
+
+    private PlayerInventory CompleteWhenOutOfSteps(PlayerInventory inventory, ProjectDefinition project, string etag, long updatedAt)
+    {
+        if (project.IsExpedition || inventory.Projects?.Of(project.Id) is not { Completed: false } state || ProjectBook.Step(project, state) is not null)
+        {
+            return inventory;
+        }
+
+        return GiveQuestReward(inventory, project.Description.Rewards, etag, updatedAt, overflow: true) is not { } rewarded
+            ? inventory
+            : rewarded with { Projects = rewarded.Projects!.With(state with { Completed = true }) };
     }
 
     private PlayerInventory CompleteProjectQuest(PlayerInventory inventory, int id, string etag, long updatedAt)
