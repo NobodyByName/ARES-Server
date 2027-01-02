@@ -3,8 +3,8 @@
 [Back to ARES-Server](../README.md) · [Contributing](../CONTRIBUTING.md)
 
 Teaches an ARC to walk, measures how it walks and makes videos of it. No server needs this: it is for whoever works on a way
-of walking and wants to know whether it got better. It works for the ARCs on legs: the Leaper on four, the Bastion and the Bombardier
-on six. Most of it was made with the Leaper's calm walk.
+of walking and wants to know whether it got better. It works for the ARCs on legs: the Leaper and the Bully on four, the Bastion and
+the Bombardier on six. Most of it was made with the Leaper's calm walk.
 
 It uses the physics, the senses and the networks of the raid itself (`Ares.Raid.World`), so what is learned and measured here is
 what a raid would show.
@@ -194,7 +194,8 @@ it a number that is never felt, such as -1.
 that the walk is scored against when it is packed to be sent in. Leave it out where those aims don't fit: the ones of the Leaper are for
 its calm walk, and say nothing about a run.
 
-Hard ground is made for an ARC of the Leaper's size so far. The Bully doesn't work yet, because its head is built in another way.
+Hard ground is made for an ARC of the Leaper's size so far. The Bully is much heavier than the others, so its joints need
+more force: it stands with a `stiffness` of 60000, a `damping` of 5000 and a `mostForce` of 5e7.
 
 ### Running it
 

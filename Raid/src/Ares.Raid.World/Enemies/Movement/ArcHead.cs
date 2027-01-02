@@ -213,8 +213,17 @@ internal sealed class ArcHead
         return ArcHoverMath.Multiply(new Quaternion(Math.Sin(half) * Math.Cos(yaw), Math.Sin(half) * Math.Sin(yaw), 0, Math.Cos(half)), turn);
     }
 
-    // Turned to where it looks: level, or as far as the body tilts.
-    private Quaternion Turned(Quaternion body) => _tilts
-        ? ArcHoverMath.Multiply(body, Level(_yaw - ArcHoverMath.ToRotator(body).Yaw))
-        : Level(_yaw);
+    // Turned to where it looks: level, or as far as the body tilts. A neck that holds only the head itself level does so up to some tilt of
+    // the body. What hangs starts from level, as it tilts with the body anyway.
+    private Quaternion Turned(Quaternion body)
+    {
+        Quaternion level = Level(_yaw);
+        if (!_tilts && _neck is not { IsStiff: true })
+        {
+            return level;
+        }
+
+        Quaternion carried = ArcHoverMath.Multiply(body, Level(_yaw - ArcHoverMath.ToRotator(body).Yaw));
+        return _tilts ? carried : ArcHoverMath.Slerp(carried, level, Math.Max(_neck!.Upright, _slump));
+    }
 }

@@ -76,7 +76,7 @@ the values that differ in [`my-changes/`](my-changes.md), a folder of your own t
 | How a Pop, a Fireball, a Comet or a Surveyor rolls | `arcs/<name>.json`, `rolling` | [ARC movement](arc-movement.md#rolling) |
 | How a Tick, a Shredder or a Skulker moves over the ground | `arcs/<name>.json`, `crawling` | [ARC movement](arc-movement.md#crawling) |
 | How a Leaper, a Bastion, a Bombardier, a Queen, a Bully or a Matriarch walks | `arcs/leaper.json`, `arcs/bastion.json`, `arcs/bombardier.json`, `arcs/queen.json`, `arcs/bully.json`, `arcs/matriarch.json`, `walking` | [ARC movement](arc-movement.md#walking) |
-| A walk you trained, for a Leaper, a Bastion or a Bombardier | `walks/<name>/` | [ARC movement](arc-movement.md#walks-trained-with-ares) |
+| A walk you trained, for a Leaper, a Bastion, a Bombardier or a Bully | `walks/<name>/` | [ARC movement](arc-movement.md#walks-trained-with-ares) |
 | Where a Skulker shoots from and hides | `arcs/skulker.json`, `crawling.skirmish` | [ARC movement](arc-movement.md#shooting-and-hiding) |
 | How a Turret or a Sentinel looks around | `arcs/<name>.json`, `standing` | [ARC movement](arc-movement.md#standing) |
 | When and how an ARC shoots | `arcs/<name>.json`, `shooting` | [ARC combat](arc-combat.md#shooting) |
