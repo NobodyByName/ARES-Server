@@ -54,6 +54,9 @@ internal abstract class ArcDrifting : ArcGround
     /// <summary>The force levels of its thrusters, two bits each.</summary>
     protected abstract ulong Forces { get; }
 
+    /// <summary>How its body is turned right now.</summary>
+    protected Quaternion BodyTurn => _fall?.Turned ?? Floater.Turn;
+
     /// <inheritdoc/>
     public override ArcPose Pose
     {

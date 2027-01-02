@@ -79,7 +79,8 @@ public sealed class ArcWalkers
             throw new GameDataException($"What the ARC walker {walker.ArcClass} does to players it runs into has no time or shapes, damage below zero, or a shape on no body");
         }
 
-        if (walker.Bodies.All(body => body.Foot is null))
+        bool isLanding = Arcs.All.Any(item => item.Class.Class == walker.ArcClass && item.Landing is not null);
+        if (!isLanding && walker.Bodies.All(body => body.Foot is null))
         {
             throw new GameDataException($"The ARC walker {walker.ArcClass} has no feet");
         }
