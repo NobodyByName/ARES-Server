@@ -41,7 +41,7 @@ comes of it is rewarded or costs something, and the network learns from that (So
   [for a server](../docs/game-data.md). Nothing of its `--older-game` option is needed.
 - **The .NET 10 SDK** (version in [`global.json`](../global.json)), git and **Python 3.10 or newer**. This was made with 3.12.
 - **A graphics card** PyTorch can use, with about 5 GB free. It also works without one, only many times slower.
-- **Memory:** about 5 GB free for the recipes here.
+- **Memory:** about 8 GB free for the recipes here.
 - Nothing of it needs a server, an account or the game to run.
 
 It was only tried on Linux with an AMD card (a Ryzen 7 9800X3D and a Radeon with 16 GB). Windows, NVIDIA cards and other AMD cards
@@ -111,22 +111,23 @@ When `fell` doesn't come down, or it stops with an error, something is wrong wit
 python WalkTraining/learning/train.py WalkTraining/learning/recipes/leaper-walk.json --data <folder> --targets WalkTraining/learning/recipes/leaper-aims.json
 ```
 
-It takes about 34 minutes here (23,000 decisions a second) and ends by itself after 45 million decisions. What you should see:
+It takes about 67 minutes here (22,000 decisions a second) and ends by itself after 90 million decisions. What you should see:
 
 | After | |
 | --- | --- |
 | 1 minute | It falls in every try (`fell 1.00`) |
 | 4 minutes | It walks about as fast as it is told (`253 of 250 cm/s`), and `fell` is below 0.05 |
-| 19 minutes | Hard ground begins at 25 million decisions. It gets slower and falls again, as the ground gets harder for whoever gets along |
+| 19 minutes | Hard ground begins at 25 million decisions. It measures the maps first, which takes a moment. It gets slower and falls again, as the ground gets harder for whoever gets along |
 
-**How good is it?** A walk at 2.9 metres a second with full strides of 3.5 metres and with weight, that gets over six of the ten levels of
-made-up ground on average. It is not done. It lifts its front left leg too high, puts more effort into slopes than it should, and
-falls on ground that is really hard. And longer is not better yet: with 35 million decisions more it got over only half as many of
-the hardest stretches of the maps as before. That is why the recipe ends where it does.
+**How good is it?** A walk at 2.8 to 3 metres a second with full strides of 3.5 to 3.8 metres and with weight. The walks saved in the
+last quarter of an hour got over six of the ten levels of made-up ground on average (6.0 to 6.5), and arrived in 42 to 49 of 60 tries
+on the ten hardest stretches of the maps. It is not done. It lifts its front left leg too high and falls on ground that is really
+hard. Whether longer makes it better is open: a run of nearly the same recipe got worse after 100 million decisions. That is why this
+one ends where it does.
 
-It learns on made-up ground. With `"maps"` among the `grounds` of a recipe it also learns on the maps of your game data, wherever
-spawners send it, but never on the stretches that `survey` picks. That helps it keep the real ground it has learned, and needs about
-3 GB more memory.
+A third of its tries on hard ground are on the maps of your game data (`"maps"` among the `grounds` of a recipe), wherever spawners
+send it, but never on the stretches that `survey` picks. Without them it forgot the ground of the maps the longer it learned. They
+take about 3 GB of memory.
 
 Ctrl+C saves and ends a run, and the same command goes on with it. `--minutes` stops it by itself, `--threads` says how much of the
 processor it may use, and `--pause-for <programs>` makes it stand aside while one of these programs runs, such as a game.
