@@ -41,6 +41,7 @@ internal static class ArcProfileContent
             Stomp = document.Stomp is { } stomp ? ArcAttackContent.Stomp(arc.Name, stomp, invalid) : null,
             Trample = document.Trample is { } trample ? ArcAttackContent.Trample(arc.Name, trample, invalid) : null,
             ThrowOff = document.ThrowOff is { } throwOff ? ArcThrowOffContent.Profile(arc, throwOff, document.Walking, invalid) : null,
+            Hazards = document.Hazards is { } hazards ? ArcHazardContent.Profile(arc.Name, hazards, invalid) : null,
             Staggers = document.Staggers is { } staggers ? ArcStaggerContent.Profile(arc.Name, staggers, invalid) : [],
             Awareness = ArcAwarenessContent.Profile(arc.Name, document.Awareness, invalid),
             Damage = ArcDamageContent.Profile(arc.Name, document.Damage, invalid),
@@ -54,6 +55,7 @@ internal static class ArcProfileContent
         { Standing: { } standing } => ArcStandingContent.Profile(name, standing, invalid),
         { Crawling: { } crawling } => ArcCrawlingContent.Crawling(name, crawling, invalid),
         { Walking: { } walking } => ArcWalkingContent.Profile(name, walking, invalid),
+        { Floating: { } floating } => ArcFloatingContent.Profile(name, floating, invalid),
         _ => throw new UnreachableException($"{name} has no way to move"),
     };
 }

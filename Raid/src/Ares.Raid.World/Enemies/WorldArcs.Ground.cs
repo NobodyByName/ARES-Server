@@ -4,6 +4,7 @@ using Ares.Common.Maps;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
 using Ares.Raid.World.Enemies.Movement;
+using Ares.Raid.World.Enemies.Movement.Floating;
 using Ares.Raid.World.Enemies.Movement.Trained;
 using Ares.Raid.World.Navigation;
 using Ares.Structs.Core.Geometry;
@@ -165,6 +166,8 @@ public sealed partial class WorldArcs
                     WorldStart = _worldStart,
                     CorePartId = arc.Class.SearchedPart is { Kind: LeaperArc.CorePartKind } core ? core.PartId : null,
                 },
+            ArcFloatingProfile floating when arc.Class.Landing is { } landing =>
+                new ArcFloating(floating, landing, arc.Class.WreckBody, arc.Location, yaw, collision, seed) { HasAbilities = _builds[arc.Class].Hazards is not null },
             _ => throw new ArgumentException("Not a way to move on the ground", nameof(movement)),
         };
         _arcs.Add(arc);
@@ -235,6 +238,16 @@ public sealed partial class WorldArcs
             {
                 animator.CoverCore(now, CoreOpens(motion), motion.Stunned, motion.Shield is { View.Up: true });
             }
+        }
+
+        if (ground is ArcFloating floating)
+        {
+            if (!dead)
+            {
+                AnimateFloating(animator, floating, motion.Health, now - _worldStart);
+            }
+
+            return;
         }
 
         if (arc.Class.Animations is { Sides: { Count: > 0 } sides } && ground is ArcRolling ball)
@@ -313,6 +326,25 @@ public sealed partial class WorldArcs
             own[animator.Slot] = animator.Values();
         }
 
+        if (arc.Class.Landing is { } landing && ground is ArcFloating floating)
+        {
+            AddLanding(own, landing, floating, motion.HotHull?.Heat ?? ArcHullState.Inactive);
+        }
+
         return own;
+    }
+
+    private static void AnimateFloating(ArcAnimator animator, ArcFloating floating, ArcHealth? health, double time)
+    {
+        animator.Land(floating.Floater.Landing is ArcLandingState.NearlyLanded or ArcLandingState.Landed, floating.OpensCore);
+        floating.Spin(time, part => health is null ? 1 : health.Health[part] / Math.Max(health.Model.Parts[part].MaxHealth, 1));
+    }
+
+    // What an ARC that lands tells of its legs, its spinners and its hull.
+    private static void AddLanding(Dictionary<int, IReadOnlyList<PendulumValue>> own, ArcLandingClass landing, ArcFloating floating, ArcHullState hull)
+    {
+        own[landing.GearSlot] = floating.Gear.Values();
+        own[landing.SpinsSlot] = floating.Spins.Values();
+        own[landing.HullSlot] = ArcHullHeat.Values(hull);
     }
 }

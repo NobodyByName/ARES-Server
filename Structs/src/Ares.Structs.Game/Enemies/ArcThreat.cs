@@ -28,6 +28,7 @@ public static class ArcThreat
         [Arcs.Matriarch] = 100,
         [Arcs.FrigateCannon] = 25,
         [Arcs.Vaporizer] = 60,
+        [Arcs.Turbine] = 30,
     };
 
     /// <summary>The threat level of an ARC.</summary>

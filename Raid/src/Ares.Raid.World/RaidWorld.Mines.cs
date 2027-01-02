@@ -115,6 +115,15 @@ public sealed partial class RaidWorld
         Mines.Hit(mine.Index, damage.Damage.Physical * Falloff(hit, damage), hit.Shooter, WorldSeconds(hit.At));
     }
 
+    // Lands a raider's bullet on the mine an ARC laid.
+    private void HitArcMine(BulletHit hit)
+    {
+        if (hit.Shot is { Damage: { Damage.Physical: > 0 } damage })
+        {
+            Arcs.MineOf(hit.Actor)?.Hit(damage.Damage.Physical * Falloff(hit, damage));
+        }
+    }
+
     // The share of a bullet's damage left at the distance it flew.
     private double Falloff(BulletHit hit, ShotDamage damage) =>
         ArcDamageCalculator.Falloff(GameData.ArcDamage, damage, ArcRoutes.Distance(Shooter(hit)?.Location ?? hit.TraceStart, hit.ImpactPoint));

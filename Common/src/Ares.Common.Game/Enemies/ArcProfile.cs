@@ -72,6 +72,9 @@ public sealed record ArcProfile
     /// <summary>How its shield works that goes up by itself, or null for an ARC without one.</summary>
     public ArcReactiveShieldProfile? ReactiveShield { get; init; }
 
+    /// <summary>When it uses its mines, lightning trails, shock and hot hull, or null for an ARC without them.</summary>
+    public ArcHazardProfile? Hazards { get; init; }
+
     /// <summary>How it flies, or null for an ARC that moves some other way.</summary>
     public ArcMovementProfile? Flight => Movement as ArcMovementProfile;
 }

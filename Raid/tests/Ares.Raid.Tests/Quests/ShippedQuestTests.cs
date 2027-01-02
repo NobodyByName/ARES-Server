@@ -20,7 +20,6 @@ public sealed class ShippedQuestTests
     [
         246833053, // The Trifecta: destroy a Firefly's fuel tank
         287050823, // What Goes Around: destroy an ARC with a Fireball Burner
-        302356188, // High-Voltage Exposure: destroy ARC Turbines
         302501732, // To The Skies: scan a crashed ARC Probe
         429335775, // Disrupting the Frigate: loot its cargo
         514589778, // Boarding the Frigate: damage a Hydra
@@ -35,11 +34,10 @@ public sealed class ShippedQuestTests
         991756828, // A Better Use: call a Supply Drop
     ];
 
-    // The Trials that ask for something no raid has yet: gadgets that are not thrown or placed, ARCs without a turbine, and objects to search.
+    // The Trials that ask for something no raid has yet: gadgets that are not thrown or placed, and objects to search.
     private static readonly int[] s_missingTrials =
     [
         119910510, // Loot ARC enemies
-        141256458, // Damage ARC Turbines
         162092216, // Search Raider Caches
         280984905, // Loot ARC enemies
         319235079, // Search Raider Caches
@@ -58,13 +56,11 @@ public sealed class ShippedQuestTests
         684422020, // Deal Damage using Skulker Targeter
         694603068, // Search Supply Drops
         737927377, // Search frozen Raider Caches
-        752501754, // Damage ARC Turbines
         782488689, // Search destroyed ARC
         850262204, // Deal damage using single Bully Fragmenter
         865965529, // Search Raider Caches
         891222774, // Search Supply Drops
         904929439, // Search frozen Raider Caches
-        920653186, // Damage ARC Turbines
     ];
 
     private static IReadOnlyList<QuestDefinition> Quests => ShippedContent.Value.Quests;

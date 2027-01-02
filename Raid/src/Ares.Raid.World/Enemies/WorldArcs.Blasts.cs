@@ -18,6 +18,9 @@ public sealed record ArcBlastLanding(WorldArc Arc, Vector3D Origin, ArcBlastPlay
 {
     /// <summary>Class path of the effect it applies; empty when that does no more than its damage.</summary>
     public string Effect { get; init; } = string.Empty;
+
+    /// <summary>Class path of a stun that comes with the damage and does not decide over it; empty for none.</summary>
+    public string Stun { get; init; } = string.Empty;
 }
 
 /// <summary>
@@ -140,7 +143,7 @@ public sealed partial class WorldArcs
 
         IReadOnlyList<double> shares = motion.Hull is { } hull
             ? Blast!.PartShares(explosion, origin, hull, health.Health.Count, hits.Touched)
-            : ArcExplosionRules.Reached(_damage, health.Model, health.Health, hit.Share, motion.Movement!.BodyRadius <= explosion.Area.Radius);
+            : ArcExplosionRules.Reached(_damage, health.Model, health.Health, hit.Share, motion.Movement!.CoveringRadius <= explosion.Area.Radius);
         if (shares.All(share => share <= 0))
         {
             return false;

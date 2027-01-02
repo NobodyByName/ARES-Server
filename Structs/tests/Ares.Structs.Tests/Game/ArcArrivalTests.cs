@@ -39,7 +39,7 @@ public sealed class ArcArrivalTests
     [Fact]
     public void Only_heavy_arcs_have_the_heavy_trail()
     {
-        ArcClass[] heavy = [Arcs.Rocketeer, Arcs.Vaporizer];
+        ArcClass[] heavy = [Arcs.Rocketeer, Arcs.Vaporizer, Arcs.Turbine];
         Assert.All(heavy, arc => Assert.Equal(ArcArrivals.HeavyTrail, ArcArrivals.TrailOf(arc)));
         Assert.All(Arcs.All.Except(heavy), arc => Assert.Equal(ArcArrivals.Trail, ArcArrivals.TrailOf(arc)));
     }

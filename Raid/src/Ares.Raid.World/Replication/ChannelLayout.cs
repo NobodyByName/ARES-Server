@@ -90,6 +90,10 @@ public sealed class ChannelLayout
     // twelve at once, so four of them thrown together fit.
     private const int ThrownMissileChannels = 48;
 
+    // Channels what ARCs throw that does harm later shares. One that lands lays thirty mines around itself and has up to ten pods and
+    // seekers in the air; two of them near each other fit.
+    private const int ArcHazardChannels = 80;
+
     // Channels the mines from buried loot share; few come up near each other.
     private const int BuriedMineChannels = 16;
 
@@ -219,6 +223,7 @@ public sealed class ChannelLayout
         DoorBlockers = new ChannelRange(Traps.End, DoorBlockerChannels);
         StormHutLamps = new ChannelRange(DoorBlockers.End, stormHutLamps);
         ThrownMissiles = new ChannelRange(StormHutLamps.End, ThrownMissileChannels);
+        ArcHazards = new ChannelRange(ThrownMissiles.End, ArcHazardChannels);
     }
 
     private const int GrenadeChannels = 16;
@@ -429,6 +434,9 @@ public sealed class ChannelLayout
 
     /// <summary>The missiles of throwables that fly near the player; they share these channels.</summary>
     public ChannelRange ThrownMissiles { get; }
+
+    /// <summary>The mines, pods and seekers of ARCs near the player; they share these channels.</summary>
+    public ChannelRange ArcHazards { get; }
 
     /// <summary>The place in the raid's player list of the player an observed-player channel belongs to.</summary>
     /// <param name="channel">Channel index.</param>

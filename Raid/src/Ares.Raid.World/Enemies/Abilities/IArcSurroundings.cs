@@ -217,6 +217,46 @@ internal interface IArcSurroundings
     /// <returns>How many ARCs it reached.</returns>
     int Alert(WorldArc sender, ulong target, Vector3D place, ArcAlertSignalProfile profile, double now);
 
+    /// <summary>An ARC tells the others around itself whom it knows of.</summary>
+    /// <param name="sender">The ARC.</param>
+    /// <param name="target">The target component.</param>
+    /// <param name="place">Where the target is, in world centimetres.</param>
+    /// <param name="range">How far it reaches, from the ARC.</param>
+    /// <param name="awareness">Awareness of the target it raises them to.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>How many ARCs it reached.</returns>
+    int Tell(WorldArc sender, ulong target, Vector3D place, double range, double awareness, double now);
+
+    /// <summary>The players around a place that nothing stands in front of.</summary>
+    /// <param name="origin">The place, in world centimetres.</param>
+    /// <param name="radius">How far from it, in centimetres.</param>
+    /// <returns>Each player, and the way from the place to them.</returns>
+    IReadOnlyList<ReachedPlayer> Near(Vector3D origin, double radius);
+
+    /// <summary>An ARC throws one of its mines, which lies where it lands from then on.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="layer">Its mines.</param>
+    /// <param name="from">Where from, in world centimetres.</param>
+    /// <param name="velocity">Its velocity, in centimetres per second.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    /// <returns>Raid clock when it lands; null when it lands nowhere.</returns>
+    double? LayMine(WorldArc arc, ArcMineLayer layer, Vector3D from, Vector3 velocity, double now);
+
+    /// <summary>The mines of an ARC that leaves blow up by themselves some time later.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    void TimeOutMines(WorldArc arc, double now);
+
+    /// <summary>An ARC throws a pod that bursts into seekers.</summary>
+    /// <param name="arc">The ARC.</param>
+    /// <param name="strike">Its pods.</param>
+    /// <param name="from">Where from, in world centimetres.</param>
+    /// <param name="velocity">Its velocity, in centimetres per second.</param>
+    /// <param name="target">The target component of whom it is meant for.</param>
+    /// <param name="targetAt">Where they were last known to be.</param>
+    /// <param name="now">Raid clock, in seconds.</param>
+    void ThrowPod(WorldArc arc, ArcTrailStrike strike, Vector3D from, Vector3D velocity, ulong target, Vector3D targetAt, double now);
+
     /// <summary>An ARC calls others in: a group is drawn, which arrives around the point below the ARC.</summary>
     /// <param name="caller">The ARC.</param>
     /// <param name="arrival">Which groups come, and how.</param>

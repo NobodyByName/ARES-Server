@@ -135,6 +135,7 @@ public sealed partial class WorldArcs
         ArcBuild build = _builds[arc.Class];
         return build.Profile.Shooting is { } profile ? (profile.BulletEffectRange, profile.ImpactEffectRange)
             : build is { Shrapnel: not null, Profile.Shrapnel: { } thrown } && arc.Class.Shrapnel is not null ? (thrown.BulletEffectRange, thrown.ImpactEffectRange)
+            : build is { Hazards.Mines: not null, Profile.Hazards: { } laid } ? (laid.BulletEffectRange, laid.ImpactEffectRange)
             : (0, 0);
     }
 

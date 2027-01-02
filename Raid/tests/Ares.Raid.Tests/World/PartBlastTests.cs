@@ -142,7 +142,7 @@ public sealed class PartBlastTests
         throw new InvalidOperationException("Nothing is in front of it");
     }
 
-    private static JumpMineBlast Thrown(string item)
+    internal static JumpMineBlast Thrown(string item)
     {
         ThrowableDefinition thrown = TestGameData.Data.Items.Throwables.First(one => one.TechnicalName == item);
         return thrown.Blast ?? thrown.Missiles!.Blast;

@@ -16,6 +16,7 @@ using Ares.Raid.World.Replication;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Core.Serialization;
 using Ares.Structs.Game.Characters;
+using Ares.Structs.Game.Enemies;
 using Ares.Structs.Game.Inventory;
 using Ares.Structs.Game.Replication;
 using Ares.Structs.Game.World;
@@ -92,7 +93,8 @@ public sealed class RaidWorlds : IWorldLifecycle, IRaidWorld
                 HarvesterCoreClasses.CoreStateEnum, HarvesterCoreClasses.BoxStateEnum, BeaconPanelClasses.StateEnum, EmperorBeaconClasses.BeaconStateEnum, EmperorBeaconClasses.DropStateEnum,
                 PointOfInterestClasses.LootValueEnum, MovableBridgeClasses.StateEnum, SupplyDepotClasses.HatchEnum, LandedProbeClasses.StateEnum, StepOnMineClasses.StateEnum,
                 IceBlockerClasses.StateEnum, IceBlockerClasses.CollisionEnum, IceBlockerClasses.HealthChangeEnum, SignalCircuitClasses.SignalStateEnum,
-                JourneyProtocol.RelationEnum, JourneyProtocol.ExtractionPointEventEnum, JourneyProtocol.BodyLocationEnum, Noisemakers.StateEnum],
+                JourneyProtocol.RelationEnum, JourneyProtocol.ExtractionPointEventEnum, JourneyProtocol.BodyLocationEnum, Noisemakers.StateEnum,
+                ArcWorldHazards.MineStateEnum],
             Imports.Classes.ToDictionary(entry => entry.Value, entry => entry.Key));
         MapPaths paths = new(gameData.Map);
         UnlockKeys keys = new(gameData.Data.Items);

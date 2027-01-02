@@ -2,6 +2,7 @@ using Ares.Common.Game.Enemies;
 using Ares.Raid.Transport;
 using Ares.Raid.World.Collision;
 using Ares.Raid.World.Enemies.Abilities;
+using Ares.Raid.World.Enemies.Abilities.Hazards;
 using Ares.Raid.World.Enemies.Movement;
 using Ares.Raid.World.Players;
 using Ares.Raid.World.Replication;
@@ -298,7 +299,7 @@ public sealed partial class WorldArcs
         [
             gun, ShotgunOf(arc.Class, gun, ground, sequence, log, ~seed), flamer, RammingOf(arc.Class, ground, sequence, log), ShrapnelOf(arc.Class, sequence, log, ~seed), selfDestruct,
             StompingOf(arc.Class, ground, sequence, log), ShockwavesAndJumpsOf(arc.Class, ground, collision, sequence, log, ~seed), pounce, TramplingOf(arc.Class, ground), backup, caller, BodyHitsOf(arc.Class, ground),
-            throwingOff, deadEye, lasers, shield, BarrageOf(arc.Class, ground, sequence, log, ~seed),
+            throwingOff, deadEye, lasers, shield, BarrageOf(arc.Class, ground, sequence, log, ~seed), .. HazardsOf(arc.Class, ground, sequence, log, ~seed),
         ];
         if (shield is not null)
         {
@@ -396,6 +397,7 @@ public sealed partial class WorldArcs
         Arrive(now);
         Land(now);
         FlyMissiles(now);
+        AdvanceHazards(now);
         SpreadFire(now);
         RemoveEmptiedWrecks(now);
         ForgetStates();
@@ -836,6 +838,9 @@ public sealed partial class WorldArcs
 
         // Its abilities.
         public IArcAbility[] Abilities { get; init; } = [];
+
+        // Its hull that heats up under who stands on it; null for an ARC without one.
+        public ArcHullHeating? HotHull => field ??= Array.Find(Abilities, static ability => ability is ArcHullHeating) as ArcHullHeating;
 
         // Its dome; null for an ARC without one.
         public IArcShield? Shield { get; init; }

@@ -225,11 +225,14 @@ public static class Arcs
     /// <summary>The Vaporizer, a heavy flying drone that burns players with lasers and shields itself.</summary>
     public static ArcClass Vaporizer => VaporizerArc.Class;
 
+    /// <summary>The Turbine, a tower that floats from place to place, lays mines and lands.</summary>
+    public static ArcClass Turbine => TurbineArc.Class;
+
     /// <summary>Every ARC the server can spawn.</summary>
     public static IReadOnlyList<ArcClass> All { get; } =
     [
         Wasp, Hornet, Pop, Firefly, Rocketeer, Snitch, Turret, Sentinel, Fireball, Tick, Comet, Surveyor, Shredder, Spotter, Skulker, Leaper, Bastion, Bombardier, Queen, Bully, Matriarch,
-        FrigateCannon, Vaporizer,
+        FrigateCannon, Vaporizer, Turbine,
     ];
 
     /// <summary>

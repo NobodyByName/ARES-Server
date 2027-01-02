@@ -235,6 +235,7 @@ public sealed partial class RaidWorld
             GroundFireLanded = ApplyGroundFire,
             Blast = new ArcBlast(Collision, PlayerStartCapsule.Group),
             BlastLanded = hit => ApplyArcBlast(hit),
+            TrailStun = GameData.Mines.ArcStun,
             RamLanded = hit => ApplyArcRam(hit),
             LaserLanded = ApplyArcLaser,
             BumpLanded = hit => ApplyArcBump(hit),
@@ -249,7 +250,7 @@ public sealed partial class RaidWorld
             (place, player) => sight.Clearness(player with { Z = player.Z + EyeHeight }, place, 0) > 0);
         PrepareOnboardingArcs();
         Flares = new WorldFlares(replication, State, GameData.DownedFlare, Collision, seed) { CharacterRoot = CharacterRoot };
-        ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports, GameData.Data.ArcShrapnel);
+        ArcProjectiles = new ProjectileClasses(GameData.Data.ArcWeapons, Imports, GameData.Data.ArcShrapnel, GameData.Data.ArcHazards);
         FirearmProjectiles = new ProjectileClasses(GameData.Data.Items.Firearms.Select(firearm => firearm.Projectile).OfType<FirearmProjectile>(), Imports);
         Rounds = new LaunchedRounds(Arcs, Collision, PlayerStartCapsule.Group, GameData.PlayerHitZones, SensedPlayers, ApplyRound) { Leaves = LeaveOfRound };
         MeleeHits = new MeleeHits(this);

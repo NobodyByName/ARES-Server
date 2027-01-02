@@ -2396,7 +2396,7 @@
     "rootObjectiveGameAssetId": 748779371,
     "questObjectiveNodes": [
       {"gameAssetId": 748779371, "kind": "ALL_OF", "childGameAssetIds": [302356188]},
-      {"gameAssetId": 302356188, "kind": "ATOMIC", "childGameAssetIds": [], "notCounted": true, "action": {"amount": 5, "mapIds": [], "parameters": [{"name": "Target", "value": "-400146311"}], "type": "KillEnemy"}}
+      {"gameAssetId": 302356188, "kind": "ATOMIC", "childGameAssetIds": [], "action": {"amount": 5, "mapIds": [], "parameters": [{"name": "Target", "value": "-400146311"}], "type": "KillEnemy"}}
     ]
   },
   {

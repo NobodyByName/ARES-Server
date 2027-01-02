@@ -45,6 +45,7 @@ public sealed record ArcBuild
     /// </summary>
     public bool LacksAttacks => (HasGun && Profile.Shooting is not null && Weapon is null && UnknownWeapon is null) || (Profile.Stomp is not null && (Stomp is null || Walker?.Gait?.Stomp is null))
         || (Profile.Barrage is not null && Barrage is null)
+        || (Profile.Hazards is not null && Hazards is null)
         || Profile.Shockwaves.Any(tuned => Explosions.All(wave => wave.CapabilityId != tuned.CapabilityId))
         || Profile.Lasers?.Choices.Any(choice => Lasers.All(laser => laser.CapabilityId != choice.CapabilityId)) == true;
 
@@ -75,6 +76,9 @@ public sealed record ArcBuild
 
     /// <summary>The shrapnel blast it throws, or null for an ARC that throws none.</summary>
     public ArcShrapnel? Shrapnel { get; private init; }
+
+    /// <summary>The mines, trails and the rest of what an ARC that lands does, or null for any other.</summary>
+    public ArcHazardSet? Hazards { get; private init; }
 
     /// <summary>What a foot does it stomps with, or null for an ARC that does not stomp.</summary>
     public ArcExplosion? Stomp { get; private init; }
@@ -128,6 +132,7 @@ public sealed record ArcBuild
             Shrapnel = arc.Shrapnel is { } burst
                 ? data.ArcShrapnel.ByClass.GetValueOrDefault(path)?.Blasts.FirstOrDefault(blast => blast.Weapon.CapabilityId == burst.CapabilityId)
                 : null,
+            Hazards = arc.Landing is not null ? data.ArcHazards.ByClass.GetValueOrDefault(path) : null,
             Stomp = arc.Stomp is { } foot ? explosions.FirstOrDefault(explosion => explosion.CapabilityId == foot.CapabilityId && explosion.Stomp is not null) : null,
             Explosions = explosions,
             Jumps = data.ArcJumps.ByClass.GetValueOrDefault(path)?.Jumps ?? [],

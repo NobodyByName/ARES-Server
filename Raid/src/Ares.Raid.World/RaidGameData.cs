@@ -65,9 +65,9 @@ public sealed class RaidGameData
         QuestPlaces = QuestPlaces.Of(QuestTargets, map);
         PhotoTargets = PhotoTargets.Of(QuestTargets, map);
         ArcSpawners = content.ArcSpawners(data)[Map.WorldName];
-        // Game data from before ARES read the Frigate's cannon does not know that ARC. Raids do without it.
+        // Game data from before ARES read the Frigate's cannon or the Turbine does not know that ARC. Raids do without it.
         IEnumerable<KeyValuePair<ArcClass, ArcProfile>> known = content.ArcProfiles
-            .Where(pair => pair.Key != FrigateCannonArc.Class || data.ArcDamage.ByClass.ContainsKey(pair.Key.Class.Class));
+            .Where(pair => (pair.Key != FrigateCannonArc.Class && pair.Key != TurbineArc.Class) || data.ArcDamage.ByClass.ContainsKey(pair.Key.Class.Class));
         Dictionary<ArcClass, ArcProfile> arcs = known.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
         OnboardingArcs.Adapt(map.Onboarding, data.EnemyTables, arcs);

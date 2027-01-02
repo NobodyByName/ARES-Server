@@ -284,6 +284,8 @@ internal sealed class ContentLists
             $.crawling.brokenThrusterMultipliers                whole
             $.crawling.tilt.thrusters                           whole
             $.crawling.tilt.lostThrusterLeans                   whole
+            $.floating.landing.curve                            whole
+            $.floating.takeoff.curve                            whole
             $.walking.stance                                    bone
             $.walking.strides                                   whole
             $.walking.climbs                                    whole
