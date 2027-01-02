@@ -114,4 +114,8 @@ class Learner:
         with torch.no_grad():
             self.ln_alpha.copy_(state["ln_alpha"])
         for loss, kept in zip(self._learning(), state["optimizers"]):
+            # It also brings back how fast it learned. What the recipe says now counts.
+            rates = [group["lr"] for group in loss.optimizer.param_groups]
             loss.optimizer.load_state_dict(kept)
+            for group, rate in zip(loss.optimizer.param_groups, rates):
+                group["lr"] = rate
