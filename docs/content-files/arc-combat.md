@@ -435,6 +435,9 @@ it doesn't go up during Dead Eye. So either wait for it to end, or break it with
 `reactiveShield` in `arcs/vaporizer.json` sets how it works. All of it comes from the game except `objectDistance`. That
 `damageShare` is a share of the health of its body is a guess too.
 
+A Reclaimer has one too, in `arcs/reclaimer.json`. It also goes up when somebody [breaches it](arc-movement.md#docking-at-the-frigate) or
+it takes off in a hurry.
+
 **To fight it without a dome:** leave `reactiveShield` out.
 
 | Field | Meaning |
@@ -448,6 +451,7 @@ it doesn't go up during Dead Eye. So either wait for it to end, or break it with
 | `damageShare`, `damageSeconds` | It goes up after losing this share of its health, from 0 to 1, within that time. |
 | `objectDistance`, `objectSpeed` | It goes up when something thrown or launched is this near to the dome, in centimetres, and at least this fast, in centimetres per second. |
 | `radius` | Size of the dome, in centimetres. Players see the original size whatever is set here. |
+| `height` | How far its middle is above the ARC's own place, in centimetres. Left out, 0. |
 
 Raid logs each time it goes up or down as a `raid_arc_shield` event.
 
@@ -464,7 +468,8 @@ A Turbine has no gun. It has these instead:
 - **Hot hull.** Whoever stands on top of it burns after three seconds, for twenty seconds. It also takes off at once then.
 - **Alert.** It tells the ARCs within 250 metres whom it knows of.
 
-Damage, numbers, distances and times come from the game data. `hazards` in `arcs/turbine.json` sets the little that is left:
+Damage, numbers, distances and times come from the game data. `hazards` in `arcs/turbine.json` sets the little that is left.
+An ARC without lightning, such as the Reclaimer, leaves `strike` and the two ranges out:
 
 | Field | Meaning |
 | --- | --- |

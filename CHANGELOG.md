@@ -22,6 +22,9 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   with this version. [`thrown-missiles.json`](docs/content-files/players.md#missiles-of-throwables) sets what the game leaves open.
 - **The ARC Turbine** floats over five of the maps, lands, lays mines and throws lightning. It needs game data extracted with this
   version; without, raids do without it. [`arcs/turbine.json`](docs/content-files/arc-movement.md#floating) sets how it moves.
+- **The ARC Reclaimer** comes with the ARC Frigate, flies between the ground and the ship and takes raiders along. It needs game data
+  extracted with this version. [`arcs/reclaimer.json`](docs/content-files/arc-movement.md#docking-at-the-frigate) sets how many come and
+  how they fly.
 
 ### Changed
 

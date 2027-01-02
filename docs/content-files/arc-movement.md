@@ -580,3 +580,46 @@ Its speeds, times, heights, distances, how it leans and the curves it comes down
 | `takeoff.damage`, `takeoff.damageSeconds` | It leaves early after this much damage within that time. |
 | `takeoff.touchSeconds` | It leaves early while somebody has touched it at most this long ago. |
 | `takeoff.height`, `takeoff.speed`, `takeoff.curve` | How far up it goes at least, how fast, and along which curve: a multiple of the height after so many `seconds`. |
+| `middleHeight` | How far the ball that collides is above the place the ARC is at, in centimetres. Left out, 0. |
+| `ferry` | Only for a Reclaimer: [its way to the ship](#docking-at-the-frigate). |
+
+### Docking at the Frigate
+
+`floating` in `arcs/reclaimer.json` is how a Reclaimer moves. It has no legs: with `landing.settleSeconds` at 0 it sinks the last
+bit to the ground by itself. It stands there for about half a minute. Up at the [ARC Frigate](map-conditions.md#arc-frigate) it takes
+one of five places at the stern, hangs there for 15 seconds and leaves again.
+
+A raider who holds **Disrupt** on one for three seconds turns it around: one on the ground puts up its
+[shield](arc-combat.md#shield), takes off and carries everybody on it up to the ship, and one at the ship leaves. That can be done
+again after 20 seconds. Without the hold it goes up and down by itself.
+
+It has no weapon and sees nobody. It only notices who hurts it, touches it or stands on it. Then it alerts the ARCs within 100 metres,
+lands, and takes off in a hurry for the ship after half a minute.
+
+Its speeds, times and scores, the places and the way to them come from the game. Guesses are `mass`, `standHeight`, `bodyRadius`, `middleHeight`, the
+heights and distances of `roam`, `landing.radius`, `landing.maxStep`, and in `ferry` the fields marked below. How it steers to its
+place is built from the game's numbers, since the game files don't hold the steering itself.
+
+**The useful ones for difficulty** are `ferry.arrivals.most` and `ferry.arrivals.everySeconds`: with `most` at 0 none come.
+
+| Field of `ferry` | Meaning |
+| --- | --- |
+| `docking.approachSeconds`, `docking.speed`, `docking.turnSpeed` | It flies so fast that it would reach its place in this time, but no faster than this, and turns at most this many degrees per second. |
+| `docking.behindDistance`, `docking.aboveDistance` | It first flies to this far behind and above its place, in centimetres. |
+| `docking.entryDistance` | It asks for a place when it is this near to where ARCs fly in, in centimetres. |
+| `docking.awayDistance`, `docking.shipRadius` | How far behind that it flies around the ship, and how far from the middle of the ship it lands and roams at least. Guesses. |
+| `docking.settledDistance`, `docking.settledAngle` | It hangs at its place once it is this near to it, and turned this well, in degrees. |
+| `habits.roamScore`, `habits.landScore`, `habits.shipScore` | How much it likes to float about, to land and to go to the ship. It does what it likes best. |
+| `habits.landSeconds`, `habits.shipSeconds` | It likes landing and the ship fully again after so long. |
+| `habits.shipCrowd`, `habits.shipFull` | From more than this many at the ship on it likes going there less, and not at all with this many. |
+| `habits.standSpread` | It stands up to this much longer or shorter than `takeoff.afterSeconds`. |
+| `habits.fightAirSeconds`, `habits.fightStandSeconds` | In a fight it lands after so long in the air, and takes off in a hurry after standing for so long. |
+| `habits.dockedSeconds`, `habits.leastDockedSeconds` | How long it stays at the ship, and how long at least when it is breached there. |
+| `habits.waitSeconds` | It gives up when it finds no place, or gets no farther on its way there, for this long. A guess. |
+| `touch.distance`, `touch.height`, `touch.standDistance` | It feels a player this near to the point this high above it, and one who stands on it this near. `height` and `standDistance` are guesses. |
+| `throw.within`, `throw.speed`, `throw.rise`, `throw.turn` | Destroyed this near to its place at the ship, it is thrown away from it this fast, this fast upward, and topples this fast, in degrees per second. |
+| `arrivals.most`, `arrivals.everySeconds` | How many there are at most, and how long it takes until the next one comes. That one comes each time is a guess. |
+| `arrivals.distance`, `arrivals.apart` | How far from the ship and from each other they come. |
+| `arrivals.fromPlayers` | How far from every player they come at least. A guess. |
+
+Raid logs each landing and docking as `raid_arc_ferry`, each take-off as `raid_arc_takeoff` and each breach as `raid_arc_breached`.

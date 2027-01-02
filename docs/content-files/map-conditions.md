@@ -208,8 +208,12 @@ four of the eleven wait until the weak points around them are destroyed, which r
 
 Raiders can also destroy the shields of its power cores. A core that goes out opens the hatches it is wired to.
 
-Its crew, the Couriers that carry raiders aboard and all else there is to do aboard are missing. The moving platform at its bridge
-is not solid. The shape of the ship needs game data extracted with this version of ARES. With older game data, shots and ARCs pass
+Once the ship is there, a Reclaimer comes every half minute until there are fifteen. Each flies between the ground and the ship, and
+raiders ride up on it: [Docking at the Frigate](arc-movement.md#docking-at-the-frigate) says how and what can be set. They come even
+when the raid's [ARC budget](arc-population.md#budget) is used up, which is a guess, but take their share of it. They need game
+data extracted with this version of ARES; without it none come, and the log of the raid says so.
+
+Its crew and all else there is to do aboard are missing. The moving platform at its bridge is not solid. The shape of the ship needs game data extracted with this version of ARES. With older game data, shots and ARCs pass
 through it, and the log of the raid says so.
 
 A flying ARC climbs over what is in its way, by up to 50 metres. In the few places where the hull is nearer than that above it, it
