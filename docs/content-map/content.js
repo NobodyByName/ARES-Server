@@ -332,7 +332,7 @@ globalThis.AresContent = {
               "name": "Melee",
               "id": "melee",
               "status": "working",
-              "note": "The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits. Hits on players, and what others see of a swing, are not yet shown in a live run. Which part of an ARC it hits is not known, so its frame takes the damage."
+              "note": "The Raider Tool swings, uses up stamina, is shown to other players and hurts ARCs and players it hits. Hits on players, and what others see of a swing, are not yet shown in a live run. On large walking ARCs the part it hits takes the damage, which nobody has seen in a live run yet; on the others it is the frame."
             },
             {
               "name": "Carried objects",
