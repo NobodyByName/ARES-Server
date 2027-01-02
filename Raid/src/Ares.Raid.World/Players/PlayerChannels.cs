@@ -910,9 +910,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
                 if (package is null)
                 {
                     uint packageChecksum = _raid.State.Replication.Catalog.Class(ClassPaths.Package).Checksum;
-                    ulong packageGuid = _namedGadgetPackages.TryGetValue(grant.Package, out ulong existingPackageGuid)
-                        ? existingPackageGuid
-                        : _nextGadgetAbilityGuid;
+                    ulong packageGuid = _namedGadgetPackages.GetValueOrDefault(grant.Package, _nextGadgetAbilityGuid);
                     if (packageGuid == _nextGadgetAbilityGuid)
                     {
                         _nextGadgetAbilityGuid += 2;

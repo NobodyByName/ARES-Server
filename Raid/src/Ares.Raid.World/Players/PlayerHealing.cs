@@ -322,13 +322,15 @@ public sealed partial class PlayerHealing
 
     private void EnqueueFinished(HealingItemDefinition item)
     {
-        if (item.FinishUseEffect is not null)
+        if (item.FinishUseEffect is null)
         {
-            _finished.Enqueue(item);
-            if (_finished.Count > TickCapacity)
-            {
-                _finished.Dequeue();
-            }
+            return;
+        }
+
+        _finished.Enqueue(item);
+        if (_finished.Count > TickCapacity)
+        {
+            _finished.Dequeue();
         }
     }
 
