@@ -163,14 +163,14 @@ public sealed class WeaponRecoilTests
     {
         // Grounded in weapon-mods.json: Angled Grip III (0.6 horiz), Vertical Grip III (0.6 vert), Horizontal Grip (0.7 both).
         Dictionary<WeaponStat, WeaponStatModifier> stats = new();
-        if (verticalAddMultiply != 1.0)
+        if (Math.Abs(verticalAddMultiply - 1.0) > Tolerance)
         {
-            stats[WeaponStat.VerticalRecoil] = new(0, verticalAddMultiply, 1);
+            stats[WeaponStat.VerticalRecoil] = new WeaponStatModifier(0, verticalAddMultiply, 1);
         }
 
-        if (horizontalAddMultiply != 1.0)
+        if (Math.Abs(horizontalAddMultiply - 1.0) > Tolerance)
         {
-            stats[WeaponStat.HorizontalRecoil] = new(0, horizontalAddMultiply, 1);
+            stats[WeaponStat.HorizontalRecoil] = new WeaponStatModifier(0, horizontalAddMultiply, 1);
         }
 
         WeaponModDefinition grip = new(modName, 2, new WeaponModifiers(stats, null, null, 0));

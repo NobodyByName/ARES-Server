@@ -214,7 +214,7 @@ public sealed class WeaponSpreadTests
         double current = Current(spread);
         Assert.False(double.IsNaN(current));
         Assert.False(double.IsInfinity(current));
-        Assert.True(current > 0 && current <= 1.0);
+        Assert.True(current is > 0 and <= 1.0);
     }
 
     private static double Current(WeaponSpread spread) => Read(spread.Values(_ => 0), WeaponHandlingFields.SpreadField, 0, WeaponHandlingFields.MostSpread);
