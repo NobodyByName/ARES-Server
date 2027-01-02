@@ -1,0 +1,43 @@
+name: Result of a walk training
+description: You taught an ARC to walk and want to send in what came of it, good or bad.
+title: "<ARC>: <what it does now>"
+labels: ["area: raid", "topic: ARCs"]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        `report.py` packs everything that is asked for here. [WalkTraining/README.md](https://github.com/NobodyByName/ARES-Server/blob/main/WalkTraining/README.md#recipes-and-sending-one-in) says how.
+
+        Please send nothing from the game's files, no `state.pt` and no `.weights` file.
+  - type: input
+    id: part
+    attributes:
+      label: Which part of the work
+      description: The issue of the recipe you took, if there is one.
+      placeholder: "#990"
+  - type: textarea
+    id: report
+    attributes:
+      label: The text of report.py
+      description: Paste it as it is. It is also in the .zip, as `report.md`.
+    validations:
+      required: true
+  - type: textarea
+    id: package
+    attributes:
+      label: The .zip of report.py
+      description: Drag the file into this field. It may have 25 MB.
+    validations:
+      required: true
+  - type: textarea
+    id: looks
+    attributes:
+      label: What you see in the videos
+      description: Does it look like a heavy machine that walks? What looks wrong? The numbers can be good while the walk looks dead. Write "no videos" if you couldn't make any.
+    validations:
+      required: true
+  - type: textarea
+    id: tried
+    attributes:
+      label: What you tried, and what didn't help
+      description: This saves the next one a night of learning.

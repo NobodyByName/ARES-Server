@@ -208,9 +208,25 @@ A recipe is all there is to a walk: the size of the network, what the Leapers ar
 the made-up walk it is to look like, and the seed. Copy one, change it and give the copy to `train.py`. The same recipe gives a
 similar walk again, though not the very same one, because graphics cards don't count alike.
 
-If yours walks better, or if anything here doesn't work, open an [issue](https://github.com/NobodyByName/ARES-Server/issues) with the
-recipe, the table `climb` prints and a video of made-up ground. Trained walks are not merged as files: we train again from the recipe.
-Never send `state.pt` or your game data to anybody, and don't use a `state.pt` from somebody else.
+If yours walks better, or if you learned what doesn't work, send it in. This packs everything for it into one file:
+
+```sh
+python3 WalkTraining/learning/report.py WalkTraining/learning/runs/<name of the recipe> --data <folder>
+```
+
+It takes the saved walk with the best score, or the last one of a run without scores; `--walk <number>` takes another. It measures that walk,
+lets it `climb`, and makes five videos of made-up ground if [Blender](https://www.blender.org/) 5 and ffmpeg are there, which takes some minutes
+each (`--clips flat-side rubble` makes only these, `--clips` alone none). On Windows, `--blender` and `--ffmpeg` say where the programs are.
+
+The `.zip` is in the folder of the run afterwards. It has the recipe, the tables, the videos and a text with what is different from the recipe
+here, how long it learned, and the models of your card and processor. The trained walk, `state.pt` and your game data are never in it, and it is
+not written when it would hold your user name, the name of your computer or one of its folders. Look into it all the same before you send it.
+
+Then open an [issue with the result](https://github.com/NobodyByName/ARES-Server/issues/new?template=walk-training-result.yml), paste the text
+and attach the file. If anything here doesn't work, open an [ordinary one](https://github.com/NobodyByName/ARES-Server/issues).
+
+Trained walks are not merged as files: we train again from the recipe. Never send `state.pt` or your game data to anybody, and don't use a
+`state.pt` from somebody else.
 
 The aims in the recipes and in `leaper-aims.json` are round numbers, set by hand from how a Leaper walks in the game. The rewards
 are the usual ones for robots with legs, and `rewards.py` and `style.py` name the papers.
