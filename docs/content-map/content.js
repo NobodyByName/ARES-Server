@@ -544,8 +544,8 @@ globalThis.AresContent = {
             {
               "name": "Trials",
               "id": "trials",
-              "status": "present",
-              "note": "Five Trials a week from player level 15 on, with the official weeks, stars, rewards, ranks and seasons. Raids count them for whoever extracts, the best raid of the week stands, and the client is told what counts. Everybody with the same rank is in one table, which moves ranks when the week ends. 27 of the 295 Trials ask for something raids don't have yet, such as Trailblazers and Supply Drops. The console gives points and ends a week. Not yet shown in a live run."
+              "status": "working",
+              "note": "Five Trials a week from player level 15 on, with the official weeks, stars, rewards, ranks and seasons. Raids count them for whoever extracts, the best raid of the week stands, and the client is told what counts. Everybody with the same rank is in one table, which moves ranks when the week ends. 27 of the 295 Trials ask for something raids don't have yet, such as Trailblazers and Supply Drops. The console gives points and ends a week. How a week ends is not yet shown in a live run."
             }
           ]
         },
@@ -3228,8 +3228,8 @@ globalThis.AresContent = {
             {
               "name": "Blaze Grenade",
               "technical": "DA_Item_DoTGrenade",
-              "status": "present",
-              "note": "Can be thrown and sets fire to where it hits first, as the Flame Spray does. The fire burns raiders, who threw it too, and ARCs for ten seconds, and what it does counts for who threw it. The fire does not harm objects such as barricades. Not yet shown in a live run."
+              "status": "working",
+              "note": "Can be thrown and sets fire to where it hits first, as the Flame Spray does. The fire burns raiders, who threw it too, and ARCs for ten seconds, and what it does counts for who threw it. The fire does not harm objects such as barricades."
             },
             {
               "name": "Firecracker",
@@ -3255,8 +3255,8 @@ globalThis.AresContent = {
             {
               "name": "Seeker Grenade",
               "technical": "DA_Item_HomingMissileGrenade",
-              "status": "present",
-              "note": "Can be thrown and looks for ARCs within 50 meters. Its missile flies at the nearest one it found and explodes at the first thing in its way, which also hurts who threw it. It gives up after three seconds when it finds none. A missile without a target does no harm. The dome of an ARC that stops throwables takes the missile too. That it knows its target from the start is a guess. Not yet shown in a live run."
+              "status": "working",
+              "note": "Can be thrown and looks for ARCs within 50 meters. Its missile flies at the nearest one it found and explodes at the first thing in its way, which also hurts who threw it. It gives up after three seconds when it finds none. A missile without a target does no harm. The dome of an ARC that stops throwables takes the missile too. That it knows its target from the start is a guess."
             },
             {
               "name": "Wolfpack",
@@ -3267,8 +3267,8 @@ globalThis.AresContent = {
             {
               "name": "Smoke Grenade",
               "technical": "DA_Item_SmokeGrenade",
-              "status": "present",
-              "note": "Can be thrown and turns into a cloud of smoke, 3.5 metres in radius, at what it hits first. For 20 seconds ARCs can't see into it or through it. Everyone near sees the cloud, whoever comes later too. Not yet shown in a live run."
+              "status": "working",
+              "note": "Can be thrown and turns into a cloud of smoke, 3.5 metres in radius, at what it hits first. For 20 seconds ARCs can't see into it or through it. Everyone near sees the cloud; that whoever comes later sees it too is not yet shown in a live run."
             },
             {
               "name": "Showstopper",
@@ -3327,8 +3327,8 @@ globalThis.AresContent = {
             {
               "name": "Li'l Smoke Grenade",
               "technical": "DA_Item_Throwable_SmokeGrenade_Small",
-              "status": "present",
-              "note": "Can be thrown and turns into a cloud of smoke, 2.5 metres in radius, at what it hits first. For 6 seconds ARCs can't see into it or through it. Not yet shown in a live run."
+              "status": "working",
+              "note": "Can be thrown and turns into a cloud of smoke, 2.5 metres in radius, at what it hits first. For 6 seconds ARCs can't see into it or through it."
             },
             {
               "name": "Gas Grenade",
