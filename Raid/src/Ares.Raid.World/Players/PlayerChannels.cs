@@ -230,6 +230,7 @@ public sealed partial class PlayerChannels : IPlayerChannels, IPlayerChannelsCon
     {
         ServiceAppearance(io.Sender);
         ServiceLevelCopies(io.Sender, now);
+        ServiceChosenLevels(io.Sender);
         if (Phase != DeliveryPhase.Possessed)
         {
             // Map actors (doors, loot, other players...) replicate while the client loads,

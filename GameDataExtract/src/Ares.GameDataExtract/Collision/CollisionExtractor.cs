@@ -57,13 +57,13 @@ internal sealed partial class CollisionExtractor
     /// <summary>
     /// Extracts the collision of a map with the levels <paramref name="levels"/> of <paramref name="packages"/>, reading the
     /// animations of doors by <paramref name="layouts"/>. The levels the map places as a whole are cells of the base map after
-    /// the others.
+    /// the others, and those a raid can pick cells of a data layer of their own (<see cref="ChosenLevel"/>).
     /// </summary>
     /// <exception cref="InvalidDataException">A level or its landscape cannot be read.</exception>
     public static (MapCollision Map, CollisionSummary Summary) Extract(PackageCache packages, CollisionProfiles profiles, ScriptLayouts layouts, MapLevels levels)
     {
         CollisionExtractor extractor = new(packages, profiles, layouts, levels.MapName, levels.Places);
-        extractor.Run([.. levels.Cells, .. levels.Placed.Select(placed => placed.Cell)]);
+        extractor.Run([.. levels.Cells, .. levels.Whole.Select(level => level.Cell)]);
         MapCollision map = extractor._builder.Build();
         extractor._summary.ComplexMeshBodies = map.Bodies.Count(body => !body.ComplexMeshes.IsEmpty);
         extractor._summary.WithoutComplexCollision = map.Placements.Count(placement =>

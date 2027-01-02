@@ -21,14 +21,14 @@ public sealed class MapPaths(MapData map)
 
     /// <summary>
     /// The persistent level of a cell (with the cell package and world), or of a level the map places, whose world has its own
-    /// name and whose package each client has under another one (<see cref="PlacedLevel"/>, <see cref="LevelCopy"/>).
+    /// name and whose package each client has under another one (<see cref="PlacedLevel"/>, <see cref="LevelCopy"/>, <see cref="ChosenLevel"/>).
     /// </summary>
     /// <param name="cell">Cell package.</param>
     /// <returns>The level id.</returns>
     public ulong Level(string cell) =>
         Level(cell, LevelCopyNames.CopyOf(map, cell) is { } copy
             ? LevelCopyNames.World(copy)
-            : map.PlacedLevels.GetValueOrDefault(cell)?.WorldName ?? map.WorldName);
+            : map.OwnWorlds.GetValueOrDefault(cell)?.WorldName ?? map.WorldName);
 
     /// <summary>The persistent level of a package with a world of its own, such as one the clients are told to load.</summary>
     /// <param name="package">The package, as the raid names it.</param>

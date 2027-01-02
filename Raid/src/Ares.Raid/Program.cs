@@ -267,6 +267,15 @@ if (raidData.Data.Items.DeployableZiplines.IsEmpty)
     });
 }
 
+if (raidData.LacksEmperorRoutes)
+{
+    log.Write(new JsonObject
+    {
+        ["warning"] = "nobody gets far inside the fallen Emperor: the game data does not hold the ways through it; extract the game data again",
+        ["file"] = MapTables.LevelChoices(raidData.Map.WorldName),
+    });
+}
+
 if (raidData.LacksFrigateWind(condition))
 {
     log.Write(new JsonObject

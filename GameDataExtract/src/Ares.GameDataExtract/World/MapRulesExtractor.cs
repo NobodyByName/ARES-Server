@@ -94,7 +94,7 @@ internal static class MapRulesExtractor
     /// <summary>A map's gameplay tables.</summary>
     /// <param name="packages">The game's packages.</param>
     /// <param name="layouts">The script layouts.</param>
-    /// <param name="levels">The map's levels: of those it places as a whole, the doors, exploit prevention areas, indoor volumes and what quests refer to are read like those of the cells.</param>
+    /// <param name="levels">The map's levels: of those it places or picks as a whole, the doors, exploit prevention areas, indoor volumes and what quests refer to are read like those of the cells.</param>
     /// <param name="world">The map's persistent world objects.</param>
     /// <param name="rounds">The map's round configuration packages, in table order.</param>
     /// <exception cref="InvalidDataException">An object the tables need does not decode.</exception>
@@ -135,7 +135,7 @@ internal static class MapRulesExtractor
         ExtractionReader extraction = new(sources, scenes);
         HatchReader hatches = new(sources, scenes);
         MultiProbeReader multiProbes = new(sources, components);
-        foreach (LevelInstance level in levels.Placed)
+        foreach (LevelInstance level in levels.Whole)
         {
             CookedPackage package = sources.Load(level.Cell.PackageName);
             doors.ReadLevel(level.Cell, package);

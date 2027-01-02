@@ -20,8 +20,10 @@ public static class ArcSpawnSelection
     /// <param name="nodes">The map's activity tree.</param>
     /// <param name="round">The round's content query; an empty one, and a node without content tags, fit everything.</param>
     /// <param name="random">Where the picks are drawn from.</param>
+    /// <param name="branches">By node name, the titles of the subnodes the raid has already decided on (<see cref="ChosenLevels.Branches"/>); null for none.</param>
     /// <returns>The spawners, each once, in the order they were picked.</returns>
-    public static IReadOnlyList<ArcSpawnPick> Pick(IReadOnlyList<ArcSpawnNode> nodes, GameplayTagQuery round, Random random)
+    public static IReadOnlyList<ArcSpawnPick> Pick(IReadOnlyList<ArcSpawnNode> nodes, GameplayTagQuery round, Random random,
+        IReadOnlyDictionary<string, IReadOnlySet<string>>? branches = null)
     {
         ArgumentNullException.ThrowIfNull(nodes);
         ArgumentNullException.ThrowIfNull(round);
@@ -62,7 +64,11 @@ public static class ArcSpawnSelection
 
             List<int> fitting = [.. node.Subnodes.Where(child => Fits(nodes[child], filter))];
             int count = Between(random, node.SubnodesMin, node.SubnodesMax);
-            foreach (int child in node.Weighted ? ByWeight(nodes, fitting, count, random) : Shuffled(fitting, count, random))
+            IReadOnlySet<string>? decided = branches?.GetValueOrDefault(node.Name);
+            IEnumerable<int> children = decided is not null ? fitting.Where(child => decided.Contains(nodes[child].Title))
+                : node.Weighted ? ByWeight(nodes, fitting, count, random)
+                : Shuffled(fitting, count, random);
+            foreach (int child in children)
             {
                 Activate(child, activation);
             }

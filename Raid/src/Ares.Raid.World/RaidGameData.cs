@@ -233,6 +233,9 @@ public sealed class RaidGameData
     /// <summary>Whether the map is the one with flash freezes and the operator wants them, but the game data is older than those.</summary>
     public bool LacksFlashFreezes => FlashFreezes.Enabled && Map is { WorldName: GameNames.Maps.PendolaPass, FlashFreezes: null };
 
+    /// <summary>Whether the map has the fallen Emperor but nothing between its gate and its hangar, because the game data is older than the ways through it.</summary>
+    public bool LacksEmperorRoutes => Map is { WorldName: GameNames.Maps.PendolaPass, LevelChoices.IsEmpty: true };
+
     /// <summary>Whether no spawner puts wrecks of Rocketeers and Wasps on the map, because the game data is older than those.</summary>
     public bool LacksSpawnedHusks => !Data.CrashedArcs.Keys.Any(type => type.StartsWith($"{HuskClasses.Wasp}.", StringComparison.Ordinal));
 

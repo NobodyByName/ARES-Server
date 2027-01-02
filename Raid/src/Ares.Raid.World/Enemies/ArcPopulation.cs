@@ -106,7 +106,9 @@ public sealed partial class ArcPopulation
     /// <param name="arcs">The raid's ARCs.</param>
     /// <param name="collision">The raid's collision, or null.</param>
     /// <param name="sees">Whether a place (first) is seen by a player at a location (second, as in <see cref="ArcSpawnObserver.Location"/>), whatever the distance.</param>
-    public ArcPopulation(ArcPopulationData data, GameplayTagQuery round, int seed, WorldArcs arcs, CollisionWorld? collision, Func<Vector3D, Vector3D, bool> sees)
+    /// <param name="branches">What the raid has already decided on in the map's activity tree (<see cref="ChosenLevels.Branches"/>), or null for nothing.</param>
+    public ArcPopulation(ArcPopulationData data, GameplayTagQuery round, int seed, WorldArcs arcs, CollisionWorld? collision, Func<Vector3D, Vector3D, bool> sees,
+        IReadOnlyDictionary<string, IReadOnlySet<string>>? branches = null)
     {
         ArgumentNullException.ThrowIfNull(data);
         ArgumentNullException.ThrowIfNull(round);
@@ -137,7 +139,7 @@ public sealed partial class ArcPopulation
 
         Dictionary<string, ArcSpawner> spawners = data.Spawners.ToDictionary(spawner => spawner.Id, StringComparer.Ordinal);
         Random random = new(seed);
-        foreach (ArcSpawnPick pick in ArcSpawnSelection.Pick(data.Nodes, round, random))
+        foreach (ArcSpawnPick pick in ArcSpawnSelection.Pick(data.Nodes, round, random, branches))
         {
             // Drawn for every pick, so that what one spawner can spawn does not change what the others draw.
             int own = random.Next();

@@ -24,6 +24,10 @@ public sealed class MapData
         StreamingCells = content.StreamingCells;
         LevelCopies = content.LevelCopies;
         PlacedLevels = GameDataIndex.Unique(content.PlacedLevels.Select(level => (level.Package, level)), $"placed level of {WorldName}");
+        LevelChoices = content.LevelChoices;
+        OwnWorlds = GameDataIndex.Unique(content.PlacedLevels
+            .Concat(LevelChoices.SelectMany(choice => choice.Levels).Select(level => new PlacedLevel(level.Package, level.WorldName)).Distinct())
+            .Select(level => (level.Package, level)), $"level of {WorldName}");
         CellLevels = content.CellLevels;
         DataLayers = content.DataLayers;
         LootSocketMeshes = content.LootSocketMeshes;
@@ -178,6 +182,15 @@ public sealed class MapData
 
     /// <summary>The levels the map places as a whole, by package: each client has one under a package name of its own. Empty on most maps.</summary>
     public IReadOnlyDictionary<string, PlacedLevel> PlacedLevels { get; }
+
+    /// <summary>The choices between levels a raid makes; empty on most maps, and when the game data is older than they are.</summary>
+    public ImmutableArray<LevelChoice> LevelChoices { get; }
+
+    /// <summary>
+    /// <see cref="PlacedLevels"/> and the levels of <see cref="LevelChoices"/>, by package: all whose world has a name of its own, and
+    /// that each client has under a package name of its own.
+    /// </summary>
+    public IReadOnlyDictionary<string, PlacedLevel> OwnWorlds { get; }
 
     /// <summary>The levels the map's cells place as a whole, which clients have only in a raid that turns their data layer on: the Frigate's.</summary>
     public ImmutableArray<PlacedLevel> CellLevels { get; }

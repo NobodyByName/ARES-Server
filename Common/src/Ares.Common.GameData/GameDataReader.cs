@@ -158,6 +158,7 @@ internal static class GameDataReader
             StreamingCells = directory.ReadTable(MapTables.StreamingCells(map), s_json.String),
             LevelCopies = directory.Contains(MapTables.LevelCopies(map)) ? directory.ReadTable(MapTables.LevelCopies(map), s_json.LevelCopy) : [],
             PlacedLevels = directory.Contains(MapTables.PlacedLevels(map)) ? directory.ReadTable(MapTables.PlacedLevels(map), s_json.PlacedLevel) : [],
+            LevelChoices = directory.Contains(MapTables.LevelChoices(map)) ? directory.ReadTable(MapTables.LevelChoices(map), s_json.LevelChoice) : [],
             CellLevels = directory.Contains(MapTables.CellLevels(map)) ? directory.ReadTable(MapTables.CellLevels(map), s_json.PlacedLevel) : [],
             DataLayers = directory.ReadTable(MapTables.DataLayers(map), s_json.DataLayer),
             LootSocketMeshes = directory.ReadTable(MapTables.LootSocketMeshes(map), s_json.LootSocketMesh),
