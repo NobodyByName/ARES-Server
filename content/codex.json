@@ -4,7 +4,7 @@
         {"id": 816845086, "humanId": "codex_subcategory_locations", "entries": [
           {"id": 388597538, "humanId": "codex_entry_alcantaradam", "imageAssetId": -1870669852, "secondaryImageAssetId": -1884771443, "mediaAssetIds": [399809120], "relatedEntries": [525186637], "blocks": [
             {"id": 916078010, "textEntries": [
-              {"id": 570138153},
+              {"id": 570138153, "unlocked": true},
               {"id": 496718723, "unlockObjective": {"type": "VisitPOI", "parameters": [{"name": "POIVolume", "value": "71235951"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "false"}]}}
             ]},
             {"id": 261022127, "textEntries": [
@@ -58,7 +58,7 @@
         {"id": 564103807, "humanId": "codex_subcategory_nature", "entries": [
           {"id": 808282060, "humanId": "codex_entry_thestorm", "imageAssetId": -1870669852, "secondaryImageAssetId": -780092840, "mediaAssetIds": [-918113992], "relatedEntries": [], "blocks": [
             {"id": 443315305, "textEntries": [
-              {"id": 543754105}
+              {"id": 543754105, "unlocked": true}
             ]},
             {"id": 699959272, "textEntries": [
               {"id": 583796219, "unlockQuest": {"questId": 560330958, "unlockOn": "ACCEPT"}}
@@ -76,7 +76,7 @@
         {"id": 656414551, "humanId": "codex_subcategory_structures", "entries": [
           {"id": 555876431, "humanId": "codex_entry_cargoelevators", "imageAssetId": -1870669852, "secondaryImageAssetId": 888093068, "mediaAssetIds": [1215568971], "relatedEntries": [], "blocks": [
             {"id": 342446741, "textEntries": [
-              {"id": 314094835}
+              {"id": 314094835, "unlocked": true}
             ]},
             {"id": 341419767, "textEntries": [
               {"id": 983026656, "unlockObjective": {"type": "Extract", "parameters": [{"name": "POIVolume", "value": ""}]}}
@@ -138,7 +138,7 @@
           ]},
           {"id": 383548537, "humanId": "codex_entry_tubes", "imageAssetId": -1870669852, "secondaryImageAssetId": 988078154, "mediaAssetIds": [-1270203673], "relatedEntries": [], "blocks": [
             {"id": 656387262, "textEntries": [
-              {"id": 607924303}
+              {"id": 607924303, "unlocked": true}
             ]},
             {"id": 390690827, "textEntries": [
               {"id": 253217145, "unlockQuest": {"questId": 222974352, "unlockOn": "ACCEPT"}}
@@ -168,7 +168,7 @@
           ]},
           {"id": 424041138, "humanId": "codex_entry_foodcultivation", "imageAssetId": -1870669852, "secondaryImageAssetId": 1928207788, "mediaAssetIds": [-64512094], "relatedEntries": [525186637], "blocks": [
             {"id": 647170887, "textEntries": [
-              {"id": 630355303}
+              {"id": 630355303, "unlocked": true}
             ]},
             {"id": 508157874, "textEntries": [
               {"id": 712771604, "unlockQuest": {"questId": 506560305, "unlockOn": "COMPLETE"}}
@@ -185,7 +185,7 @@
           ]},
           {"id": 453215579, "humanId": "codex_entry_security", "imageAssetId": 969299433, "secondaryImageAssetId": 1149760852, "mediaAssetIds": [702878226], "relatedEntries": [472526664], "blocks": [
             {"id": 964155647, "textEntries": [
-              {"id": 604817899}
+              {"id": 604817899, "unlocked": true}
             ]},
             {"id": 959819416, "textEntries": [
               {"id": 688360721, "unlockQuest": {"questId": 209896683, "unlockOn": "COMPLETE"}}
@@ -200,12 +200,12 @@
         {"id": 971410249, "humanId": "codex_subcategory_society", "entries": [
           {"id": 877913529, "humanId": "codex_entry_speranza", "imageAssetId": 969299433, "secondaryImageAssetId": -1442791895, "mediaAssetIds": [-2118490413], "relatedEntries": [], "blocks": [
             {"id": 985972033, "textEntries": [
-              {"id": 799711556}
+              {"id": 799711556, "unlocked": true}
             ]}
           ]},
           {"id": 581034012, "humanId": "codex_entry_toledo", "imageAssetId": -1870669852, "secondaryImageAssetId": 426279038, "mediaAssetIds": [1311842128], "relatedEntries": [], "blocks": [
             {"id": 334428059, "textEntries": [
-              {"id": 474130440}
+              {"id": 474130440, "unlocked": true}
             ]},
             {"id": 427036875, "textEntries": [
               {"id": 782348034, "unlockQuest": {"questId": 750429985, "unlockOn": "ACCEPT"}}
@@ -218,22 +218,22 @@
           ]},
           {"id": 651158814, "humanId": "codex_entry_candleberrybanquet", "imageAssetId": -1870669852, "secondaryImageAssetId": -632398615, "mediaAssetIds": [-1738363296], "relatedEntries": [877913529, 424041138], "blocks": [
             {"id": 437619446, "textEntries": [
-              {"id": 479333354}
+              {"id": 479333354, "unlocked": true}
             ]}
           ]},
           {"id": 262078023, "humanId": "codex_entry_vaulto", "imageAssetId": -1836416923, "secondaryImageAssetId": 731037654, "mediaAssetIds": [-1836416923], "relatedEntries": [], "blocks": [
             {"id": 797460717, "textEntries": [
-              {"id": 854466780}
+              {"id": 854466780, "unlocked": true}
             ]}
           ]},
           {"id": 244462301, "humanId": "codex_entry_murteta", "imageAssetId": 728169362, "secondaryImageAssetId": 1274280740, "mediaAssetIds": [728169362], "relatedEntries": [], "blocks": [
             {"id": 789271423, "textEntries": [
-              {"id": 868700137}
+              {"id": 868700137, "unlocked": true}
             ]}
           ]},
           {"id": 344973543, "humanId": "codex_entry_Ferrovia", "imageAssetId": -308111823, "secondaryImageAssetId": -1784837367, "mediaAssetIds": [-308111823], "relatedEntries": [], "blocks": [
             {"id": 648366621, "textEntries": [
-              {"id": 906027889}
+              {"id": 906027889, "unlocked": true}
             ]},
             {"id": 251763415, "textEntries": [
               {"id": 596145552, "unlockQuest": {"questId": 214188785, "unlockOn": "ACCEPT"}}
@@ -604,7 +604,7 @@
         {"id": 876410996, "humanId": "codex_subcategory_operations", "entries": [
           {"id": 219138285, "humanId": "codex_entry_ARC", "imageAssetId": -1870669852, "secondaryImageAssetId": 1837448349, "mediaAssetIds": [1199304116], "relatedEntries": [321541985], "blocks": [
             {"id": 331264030, "textEntries": [
-              {"id": 320443599}
+              {"id": 320443599, "unlocked": true}
             ]},
             {"id": 518085765, "textEntries": [
               {"id": 147393057, "unlockQuest": {"questId": 301224792, "unlockOn": "COMPLETE"}},
@@ -630,7 +630,7 @@
         {"id": 486175300, "humanId": "codex_subcategory_collapse", "entries": [
           {"id": 545918621, "humanId": "codex_entry_thecollapse", "imageAssetId": -1870669852, "secondaryImageAssetId": 1763422064, "mediaAssetIds": [1841599022], "relatedEntries": [], "blocks": [
             {"id": 923841163, "textEntries": [
-              {"id": 958651813}
+              {"id": 958651813, "unlocked": true}
             ]},
             {"id": 164203027, "textEntries": [
               {"id": 206320898, "unlockObjective": {"type": "VisitPOI", "parameters": [{"name": "POIVolume", "value": "401868130"}, {"name": "ExtractionRequired", "value": "false"}, {"name": "SquadMatesCount", "value": "false"}]}}
@@ -709,7 +709,7 @@
         {"id": 381884252, "humanId": "codex_subcategory_sunrise", "entries": [
           {"id": 136999663, "humanId": "codex_entry_Sunrise", "imageAssetId": -1870669852, "secondaryImageAssetId": -888526520, "mediaAssetIds": [1311428796], "relatedEntries": [], "blocks": [
             {"id": 343067219, "textEntries": [
-              {"id": 727428713}
+              {"id": 727428713, "unlocked": true}
             ]},
             {"id": 346038324, "textEntries": [
               {"id": 899050332, "unlockQuest": {"questId": 342509563, "unlockOn": "COMPLETE"}}
@@ -738,7 +738,7 @@
         {"id": 641205986, "humanId": "codex_subcategory_firstwave", "entries": [
           {"id": 321541985, "humanId": "codex_entry_firstwave", "imageAssetId": -1870669852, "secondaryImageAssetId": -1190514378, "mediaAssetIds": [1572461426], "relatedEntries": [], "blocks": [
             {"id": 951344688, "textEntries": [
-              {"id": 405770560}
+              {"id": 405770560, "unlocked": true}
             ]},
             {"id": 802720843, "textEntries": [
               {"id": 870296527, "unlockObjective": {"type": "Interact", "parameters": [{"name": "Target", "value": "-552626417"}, {"name": "MustBeFirstInteraction", "value": "false"}, {"name": "AllowRepeatInteractions", "value": "false"}, {"name": "SquadMatesCount", "value": "false"}, {"name": "POIVolume", "value": ""}]}}
@@ -793,7 +793,7 @@
         {"id": 667949999, "humanId": "codex_subcategory_secondwave", "entries": [
           {"id": 854417987, "humanId": "codex_entry_secondwave", "imageAssetId": 969299433, "secondaryImageAssetId": 1329507660, "mediaAssetIds": [104507909], "relatedEntries": [321541985, 888785266, 815747962], "blocks": [
             {"id": 359165949, "textEntries": [
-              {"id": 953756592}
+              {"id": 953756592, "unlocked": true}
             ]},
             {"id": 932558830, "textEntries": [
               {"id": 453499840, "unlockObjective": {"type": "Ping", "parameters": [{"name": "Target", "value": "-1166795672"}, {"name": "POIVolume", "value": ""}]}}
@@ -808,7 +808,7 @@
         {"id": 798591853, "humanId": "codex_subcategory_traders", "entries": [
           {"id": 375109014, "humanId": "codex_entry_celeste", "imageAssetId": -850034219, "secondaryImageAssetId": 956389809, "mediaAssetIds": [-1906604181], "relatedEntries": [321541985, 472526664, 877913529], "blocks": [
             {"id": 139377726, "textEntries": [
-              {"id": 101096427},
+              {"id": 101096427, "unlocked": true},
               {"id": 768858240, "unlockObjective": {"type": "Damage", "parameters": [{"name": "Target", "value": ""}, {"name": "EnemyTargetType", "value": "2"}, {"name": "Item", "value": ""}, {"name": "POIVolume", "value": ""}, {"name": "ExcludeSquadDamage", "value": "false"}]}}
             ]},
             {"id": 852650327, "textEntries": [
@@ -825,7 +825,7 @@
           ]},
           {"id": 472526664, "humanId": "codex_entry_shani", "imageAssetId": 1959404231, "secondaryImageAssetId": 1959404231, "mediaAssetIds": [313843683], "relatedEntries": [], "blocks": [
             {"id": 260175128, "textEntries": [
-              {"id": 898370326}
+              {"id": 898370326, "unlocked": true}
             ]},
             {"id": 632042243, "textEntries": [
               {"id": 363636032, "unlockQuest": {"questId": 301224792, "unlockOn": "ACCEPT"}}
@@ -836,7 +836,7 @@
           ]},
           {"id": 894788072, "humanId": "codex_entry_tianwen", "imageAssetId": 537164689, "secondaryImageAssetId": 537164689, "mediaAssetIds": [1010173524], "relatedEntries": [], "blocks": [
             {"id": 782498293, "textEntries": [
-              {"id": 946070129}
+              {"id": 946070129, "unlocked": true}
             ]},
             {"id": 670071636, "textEntries": [
               {"id": 948804365, "unlockQuest": {"questId": 295197451, "unlockOn": "COMPLETE"}}
@@ -847,7 +847,7 @@
           ]},
           {"id": 943993376, "humanId": "codex_entry_lance", "imageAssetId": 241835016, "secondaryImageAssetId": 241835016, "mediaAssetIds": [744730967], "relatedEntries": [], "blocks": [
             {"id": 521704595, "textEntries": [
-              {"id": 331078892}
+              {"id": 331078892, "unlocked": true}
             ]},
             {"id": 451141837, "textEntries": [
               {"id": 360800080}
@@ -858,7 +858,7 @@
           ]},
           {"id": 571128794, "humanId": "codex_entry_apollo", "imageAssetId": 432548954, "secondaryImageAssetId": 432548954, "mediaAssetIds": [-928599955], "relatedEntries": [], "blocks": [
             {"id": 649169569, "textEntries": [
-              {"id": 348996035}
+              {"id": 348996035, "unlocked": true}
             ]},
             {"id": 379609341, "textEntries": [
               {"id": 539666065, "unlockQuest": {"questId": 222974352, "unlockOn": "ACCEPT"}}
@@ -896,7 +896,7 @@
         {"id": 221399627, "humanId": "codex_subcategory_groups_organizations", "entries": [
           {"id": 373010013, "humanId": "codex_entry_raiders", "imageAssetId": -1870669852, "secondaryImageAssetId": -425674992, "mediaAssetIds": [-386506445], "relatedEntries": [], "blocks": [
             {"id": 770962470, "textEntries": [
-              {"id": 477907653}
+              {"id": 477907653, "unlocked": true}
             ]},
             {"id": 730624557, "textEntries": [
               {"id": 301103420, "unlockQuest": {"questId": 373106585, "unlockOn": "ACCEPT"}}

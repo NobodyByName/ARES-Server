@@ -113,6 +113,10 @@ public sealed record CodexText([property: JsonPropertyName("id")] int Id)
     /// <summary>The quest that unlocks it.</summary>
     [JsonPropertyName("unlockQuest")]
     public CodexUnlockQuest UnlockQuest { get; init; } = CodexUnlockQuest.None;
+
+    /// <summary>Whether every player has it from the start. Only the content file says so: the client gets the state of each text instead.</summary>
+    [JsonPropertyName("unlocked"), JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingNull)]
+    public bool? Unlocked { get; init; }
 }
 
 /// <summary>What a player has to do once in a raid to unlock a text.</summary>

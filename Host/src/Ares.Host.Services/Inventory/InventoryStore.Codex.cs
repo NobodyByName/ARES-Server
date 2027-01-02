@@ -59,8 +59,8 @@ public sealed partial class InventoryStore
     }
 
     /// <summary>
-    /// Locks texts of the Codex again from the local operator console. Those of quests the player accepted or completed stay, and
-    /// those of items they have come back at the latest at sign-in.
+    /// Locks texts of the Codex again from the local operator console. Those everybody has and those of quests the player
+    /// accepted or completed stay, and those of items they have come back at the latest at sign-in.
     /// </summary>
     /// <param name="texts">The ids of the texts.</param>
     public void LockCodex(IReadOnlySet<int> texts)

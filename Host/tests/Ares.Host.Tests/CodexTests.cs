@@ -25,6 +25,7 @@ public sealed class CodexTests : IDisposable
     private const int Accepted = 104;
     private const int Completed = 105;
     private const int Unknown = 106;
+    private const int Known = 107;
     private const long Map = 77;
 
     // Makes two rubber ducks of one Wires.
@@ -54,6 +55,18 @@ public sealed class CodexTests : IDisposable
         Assert.All(old.CodexEntries().Entries, text => Assert.False(text.Unlocked));
         Assert.All(old.PlayerStats().ScopedPlayerStats, scope => Assert.Empty(scope.PlayerStats));
         Assert.Empty(old.RoundStats(s_now).Rounds);
+    }
+
+    [Fact]
+    public void A_text_that_is_open_from_the_start_can_not_be_locked_and_is_not_saved()
+    {
+        InventoryStore store = Create(new CodexText(Known) { Unlocked = true });
+        Assert.Equal([Known], Unlocked(store));
+
+        store.LockCodex(new HashSet<int> { Known });
+
+        Assert.Equal([Known], Unlocked(store));
+        Assert.Empty(store.Inventory.CodexTexts);
     }
 
     [Fact]
@@ -301,9 +314,9 @@ public sealed class CodexTests : IDisposable
             store.Settle(new RaidResult(ticket, TestDatabase.UserId, loadout.Revision, outcome, []) { CodexTexts = texts, Stats = stats }, now));
     }
 
-    private InventoryStore Create()
+    private InventoryStore Create(params IReadOnlyList<CodexText> more)
     {
-        InventoryStore store = Reload(Catalog());
+        InventoryStore store = Reload(Catalog(more));
         // Gives a new account its stash, with a duck in it.
         store.InitializeLayout(s_now);
         store.Import(store.Inventory with { Stash = store.Inventory.Stash with { Items = [] }, CodexTexts = [], Stats = [], Rounds = [] }, store.Inventory.Revision);
@@ -312,7 +325,7 @@ public sealed class CodexTests : IDisposable
 
     private InventoryStore Reload(InventoryCatalog catalog) => new(_database.Store, TestDatabase.UserId, catalog);
 
-    private InventoryCatalog Catalog()
+    private InventoryCatalog Catalog(params IReadOnlyList<CodexText> more)
     {
         string directory = Path.Combine(_database.Directory, "content");
         _ = SyntheticHost.Content(directory);
@@ -320,12 +333,15 @@ public sealed class CodexTests : IDisposable
         WriteRecipes(directory);
         TestQuests.Write(directory, TestQuests.Quest(Quest, [], TestQuests.Goal(11, QuestActionTypes.Photo)));
         TestCodex.Write(directory,
+        [
             TestCodex.Find(Ping, CodexObjectiveTypes.Ping, ("Target", "5")),
             TestCodex.Find(OwnDuck, CodexObjectiveTypes.Obtain, ("Item", duck)),
             TestCodex.Find(UseDuck, CodexObjectiveTypes.Use, ("Item", duck)),
             TestCodex.After(Accepted, Quest, CodexQuestSteps.Accept),
             TestCodex.After(Completed, Quest),
-            new CodexText(Unknown));
+            new CodexText(Unknown),
+            .. more,
+        ]);
         return SyntheticHost.CatalogOf(AresContent.Load(directory));
     }
 }

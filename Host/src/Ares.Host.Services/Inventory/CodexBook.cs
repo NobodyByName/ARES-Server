@@ -4,8 +4,8 @@ using Ares.Structs.Backend.Progression;
 namespace Ares.Host.Services.Inventory;
 
 /// <summary>
-/// Which texts of the Codex a player has unlocked: those saved for them, which raids, items and operators unlocked, and those of the
-/// quests they accepted or completed, which follow from their quests and are never saved.
+/// Which texts of the Codex a player has unlocked: those saved for them, which raids, items and operators unlocked, and, never
+/// saved, those everybody has from the start and those of the quests they accepted or completed.
 /// </summary>
 internal sealed class CodexBook(CodexDefinition codex)
 {
@@ -15,8 +15,8 @@ internal sealed class CodexBook(CodexDefinition codex)
     internal IReadOnlySet<int> Unlocked(IReadOnlyList<int> saved, IReadOnlyList<PlayerQuestState> quests)
     {
         Dictionary<int, string> states = quests.ToDictionary(quest => quest.QuestId, quest => quest.State);
-        return codex.Texts.Where(text => text.Quest != 0 && states.TryGetValue(text.Quest, out string? state)
-            && (text.OnAccept ? state is QuestStatuses.Accepted or QuestStatuses.Completed : state == QuestStatuses.Completed)).Select(text => text.Id).Concat(saved).ToHashSet();
+        return codex.Texts.Where(text => text.FromStart || (text.Quest != 0 && states.TryGetValue(text.Quest, out string? state)
+            && (text.OnAccept ? state is QuestStatuses.Accepted or QuestStatuses.Completed : state == QuestStatuses.Completed))).Select(text => text.Id).Concat(saved).ToHashSet();
     }
 
     /// <summary>Every text with whether the player has unlocked it, as the client gets them.</summary>

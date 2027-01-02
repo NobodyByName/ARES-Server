@@ -21,12 +21,13 @@ leave. The game itself shows the message about a new entry during the raid.
 | `relatedEntries` | The entries it links to. |
 | `blocks` | The paragraphs of an entry, each with its `textEntries`. |
 
-A text unlocks in one of two ways. A text with neither stays locked until an operator unlocks it.
+A text unlocks in one of three ways. A text with none of them stays locked until an operator unlocks it.
 
 | Field | Meaning |
 | --- | --- |
 | `unlockQuest` | The quest that unlocks it: `questId`, and `unlockOn` for whether accepting or completing it counts. |
 | `unlockObjective` | What the player has to do in a raid: `type` and `parameters`, as in the goals of [quests](quests.md#goals). |
+| `unlocked` | `true` for a text that every player has from the start. |
 
 Texts of quests unlock from the player's quests, so an account that did the quest before gets them at once. Texts for owning an
 item also unlock when the player has the item at sign-in.
@@ -52,9 +53,9 @@ open to them, from player level 15 on, and while a season runs.
 
 ## Not like the official game
 
-- What unlocks 41 texts isn't known, for example those about Speranza and the Androids. The official Codex names a quest or something to
-  do for every other text and nothing for these. Most of them are the first text of their entry, so they may be open from the start, but
-  nothing shows it. They stay locked.
+- 41 texts name no quest and nothing to do. Players are known to have 23 of them, each the first one of its entry, such as those about
+  Speranza and Shani. So these are open from the start, which is a conclusion. Nobody is known to have the other 18, such as all of those
+  about the Androids, the Hotel Panorama Azzurro and the ARC Reclaimer. They stay locked.
 - The text about the Deforester waits for a clue at the deforestation zone of Blue Gate. The game knows the clue but has it on no map.
 - 8 more texts wait for something ARES doesn't have or count yet: the Hydra, the Practice Range, the Frigate's cargo, a Supply Call Station and an item used against the Emperor.
 - How the official game counts some of the stats is a guess: damage to raiders is health and shield together, without what hits
@@ -68,7 +69,7 @@ open to them, from player level 15 on, and while a season runs.
 | --- | --- |
 | `codex <account> list` | Shows how much of each entry the player has unlocked. `list <entry>` shows its texts and what unlocks them. |
 | `codex <account> unlock <entry>` | Unlocks an entry. It also takes the id of a single text, or `all`. |
-| `codex <account> reset <entry>` | Locks it again, also with a text's id or `all`. What the player's quests unlock stays, and what their items unlock comes back at the latest at sign-in. |
+| `codex <account> reset <entry>` | Locks it again, also with a text's id or `all`. What everybody has and what the player's quests unlock stays, and what their items unlock comes back at the latest at sign-in. |
 
 An entry is named as in the game's data without `codex_entry_`, such as `alcantaradam`. The player sees the change when they
 next return to the menu.

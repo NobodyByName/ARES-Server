@@ -9,13 +9,14 @@ namespace Ares.Common.Game.Codex;
 /// <param name="Raiders">Whether it is about raiders of other squads instead of ARCs.</param>
 public sealed record CodexGoal(string Type, long Target, long Item, bool Raiders);
 
-/// <summary>A text of the Codex and what unlocks it. One with neither a goal nor a quest is not known to unlock.</summary>
+/// <summary>A text of the Codex and what unlocks it. One with neither a goal nor a quest stays locked, unless everybody has it from the start.</summary>
 /// <param name="Id">The text's id.</param>
 /// <param name="Entry">The name of its entry in the game's data, such as <c>codex_entry_wasp</c>.</param>
 /// <param name="Goal">What to do in a raid; null for nothing.</param>
 /// <param name="Quest">The quest that unlocks it; 0 for none.</param>
 /// <param name="OnAccept">Whether accepting the quest is enough.</param>
-public sealed record CodexTextDefinition(int Id, string Entry, CodexGoal? Goal, int Quest, bool OnAccept);
+/// <param name="FromStart">Whether everybody has it from the start.</param>
+public sealed record CodexTextDefinition(int Id, string Entry, CodexGoal? Goal, int Quest, bool OnAccept, bool FromStart);
 
 /// <summary>The Codex: what players can read about the world, and what unlocks it (<c>content/codex.json</c>).</summary>
 public sealed class CodexDefinition

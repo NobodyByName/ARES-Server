@@ -95,7 +95,7 @@ public sealed class CodexTexts
         {
             Title = TitleKey(entry.Id),
             PreviewText = PreviewKey(entry.Id),
-            Blocks = [.. entry.Blocks.Select(block => block with { TextEntries = [.. block.TextEntries.Select(text => text with { Text = TextKey(text.Id) })] })],
+            Blocks = [.. entry.Blocks.Select(block => block with { TextEntries = [.. block.TextEntries.Select(text => text with { Text = TextKey(text.Id), Unlocked = null })] })],
         };
     }
 

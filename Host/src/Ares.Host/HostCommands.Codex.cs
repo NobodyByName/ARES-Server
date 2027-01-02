@@ -22,7 +22,7 @@ internal sealed partial class HostCommands
         $"codex <account> {ListCodex}  Show how much of each entry of the Codex the player has unlocked",
         $"codex <account> {ListCodex} <entry>  Show the texts of an entry and what unlocks them",
         $"codex <account> {UnlockCodex} <entry>|<text id>|{AllCodex}  Unlock an entry, one of its texts or the whole Codex",
-        $"codex <account> {ResetCodex} <entry>|<text id>|{AllCodex}  Lock them again; what the player's quests unlock stays, and what their items unlock comes back",
+        $"codex <account> {ResetCodex} <entry>|<text id>|{AllCodex}  Lock them again; what everybody has and what the player's quests unlock stays, and what their items unlock comes back",
     ], (words, _, reply) => RunGuarded("Codex command", reply, services => CodexCommand(services, words, reply)), MinimumWords: 3,
         Complete: preceding => preceding switch
         {
@@ -93,6 +93,7 @@ internal sealed partial class HostCommands
         foreach ((CodexTextDefinition text, bool unlocked) in lines.Where(line => meant.Contains(line.Text.Id)))
         {
             string by = text.Goal is { } goal ? $"{goal.Type} {goal.Target.ToString(CultureInfo.InvariantCulture)} {goal.Item.ToString(CultureInfo.InvariantCulture)}"
+                : text.FromStart ? "the start, as for everybody"
                 : text.Quest == 0 ? "nothing known"
                 : $"{(text.OnAccept ? "accepting" : "completing")} quest {inventory.Catalog.Quests.FirstOrDefault(quest => quest.Id == text.Quest)?.Description.Title ?? "?"}";
             reply($"  {text.Id.ToString(CultureInfo.InvariantCulture)} of {NameOf(text)}: {(unlocked ? "unlocked" : "locked")}, by {by}");

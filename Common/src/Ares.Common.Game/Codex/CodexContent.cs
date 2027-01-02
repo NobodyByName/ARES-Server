@@ -98,7 +98,13 @@ internal static class CodexContent
             throw Wrong("has both an unlockObjective and an unlockQuest, which is not supported yet");
         }
 
-        return new CodexTextDefinition(text.Id, entry.HumanId, objective.Type.Length > 0 ? Goal(objective, Wrong) : null, quest.QuestId, quest.UnlockOn == CodexQuestSteps.Accept);
+        bool fromStart = text.Unlocked == true;
+        if (fromStart && (objective.Type.Length > 0 || quest.QuestId != 0))
+        {
+            throw Wrong("is unlocked from the start and can't have an unlockObjective or an unlockQuest too");
+        }
+
+        return new CodexTextDefinition(text.Id, entry.HumanId, objective.Type.Length > 0 ? Goal(objective, Wrong) : null, quest.QuestId, quest.UnlockOn == CodexQuestSteps.Accept, fromStart);
 
         AresContentException Wrong(string problem) => invalid($"text {text.Id} of {entry.HumanId} {problem}");
     }

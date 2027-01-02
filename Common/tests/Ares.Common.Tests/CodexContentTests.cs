@@ -27,14 +27,17 @@ public sealed class CodexContentTests : IDisposable
             TestCodex.Find(1, CodexObjectiveTypes.KillEnemy, ("Target", "-5"), ("Item", "6"), ("POIVolume", "")),
             TestCodex.Find(2, CodexObjectiveTypes.Damage, ("Target", ""), ("EnemyTargetType", "2"), ("ExcludeSquadDamage", "false")),
             TestCodex.After(3, 77, CodexQuestSteps.Accept),
-            new CodexText(4)));
+            new CodexText(4),
+            new CodexText(5) { Unlocked = true }));
 
-        Assert.Equal([1, 2, 3, 4], codex.Texts.Select(text => text.Id));
+        Assert.Equal([1, 2, 3, 4, 5], codex.Texts.Select(text => text.Id));
         Assert.Equal(new CodexGoal(CodexObjectiveTypes.KillEnemy, -5, 6, Raiders: false), codex.ById[1].Goal);
         Assert.Equal(new CodexGoal(CodexObjectiveTypes.Damage, 0, 0, Raiders: true), codex.ById[2].Goal);
         Assert.Equal((null, 77, true), (codex.ById[3].Goal, codex.ById[3].Quest, codex.ById[3].OnAccept));
         Assert.Equal((null, 0), (codex.ById[4].Goal, codex.ById[4].Quest));
         Assert.Equal(TestCodex.EntryOf(4), codex.ById[4].Entry);
+        Assert.Equal([5], codex.Texts.Where(text => text.FromStart).Select(text => text.Id));
+        Assert.DoesNotContain("\"unlocked\"", JsonSerializer.Serialize(codex.Table), StringComparison.Ordinal);
     }
 
     [Fact]
@@ -48,6 +51,7 @@ public sealed class CodexContentTests : IDisposable
         Refused("must name what it is about", TestCodex.Table(TestCodex.Find(1, CodexObjectiveTypes.Ping)));
         Refused("must have an unlockOn", TestCodex.Table(TestCodex.After(1, 77, "FAIL")));
         Refused("both an unlockObjective and an unlockQuest", TestCodex.Table(TestCodex.Find(1, CodexObjectiveTypes.Extract) with { UnlockQuest = new CodexUnlockQuest(77, CodexQuestSteps.Accept) }));
+        Refused("unlocked from the start", TestCodex.Table(TestCodex.After(1, 77) with { Unlocked = true }));
         Refused("categories[0] must not be null", new CodexTable([null!]));
     }
 
@@ -99,6 +103,8 @@ public sealed class CodexContentTests : IDisposable
 
         Assert.Equal((92, 247), (content.Codex.Texts.DistinctBy(text => text.Entry).Count(), content.Codex.Texts.Count));
         Assert.All(content.Codex.Texts.Where(text => text.Quest != 0), text => Assert.Contains(text.Quest, quests));
+        Assert.Equal(["codex_entry_arcreclaimer", "codex_entry_androids", "codex_entry_hotelpanoramaazzurro"], content.Codex.Texts.GroupBy(text => text.Entry)
+            .Where(entry => entry.All(text => text is { FromStart: false, Goal: null, Quest: 0 })).Select(entry => entry.Key));
         Assert.Equal(14, content.CodexTexts.Languages.Count());
         string[] keys = [.. content.CodexTexts.Of("en").Select(text => text.Key)];
         Assert.All(content.CodexTexts.Languages, language => Assert.Equal(keys, content.CodexTexts.Of(language).Select(text => text.Key)));

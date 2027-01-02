@@ -11986,8 +11986,8 @@ globalThis.AresContent = {
                 {
                   "name": "Murteta",
                   "technical": "Codex_Toledo_Murteta",
-                  "status": "missing",
-                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
+                  "status": "present",
+                  "note": "Open from the start for every player. Not yet shown in a live run."
                 },
                 {
                   "name": "OTTM",
@@ -12010,8 +12010,8 @@ globalThis.AresContent = {
                 {
                   "name": "Speranza",
                   "technical": "Codex_Toledo_Speranza",
-                  "status": "missing",
-                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
+                  "status": "present",
+                  "note": "Open from the start for every player. Not yet shown in a live run."
                 },
                 {
                   "name": "Supply Drops",
@@ -12046,8 +12046,8 @@ globalThis.AresContent = {
                 {
                   "name": "Vaulto",
                   "technical": "Codex_Toledo_Vaulto",
-                  "status": "missing",
-                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
+                  "status": "present",
+                  "note": "Open from the start for every player. Not yet shown in a live run."
                 }
               ]
             },
@@ -12216,8 +12216,8 @@ globalThis.AresContent = {
                 {
                   "name": "Candleberry Banquet",
                   "technical": "Codex_WinterEvent",
-                  "status": "missing",
-                  "note": "The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command."
+                  "status": "present",
+                  "note": "Open from the start for every player. Not yet shown in a live run."
                 }
               ]
             }

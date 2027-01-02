@@ -56,6 +56,7 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   `loot-spawn.json` of your own leaves them out until its `spawnerClasses` lists them.
 - Raiders find [door keys](docs/content-files/loot.md#door-keys) while looting, each on its own map. Blue Gate and Stella Montis have
   none yet. A `loot-contents.json` of your own gets them with a `keys` section.
+- 23 texts of the [Codex](docs/content-files/codex.md) that nobody could unlock, such as the one about Speranza, are open from the start.
 
 ### Good to know
 

@@ -94,17 +94,17 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 | <a id="content-root-12-1-2-4"></a>Ferrovia | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-5"></a>Field Depot | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-6"></a>Food Cultivation | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-2-7"></a>Murteta | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
+| <a id="content-root-12-1-2-7"></a>Murteta | Present | Open from the start for every player. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-8"></a>OTTM | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-9"></a>Outpost | Present | Moving in unlocks one text, and the Research Station the other. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-10"></a>Raider Hatches | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-2-11"></a>Speranza | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
+| <a id="content-root-12-1-2-11"></a>Speranza | Present | Open from the start for every player. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-12"></a>Supply Drops | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-13"></a>The Backyard | Not implemented | Unlocks from a visit to the Practice Range, which no raid map has. Unlock it with the codex command. |
 | <a id="content-root-12-1-2-14"></a>The Raiders | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-15"></a>The Tubes | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
 | <a id="content-root-12-1-2-16"></a>Toledo | Present | Unlocks from quests and from what players do in raids, except for texts whose trigger is not known or not in raids yet. Not yet shown in a live run. |
-| <a id="content-root-12-1-2-17"></a>Vaulto | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
+| <a id="content-root-12-1-2-17"></a>Vaulto | Present | Open from the start for every player. Not yet shown in a live run. |
 
 <a id="content-root-12-1-3"></a>
 
@@ -157,4 +157,4 @@ Each small cell is one content piece, coloured by [status](../README.md#statuses
 
 | Content | Status | Details |
 | --- | --- | --- |
-| <a id="content-root-12-1-6-0"></a>Candleberry Banquet | Not implemented | The official Codex names nothing that unlocks it, unlike most others. Unlock it with the codex command. |
+| <a id="content-root-12-1-6-0"></a>Candleberry Banquet | Present | Open from the start for every player. Not yet shown in a live run. |
