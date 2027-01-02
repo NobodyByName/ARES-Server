@@ -109,7 +109,10 @@ public sealed class WeaponTests
         session.Sent.Clear();
         session.Service(100.5);
         Dictionary<int, PendulumSlot> moved = session.PawnFrame(linked);
-        Assert.Equal(itemGuid, ItemReference(moved, WeaponProtocol.FirstWeaponSlot + 1));
+        // The gun keeps its node, which the second weapon slot names now.
+        Assert.Equal(((ulong)WeaponProtocol.NoItemHandle, (ulong)WeaponProtocol.FirstWeaponSlot),
+            (Inventory(moved, WeaponProtocol.InventoryPrimaryField), Inventory(moved, WeaponProtocol.InventorySecondaryField)));
+        Assert.Equal(itemGuid, ItemReference(moved, WeaponProtocol.FirstWeaponSlot));
         return;
 
         static ulong Inventory(Dictionary<int, PendulumSlot> frame, int field) => PendulumCodec.Integer(

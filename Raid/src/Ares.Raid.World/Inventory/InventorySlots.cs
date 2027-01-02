@@ -1,81 +1,87 @@
 using Ares.Structs.Game.Inventory;
-using Ares.Structs.Game.Movement;
 using Ares.Structs.Game.Pendulum;
 
 namespace Ares.Raid.World.Inventory;
 
 /// <summary>
-/// The slots and pages the nodes of a character's guns and quick-use items take in the character state, after the
-/// variables it always has. A kind of gun decides how many pages its node takes, so a slot's position follows from what the
-/// slots before it hold. A slot keeps its pages once a node laid it out, also while it is empty.
+/// The slots and pages the nodes of a character's guns and quick-use items take in the character state, after the variables
+/// it always has. A character without either has none. A new node takes the lowest slot that no other node holds and that was
+/// laid out with its size, else a new one on the pages after the others. A slot keeps its place and size once it is laid out,
+/// also while it is empty, so a gun can lie after a quick-use item that was there first.
 /// </summary>
 public sealed class InventorySlots
 {
     private const int GunSlots = 2;
 
-    private static readonly int s_firstSlot = PawnBlackboard.InitialState.Max(variable => variable.Slot) + 1;
+    private readonly int?[] _guns = new int?[GunSlots];
 
-    private readonly int[] _gunPages = new int[GunSlots];
-    private readonly bool[] _holdsGun = new bool[GunSlots];
-    private readonly List<(int Slot, int Pages, uint From)> _items = [];
+    // The slots laid out so far, in order from the first weapon slot on, each from the frame its first node starts.
+    private readonly List<(int Position, int Pages, uint From)> _laidOut = [];
 
-    /// <summary>Notes what a weapon slot holds.</summary>
-    /// <param name="index">The weapon slot, from 0.</param>
-    /// <param name="node">The node of its gun, or null while it is empty.</param>
-    public void SetGun(int index, FirearmNodeLayout? node)
+    /// <summary>Notes what the weapon slots hold. A gun takes a slot, and keeps it while its weapon slot holds one of the same size.</summary>
+    /// <param name="nodes">The node of each weapon slot's gun, or null while it is empty.</param>
+    /// <param name="held">Whether a quick-use item's node holds a slot.</param>
+    public void SetGuns(IReadOnlyList<FirearmNodeLayout?> nodes, Func<int, bool> held)
     {
-        _holdsGun[index] = node is not null;
-        _gunPages[index] = node?.Pages ?? _gunPages[index];
+        // What no longer fits is let go first: a gun that moves to the other weapon slot finds its own slot free.
+        for (int index = 0; index < GunSlots; index++)
+        {
+            if (_guns[index] is { } slot && nodes[index]?.Pages != Entry(slot).Pages)
+            {
+                _guns[index] = null;
+            }
+        }
+
+        for (int index = 0; index < GunSlots; index++)
+        {
+            if (nodes[index] is { } node)
+            {
+                _guns[index] ??= Free(node.Pages, 0, held);
+            }
+        }
     }
 
-    /// <summary>Whether a slot holds a gun's node.</summary>
-    public bool HoldsGun(int slot) => slot is >= WeaponProtocol.FirstWeaponSlot and < WeaponProtocol.FirstWeaponSlot + GunSlots && _holdsGun[slot - WeaponProtocol.FirstWeaponSlot];
-
-    /// <summary>The first page of a weapon slot's node; a first weapon slot that never held a gun leaves one page free.</summary>
+    /// <summary>The slot of the gun in a weapon slot, or null while it is empty.</summary>
     /// <param name="index">The weapon slot, from 0.</param>
-    public int GunPosition(int index) => WeaponProtocol.FirstWeaponPosition + _gunPages.Take(index).Sum(pages => Math.Max(1, pages));
+    public int? Gun(int index) => _guns[index];
 
-    /// <summary>The first page of a quick-use item's node.</summary>
-    /// <param name="slot">A slot <see cref="Allocate"/> gave.</param>
-    public int ItemPosition(int slot)
-    {
-        // The first weapon slot always has a node, even for a raider who never held a gun. A client whose item shares its page
-        // crashes when it reads the weapon slot after the item.
-        int last = Math.Max(0, Array.FindLastIndex(_gunPages, pages => pages > 0));
-        return GunPosition(last + 1) + _items.TakeWhile(entry => entry.Slot != slot).Where(entry => !HoldsGun(entry.Slot)).Sum(entry => entry.Pages);
-    }
+    /// <summary>The first page of a slot's node.</summary>
+    /// <param name="slot">A slot of a gun or one <see cref="Allocate"/> gave.</param>
+    public int Position(int slot) => Entry(slot).Position;
 
-    /// <summary>
-    /// A slot for a new quick-use item node: the lowest one after the guns that no node holds and that an earlier node of
-    /// the same size laid out, if any, else a new one on the pages after every other slot.
-    /// </summary>
+    /// <summary>A slot for a new quick-use item node.</summary>
     /// <param name="pages">Pages the node takes.</param>
     /// <param name="frame">The node's first frame.</param>
     /// <param name="held">Whether another quick-use item's node holds a slot.</param>
     /// <returns>The slot.</returns>
-    public int Allocate(int pages, uint frame, Func<int, bool> held)
-    {
-        int last = _holdsGun.AsSpan().LastIndexOf(true);
-        int slot = last >= 0 ? WeaponProtocol.FirstWeaponSlot + last + 1 : s_firstSlot;
-        while (held(slot) || _items.Any(entry => entry.Slot == slot && entry.Pages != pages))
-        {
-            slot++;
-        }
+    public int Allocate(int pages, uint frame, Func<int, bool> held) => Free(pages, frame, held);
 
-        if (_items.TrueForAll(entry => entry.Slot != slot))
-        {
-            _items.Add((slot, pages, frame));
-        }
-
-        return slot;
-    }
-
-    /// <summary>Slots earlier quick-use item nodes laid out that hold no node, in slot order.</summary>
+    /// <summary>The slots laid out that hold no node, in slot order.</summary>
     /// <param name="frame">The frame.</param>
     /// <param name="held">Whether a quick-use item's node holds a slot at the frame.</param>
     public IReadOnlyList<PendulumSlot> Empty(uint frame, Func<int, bool> held) =>
     [
-        .. _items.Where(entry => entry.From <= frame && !HoldsGun(entry.Slot) && !held(entry.Slot)).OrderBy(entry => entry.Slot)
-            .Select(entry => new PendulumSlot(entry.Slot, ItemPosition(entry.Slot), entry.Pages, null, [])),
+        .. _laidOut.Select((entry, index) => (Slot: WeaponProtocol.FirstWeaponSlot + index, Entry: entry))
+            .Where(laid => laid.Entry.From <= frame && !_guns.Contains(laid.Slot) && !held(laid.Slot))
+            .Select(laid => new PendulumSlot(laid.Slot, laid.Entry.Position, laid.Entry.Pages, null, [])),
     ];
+
+    private (int Position, int Pages, uint From) Entry(int slot) => _laidOut[slot - WeaponProtocol.FirstWeaponSlot];
+
+    private int Free(int pages, uint frame, Func<int, bool> held)
+    {
+        int slot = WeaponProtocol.FirstWeaponSlot;
+        int end = slot + _laidOut.Count;
+        while (slot < end && (Entry(slot).Pages != pages || _guns.Contains(slot) || held(slot)))
+        {
+            slot++;
+        }
+
+        if (slot == end)
+        {
+            _laidOut.Add((_laidOut.Count == 0 ? WeaponProtocol.FirstWeaponPosition : _laidOut[^1].Position + _laidOut[^1].Pages, pages, frame));
+        }
+
+        return slot;
+    }
 }
