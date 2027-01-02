@@ -1,3 +1,4 @@
+using Ares.Common.Game.Content;
 using Ares.Common.Testing;
 using Ares.Structs.Core.Geometry;
 using Ares.Structs.Game.Enemies;
@@ -109,7 +110,7 @@ public sealed class WalkSuiteTests
         WalkPlace alone = pushed with { Pushes = [] };
 
         // One that only stands goes at least 30 centimetres to its right.
-        WalkCandidate stands = WalkCandidate.Learned("stands", new WalkLesson().Unlearned(leaper));
+        WalkCandidate stands = WalkCandidate.Learned("stands", new ArcWalkLesson().Unlearned(leaper));
         Assert.InRange(Aside(stands, pushed) - Aside(stands, alone), 30, 300);
         Assert.Equal(Aside(WalkCandidate.Computed(), alone), Aside(WalkCandidate.Computed(), pushed));
         return;

@@ -20,7 +20,8 @@ public sealed record ContentLayerFile(string Layer, string File, int Changes);
 
 /// <summary>
 /// The content folder with layers of changes on top. A later layer wins. The merged content is written to a folder of its own, which
-/// every Raid can read like any content folder; without a change there is none and the content folder itself is used.
+/// every Raid can read like any content folder; without a change there is none and the content folder itself is used. The walks of ARCs
+/// (<see cref="AresContent.OwnWalks"/>) are no JSON to merge: a layer replaces or adds whole ones.
 /// </summary>
 /// <param name="contentDirectory">The content folder (<c>content-dir</c>), or null when none is set.</param>
 /// <param name="layers">The layers, the one that wins last.</param>
@@ -137,10 +138,11 @@ public sealed class ContentLayers(string? contentDirectory, IReadOnlyList<Conten
             files.RemoveAll(file => file.StartsWith($"{other}/", StringComparison.Ordinal));
         }
 
+        files.RemoveAll(ArcOwnWalks.Holds);
         return files.Find(file => !AresContent.FileNames.Contains(file, StringComparer.Ordinal)) is { } unknown
             ? throw new AresContentException($"{layer.Name}: {Path.Combine(layer.Directory, unknown)}: this ARES has no content file {unknown}. "
                 + "A file of changes has the name and the folder of the content file it changes.")
-            : files;
+            : [.. files, .. ArcOwnWalks.FilesOf(layer.Directory, (file, problem) => new AresContentException($"{layer.Name}: {Path.Combine(layer.Directory, file)}: {problem}"))];
     }
 
     private static List<string> JsonFiles(string directory) =>
@@ -155,7 +157,8 @@ public sealed class ContentLayers(string? contentDirectory, IReadOnlyList<Conten
         try
         {
             DeleteMerged();
-            foreach (string file in JsonFiles(contentDirectory!))
+            WriteWalks(count);
+            foreach (string file in JsonFiles(contentDirectory!).Where(static file => !ArcOwnWalks.Holds(file)))
             {
                 string source = Path.Combine(contentDirectory!, file);
                 string target = Path.Combine(_merged, file);
@@ -174,6 +177,33 @@ public sealed class ContentLayers(string? contentDirectory, IReadOnlyList<Conten
         catch (Exception error) when (error is IOException or UnauthorizedAccessException)
         {
             throw new AresContentException($"Cannot merge the content into {_merged}: {error.Message}", error);
+        }
+    }
+
+    // A walk is not merged: the one of the last layer that has it is taken, with both of its files.
+    private void WriteWalks(int count)
+    {
+        foreach (string file in ArcOwnWalks.FilesOf(contentDirectory!, (file, problem) => new AresContentException($"{Path.Combine(contentDirectory!, file)}: {problem}")))
+        {
+            Put(Path.Combine(contentDirectory!, file), file);
+        }
+
+        foreach (ChangedLayer layer in _changed.Take(count))
+        {
+            foreach (string file in layer.Files.Where(ArcOwnWalks.Holds))
+            {
+                Put(layer.PathOf(file), file);
+                _files.Add(new ContentLayerFile(layer.Layer.Name, file, 1));
+            }
+        }
+
+        return;
+
+        void Put(string source, string file)
+        {
+            string target = Path.Combine(_merged, file);
+            Directory.CreateDirectory(Path.GetDirectoryName(target)!);
+            File.Copy(source, target, overwrite: true);
         }
     }
 

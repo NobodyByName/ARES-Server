@@ -37,7 +37,7 @@ public sealed class RaidGameData
     /// <param name="settings">The plain raid values; <see cref="RaidSettings.Default"/> by default.</param>
     /// <param name="appliedSkills">A tag of each character skill the raids act on; <see cref="AppliedSkills.Tags"/> by default.</param>
     /// <param name="questTargets">What the numbers in the goals of quests stand for; the game data's by default.</param>
-    /// <param name="weights">Reads the weights of a way of walking ARCs learned; without, none walks that way.</param>
+    /// <param name="weights">Reads the weights of a way of walking the game data holds; without, none walks that way.</param>
     /// <exception cref="AresContentException">The content does not fit the game data.</exception>
     /// <exception cref="GameDataException">The game data has no damage model for an ARC the servers spawn, lacks an experience category, or lacks a skill the raids act on.</exception>
     public RaidGameData(GameDataSet data, MapData map, AresContent content, RaidSettings? settings = null, IReadOnlyList<string>? appliedSkills = null,
@@ -71,7 +71,7 @@ public sealed class RaidGameData
         Dictionary<ArcClass, ArcProfile> arcs = known.ToDictionary(pair => pair.Key,
             pair => pair.Value.Movement is ArcWalkingProfile walking && !CanWalk(data, map, pair.Key, walking) ? pair.Value with { Movement = null } : pair.Value);
         OnboardingArcs.Adapt(map.Onboarding, data.EnemyTables, arcs);
-        ArcBuilds = arcs.ToDictionary(pair => pair.Key, pair => ArcBuild.From(data, pair.Key, pair.Value) with { Gaits = GaitsOf(data, pair.Key, pair.Value, weights) });
+        ArcBuilds = arcs.ToDictionary(pair => pair.Key, pair => ArcBuild.From(data, pair.Key, pair.Value) with { Gaits = GaitsOf(data, content, pair.Key, pair.Value, weights) });
         MissingWalkers = [.. arcs.Where(pair => pair.Value.Movement is null && content.ArcProfiles[pair.Key].Movement is not null
             && ArcSpawners.Any(spawner => spawner.EnemyTypes.Contains(pair.Key.EnemyType))).Select(pair => pair.Key)];
         ArcPopulation = new ArcPopulationData(content.ArcPopulation.For(Map.WorldName), ArcSpawners, Map.ArcSpawnNodes, data.EnemyTables, data.ArcSpawnCosts, Map.SplinePaths, arcs);
@@ -109,8 +109,12 @@ public sealed class RaidGameData
         Skills = new AppliedSkills(data.Skills, appliedSkills ?? AppliedSkills.Tags.Where(tag => tag != GameNames.SkillTags.BullRush || data.Movement.Ram is not null));
     }
 
-    /// <summary>The ARCs that are to walk as they learned to, but walk by their profile because the game data does not hold how.</summary>
+    /// <summary>The ARCs that are to walk as they learned to, but walk by their profile because neither the game data nor the content holds how.</summary>
     public IReadOnlyList<ArcClass> UntrainedWalkers => [.. ArcBuilds.Where(static pair => pair.Value is { Profile.Movement: ArcWalkingProfile { Trained: true }, Gaits: null }).Select(static pair => pair.Key)];
+
+    /// <summary>The ARCs that walk as they learned to with ARES's own training, and which of their walks they use for what.</summary>
+    public IReadOnlyDictionary<ArcClass, IReadOnlyDictionary<ArcWalkUse, ArcWalkUse>> OwnWalks =>
+        ArcBuilds.Where(static pair => pair.Value.Gaits?.Own is not null).ToDictionary(static pair => pair.Key, static pair => pair.Value.Gaits!.Own!);
 
     /// <summary>The loaded game data.</summary>
     public GameDataSet Data { get; }
@@ -280,11 +284,21 @@ public sealed class RaidGameData
     /// <returns>True when a Frigate comes to the map without them.</returns>
     public bool LacksFrigateContainers(RoundConfiguration? condition) => !Map.FrigatePoses.IsEmpty && condition is { Frigate.Containers: null };
 
-    // The ways of walking an ARC learned; null for one that is to walk by its profile, and where the game data does not hold them.
-    private static ArcTrainedGaits? GaitsOf(GameDataSet data, ArcClass arc, ArcProfile profile, Func<ArcTrainedWalk, float[]>? weights) =>
-        profile.Movement is ArcWalkingProfile { Trained: true } && weights is not null && data.ArcWalkers.ByClass.GetValueOrDefault(arc.Class.Class) is { } walker
-            ? ArcTrainedGaits.Of(walker, data.ArcTrainedWalks.ByClass[arc.Class.Class].Select(walk => new ArcTrainedStep(walk, new ArcWalkNetwork(walk, weights(walk)))))
-            : null;
+    // The ways of walking an ARC learned; null for one that is to walk by its profile, and where neither the game data nor the content holds them.
+    private static ArcTrainedGaits? GaitsOf(GameDataSet data, AresContent content, ArcClass arc, ArcProfile profile, Func<ArcTrainedWalk, float[]>? weights)
+    {
+        if (profile.Movement is not ArcWalkingProfile { Trained: true } walking || data.ArcWalkers.ByClass.GetValueOrDefault(arc.Class.Class) is not { } walker)
+        {
+            return null;
+        }
+
+        return walking.OwnWalks ? Own() ?? Game() : Game() ?? Own();
+
+        ArcTrainedGaits? Own() => ArcTrainedGaits.OfOwn(walker, content.OwnWalks[arc], walking.Rough);
+
+        ArcTrainedGaits? Game() => weights is null ? null
+            : ArcTrainedGaits.Of(walker, data.ArcTrainedWalks.ByClass[arc.Class.Class].Select(walk => new ArcTrainedStep(walk, new ArcWalkNetwork(walk, weights(walk)))));
+    }
 
     // An ARC that walks on its legs is too wide for the ways of a smaller one.
     private static bool CanWalk(GameDataSet data, MapData map, ArcClass arc, ArcWalkingProfile profile)

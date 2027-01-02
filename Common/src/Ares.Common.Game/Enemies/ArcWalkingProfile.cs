@@ -35,8 +35,17 @@ public sealed record ArcWalkingProfile(double BodyRadius, double Mass, double He
     /// <summary>How far it leans to the outside of a turn, in degrees for each degree per second it turns.</summary>
     public double Lean { get; init; }
 
-    /// <summary>Whether it walks by the networks the game's own ARC learned to walk with, where the game data holds them, and not by the numbers here.</summary>
+    /// <summary>
+    /// Whether it walks by networks that learned to, and not by the numbers here: those the game's own ARC learned to walk with, where the game
+    /// data holds them, or those of ARES's own training, where the content holds them.
+    /// </summary>
     public bool Trained { get; init; }
+
+    /// <summary>Whether it takes those of ARES's own training even where the game data holds the game's.</summary>
+    public bool OwnWalks { get; init; }
+
+    /// <summary>What counts as rough ground for an ARC with a walk of its own for that.</summary>
+    public ArcRoughGround Rough { get; init; } = new();
 
     /// <summary>The head that turns on its body, or null for an ARC that looks where its body faces.</summary>
     public ArcTurningHead? Head { get; init; }
@@ -65,6 +74,17 @@ public sealed record ArcTurningHead(string Bone, double TurnRate, double GunTilt
     /// <summary>How far it hangs to its right while the ARC staggers, in degrees, to its left below zero; zero for one that does not hang.</summary>
     public double SlumpDegrees { get; init; }
 }
+
+/// <summary>
+/// When an ARC goes over from its walk for even ground to the one for rough ground. What counts is how far the ground around it is off an
+/// even plane, so a slope is not rough. In between both decide together.
+/// </summary>
+/// <param name="From">Up to here only the walk for even ground decides, in centimetres.</param>
+/// <param name="To">From here on only the one for rough ground does, in centimetres.</param>
+/// <param name="Reach">How far around its middle the ground counts, in centimetres.</param>
+/// <param name="OverSeconds">How long it takes to go over to the walk for rough ground.</param>
+/// <param name="BackSeconds">How long it takes to come back.</param>
+public sealed record ArcRoughGround(double From = 3, double To = 5, double Reach = 500, double OverSeconds = 0.2, double BackSeconds = 1.7);
 
 /// <summary>Where one foot stands, as seen from above, and when it steps.</summary>
 /// <param name="Bone">The bone of the leg's lower part.</param>

@@ -1,5 +1,6 @@
 {
   "about": "A Leaper that gets over hard ground, made up and of the maps, which gets harder for whoever gets along. It starts on level ground. It isn't made to look calm there: leaper-walk is.",
+  "use": "rough",
   "seed": 1,
   "pupils": 2048,
   "decisions": 90,

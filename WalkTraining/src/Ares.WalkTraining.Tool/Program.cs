@@ -1,6 +1,7 @@
 using System.Globalization;
 using System.Text;
 using System.Text.Json;
+using Ares.Common.Game.Content;
 using Ares.Structs.Game.Enemies;
 using Ares.WalkTraining;
 using Ares.WalkTraining.Learning;
@@ -53,7 +54,7 @@ WalkData data = WalkData.Load(folder);
 
 // A walk or a lesson says who it is for.
 string? told = options.GetValueOrDefault("--lesson") ?? options.GetValueOrDefault("--walk");
-WalkLesson? lesson = told is null ? null : WalkLesson.Parse(File.ReadAllText(told));
+ArcWalkLesson? lesson = told is null ? null : ArcWalkLesson.Parse(File.ReadAllText(told));
 string who = options.GetValueOrDefault("--arc") ?? lesson?.Arc ?? Arcs.Leaper.Name;
 if (Arcs.Find(who) is not { } arc)
 {
@@ -62,7 +63,7 @@ if (Arcs.Find(who) is not { } arc)
 }
 
 WalkSubject subject = WalkSubject.Of(arc, data.Game, data.Content).At(Number("--pace", (int)(lesson?.Pace ?? 0)));
-WalkCandidate walk = options.TryGetValue("--walk", out string? learned) ? WalkCandidate.Learned(Path.GetFileNameWithoutExtension(learned), WalkLesson.Load(subject, learned)) : WalkCandidate.Computed();
+WalkCandidate walk = options.TryGetValue("--walk", out string? learned) ? WalkCandidate.Learned(Path.GetFileNameWithoutExtension(learned), WalkLessons.Load(subject, learned)) : WalkCandidate.Computed();
 switch (args[0])
 {
     case "measure":

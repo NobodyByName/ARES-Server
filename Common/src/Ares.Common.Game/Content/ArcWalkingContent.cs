@@ -25,7 +25,17 @@ internal sealed record ArcWalkingDocument(
     [property: JsonPropertyName("rise")] double Rise = 0,
     [property: JsonPropertyName("lean")] double Lean = 0,
     [property: JsonPropertyName("maneuvers")] ArcManeuverDocument? Maneuvers = null,
-    [property: JsonPropertyName("trained")] bool Trained = false);
+    [property: JsonPropertyName("trained")] bool Trained = false,
+    [property: JsonPropertyName("ownWalks")] bool OwnWalks = false,
+    [property: JsonPropertyName("rough")] ArcRoughGroundDocument? Rough = null);
+
+/// <summary>What is rough ground for a walking ARC (see <see cref="ArcRoughGround"/>).</summary>
+internal sealed record ArcRoughGroundDocument(
+    [property: JsonPropertyName("from")] double From,
+    [property: JsonPropertyName("to")] double To,
+    [property: JsonPropertyName("reach")] double Reach,
+    [property: JsonPropertyName("overSeconds")] double OverSeconds,
+    [property: JsonPropertyName("backSeconds")] double BackSeconds);
 
 /// <summary>The head of a walking ARC that turns on its body (see <see cref="ArcTurningHead"/>).</summary>
 internal sealed record ArcTurningHeadDocument(
@@ -111,6 +121,11 @@ internal static class ArcWalkingContent
             throw invalid($"{name} walking: belly must be positive, ankleHeight zero or more, and both below height");
         }
 
+        if (row.Rough is { } uneven && !(uneven is { From: >= 0, To: < double.PositiveInfinity, Reach: > 0 and < double.PositiveInfinity, OverSeconds: > 0, BackSeconds: > 0 } && uneven.To > uneven.From))
+        {
+            throw invalid($"{name} walking.rough: from must be zero or more, to above from, and reach, overSeconds and backSeconds positive");
+        }
+
         return new ArcWalkingProfile(row.BodyRadius, row.Mass, row.Height, row.IdleSpeed, row.AlertSpeed, row.ChaseSpeed, row.Acceleration, row.TurnRate, row.StopDistance, row.ReplanSeconds,
             [.. stance.Select(foot => new ArcFootStance(foot.Bone, foot.Forward, foot.Right, foot.Phase))],
             [.. strides.Select(step => new ArcStrideStep(step.Speed, step.Seconds, step.Standing, step.Lift, step.Bob, step.Sway))],
@@ -122,6 +137,8 @@ internal static class ArcWalkingContent
             Rise = row.Rise,
             Lean = row.Lean,
             Trained = row.Trained,
+            OwnWalks = row.OwnWalks,
+            Rough = row.Rough is { } rough ? new ArcRoughGround(rough.From, rough.To, rough.Reach, rough.OverSeconds, rough.BackSeconds) : new ArcRoughGround(),
             Head = row.Head is { } head ? new ArcTurningHead(head.Bone, head.TurnRate, head.GunTilt) { SlumpDegrees = head.SlumpDegrees } : null,
             Maneuvers = row.Maneuvers is { } maneuvers ? ArcManeuverContent.Profile(name, maneuvers, row.StopDistance, invalid) : null,
         };

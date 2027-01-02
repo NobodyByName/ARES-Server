@@ -11,8 +11,7 @@ namespace Ares.Raid.World.Enemies.Movement.Trained;
 /// </summary>
 internal sealed class ArcWalkSenses
 {
-    private const int GoalValues = 4;
-    private const int TouchValues = 7;
+    private const int GoalValues = ArcGoalSense.Values;
     private const double Degrees = 180 / Math.PI;
 
     // The units a network measures a touch and a speed in.
@@ -76,21 +75,6 @@ internal sealed class ArcWalkSenses
         _goals = new double[GoalValues * walks.Max(walk => walk.Senses.OfType<ArcGoalSense>().Select(goal => goal.Frames).DefaultIfEmpty(1).Max())];
         Remember();
     }
-
-    /// <summary>How many values the senses of a way of walking give for a body.</summary>
-    /// <param name="walk">The way of walking.</param>
-    /// <param name="limbs">How many legs the ARC has.</param>
-    /// <returns>The count; it differs from what the network reads when the network is for another body.</returns>
-    public static int Count(ArcTrainedWalk walk, int limbs) => walk.Senses.Sum(sense => sense switch
-    {
-        ArcMotionSense motion => 9 + (limbs * 28) + (motion.Touches ? 1 + (2 * limbs) : 0),
-        ArcTouchSense => 9 + (TouchValues * (1 + (2 * limbs))),
-        ArcPaceSense pace => 1 + (pace.Way ? 3 : 0) + (pace.Facing ? 3 : 0),
-        ArcBehaviorSense behavior => behavior.Behaviors.Length,
-        ArcGoalSense goal => GoalValues * ((goal.Place ? goal.Frames : 0) + (goal.Focus ? 1 : 0)),
-        ArcActionSense => walk.Actions,
-        _ => 1,
-    });
 
     /// <summary>Forgets how it has been doing on its way, for another way of walking.</summary>
     public void Change()

@@ -230,8 +230,21 @@ foreach (ArcClass arc in raidData.UntrainedWalkers)
 {
     log.Write(new JsonObject
     {
-        ["warning"] = "ARC walks by the numbers in its file: the game data does not hold how it learned to walk",
+        ["warning"] = "ARC walks by the numbers in its file: neither the game data nor the content holds how it learned to walk",
         ["arc"] = arc.Name,
+    });
+}
+
+foreach ((ArcClass arc, IReadOnlyDictionary<ArcWalkUse, ArcWalkUse> uses) in raidData.OwnWalks)
+{
+    log.Write(new JsonObject
+    {
+        ["own_walks"] = arc.Name,
+        ["walk"] = ArcOwnWalks.NameOf(uses[ArcWalkUse.Walk]),
+        ["rough"] = ArcOwnWalks.NameOf(uses[ArcWalkUse.Rough]),
+        ["stand"] = ArcOwnWalks.NameOf(uses[ArcWalkUse.Stand]),
+        ["run"] = uses.TryGetValue(ArcWalkUse.Run, out ArcWalkUse run) ? ArcOwnWalks.NameOf(run) : "none, so it gets no faster than it walks",
+        ["lost_leg"] = uses.TryGetValue(ArcWalkUse.LostLeg, out ArcWalkUse lostLeg) ? ArcOwnWalks.NameOf(lostLeg) : "none, so it goes on as with all its legs",
     });
 }
 

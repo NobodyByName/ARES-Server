@@ -78,6 +78,7 @@ Don't take out a limited offer that players already bought:
 - **All other lists** are replaced whole: a price, a reward, tags, places, the kits of the free loadout. Write the full list.
 - **`"$remove": true`** takes out the entry it stands in. It also takes out a single value, such as an optional field or the
   loot of one ARC: `"arcs": { "DA_EnemyType_Tick": { "$remove": true } }`.
+- **Walks** in `walks/` are not merged. Yours takes the place of the whole walk with the same name, [with both of its files](arc-movement.md#walks-trained-with-ares).
 - To switch a price between items and scrap value, write the whole `cost`, with its `discriminant`.
 
 | List | File | Entries are found by |
@@ -121,7 +122,7 @@ my-changes: /srv/ares/my-changes/trader-offers.json: [offerId 5]: $remove has no
 This can also happen after an update, when ARES renamed or dropped something you change. Nothing is lost: compare your
 file with the new one in `content/`, and correct or delete the entry it names.
 
-Files that don't end in `.json` are ignored, so you can keep notes or backups in the folder.
+Files that don't end in `.json` are ignored, and in `walks/` those that don't end in `.weights` either, so you can keep notes or backups in the folder.
 
 ## Good to know
 

@@ -421,7 +421,8 @@ while they notice nobody. Extract the game data again to get the real thing.
 neural network of the game decides where the joints turn. Such an ARC stumbles, slips and catches itself,
 stands up high on its legs where it stops, and drops while it is stunned or staggers. A Bastion and a Bombardier also walk
 sideways and backward, so that their body faces the player they noticed, and their head sways on its neck. The game
-data has to hold these networks, which needs [an older copy of the game](../game-data.md). Of the fields below,
+data has to hold these networks, which needs [an older copy of the game](../game-data.md), or the content has to hold
+[some that were trained with ARES](#walks-trained-with-ares). Of the fields below,
 only the speeds, `turnRate`, `stopDistance`, `replanSeconds`, `height`, `bodyRadius`, `head` and `maneuvers` count then, and
 the networks decide themselves how near they get to the speeds. A Bastion and a Bombardier never learned to run: any speed
 over 500 is 500 to them, and they hardly get faster than they are. `turnRate` does nothing for a Leaper, and for the other two
@@ -454,7 +455,12 @@ game's; the rest is the Queen's.
 
 | Field | Meaning |
 | --- | --- |
-| `trained` | Whether it walks as it learned to, where the game data holds how. `false` if left out. Not for an ARC with `stomp` or `trample`. |
+| `trained` | Whether it walks as it learned to, where the game data or `walks/` holds how. `false` if left out. Not for an ARC with `stomp` or `trample`. |
+| `ownWalks` | Whether it takes its [walks in `walks/`](#walks-trained-with-ares) even where the game data holds the game's. `false` if left out. |
+| `rough` | When it goes over to its walk in `walks/` for rough ground. Left out, it is as for the Leaper. |
+| `rough.from`, `rough.to` | How far the ground is off an even plane, in centimetres. Up to `from` it walks as on level ground, from `to` on as on rough ground, and in between both decide together. |
+| `rough.reach` | How far around it the ground counts for that, in centimetres. |
+| `rough.overSeconds`, `rough.backSeconds` | How long it takes to go over to the walk for rough ground, and to come back. |
 | `idleSpeed`, `alertSpeed`, `chaseSpeed` | Its top speed on level ground while it roams, on its way to a noise, and in combat. |
 | `acceleration` | How fast it speeds up and slows down (cm/s²). |
 | `turnRate` | Turn speed, in degrees per second. |
@@ -481,6 +487,36 @@ game's; the rest is the Queen's.
 | `head.gunTilt` | How far the gun on it tilts up and down, in degrees, 0 to 90. It holds its fire at anyone higher or lower than that. A guess. |
 | `head.slumpDegrees` | How far it hangs to its right while the ARC [staggers](arc-combat.md#staggering), in degrees, -90 to 90; to its left below 0. It doesn't hang when left out. |
 | `maneuvers` | [What it does near its target](#near-its-target). Leave it out for an ARC that only stops there. |
+
+### Walks trained with ARES
+
+A Leaper, a Bastion or a Bombardier can also walk as it learned to with [ARES's own training](../../WalkTraining/README.md). ARES ships no
+such walk yet. Put yours into `walks/` of [`my-changes/`](my-changes.md): a folder for each ARC, and in it two files for each walk, the
+`.json` and the `.weights` the training wrote. What the files are called says what the walk is for:
+
+| Files in `walks/leaper/` | Used for | Without it |
+| --- | --- | --- |
+| `walk.json`, `walk.weights` | Walking on fairly even ground | `rough` is used everywhere. Without either of them the ARC uses none of its walks |
+| `rough.json`, `rough.weights` | Walking, standing and turning on rough ground | `walk` is used there too |
+| `run.json`, `run.weights` | Everything faster than `walk` learned to go, up to the `pace` in the file, but not on rough ground if it has `rough` | It gets no faster than `walk` learned to go, whatever `chaseSpeed` says |
+| `stand.json`, `stand.weights` | Standing and turning on the spot | `walk` is used. Most walks never learned to turn on the spot, so it then only turns by walking |
+| `lost-leg.json`, `lost-leg.weights` | Everything once it lost a leg or a part of one | It goes on with the others, which then mostly means that it falls |
+
+Restart Host afterwards. The log of ARES-Raid says for each ARC which walk it uses for what (`own_walks`). If your game data holds the walks of
+the game too, those are used, until you set `ownWalks` in `my-changes/arcs/leaper.json`:
+
+```json
+{ "walking": { "ownWalks": true } }
+```
+
+An ARC goes from `walk` to `rough` and back in the middle of a step. So both have to be trained with the same values in `lesson`,
+except `pointLayers`, `layers`, `pace` and `missing`. The Leaper's recipes are. Host checks all of that when it starts, and that the
+`.weights` are plain numbers, as many as the network has.
+
+To go back, delete the files.
+
+What counts as rough ground (`rough`) was tried out with a Leaper of ARES's training on the hardest stretches of the maps: a slope is not
+rough, steps and stones are.
 
 ### Near its target
 

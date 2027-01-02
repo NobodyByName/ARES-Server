@@ -72,6 +72,20 @@ public sealed record ArcTrainedWalk(
         return shape;
     }
 
+    /// <summary>How many values its senses give together for an ARC with so many legs.</summary>
+    /// <param name="limbs">How many legs it has.</param>
+    /// <returns>The count.</returns>
+    public int FeaturesFor(int limbs) => Senses.Sum(sense => sense switch
+    {
+        ArcMotionSense motion => 9 + (limbs * 28) + (motion.Touches ? 1 + (2 * limbs) : 0),
+        ArcTouchSense => 9 + (ArcTouchSense.Values * (1 + (2 * limbs))),
+        ArcPaceSense pace => 1 + (pace.Way ? 3 : 0) + (pace.Facing ? 3 : 0),
+        ArcBehaviorSense behavior => behavior.Behaviors.Length,
+        ArcGoalSense goal => ArcGoalSense.Values * ((goal.Place ? goal.Frames : 0) + (goal.Focus ? 1 : 0)),
+        ArcActionSense => Actions,
+        _ => 1,
+    });
+
     /// <summary>How many numbers the weights file holds.</summary>
     /// <returns>The count.</returns>
     public int WeightCount() => Shape().Sum(layer => (layer.Inputs + 1) * layer.Outputs);
@@ -122,7 +136,11 @@ public abstract record ArcWalkSense;
 public sealed record ArcMotionSense(double BodySpeed, double PartSpeed, double FootHeight, bool Touches, double Missing) : ArcWalkSense;
 
 /// <summary>How its body moves, and what pushes each part and where.</summary>
-public sealed record ArcTouchSense : ArcWalkSense;
+public sealed record ArcTouchSense : ArcWalkSense
+{
+    /// <summary>How many values a part gives.</summary>
+    public const int Values = 7;
+}
 
 /// <summary>How fast it should go.</summary>
 /// <param name="MostSpeed">The speed that counts as one, in cm/s.</param>
@@ -164,7 +182,11 @@ public sealed record ArcTurnPaceSense(double MostSpeed, double Facing) : ArcWalk
 /// <param name="Frames">How many of the last decisions it remembers the places of.</param>
 /// <param name="Place">Whether it feels where it goes.</param>
 /// <param name="Focus">Whether it feels what it looks at.</param>
-public sealed record ArcGoalSense(double Lengths, int Frames, bool Place, bool Focus) : ArcWalkSense;
+public sealed record ArcGoalSense(double Lengths, int Frames, bool Place, bool Focus) : ArcWalkSense
+{
+    /// <summary>How many values a place gives.</summary>
+    public const int Values = 4;
+}
 
 /// <summary>How far the damping of its joints had risen while it learned, which is all the way.</summary>
 public sealed record ArcDriveSense : ArcWalkSense;

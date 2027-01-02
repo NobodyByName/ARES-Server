@@ -1,5 +1,6 @@
 {
   "about": "A Bastion that walks on its six legs, half of the time one way while it faces another, over level ground.",
+  "use": "walk",
   "seed": 1,
   "pupils": 2048,
   "decisions": 25,

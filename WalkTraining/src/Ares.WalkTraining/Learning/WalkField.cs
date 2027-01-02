@@ -1,5 +1,6 @@
 using System.IO.MemoryMappedFiles;
 using System.Runtime.InteropServices;
+using Ares.Common.Game.Content;
 using Ares.Common.GameData;
 using Ares.Raid.World.Enemies.Movement.Trained;
 using Ares.WalkTraining.Places;
@@ -33,11 +34,11 @@ public sealed unsafe class WalkField : IDisposable
     /// <param name="seed">Seed of everything random.</param>
     /// <param name="file">The file to share, which is made anew.</param>
     /// <param name="maps">Finds the ground of the maps for each level, if they may learn there.</param>
-    public WalkField(WalkSubject subject, WalkLesson lesson, WalkExercise exercise, int count, int threads, int seed, string file, Func<IReadOnlyList<IReadOnlyList<WalkPlace>>>? maps = null)
+    public WalkField(WalkSubject subject, ArcWalkLesson lesson, WalkExercise exercise, int count, int threads, int seed, string file, Func<IReadOnlyList<IReadOnlyList<WalkPlace>>>? maps = null)
     {
         ArgumentNullException.ThrowIfNull(subject);
         ArgumentNullException.ThrowIfNull(lesson);
-        ArcTrainedWalk walk = lesson.Walk(subject, ArcTrainedGait.Walk);
+        ArcTrainedWalk walk = lesson.Walk(subject);
         ArcTrainedGaits gaits = lesson.Unlearned(subject);
         WalkGroundPool pool = new(GroundVariants, seed, maps);
         _pupils = [.. Enumerable.Range(0, count).Select(index => new WalkPupil(subject, gaits, pool, exercise, unchecked(seed + (index * SeedStep))))];
