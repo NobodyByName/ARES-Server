@@ -132,6 +132,67 @@ public sealed class ProjectTests : IDisposable
     }
 
     [Fact]
+    public void Removing_the_last_step_finishes_a_project_and_gives_its_reward_once()
+    {
+        string directory = Path.Combine(_database.Directory, "content-removed");
+        _ = SyntheticHost.Content(directory);
+        InventoryStore store = WithSteps(2);
+        string project = Done(store.StartProject(new ProjectRequest { ProjectAssetId = First }, s_now)).Project!.ProjectId;
+        _ = Settle(store, [new QuestProgress(Quest, Extract, 1)]);
+        _ = Done(store.FinishProjectStep(Of(project), s_now));
+        Assert.Equal(0, Stash(store, ItemTechnicalNames.Oil));
+
+        // The last step is removed from content: listing projects finishes it and grants the reward once.
+        store = WithSteps(1);
+        Assert.Equal(ProjectStates.Completed, Assert.Single(store.ProjectsResponse(s_now).Projects).State);
+        Assert.Equal(3, Stash(store, ItemTechnicalNames.Oil));
+        Assert.Equal(ProjectStates.Completed, Assert.Single(store.ProjectsResponse(s_now).Projects).State);
+        Assert.Equal(3, Stash(store, ItemTechnicalNames.Oil));
+        Assert.Equal("the player has finished it already", store.FinishProject(store.Catalog.Projects.All[0], s_now));
+        return;
+
+        InventoryStore WithSteps(int count)
+        {
+            int[] steps = [.. Enumerable.Range(0, count).Select(step => step * 10)];
+            TestProjects.Write(directory,
+            [
+                TestProjects.Project(First, [.. steps.Select(step => TestProjects.Step(110 + step, TestQuests.Reward(), TestProjects.Quests(111 + step, Quest + step)))])
+                    with { Rewards = TestQuests.Reward((SyntheticHost.Asset(ItemTechnicalNames.Oil), 3)) },
+            ], [.. steps.Select(step => TestProjects.Quest(Quest + step, TestQuests.Goal(Extract + step, QuestActionTypes.Extract)))]);
+            return Reload(SyntheticHost.CatalogOf(AresContent.Load(directory)));
+        }
+    }
+
+    [Fact]
+    public void FinishProject_completes_a_project_with_no_step_left()
+    {
+        string directory = Path.Combine(_database.Directory, "content-finish-empty");
+        _ = SyntheticHost.Content(directory);
+        InventoryStore store = WithSteps(2);
+        string project = Done(store.StartProject(new ProjectRequest { ProjectAssetId = First }, s_now)).Project!.ProjectId;
+        _ = Settle(store, [new QuestProgress(Quest, Extract, 1)]);
+        _ = Done(store.FinishProjectStep(Of(project), s_now));
+        Assert.Equal(0, Stash(store, ItemTechnicalNames.Oil));
+
+        store = WithSteps(1);
+        Assert.Null(store.FinishProject(store.Catalog.Projects.All[0], s_now));
+        Assert.Equal(3, Stash(store, ItemTechnicalNames.Oil));
+        Assert.Equal(ProjectStates.Completed, Assert.Single(store.ProjectsResponse(s_now).Projects).State);
+        return;
+
+        InventoryStore WithSteps(int count)
+        {
+            int[] steps = [.. Enumerable.Range(0, count).Select(step => step * 10)];
+            TestProjects.Write(directory,
+            [
+                TestProjects.Project(First, [.. steps.Select(step => TestProjects.Step(110 + step, TestQuests.Reward(), TestProjects.Quests(111 + step, Quest + step)))])
+                    with { Rewards = TestQuests.Reward((SyntheticHost.Asset(ItemTechnicalNames.Oil), 3)) },
+            ], [.. steps.Select(step => TestProjects.Quest(Quest + step, TestQuests.Goal(Extract + step, QuestActionTypes.Extract)))]);
+            return Reload(SyntheticHost.CatalogOf(AresContent.Load(directory)));
+        }
+    }
+
+    [Fact]
     public void A_full_stash_takes_the_reward_of_a_step_over_its_slots_once()
     {
         InventoryStore store = Create(wires: 10);
