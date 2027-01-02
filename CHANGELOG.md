@@ -27,6 +27,8 @@ The first packaged release of ARES-Server. Until now you had to build it yoursel
   raids, friends and parties failed later.
 - When ARES-Host can't start, its reason stays on the screen. In a terminal it vanished before, for example when MongoDB
   wasn't running.
+- Security lockers have a [loot pool](docs/content-files/loot.md) of their own, `SecurityLockers`. What you changed in
+  `RaiderWeapons` no longer reaches them: put it into `SecurityLockers` too.
 
 ### Good to know
 
