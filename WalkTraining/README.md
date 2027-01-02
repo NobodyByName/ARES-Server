@@ -177,8 +177,8 @@ take about 3 GB of memory.
 | `leaper-walk` | The calm walk on level ground | Works, 20 minutes. The best one so far |
 | `leaper-cross` | To get over hard ground | Works, 70 minutes. It gets over most of it, but stabs its feet into the ground |
 | `leaper-run` | To run at 8 metres a second, as it does after somebody it chases | Only tried for 12 minutes, on level ground, and it runs: full strides of 6 metres, two feet at a time, without falling. Nobody worked on its look yet |
-| `leaper-turn` | To stand high and calm, and turn on the spot | Not tried yet |
-| `leaper-lost-leg` | To get along with one or two legs broken off, whole or from the knee on | Not tried yet |
+| `leaper-turn` | To stand high and calm, and turn on the spot | Only tried for 10 minutes: it stands, never falls, and turns to what it is to face in a few seconds, but to the left it stops 10 to 25 degrees off |
+| `leaper-lost-leg` | To get along with one or two legs broken off, whole or from the knee on | Only tried for 15 minutes, on level ground: with one leg lost it goes on at 2 metres a second and mostly stays up, but it always falls without its left front one |
 | `bastion-walk` | To walk on six legs, half of the time one way while it faces another | Only tried for 10 minutes: it walks at the speed it is told after 5, without falling, but it hops on two or three of its feet, lifts them up to 1.2 metres high, leans, and doesn't face what it should yet |
 
 Most of these are beginnings. Their numbers were set once by hand and hardly tuned, so there is a lot to gain: how long a step takes,
@@ -227,6 +227,20 @@ dotnet run -c Release --project WalkTraining/src/Ares.WalkTraining.Tool -- climb
 ```
 
 Watch the videos, and don't trust the score alone: a walk can have all the right numbers and still look dead.
+
+### See it in a raid
+
+This puts the walk with the best score, or the last one of a run without scores, where your raids find it. `my-changes` is the folder next to
+your `ares-host.conf`; make it if there is none.
+
+```sh
+python3 WalkTraining/learning/use.py WalkTraining/learning/runs/<name of the recipe> --into <folder>/my-changes
+```
+
+Then restart Host. `--walk <number>` takes another walk, and `use` in the recipe says what the ARC uses it for; `--as` changes that.
+A run, a turn or a walk for lost legs needs one for level or hard ground beside it. What the ARC does without one of them, how to take yours
+where your game data holds the game's, and how to get rid of it again is in
+[ARC movement](../docs/content-files/arc-movement.md#walks-trained-with-ares).
 
 ### Recipes, and sending one in
 

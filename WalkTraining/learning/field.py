@@ -12,7 +12,7 @@ import torch
 
 GOES, FELL, DONE, BEGAN = range(4)
 
-# Where the values are in what an ARC feels, as WalkLesson lists its senses: first its body, then its legs.
+# Where the values are in what an ARC feels, as ArcWalkLesson lists its senses: first its body, then its legs.
 UP = slice(0, 3)
 VELOCITY = slice(3, 6)
 SPIN = slice(6, 9)

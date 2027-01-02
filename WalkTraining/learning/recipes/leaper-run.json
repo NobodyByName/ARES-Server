@@ -1,5 +1,6 @@
 {
   "about": "A Leaper that runs, as it does after somebody it chases, over level ground.",
+  "use": "run",
   "seed": 1,
   "pupils": 2048,
   "decisions": 20,

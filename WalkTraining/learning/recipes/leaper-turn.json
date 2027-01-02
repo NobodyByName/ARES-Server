@@ -1,5 +1,6 @@
 {
   "about": "A Leaper that stands high and calm, and turns on the spot to whatever it is to face.",
+  "use": "stand",
   "seed": 1,
   "pupils": 2048,
   "decisions": 20,
